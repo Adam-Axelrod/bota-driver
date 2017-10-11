@@ -1,0 +1,13 @@
+# Device configuration
+configuration:
+  iface_id: "GSeries"
+  device_id: "1724003596"
+  stream_id: "1724003596_XYZ"
+  camera_parameters: {
+      int_param: [
+      {name: "StreamMode", value: 6},
+      {name: "Integration Pulses A", value: 2048}
+      ],
+      bool_param: [
+      ]
+}
