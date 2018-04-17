@@ -39,7 +39,7 @@ void rokubimini_ethercat_driver::parseIndata(const tcan_ethercat::EtherCatDatagr
 		readValue(&databuffer[0], 0, sum);
     readValue(&databuffer[0], 4, hb);
 
-    std::cout << "hb: " << hb << "gauge value " << sum << std::endl;
+    std::cout << "hb: " << hb << " gauge value " << sum << std::endl;
 
 
 }
