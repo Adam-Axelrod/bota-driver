@@ -16,7 +16,7 @@ This is at the moment just a skeleton to connect to an ethercat slave and suppor
 - [Robot Operating System (ROS)](http://wiki.ros.org) (middleware for robotics),
 - any_common
 - message_logger
-- tcan
+- [tcan](https://bitbucket.org/leggedrobotics/tcan) 
 
 #### Building
 
