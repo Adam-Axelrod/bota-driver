@@ -14,8 +14,8 @@ This is at the moment just a skeleton to connect to an ethercat slave and suppor
 #### Dependencies
 
 - [Robot Operating System (ROS)](http://wiki.ros.org) (middleware for robotics),
-- any_common
-- message_logger
+- [any_common} (https://bitbucket.org/leggedrobotics/any_common)
+- [message_logger] (https://bitbucket.org/leggedrobotics/message_logger)
 - [tcan](https://bitbucket.org/leggedrobotics/tcan) 
 
 #### Building
