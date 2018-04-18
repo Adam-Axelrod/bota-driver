@@ -19,6 +19,7 @@ This is at the moment just a skeleton to connect to an ethercat slave and suppor
 - [tcan](https://bitbucket.org/leggedrobotics/tcan) 
 - [kindr_ros](https://github.com/ethz-asl/kindr_ros)
 - [kindr](https://github.com/ethz-asl/kindr)
+- [openethercat_soem](https://bitbucket.org/leggedrobotics/openethercat_soem)
 
 #### Building
 
