@@ -17,6 +17,8 @@ This is at the moment just a skeleton to connect to an ethercat slave and suppor
 - [any_common](https://bitbucket.org/leggedrobotics/any_common)
 - [message_logger](https://bitbucket.org/leggedrobotics/message_logger)
 - [tcan](https://bitbucket.org/leggedrobotics/tcan) 
+- [kindr_ros](https://github.com/ethz-asl/kindr_ros)
+- [kindr](https://github.com/ethz-asl/kindr)
 
 #### Building
 
