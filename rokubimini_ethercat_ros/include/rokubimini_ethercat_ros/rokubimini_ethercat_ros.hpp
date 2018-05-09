@@ -50,7 +50,7 @@ class rokubimini_ethercat_ros_node : public any_node::Node
     std::unique_ptr<tcan_ethercat::EtherCatBusOptions> bus_options_;
     std::shared_ptr<tcan_ethercat::EtherCatBus> bus_;
     tcan_ethercat::EtherCatBusManager bus_manager_;
-    std::string <tcan::BusOptions("name").name_> name_;// = tcan::BusOptions::BusOptions();
+    //std::string <tcan::BusOptions("name").name_> name_;// = tcan::BusOptions::BusOptions();
     const tcan::BusOptions::Mode mode_ = tcan::BusOptions::Mode::Synchronous;
 
 
