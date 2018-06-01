@@ -34,9 +34,10 @@ void RokubiminiEthercatCosmo::init()
   // Connect to device
   // TODO this will need to be moved out
 
-  rokubimini_.reset(new rokubimini_ethercat_driver(1, "Rokubimini"));
+  rokubimini_.reset(new RokubiminiEthercatDriver(1, "Rokubimini"));
   bus_options_.reset( new tcan_ethercat::EtherCatBusOptions());
-  bus_options_->name_ = "enp0s31f6" ;//argv[1];
+  std::string busName = param<std::string>("bus_name", "enxd8eb97bf8390");
+  bus_options_->name_ = busName;//argv[1];
   bus_options_->mode_ = mode_;
   bus_.reset(new tcan_ethercat::EtherCatBus(std::move(bus_options_)));
   //bus_.addSlave(&rokubimini_);

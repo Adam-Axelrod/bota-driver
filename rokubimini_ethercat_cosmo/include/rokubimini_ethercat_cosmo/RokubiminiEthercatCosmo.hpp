@@ -1,12 +1,11 @@
-#ifndef _ROKUBIMINI_ETHERCAT_ROS_HPP_
-#define _ROKUBIMINI_ETHERCAT_ROS_HPP_
+#pragma once
 
 #include <any_node/any_node.hpp>
 #include <any_measurements_ros/any_measurements_ros.hpp>
 #include <any_measurements/Wrench.hpp>
 #include <any_msgs/State.h>
 #include <any_msgs/Toggle.h>
-#include <rokubimini_ethercat_driver/rokubimini_ethercat_driver.hpp>
+#include <rokubimini_ethercat_driver/RokubiminiEthercatDriver.hpp>
 #include <geometry_msgs/WrenchStamped.h>
 #include <ros/ros.h>
 #include <std_srvs/Trigger.h>
@@ -46,7 +45,7 @@ class RokubiminiEthercatCosmo : public any_node::Node
     const tcan::BusOptions::Mode mode_ = tcan::BusOptions::Mode::Synchronous;
 
     // Sensor
-    std::shared_ptr<rokubimini_ethercat_driver> rokubimini_;
+    std::shared_ptr<RokubiminiEthercatDriver> rokubimini_;
     tcan_ethercat::EtherCatDatagram txDatagram, rxDatagram;
 
     //! The system-side ROS publisher
@@ -57,5 +56,3 @@ class RokubiminiEthercatCosmo : public any_node::Node
 };
 
 }
-
-#endif
