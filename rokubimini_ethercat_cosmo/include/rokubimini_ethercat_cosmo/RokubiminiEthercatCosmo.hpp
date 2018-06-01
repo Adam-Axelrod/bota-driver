@@ -11,33 +11,25 @@
 #include <ros/ros.h>
 #include <std_srvs/Trigger.h>
 
-#include "tcan_ethercat/EtherCatBus.hpp"
-#include "tcan_ethercat/EtherCatBusManager.hpp"
+#include <tcan_ethercat/EtherCatBus.hpp>
+#include <tcan_ethercat/EtherCatBusManager.hpp>
 
 namespace rokubimini_ethercat{
 
-
-class rokubimini_ethercat_ros_node : public any_node::Node
+class RokubiminiEthercatCosmo : public any_node::Node
 {
   public:
-    // Constructors/destructors
-    // NOTES:
-    //   1. constructor needs to take a shared_ptr to a ros::Nodehandle instance,
-    //      thus we delete the default contructor and force use of the one requiring
-    //      a NodeHandle smart pointer
-    //   2. The destructor does not need to be virtual since this class is NOT
-    //      intended to be used as a base class
-    rokubimini_ethercat_ros_node() = delete;
-    rokubimini_ethercat_ros_node(any_node::Node::NodeHandlePtr nh);
-    ~rokubimini_ethercat_ros_node();
+    RokubiminiEthercatCosmo() = delete;
+    RokubiminiEthercatCosmo(any_node::Node::NodeHandlePtr nh);
+    ~RokubiminiEthercatCosmo() = default;
 
     // any_node adaptee interface
-    void init();
-    void cleanup();
-    bool update(const any_worker::WorkerEvent& event);
+    void init() override;
+    void cleanup() override;
+    bool update(const any_worker::WorkerEvent& event) override;
 
     // Define types for the base node and ROS node handle
-    //using rokubimini_ethercat_ros_node = any_node::Node;
+    //using RokubiminiEthercatCosmo = any_node::Node;
     using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
     using RokubiminiEthercatDriverBase = any_node::Node;
 
@@ -53,7 +45,6 @@ class rokubimini_ethercat_ros_node : public any_node::Node
     //std::string <tcan::BusOptions("name").name_> name_;// = tcan::BusOptions::BusOptions();
     const tcan::BusOptions::Mode mode_ = tcan::BusOptions::Mode::Synchronous;
 
-
     // Sensor
     std::shared_ptr<rokubimini_ethercat_driver> rokubimini_;
     tcan_ethercat::EtherCatDatagram txDatagram, rxDatagram;
@@ -63,7 +54,6 @@ class rokubimini_ethercat_ros_node : public any_node::Node
 
     //! ROS service to reset operation of the sensor
     ros::ServiceServer serviceReset_;
-
 };
 
 }
