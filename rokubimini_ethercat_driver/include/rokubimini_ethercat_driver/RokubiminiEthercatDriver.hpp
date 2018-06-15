@@ -1,22 +1,17 @@
-#ifndef __ROKUBIMINI_ETHERCAT_DRIVER_HPP__
-#define __ROKUBIMINI_ETHERCAT_DRIVER_HPP__
-
+#pragma once
 
 // tcan ethercat
 #include <tcan_ethercat/EtherCatSlave.hpp>
 
-
-
 namespace rokubimini_ethercat {
 
-
-class rokubimini_ethercat_driver : public tcan_ethercat::EtherCatSlave {
+class RokubiminiEthercatDriver : public tcan_ethercat::EtherCatSlave {
  public:
-    rokubimini_ethercat_driver(const uint16_t address, const std::string& name);
-    ~rokubimini_ethercat_driver();
+    RokubiminiEthercatDriver(const uint16_t address, const std::string& name);
+    ~RokubiminiEthercatDriver() override = default;
 
-    bool initDevice();
-    bool initializeInterface();
+    bool initDevice() override;
+    bool initializeInterface() override;
     void parseIndata(const tcan_ethercat::EtherCatDatagram& datagram);
     tcan_ethercat::EtherCatDatagram setOutdata();
 
@@ -34,6 +29,3 @@ void readValue(const uint8_t* data, const uint16_t pos, Value& value) {
 }
 
 } // tcan_example
-
-
-#endif

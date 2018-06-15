@@ -2,8 +2,7 @@
 #include <tcan_ethercat/EtherCatBus.hpp>
 
 // anydrive ethercat
-#include <rokubimini_ethercat_driver/rokubimini_ethercat_driver.hpp>
-
+#include <rokubimini_ethercat_driver/RokubiminiEthercatDriver.hpp>
 
 namespace rokubimini_ethercat {
 
@@ -34,18 +33,16 @@ struct Sensor_Data
   uint32_t Temperature;
 };
 
-rokubimini_ethercat_driver::rokubimini_ethercat_driver(const uint16_t address, const std::string& name)
+RokubiminiEthercatDriver::RokubiminiEthercatDriver(const uint16_t address, const std::string& name)
 : tcan_ethercat::EtherCatSlave(address, name)
 {
 }
 
-rokubimini_ethercat_driver::~rokubimini_ethercat_driver(){}
-
-bool rokubimini_ethercat_driver::initDevice() {
+bool RokubiminiEthercatDriver::initDevice() {
     return true;
 }
 
-bool rokubimini_ethercat_driver::initializeInterface() {
+bool RokubiminiEthercatDriver::initializeInterface() {
 
   // DC Sync0
   syncDistributedClocks(false);
@@ -54,7 +51,7 @@ bool rokubimini_ethercat_driver::initializeInterface() {
 }
 
 
-void rokubimini_ethercat_driver::parseIndata(const tcan_ethercat::EtherCatDatagram& datagram)
+void RokubiminiEthercatDriver::parseIndata(const tcan_ethercat::EtherCatDatagram& datagram)
 {
   //   // Get data
   //   uint8_t databuffer[8];
@@ -120,7 +117,7 @@ void rokubimini_ethercat_driver::parseIndata(const tcan_ethercat::EtherCatDatagr
 // template <typename Value>
 // bool sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, Value& value);
 
-tcan_ethercat::EtherCatDatagram rokubimini_ethercat_driver::setOutdata()
+tcan_ethercat::EtherCatDatagram RokubiminiEthercatDriver::setOutdata()
 {
 	static uint8_t aa, bb;
 	aa++;

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 2.8.3)
-project(rokubimini_ethercat_ros)
+project(rokubimini_ethercat_cosmo)
 
-find_package(catkin REQUIRED COMPONENTS
+set(PACKAGE_DEPENDENCIES
   rokubimini_ethercat_driver
   roscpp
   roslib
@@ -9,6 +9,12 @@ find_package(catkin REQUIRED COMPONENTS
   any_measurements_ros
   any_measurements
   any_msgs
+  cosmo
+  cosmo_ros
+)
+
+find_package(catkin REQUIRED COMPONENTS
+  ${PACKAGE_DEPENDENCIES}
 )
 
 add_definitions("--std=c++11")
@@ -20,7 +26,8 @@ add_definitions("--std=c++11")
 catkin_package(
   INCLUDE_DIRS include
   LIBRARIES ${PROJECT_NAME}
-  CATKIN_DEPENDS rokubimini_ethercat_driver roscpp any_node roslib any_measurements_ros any_measurements any_msgs
+  CATKIN_DEPENDS
+  ${PACKAGE_DEPENDENCIES}
 )
 
 ###########
@@ -32,15 +39,15 @@ include_directories(${catkin_INCLUDE_DIRS}
 )
 
 
-add_library(${PROJECT_NAME} src/rokubimini_ethercat_ros.cpp)
+add_library(${PROJECT_NAME} src/RokubiminiEthercatCosmo.cpp)
 add_dependencies(${PROJECT_NAME}  ${catkin_EXPORTED_TARGETS})
 target_link_libraries(${PROJECT_NAME}
    ${catkin_LIBRARIES}
 )
 
-add_executable(rokubimini_ethercat_ros_node src/rokubimini_ethercat_ros_node.cpp)
-add_dependencies(rokubimini_ethercat_ros_node ${rokubimini_ethercat_ros_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
-target_link_libraries(rokubimini_ethercat_ros_node
+add_executable(${PROJECT_NAME}_node src/${PROJECT_NAME}_node.cpp)
+add_dependencies(${PROJECT_NAME}_node ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
+target_link_libraries(${PROJECT_NAME}_node
    ${PROJECT_NAME}
    ${catkin_LIBRARIES}
 )
@@ -50,7 +57,7 @@ target_link_libraries(rokubimini_ethercat_ros_node
 #############
 
 # Mark executables and/or libraries for installation
-install(TARGETS ${PROJECT_NAME} rokubimini_ethercat_ros_node
+install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_node
  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

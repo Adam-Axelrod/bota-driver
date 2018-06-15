@@ -1,20 +1,14 @@
-#include <rokubimini_ethercat_ros/rokubimini_ethercat_ros.hpp>
+#include <rokubimini_ethercat_cosmo/RokubiminiEthercatCosmo.hpp>
 #include <ros/package.h>
-
-
 
 namespace rokubimini_ethercat {
 
-rokubimini_ethercat_ros_node::rokubimini_ethercat_ros_node(any_node::Node::NodeHandlePtr nh):
+RokubiminiEthercatCosmo::RokubiminiEthercatCosmo(any_node::Node::NodeHandlePtr nh):
   RokubiminiEthercatDriverBase(nh)
 {
 }
 
-rokubimini_ethercat_ros_node::~rokubimini_ethercat_ros_node()
-{
-}
-
-void rokubimini_ethercat_ros_node::init()
+void RokubiminiEthercatCosmo::init()
 {
   ROS_INFO("Init SensorNode ");
 
@@ -35,14 +29,15 @@ void rokubimini_ethercat_ros_node::init()
   //ifaceID_                   = param(ns + "configuration/iface_id", std::string{"GSeries"});
 
 
-  MELO_INFO("[rokubimini_ethercat_ros_node::init] Attempting to open and configure: ");
+  MELO_INFO("[RokubiminiEthercatCosmo::init] Attempting to open and configure: ");
 
   // Connect to device
   // TODO this will need to be moved out
 
-  rokubimini_.reset(new rokubimini_ethercat_driver(1, "Rokubimini"));
+  rokubimini_.reset(new RokubiminiEthercatDriver(1, "Rokubimini"));
   bus_options_.reset( new tcan_ethercat::EtherCatBusOptions());
-  bus_options_->name_ = "eth2" ;//argv[1];
+  std::string busName = param<std::string>("bus_name", "enxd8eb97bf8390");
+  bus_options_->name_ = busName;//argv[1];
   bus_options_->mode_ = mode_;
   bus_.reset(new tcan_ethercat::EtherCatBus(std::move(bus_options_)));
   //bus_.addSlave(&rokubimini_);
@@ -64,11 +59,11 @@ void rokubimini_ethercat_ros_node::init()
   // Setup outbound communication interfaces
   std::string topicname{"wrench"};
   publisher_ = getNodeHandle().advertise<geometry_msgs::WrenchStamped>(topicname, 100);
-  serviceReset_ = getNodeHandle().advertiseService("reset", &rokubimini_ethercat_ros_node::reset, this);
+  serviceReset_ = getNodeHandle().advertiseService("reset", &RokubiminiEthercatCosmo::reset, this);
   ROS_INFO("Initialized.");
 }
 
-bool rokubimini_ethercat_ros_node::reset(std_srvs::Trigger::Request& req,
+bool RokubiminiEthercatCosmo::reset(std_srvs::Trigger::Request& req,
                        std_srvs::Trigger::Response& res)
 {
   // TODO: must implement a reset procedure  bool result = driver_.storeSensorOffset();
@@ -77,7 +72,7 @@ bool rokubimini_ethercat_ros_node::reset(std_srvs::Trigger::Request& req,
   return true;
 }
 
-bool rokubimini_ethercat_ros_node::update(const any_worker::WorkerEvent& event)
+bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event)
 {
   //if (.isConnected())
   {
@@ -116,7 +111,7 @@ bool rokubimini_ethercat_ros_node::update(const any_worker::WorkerEvent& event)
   return true;
 }
 
-void rokubimini_ethercat_ros_node::cleanup()
+void RokubiminiEthercatCosmo::cleanup()
 {
 
   publisher_.shutdown();
