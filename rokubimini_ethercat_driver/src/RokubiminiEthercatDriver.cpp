@@ -93,8 +93,32 @@ void RokubiminiEthercatDriver::parseIndata(const tcan_ethercat::EtherCatDatagram
 
     std::cout << "hb: " << data.Status << " gauge value " << data.Warnings_Errors_Fatals << std::endl;
 
+    kindr::WrenchD wrench;
+    wrench.getForce().x() = data.Force_x;
+    wrench.getForce().y() = data.Force_y;
+    wrench.getForce().z() = data.Force_z;
+    wrench.getTorque().x() = data.Torque_x;
+    wrench.getTorque().y() = data.Torque_y;
+    wrench.getTorque().z() = data.Torque_z;
 
+    // TODO: forward timestamp
+    any_measurements::Time time;
+    // time.setSeconds();
+    // time.setNanoSeconds();
+    time = any_measurements::Time::Now();
+
+
+    boost::shared_lock<boost::shared_mutex> lock{mutexWrenchMeasured_};
+    wrenchMeasured_.time_ = time;
+    wrenchMeasured_.wrench_ = wrench;
 }
+
+void RokubiminiEthercatDriver::getWrench(any_measurements::Wrench& wrench)
+{
+  boost::shared_lock<boost::shared_mutex> lock{mutexWrenchMeasured_};
+  wrench = wrenchMeasured_;
+}
+
 /*!
      * Send a writing SDO.
      * @param index          Index of the SDO.

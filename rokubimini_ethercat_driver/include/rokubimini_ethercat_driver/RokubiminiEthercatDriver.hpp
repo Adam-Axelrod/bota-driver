@@ -2,6 +2,9 @@
 
 // tcan ethercat
 #include <tcan_ethercat/EtherCatSlave.hpp>
+#include <any_measurements_ros/any_measurements_ros.hpp>
+
+#include <boost/thread.hpp>
 
 namespace rokubimini_ethercat {
 
@@ -15,7 +18,15 @@ class RokubiminiEthercatDriver : public tcan_ethercat::EtherCatSlave {
     void parseIndata(const tcan_ethercat::EtherCatDatagram& datagram);
     tcan_ethercat::EtherCatDatagram setOutdata();
 
+      //! Retreive the latest sensor measurement
+    void getWrench(any_measurements::Wrench& wrench);
+
  private:
+
+ protected:
+  //! Latest measurement sample (after adjustment for calibrations)
+  any_measurements::Wrench wrenchMeasured_;
+  boost::shared_mutex mutexWrenchMeasured_;
 
 };
 
