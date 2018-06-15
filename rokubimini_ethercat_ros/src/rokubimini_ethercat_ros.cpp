@@ -42,7 +42,7 @@ void rokubimini_ethercat_ros_node::init()
 
   rokubimini_.reset(new rokubimini_ethercat_driver(1, "Rokubimini"));
   bus_options_.reset( new tcan_ethercat::EtherCatBusOptions());
-  bus_options_->name_ = "enp0s31f6" ;//argv[1];
+  bus_options_->name_ = "eth2" ;//argv[1];
   bus_options_->mode_ = mode_;
   bus_.reset(new tcan_ethercat::EtherCatBus(std::move(bus_options_)));
   //bus_.addSlave(&rokubimini_);
