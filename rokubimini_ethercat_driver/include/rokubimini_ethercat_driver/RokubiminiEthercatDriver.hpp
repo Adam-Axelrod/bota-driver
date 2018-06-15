@@ -8,10 +8,10 @@ namespace rokubimini_ethercat {
 class RokubiminiEthercatDriver : public tcan_ethercat::EtherCatSlave {
  public:
     RokubiminiEthercatDriver(const uint16_t address, const std::string& name);
-    ~RokubiminiEthercatDriver() = default;
+    ~RokubiminiEthercatDriver() override = default;
 
-    bool initDevice();
-    bool initializeInterface();
+    bool initDevice() override;
+    bool initializeInterface() override;
     void parseIndata(const tcan_ethercat::EtherCatDatagram& datagram);
     tcan_ethercat::EtherCatDatagram setOutdata();
 

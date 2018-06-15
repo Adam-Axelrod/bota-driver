@@ -54,5 +54,3 @@ class RokubiminiEthercatCosmo : public any_node::Node
     //! ROS service to reset operation of the sensor
     ros::ServiceServer serviceReset_;
 };
-
-}
