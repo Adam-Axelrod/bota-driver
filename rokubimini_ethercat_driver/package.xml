@@ -15,5 +15,7 @@
 
   <depend>tcan</depend>
   <depend>tcan_ethercat</depend>
+  <depend>any_measurements_ros</depend>
+  <depend>kindr</depend>
 
 </package>

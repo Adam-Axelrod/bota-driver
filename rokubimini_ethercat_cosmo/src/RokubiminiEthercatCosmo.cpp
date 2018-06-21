@@ -58,7 +58,15 @@ void RokubiminiEthercatCosmo::init()
 
   // Setup outbound communication interfaces
   std::string topicname{"wrench"};
-  publisher_ = getNodeHandle().advertise<geometry_msgs::WrenchStamped>(topicname, 100);
+  //publisher_ = getNodeHandle().advertise<geometry_msgs::WrenchStamped>(topicname, 100);
+
+  // Setup actuator readings output stream
+  auto optionsWrenchReadings = std::make_shared<cosmo_ros::PublisherRosOptions>(topicname, getNodeHandle());
+  optionsWrenchReadings->rosQueueSize_ = 10;
+  optionsWrenchReadings->rosLatch_ = false;
+  optionsWrenchReadings->autoPublishRos_ = true;
+  wrenchPublisher_ = cosmo_ros::advertiseShmRos<WrenchReadingsShm, WrenchReadingsRos, any_measurements_ros::ConversionTraits>("forcetorque_readings", optionsWrenchReadings);
+
   serviceReset_ = getNodeHandle().advertiseService("reset", &RokubiminiEthercatCosmo::reset, this);
   ROS_INFO("Initialized.");
 }
@@ -94,6 +102,19 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event)
     if (txDatagram.getData()) {
        rokubimini_->parseIndata(txDatagram);
 
+    
+    any_measurements::Wrench wrench;
+
+    // Retreive measurements
+    rokubimini_->getWrench(wrench);
+
+
+    // Update internal readings buffer
+    wrenchReadings_ = wrench;
+
+    // Publish output streams
+    wrenchPublisher_->publish(wrenchReadings_, std::chrono::microseconds(200));
+
     }
 
 
@@ -114,7 +135,6 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event)
 void RokubiminiEthercatCosmo::cleanup()
 {
 
-  publisher_.shutdown();
 }
 
 }

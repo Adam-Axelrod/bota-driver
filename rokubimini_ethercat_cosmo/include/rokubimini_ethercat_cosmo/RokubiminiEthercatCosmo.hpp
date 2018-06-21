@@ -1,11 +1,13 @@
 #pragma once
 
 #include <any_node/any_node.hpp>
+#include <cosmo_ros/cosmo_ros.hpp>
 #include <any_measurements_ros/any_measurements_ros.hpp>
 #include <any_measurements/Wrench.hpp>
 #include <any_msgs/State.h>
 #include <any_msgs/Toggle.h>
 #include <rokubimini_ethercat_driver/RokubiminiEthercatDriver.hpp>
+#include <any_measurements/Wrench.hpp>
 #include <geometry_msgs/WrenchStamped.h>
 #include <ros/ros.h>
 #include <std_srvs/Trigger.h>
@@ -18,6 +20,12 @@ namespace rokubimini_ethercat{
 class RokubiminiEthercatCosmo : public any_node::Node
 {
   public:
+
+    // Define output message types
+    // TODO: add an array/vector of messages to match the number of sensors
+    using WrenchReadingsShm = any_measurements::Wrench;
+    using WrenchReadingsRos = geometry_msgs::WrenchStamped;
+
     RokubiminiEthercatCosmo() = delete;
     RokubiminiEthercatCosmo(any_node::Node::NodeHandlePtr nh);
     ~RokubiminiEthercatCosmo() = default;
@@ -49,8 +57,24 @@ class RokubiminiEthercatCosmo : public any_node::Node
     tcan_ethercat::EtherCatDatagram txDatagram, rxDatagram;
 
     //! The system-side ROS publisher
-    ros::Publisher publisher_;
+    // ros::Publisher publisher_;
+    
+    /**
+    *  Communication Buffers
+    */
+
+    std::mutex mutexWrenchReadings_;
+    WrenchReadingsShm wrenchReadings_;
+
+    /**
+    *  Communication Interfaces
+    */
+
+    // The sensor readings COSMO_ROS publisher
+    cosmo_ros::PublisherRosPtr<WrenchReadingsShm,  WrenchReadingsRos, any_measurements_ros::ConversionTraits> wrenchPublisher_;
 
     //! ROS service to reset operation of the sensor
     ros::ServiceServer serviceReset_;
 };
+
+}

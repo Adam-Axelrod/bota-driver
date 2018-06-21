@@ -4,6 +4,8 @@ project(rokubimini_ethercat_driver)
 set(PACKAGE_DEPENDENCIES
   tcan_ethercat
   tcan
+  any_measurements_ros
+  kindr
 )
 
 find_package(catkin REQUIRED COMPONENTS
