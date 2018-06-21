@@ -50,18 +50,6 @@ bool RokubiminiEthercatDriver::initializeInterface() {
 
 void RokubiminiEthercatDriver::parseIndata(const tcan_ethercat::EtherCatDatagram& datagram)
 {
-  //   // Get data
-  //   uint8_t databuffer[8];
-  //   uint32_t hb=0, sum=0;
-
-  //   memcpy(&databuffer[0], datagram.getData(), datagram.getDataLength());
-
-  //   // Store data
-		// readValue(&databuffer[0], 0, sum);
-  //   readValue(&databuffer[0], 4, hb);
-
-    // std::cout << "hb: " << hb << " gauge value " << sum << std::endl;
-
     // Get data
     uint8_t databuffer[56];
     memcpy(&databuffer[0], datagram.getData(), datagram.getDataLength());
@@ -111,33 +99,11 @@ void RokubiminiEthercatDriver::parseIndata(const tcan_ethercat::EtherCatDatagram
     wrenchMeasured_.wrench_ = wrench;
 }
 
-void RokubiminiEthercatDriver::getWrench(any_measurements::Wrench& wrench)
+void RokubiminiEthercatDriver::getWrench(any_measurements::Wrench& wrench) const
 {
   boost::shared_lock<boost::shared_mutex> lock{mutexWrenchMeasured_};
   wrench = wrenchMeasured_;
 }
-
-/*!
-     * Send a writing SDO.
-     * @param index          Index of the SDO.
-     * @param subindex       Sub-index of the SDO.
-     * @param completeAccess Access all sub-inidices at once.
-     * @param value          Value to write.
-     * @return True if successful.
-     */
-// template <typename Value>
-// bool sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const Value value);
-
- /*!
-     * Send a reading SDO.
-     * @param index          Index of the SDO.
-     * @param subindex       Sub-index of the SDO.
-     * @param completeAccess Access all sub-inidices at once.
-     * @param value          Return argument, will contain the value which was read.
-     * @return True if successful.
-     */
-// template <typename Value>
-// bool sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, Value& value);
 
 tcan_ethercat::EtherCatDatagram RokubiminiEthercatDriver::setOutdata()
 {

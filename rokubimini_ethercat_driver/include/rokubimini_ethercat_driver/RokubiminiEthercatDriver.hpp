@@ -19,7 +19,7 @@ class RokubiminiEthercatDriver : public tcan_ethercat::EtherCatSlave {
     tcan_ethercat::EtherCatDatagram setOutdata();
 
       //! Retreive the latest sensor measurement
-    void getWrench(any_measurements::Wrench& wrench);
+    void getWrench(any_measurements::Wrench& wrench) const;
 
  private:
 

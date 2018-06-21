@@ -135,7 +135,6 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event)
 void RokubiminiEthercatCosmo::cleanup()
 {
 
-  //wrenchPublisher_.shutdown();
 }
 
 }
