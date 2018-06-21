@@ -8,8 +8,8 @@ namespace rokubimini_ethercat {
 
 struct Sensor_Data
 {
-  uint8_t Status;//:2;
-  // uint8_t pad0:6;
+  // TODO change uint32_t to float
+  uint8_t Status;
   uint32_t Warnings_Errors_Fatals;
   uint64_t Timestamp;
   uint32_t Force_x;
@@ -18,18 +18,15 @@ struct Sensor_Data
   uint32_t Torque_x;
   uint32_t Torque_y;
   uint32_t Torque_z;
-  uint8_t Force_Torque_Saturated;//:1;
-  // uint8_t pad1:7;
+  uint8_t Force_Torque_Saturated;
   uint32_t Acceleration_x;
   uint32_t Acceleration_y;
   uint32_t Acceleration_z;
-  uint8_t Acceleration_Saturated;//:3;
-  // uint8_t pad2:5;
+  uint8_t Acceleration_Saturated;
   uint32_t Angular_Rate_x;
   uint32_t Angular_Rate_y;
   uint32_t Angular_Rate_z;
-  uint8_t Angular_Rate_Saturated;//:3;
-  // uint8_t pad3:5;
+  uint8_t Angular_Rate_Saturated;
   uint32_t Temperature;
 };
 
@@ -70,6 +67,7 @@ void RokubiminiEthercatDriver::parseIndata(const tcan_ethercat::EtherCatDatagram
     memcpy(&databuffer[0], datagram.getData(), datagram.getDataLength());
 
     // Store data
+    // TODO parse uint32_t to float
     Sensor_Data data;
     readValue(&databuffer[0], 0, data.Status);
     readValue(&databuffer[0], 1, data.Warnings_Errors_Fatals);
