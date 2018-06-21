@@ -221,7 +221,12 @@ bool Flashloader::flash(std::string &message) {
     return false;
   }
   // Write over EtherCAT.
-  int wkc = ecx_FOEwrite(&ecatContext_, slave_, &imageType[0], 0, fileSize_,
+  uint32_t password = 0;
+  std::cout << "Writing file over ethercat" << std::endl;
+  std::cout << "fileSize_: " << fileSize_ << std::endl;
+  // std::cout << "fileBuffer_: " << fileBuffer_ << std::endl;
+
+  int wkc = ecx_FOEwrite(&ecatContext_, slave_, &imageType[0], password, fileSize_,
                          fileBuffer_, EC_TIMEOUTSTATE);
   // Check work counter.
   if (wkc != 1) {
