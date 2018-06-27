@@ -67,6 +67,12 @@ void RokubiminiEthercatCosmo::init()
   optionsWrenchReadings->autoPublishRos_ = true;
   wrenchPublisher_ = cosmo_ros::advertiseShmRos<WrenchReadingsShm, WrenchReadingsRos, any_measurements_ros::ConversionTraits>("forcetorque_readings", optionsWrenchReadings);
 
+  auto optionsImu = std::make_shared<cosmo_ros::PublisherRosOptions>(topicname, getNodeHandle());
+  optionsImu->rosQueueSize_ = 10;
+  optionsImu->rosLatch_ = false;
+  optionsImu->autoPublishRos_ = true;
+  imuPublisher_ = cosmo_ros::advertiseShmRos<ImuShm, ImuRos, any_measurements_ros::ConversionTraits>("forcetorque_readings_imu", optionsImu);
+
   serviceReset_ = getNodeHandle().advertiseService("reset", &RokubiminiEthercatCosmo::reset, this);
   ROS_INFO("Initialized.");
 }
@@ -103,17 +109,13 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event)
        rokubimini_->parseIndata(txDatagram);
 
     
-    any_measurements::Wrench wrench;
-
     // Retreive measurements
-    rokubimini_->getWrench(wrench);
-
-
-    // Update internal readings buffer
-    wrenchReadings_ = wrench;
+    rokubimini_->getWrench(wrenchReadings_);
+    rokubimini_->getImu(imuReadings_);
 
     // Publish output streams
     wrenchPublisher_->publish(wrenchReadings_, std::chrono::microseconds(200));
+    imuPublisher_->publish(imuReadings_);
 
     }
 

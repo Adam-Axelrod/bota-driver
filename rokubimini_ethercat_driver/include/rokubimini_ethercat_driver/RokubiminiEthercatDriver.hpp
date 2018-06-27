@@ -20,6 +20,7 @@ class RokubiminiEthercatDriver : public tcan_ethercat::EtherCatSlave {
 
       //! Retreive the latest sensor measurement
     void getWrench(any_measurements::Wrench& wrench) const;
+    void getImu(any_measurements::ImuWithCovariance& imu) const;
 
  private:
 
@@ -27,6 +28,9 @@ class RokubiminiEthercatDriver : public tcan_ethercat::EtherCatSlave {
   //! Latest measurement sample (after adjustment for calibrations)
   any_measurements::Wrench wrenchMeasured_;
   mutable std::mutex mutexWrenchMeasured_;
+
+  any_measurements::ImuWithCovariance imuMeasured_;
+  mutable std::mutex mutexImuMeasured_;
 
 };
 

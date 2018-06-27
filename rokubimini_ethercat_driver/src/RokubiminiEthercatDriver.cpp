@@ -87,22 +87,42 @@ void RokubiminiEthercatDriver::parseIndata(const tcan_ethercat::EtherCatDatagram
     wrench.getTorque().y() = data.Torque_y;
     wrench.getTorque().z() = data.Torque_z;
 
+    kindr::LocalAngularVelocityD angularVelocityImu;
+    angularVelocityImu.x() = data.Angular_Rate_x;
+    angularVelocityImu.y() = data.Angular_Rate_y;
+    angularVelocityImu.z() = data.Angular_Rate_z;
+    kindr::Acceleration3D linearAccelerationImu;
+    linearAccelerationImu.x() = data.Acceleration_x;
+    linearAccelerationImu.y() = data.Acceleration_y;
+    linearAccelerationImu.z() = data.Acceleration_z; 
+
     // TODO: forward timestamp
     any_measurements::Time time;
-    // time.setSeconds();
-    // time.setNanoSeconds();
     time = any_measurements::Time::Now();
 
+    {
+      std::unique_lock<std::mutex> lock{mutexWrenchMeasured_};
+      wrenchMeasured_.time_ = time;
+      wrenchMeasured_.wrench_ = wrench;
+    }
+    {
+      std::unique_lock<std::mutex> lock{mutexImuMeasured_};
+      imuMeasured_.time_ = time;
+      imuMeasured_.angularVelocity_ = angularVelocityImu;
+      imuMeasured_.linearAcceleration_ = linearAccelerationImu;
+    }
 
-    std::unique_lock<std::mutex> lock{mutexWrenchMeasured_};
-    wrenchMeasured_.time_ = time;
-    wrenchMeasured_.wrench_ = wrench;
 }
 
 void RokubiminiEthercatDriver::getWrench(any_measurements::Wrench& wrench) const
 {
   std::unique_lock<std::mutex> lock{mutexWrenchMeasured_};
   wrench = wrenchMeasured_;
+}
+
+void RokubiminiEthercatDriver::getImu(any_measurements::ImuWithCovariance& imu) const {
+  std::unique_lock<std::mutex> lock{mutexImuMeasured_};
+  imu = imuMeasured_;  
 }
 
 tcan_ethercat::EtherCatDatagram RokubiminiEthercatDriver::setOutdata()
