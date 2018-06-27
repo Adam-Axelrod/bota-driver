@@ -77,7 +77,7 @@ void RokubiminiEthercatDriver::parseIndata(const tcan_ethercat::EtherCatDatagram
     readValue(&databuffer[0], 63, data.Angular_Rate_Saturated);
     readValue(&databuffer[0], 64, data.Temperature);
 
-    std::cout << "hb: " << data.Status << " gauge value " << data.Warnings_Errors_Fatals << std::endl;
+    std::cout << "data.Force_z: " << data.Force_z << " gauge value " << data.Warnings_Errors_Fatals << std::endl;
 
     kindr::WrenchD wrench;
     wrench.getForce().x() = data.Force_x;
