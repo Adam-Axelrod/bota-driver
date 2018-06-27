@@ -1,5 +1,5 @@
 publishers:
-  actuator_readings:
+  forcetorque_readings:
     topic: /rokubimini_cosmo/forcetorque_readings
     queue_size: 10
     latch: false

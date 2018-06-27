@@ -94,14 +94,14 @@ void RokubiminiEthercatDriver::parseIndata(const tcan_ethercat::EtherCatDatagram
     time = any_measurements::Time::Now();
 
 
-    boost::shared_lock<boost::shared_mutex> lock{mutexWrenchMeasured_};
+    std::unique_lock<std::mutex> lock{mutexWrenchMeasured_};
     wrenchMeasured_.time_ = time;
     wrenchMeasured_.wrench_ = wrench;
 }
 
 void RokubiminiEthercatDriver::getWrench(any_measurements::Wrench& wrench) const
 {
-  boost::shared_lock<boost::shared_mutex> lock{mutexWrenchMeasured_};
+  std::unique_lock<std::mutex> lock{mutexWrenchMeasured_};
   wrench = wrenchMeasured_;
 }
 

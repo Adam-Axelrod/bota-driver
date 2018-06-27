@@ -26,7 +26,7 @@ class RokubiminiEthercatDriver : public tcan_ethercat::EtherCatSlave {
  protected:
   //! Latest measurement sample (after adjustment for calibrations)
   any_measurements::Wrench wrenchMeasured_;
-  boost::shared_mutex mutexWrenchMeasured_;
+  mutable std::mutex mutexWrenchMeasured_;
 
 };
 
