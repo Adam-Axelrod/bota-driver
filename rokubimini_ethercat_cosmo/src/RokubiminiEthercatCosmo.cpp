@@ -53,7 +53,7 @@ void RokubiminiEthercatCosmo::init()
 
   rokubimini_->initializeInterface();
 
-  txDatagram.resize(8);
+  txDatagram.resize(68);
   txDatagram.setZero();
 
   // Setup outbound communication interfaces
@@ -109,13 +109,13 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event)
        rokubimini_->parseIndata(txDatagram);
 
     
-    // Retreive measurements
-    rokubimini_->getWrench(wrenchReadings_);
-    rokubimini_->getImu(imuReadings_);
+      // Retreive measurements
+      rokubimini_->getWrench(wrenchReadings_);
+      rokubimini_->getImu(imuReadings_);
 
-    // Publish output streams
-    wrenchPublisher_->publish(wrenchReadings_, std::chrono::microseconds(200));
-    imuPublisher_->publish(imuReadings_);
+      // Publish output streams
+      wrenchPublisher_->publish(wrenchReadings_);
+      imuPublisher_->publish(imuReadings_);
 
     }
 
@@ -125,6 +125,11 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event)
     }
 
   }
+
+  // float value;
+  // bus_->sendSdoRead(1, 0x6000, 0x0D, false, value);
+  // ROS_INFO("SDO read: %f",value);
+
 /*  else if ()
   {
 
