@@ -35,9 +35,9 @@ class RokubiminiEthercatCosmo : public any_node::Node
     ~RokubiminiEthercatCosmo() = default;
 
     // any_node adaptee interface
-    void init() override;
+    bool init() override;
     void cleanup() override;
-    bool update(const any_worker::WorkerEvent& event) override;
+    bool update(const any_worker::WorkerEvent& event);
 
     // Define types for the base node and ROS node handle
     //using RokubiminiEthercatCosmo = any_node::Node;
