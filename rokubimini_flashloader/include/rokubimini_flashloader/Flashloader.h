@@ -1,6 +1,9 @@
 #pragma once
 
 #include <iostream>
+#include <fstream>
+#include <iterator>
+#include <vector>
 #include <string>
 
 #include <soem/soem/ethercat.h>

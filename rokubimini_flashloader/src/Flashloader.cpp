@@ -162,6 +162,7 @@ bool Flashloader::readFileToBuffer() {
     ecx_close(&ecatContext_);
     return false;
   }
+  std::cout << "fileBuffer_: " << fileBuffer_ << std::endl;
   return true;
 }
 
@@ -224,10 +225,9 @@ bool Flashloader::flash(std::string &message) {
   uint32_t password = 0;
   std::cout << "Writing file over ethercat" << std::endl;
   std::cout << "fileSize_: " << fileSize_ << std::endl;
-  // std::cout << "fileBuffer_: " << fileBuffer_ << std::endl;
 
   int wkc = ecx_FOEwrite(&ecatContext_, slave_, &imageType[0], password, fileSize_,
-                         fileBuffer_, EC_TIMEOUTSTATE);
+                         fileBuffer_, EC_TIMEOUTSTATE * 10);
   // Check work counter.
   if (wkc != 1) {
     message = "Writing file over EtherCAT failed (wkc = " +
@@ -394,6 +394,7 @@ void Flashloader::enablePrint(bool enable) {
 
 bool Flashloader::readFile(const std::string &filepath, char *filebuffer,
                            int &filesize) {
+
   if (print_) {
     std::cout << "Reading file ..." << filebuffer << std::endl;
   }
@@ -430,6 +431,37 @@ bool Flashloader::readFile(const std::string &filepath, char *filebuffer,
   }
   return true;
 }
+
+// bool Flashloader::readFile(const std::string &filepath, unsigned char *filebuffer,
+//                            int &filesize) {
+
+//   std::ifstream input(filepath, std::ios::binary);
+//   int counter = 0;
+//   while(input) {
+//     std::ios::pos_type before = input.tellg();
+//     input >> filebuffer[counter];
+//     unsigned char x;
+//     input >> x;
+//     std::ios::pos_type after = input.tellg();
+//     std::cout << before << ' ' << static_cast<int>(filebuffer[counter]) << ' '
+//               << after << std::endl;
+//     ++counter;
+//   }
+//   // std::vector<char> buffer((
+//   //         std::istreambuf_iterator<char>(input)), 
+//   //         (std::istreambuf_iterator<char>()));
+//   // std::cout << "buffer size: " << buffer.size() << std::endl;
+
+//   // std::cout << "buffer: " << std::endl;
+//   // for(int i = 0; i < buffer.size(); ++i) {
+//   //   std::cout << std::hex << buffer[i] << std::endl;
+//   // }
+
+
+//   // filebuffer = &buffer[0];
+//   filesize = counter;
+
+// }
 
 void Flashloader::printEcatErrors() {
   if (print_) {

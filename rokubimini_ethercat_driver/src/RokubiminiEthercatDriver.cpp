@@ -58,8 +58,7 @@ void RokubiminiEthercatDriver::parseIndata(const tcan_ethercat::EtherCatDatagram
     // Get data
     uint8_t databuffer[68];
     memcpy(&databuffer[0], datagram.getData(), datagram.getDataLength());
-    for (int i= 0; i <68; i++)
-    {
+    for (int i= 0; i <68; i++) {
       std::cout << databuffer[i] << " ";
     }
     std::cout << "\n";
@@ -87,7 +86,7 @@ void RokubiminiEthercatDriver::parseIndata(const tcan_ethercat::EtherCatDatagram
     readValue<uint8_t>(&databuffer[0], 63, data.Angular_Rate_Saturated);
     readValue<uint32_t>(&databuffer[0], 64, data.Temperature.uinteger);
 
-    std::cout << "data.Acceleration_z: " << data.Acceleration_z.floating << " gauge value " << data.Status << std::endl;
+    // std::cout << "data.Acceleration_z: " << data.Acceleration_z.floating << " gauge value " << data.Status << std::endl;
 
     kindr::WrenchD wrench;
     wrench.getForce().x() = data.Force_x.floating;
