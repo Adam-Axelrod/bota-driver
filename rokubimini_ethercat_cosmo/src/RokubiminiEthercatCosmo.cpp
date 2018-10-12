@@ -8,7 +8,7 @@ RokubiminiEthercatCosmo::RokubiminiEthercatCosmo(any_node::Node::NodeHandlePtr n
 {
 }
 
-void RokubiminiEthercatCosmo::init()
+bool RokubiminiEthercatCosmo::init()
 {
   ROS_INFO("Init SensorNode ");
 
@@ -74,7 +74,10 @@ void RokubiminiEthercatCosmo::init()
   imuPublisher_ = cosmo_ros::advertiseShmRos<ImuShm, ImuRos, any_measurements_ros::ConversionTraits>("forcetorque_readings_imu", optionsImu);
 
   serviceReset_ = getNodeHandle().advertiseService("reset", &RokubiminiEthercatCosmo::reset, this);
+  addWorker("RokubiminiEthercatCosmo::updateWorker", param<double>("time_step", 0.1), &RokubiminiEthercatCosmo::update, this);
+
   ROS_INFO("Initialized.");
+  return true;
 }
 
 bool RokubiminiEthercatCosmo::reset(std_srvs::Trigger::Request& req,
