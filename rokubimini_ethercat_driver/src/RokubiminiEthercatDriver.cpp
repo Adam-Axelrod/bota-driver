@@ -3,6 +3,7 @@
 
 // anydrive ethercat
 #include <rokubimini_ethercat_driver/RokubiminiEthercatDriver.hpp>
+#include <rokubimini_ethercat_driver/RokubiEthercatDictionary.hpp>
 
 namespace rokubimini_ethercat {
 
@@ -35,6 +36,13 @@ struct Sensor_Data
   uint_float_union Temperature;
 };
 
+struct Sensor_Offset
+{
+   uint8_t Set_as_Zero_TARE;
+   uint_float_union Set_Load[6];
+   uint8_t Reset_TARE_Reset_Load;
+};
+
 RokubiminiEthercatDriver::RokubiminiEthercatDriver(const uint16_t address, const std::string& name)
 : tcan_ethercat::EtherCatSlave(address, name)
 {
@@ -58,11 +66,11 @@ void RokubiminiEthercatDriver::parseIndata(const tcan_ethercat::EtherCatDatagram
     // Get data
     uint8_t databuffer[68];
     memcpy(&databuffer[0], datagram.getData(), datagram.getDataLength());
-    for (int i= 0; i <68; i++)
-    {
-      std::cout << databuffer[i] << " ";
-    }
-    std::cout << "\n";
+//    for (int i= 0; i <68; i++)
+//    {
+//      std::cout << databuffer[i] << " ";
+//    }
+//    std::cout << "\n";
 
     // Store data
     // TODO parse uint32_t to float
@@ -86,14 +94,6 @@ void RokubiminiEthercatDriver::parseIndata(const tcan_ethercat::EtherCatDatagram
     readValue<uint32_t>(&databuffer[0], 59, data.Angular_Rate_z.uinteger);
     readValue<uint8_t>(&databuffer[0], 63, data.Angular_Rate_Saturated);
     readValue<uint32_t>(&databuffer[0], 64, data.Temperature.uinteger);
-
-    std::cout << " Force_x " << data.Force_x.uinteger << std::endl;
-    std::cout << " Force_y " << data.Force_y.uinteger << std::endl;
-    std::cout << " Force_x " << data.Force_z.uinteger << std::endl;
-    std::cout << " Torque_x " << data.Torque_x.uinteger << std::endl;
-    std::cout << " Torque_y " << data.Torque_y.uinteger << std::endl;
-    std::cout << " Torque_z " << data.Torque_z.uinteger << std::endl;
-
 
     kindr::WrenchD wrench;
     wrench.getForce().x() = data.Force_x.floating;
@@ -141,21 +141,114 @@ void RokubiminiEthercatDriver::getImu(any_measurements::ImuWithCovariance& imu) 
   imu = imuMeasured_;  
 }
 
-tcan_ethercat::EtherCatDatagram RokubiminiEthercatDriver::setOutdata()
-{
-	static uint8_t aa, bb;
-	aa++;
-	bb++;
-	tcan_ethercat::EtherCatDatagram rxDatagram;
-	rxDatagram.resize(4);
-	rxDatagram.setZero();
-	uint8_t databuffer[8];
-	for (unsigned int i = 0; i < 8; i++)
-		databuffer[i] = 0;
-	databuffer[0] = 00;
-	databuffer[4] = bb;
-	memcpy(rxDatagram.data_, &databuffer[0], 4);
-  return rxDatagram;
+void RokubiminiEthercatDriver::parseOutdata(
+    tcan_ethercat::EtherCatDatagram& datagram) {
+
+  Sensor_Offset Offset;
+  uint8_t databuffer[28];
+
+  Offset.Set_as_Zero_TARE =1;
+  Offset.Set_Load[0].uinteger = 0b011111;
+  Offset.Set_Load[1].uinteger = 0b011101;
+  Offset.Set_Load[2].uinteger = 0b011011;
+  Offset.Set_Load[3].uinteger = 0b010111;
+  Offset.Set_Load[4].uinteger = 0b011111;
+  Offset.Set_Load[5].uinteger = 0b011110;
+  Offset.Reset_TARE_Reset_Load = 0;
+//  std::cout<< " Data1 =  " << Offset.Set_as_Zero_TARE <<std::endl;
+  writeValue<uint8_t>(databuffer, 0, Offset.Set_as_Zero_TARE);
+  writeValue<uint32_t>(databuffer, 1, Offset.Set_Load[0].uinteger);
+  writeValue<uint32_t>(databuffer, 5, Offset.Set_Load[1].uinteger);
+  writeValue<uint32_t>(databuffer, 9, Offset.Set_Load[2].uinteger);
+  writeValue<uint32_t>(databuffer, 13, Offset.Set_Load[3].uinteger);
+  writeValue<uint32_t>(databuffer, 17, Offset.Set_Load[4].uinteger);
+  writeValue<uint32_t>(databuffer, 21, Offset.Set_Load[5].uinteger);
+
+  memcpy(datagram.data_, &databuffer[0], 28);
+
+
 }
+
+tcan_ethercat::EtherCatDatagram RokubiminiEthercatDriver::setOutdata() {
+
+  Sensor_Offset Offset;
+  static uint8_t aa, bb;
+  aa++;
+  bb++;
+  tcan_ethercat::EtherCatDatagram rxDatagram;
+  rxDatagram.resize(68);
+  rxDatagram.setZero();
+  uint8_t databuffer[68];
+
+  for (unsigned int i = 0; i < 68; i++) {
+    databuffer[i] = 0;
+  }
+
+  databuffer[0] = 00;
+  databuffer[10] = 0x01;
+  databuffer[20] = 0x02;
+  databuffer[40] = 0x03;
+//  databuffer[200] = 0x04;
+//  databuffer[300] = 0x05;
+//  databuffer[340] = 0x06;
+  memcpy(rxDatagram.data_, &databuffer[0], 40);
+
+//  rxDatagram.header_.cmd_;
+//  rxDatagram.header_.idx_ = 0x01;
+//  rxDatagram.header_.address_ = 0;
+//  rxDatagram.header_.lenRCM_.all_ = 352;
+//  rxDatagram.header_.irq_ = 0;
+
+
+  return rxDatagram;
+
+}
+
+void RokubiminiEthercatDriver::getSdodata(){
+
+  float C00;
+  bool c1 = tcan_ethercat::EtherCatSlave::sendSdoRead(IDX_DEVICE_SPECIFICS,SUBIDX_CALMAT00, 0, C00);
+  std::cout <<"Data read: " << C00 << std::endl;
+
+
+}
+
+void RokubiminiEthercatDriver::setSdodata(){
+
+  float C00 = 1;
+  float C11 = 1;
+  float C22 = 1;
+  float C33 = 1;
+  float C44 = 1;
+  float C55 = 1;
+  bool c1 = tcan_ethercat::EtherCatSlave::sendSdoWrite(IDX_DEVICE_SPECIFICS,SUBIDX_CALMAT00, 0, C00);
+   c1 = tcan_ethercat::EtherCatSlave::sendSdoWrite(IDX_DEVICE_SPECIFICS,SUBIDX_CALMAT11, 0, C11);
+   c1 = tcan_ethercat::EtherCatSlave::sendSdoWrite(IDX_DEVICE_SPECIFICS,SUBIDX_CALMAT22, 0, C22);
+   c1 = tcan_ethercat::EtherCatSlave::sendSdoWrite(IDX_DEVICE_SPECIFICS,SUBIDX_CALMAT33, 0, C33);
+   c1 = tcan_ethercat::EtherCatSlave::sendSdoWrite(IDX_DEVICE_SPECIFICS,SUBIDX_CALMAT44, 0, C44);
+   c1 = tcan_ethercat::EtherCatSlave::sendSdoWrite(IDX_DEVICE_SPECIFICS,SUBIDX_CALMAT55, 0, C55);
+  std::cout <<"Data set was: " << C00 << std::endl;
+
+
+}
+
+void RokubiminiEthercatDriver::initializeIntefaceConfigureRxTxPdos()
+{
+  // RxPDO assignments in SM2
+  configureRxPdoTypeA();
+
+
+}
+
+void RokubiminiEthercatDriver::configureRxPdoTypeA()
+{
+  uint8_t rxPDOnum;
+  uint16_t rxPDOId;
+//  sendSdoWrite(0x1c12, 0, false, static_cast<uint8_t>(1));
+//  sendSdoRead(0x1c13, 0, false, rxPDOnum);
+//  sendSdoWrite(0x1c12, 1, true, static_cast<uint16_t>(0x1605) );
+//  sendSdoRead(0x1c13, 1, true, rxPDOId);
+}
+
 
 }

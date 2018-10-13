@@ -30,4 +30,18 @@
 		<nature>org.eclipse.cdt.managedbuilder.core.ScannerConfigNature</nature>
 		<nature>org.eclipse.cdt.autotools.core.autotoolsNatureV2</nature>
 	</natures>
+	<variableList>
+		<variable>
+			<name>CATKIN_WS</name>
+			<value>file:/home/klajd/catkin_ws</value>
+		</variable>
+		<variable>
+			<name>GIT_DIR</name>
+			<value>file:/home/klajd/git</value>
+		</variable>
+		<variable>
+			<name>TCAN_DIR</name>
+			<value>file:/home/klajd/git/tcan</value>
+		</variable>
+	</variableList>
 </projectDescription>

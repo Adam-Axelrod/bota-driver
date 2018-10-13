@@ -36,7 +36,7 @@ bool RokubiminiEthercatCosmo::init()
 
   rokubimini_.reset(new RokubiminiEthercatDriver(1, "Rokubimini"));
   bus_options_.reset( new tcan_ethercat::EtherCatBusOptions());
-  std::string busName = param<std::string>("bus_name", "enxd8eb97bf8390");
+  std::string busName = param<std::string>("bus_name", "enxd8eb97bf8386");
   bus_options_->name_ = busName;//argv[1];
   bus_options_->mode_ = mode_;
   bus_.reset(new tcan_ethercat::EtherCatBus(std::move(bus_options_)));
@@ -55,6 +55,7 @@ bool RokubiminiEthercatCosmo::init()
 
   txDatagram.resize(68);
   txDatagram.setZero();
+  rokubimini_->getSdodata();
 
   // Setup outbound communication interfaces
   std::string topicname{"wrench"};
