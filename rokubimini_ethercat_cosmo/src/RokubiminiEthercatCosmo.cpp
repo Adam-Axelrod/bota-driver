@@ -55,7 +55,7 @@ bool RokubiminiEthercatCosmo::init()
 
   txDatagram.resize(68);
   txDatagram.setZero();
-  rokubimini_->getSdodata();
+  //rokubimini_->getSdodata();
 
   // Setup outbound communication interfaces
   std::string topicname{"wrench"};
@@ -130,15 +130,6 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event)
 
   }
 
-  // float value;
-  // bus_->sendSdoRead(1, 0x6000, 0x0D, false, value);
-  // ROS_INFO("SDO read: %f",value);
-
-/*  else if ()
-  {
-
-    }
-  }*/
 
   return true;
 }

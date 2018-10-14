@@ -44,7 +44,10 @@ struct Sensor_Offset
 };
 
 RokubiminiEthercatDriver::RokubiminiEthercatDriver(const uint16_t address, const std::string& name)
-: tcan_ethercat::EtherCatSlave(address, name)
+: tcan_ethercat::EtherCatSlave(address, name),
+ecatSlavemutex_(),
+commandMutex_()
+
 {
 }
 
@@ -54,6 +57,14 @@ bool RokubiminiEthercatDriver::initDevice() {
 
 bool RokubiminiEthercatDriver::initializeInterface() {
 
+
+  std::lock_guard<std::recursive_mutex> lock{ecatSlavemutex_};
+  // Go to state Pre Op.
+  bus_->setStatePreOp(getAddress());
+  bus_->waitForStatePreOp(getAddress());
+
+  // Configure PDO setup
+  initializeIntefaceConfigureRxTxPdos();
   // DC Sync0
   syncDistributedClocks(false);
 
@@ -66,11 +77,6 @@ void RokubiminiEthercatDriver::parseIndata(const tcan_ethercat::EtherCatDatagram
     // Get data
     uint8_t databuffer[68];
     memcpy(&databuffer[0], datagram.getData(), datagram.getDataLength());
-//    for (int i= 0; i <68; i++)
-//    {
-//      std::cout << databuffer[i] << " ";
-//    }
-//    std::cout << "\n";
 
     // Store data
     // TODO parse uint32_t to float
@@ -185,9 +191,9 @@ tcan_ethercat::EtherCatDatagram RokubiminiEthercatDriver::setOutdata() {
   }
 
   databuffer[0] = 00;
-  databuffer[10] = 0x01;
-  databuffer[20] = 0x02;
-  databuffer[40] = 0x03;
+//  databuffer[10] = 0x01;
+//  databuffer[20] = 0x02;
+//  databuffer[40] = 0x03;
 //  databuffer[200] = 0x04;
 //  databuffer[300] = 0x05;
 //  databuffer[340] = 0x06;
@@ -215,18 +221,8 @@ void RokubiminiEthercatDriver::getSdodata(){
 
 void RokubiminiEthercatDriver::setSdodata(){
 
-  float C00 = 1;
-  float C11 = 1;
-  float C22 = 1;
-  float C33 = 1;
-  float C44 = 1;
-  float C55 = 1;
+  float C00 = -0.124;
   bool c1 = tcan_ethercat::EtherCatSlave::sendSdoWrite(IDX_DEVICE_SPECIFICS,SUBIDX_CALMAT00, 0, C00);
-   c1 = tcan_ethercat::EtherCatSlave::sendSdoWrite(IDX_DEVICE_SPECIFICS,SUBIDX_CALMAT11, 0, C11);
-   c1 = tcan_ethercat::EtherCatSlave::sendSdoWrite(IDX_DEVICE_SPECIFICS,SUBIDX_CALMAT22, 0, C22);
-   c1 = tcan_ethercat::EtherCatSlave::sendSdoWrite(IDX_DEVICE_SPECIFICS,SUBIDX_CALMAT33, 0, C33);
-   c1 = tcan_ethercat::EtherCatSlave::sendSdoWrite(IDX_DEVICE_SPECIFICS,SUBIDX_CALMAT44, 0, C44);
-   c1 = tcan_ethercat::EtherCatSlave::sendSdoWrite(IDX_DEVICE_SPECIFICS,SUBIDX_CALMAT55, 0, C55);
   std::cout <<"Data set was: " << C00 << std::endl;
 
 
