@@ -16,7 +16,7 @@ class RokubiminiEthercatDriver : public tcan_ethercat::EtherCatSlave {
     bool initDevice() override;
     bool initializeInterface() override;
     void parseIndata(const tcan_ethercat::EtherCatDatagram& datagram);
-    void parseOutdata(tcan_ethercat::EtherCatDatagram& datagram);
+    void parseOutdata(const tcan_ethercat::EtherCatDatagram& datagram);
     tcan_ethercat::EtherCatDatagram setOutdata();
     void getSdodata();
     void setSdodata();
@@ -54,14 +54,13 @@ void readValue(const uint8_t* data, const uint16_t pos, Value& value) {
     value |= (static_cast<Value>(data[pos+i]) << i*8);
   }
 }
-
 template <typename Value>
 void writeValue(uint8_t* data, const uint16_t pos, const Value value) {
   const uint16_t len = sizeof(Value);
-  for (uint16_t i = len; i> 0; i--) {
-    data[pos+(len-i)] = static_cast<uint8_t>(value>>(i-1)*8);
-//    std::cout<< " Data =  " << data[pos+i] <<std::endl;
+  for (uint16_t i = 0; i < len; i++) {
+    data[pos+i] = static_cast<uint8_t>(value >> i*8);
   }
 }
+
 
 } // tcan_example

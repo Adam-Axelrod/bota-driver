@@ -36,7 +36,7 @@ bool RokubiminiEthercatCosmo::init()
 
   rokubimini_.reset(new RokubiminiEthercatDriver(1, "Rokubimini"));
   bus_options_.reset( new tcan_ethercat::EtherCatBusOptions());
-  std::string busName = param<std::string>("bus_name", "enxd8eb97bf8386");
+  std::string busName = param<std::string>("bus_name", "enp0s31f6");
   bus_options_->name_ = busName;//argv[1];
   bus_options_->mode_ = mode_;
   bus_.reset(new tcan_ethercat::EtherCatBus(std::move(bus_options_)));
@@ -51,17 +51,24 @@ bool RokubiminiEthercatCosmo::init()
       MELO_ERROR_STREAM("Bus communication could not be setup.");
   }
 
+
+
   rokubimini_->initializeInterface();
+
+  // To be used only for the configuration of the sensor when manufactured
+//  rokubimini_->setSdodata();
+
+  // DO NOT use together with setSdodata();
+  rokubimini_->getSdodata();
 
   txDatagram.resize(68);
   txDatagram.setZero();
-  //rokubimini_->getSdodata();
 
   // Setup outbound communication interfaces
   std::string topicname{"wrench"};
   //publisher_ = getNodeHandle().advertise<geometry_msgs::WrenchStamped>(topicname, 100);
 
-  // Setup actuator readings output stream
+  // Setup sensor readings output stream
   auto optionsWrenchReadings = std::make_shared<cosmo_ros::PublisherRosOptions>(topicname, getNodeHandle());
   optionsWrenchReadings->rosQueueSize_ = 10;
   optionsWrenchReadings->rosLatch_ = false;
@@ -101,7 +108,10 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event)
         bus_manager_.sanityCheckSynchronous();
 
     }
-    rxDatagram = rokubimini_->setOutdata();
+//    rxDatagram = rokubimini_->setOutdata();
+    rxDatagram.resize(68);
+    rxDatagram.setZero();
+    rokubimini_->parseOutdata(rxDatagram);
     bus_->sendMessage(1,{rxDatagram, txDatagram});
 
 
