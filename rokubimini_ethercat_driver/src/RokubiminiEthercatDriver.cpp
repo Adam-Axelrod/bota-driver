@@ -73,6 +73,8 @@ void RokubiminiEthercatDriver::parseIndata(const tcan_ethercat::EtherCatDatagram
     readValue<uint8_t>(&databuffer[0], 63, data.Angular_Rate_Saturated);
     readValue<uint32_t>(&databuffer[0], 64, data.Temperature.uinteger);
 
+//    std::cout << "Temperature: " << data.Temperature.floating << std::endl;
+
     kindr::WrenchD wrench;
     wrench.getForce().x() = data.Force_x.floating;
     wrench.getForce().y() = data.Force_y.floating;
@@ -126,12 +128,12 @@ void RokubiminiEthercatDriver::parseOutdata(
   //uint8_t databuffer[28];
 
   outData.Set_as_Zero_TARE = 0x01;
-  outData.Set_Load[0].uinteger = 0x02;
-  outData.Set_Load[1].uinteger = 0x02;
-  outData.Set_Load[2].uinteger = 0x02;
-  outData.Set_Load[3].uinteger = 0x02;
-  outData.Set_Load[4].uinteger = 0x02;
-  outData.Set_Load[5].uinteger = 0x02;
+  outData.Set_Load[0].uinteger = 0x00;
+  outData.Set_Load[1].uinteger = 0x00;
+  outData.Set_Load[2].uinteger = 0x00;
+  outData.Set_Load[3].uinteger = 0x00;
+  outData.Set_Load[4].uinteger = 0x00;
+  outData.Set_Load[5].uinteger = 0x00;
   outData.Reset_TARE_Reset_Load = 0x01;
 //  std::cout<< " Data1 =  " << Offset.Set_as_Zero_TARE <<std::endl;
   writeValue<uint8_t>(datagram.data_, 0, outData.Set_as_Zero_TARE);
@@ -213,6 +215,11 @@ void RokubiminiEthercatDriver::setSdodata(){
   load_calibration_matrix(CM);
   bool c = 0;
 
+
+  //Set Passphrase to change calmatrix
+  c = tcan_ethercat::EtherCatSlave::sendSdoWrite(sdo_data.Passphrase.Index, sdo_data.Passphrase.SubIndex, false, 0x87654321);
+
+//  c = tcan_ethercat::EtherCatSlave::sendSdoWrite(sdo_data.Sampling_Rate.Index, sdo_data.Sampling_Rate.SubIndex,false, 0x02);
   // Load the calibration matrix from file xxx_serial_number_xxx.hpp to device's EEPROM
   for (int i=0; i<36; i++){
     c = tcan_ethercat::EtherCatSlave::sendSdoWrite(sdo_data.Force_Torque_Calibration_Matrix[i].Index, sdo_data.Force_Torque_Calibration_Matrix[i].SubIndex, false, CM[i]);

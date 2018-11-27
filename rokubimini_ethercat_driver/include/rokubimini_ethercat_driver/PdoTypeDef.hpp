@@ -51,6 +51,10 @@
 #define IDX_CONFIG                  0x8010
 #define   SUBIDX_CAL_ACTIVE           0x01
 
+
+#define IDX_SAMPLING_RATE           0x8011
+#define   SUBIDX_SAMPLING_RATE        0x00
+
 #define IDX_DEVICE_SPECIFICS        0x8022
 #define   SUBIDX_PASSPHRASE           0X01
 #define   SUBIDX_CALMAT00             0X02
@@ -246,9 +250,18 @@ struct SdoData{
 
 
   SdoData(){
+
+
     for (int i =0; i<36; i++){
       Force_Torque_Calibration_Matrix[i].Index = IDX_DEVICE_SPECIFICS;
     }
+
+
+    Passphrase.Index = IDX_DEVICE_SPECIFICS;
+    Passphrase.SubIndex = SUBIDX_PASSPHRASE;
+
+    Sampling_Rate.Index = IDX_SAMPLING_RATE;
+    Sampling_Rate.SubIndex = SUBIDX_SAMPLING_RATE;
 
     Force_Torque_Calibration_Matrix[0].SubIndex = SUBIDX_CALMAT00;
     Force_Torque_Calibration_Matrix[1].SubIndex = SUBIDX_CALMAT01;
@@ -286,10 +299,17 @@ struct SdoData{
     Force_Torque_Calibration_Matrix[33].SubIndex = SUBIDX_CALMAT53;
     Force_Torque_Calibration_Matrix[34].SubIndex = SUBIDX_CALMAT54;
     Force_Torque_Calibration_Matrix[35].SubIndex = SUBIDX_CALMAT55;
+
+    force_torque_calibration_matrix_active.Index = IDX_CONFIG;
+    force_torque_calibration_matrix_active.SubIndex =  SUBIDX_CAL_ACTIVE;
   }
 
   ~SdoData() {}
+
+  object_t<uint8_t> Sampling_Rate;
+  object_t<uint32_t> Passphrase;
   object_t<float> Force_Torque_Calibration_Matrix[36];
+  object_t<uint8_t> force_torque_calibration_matrix_active;
 
 };
 

@@ -56,10 +56,10 @@ bool RokubiminiEthercatCosmo::init()
   rokubimini_->initializeInterface();
 
   // To be used only for the configuration of the sensor when manufactured
-//  rokubimini_->setSdodata();
+  rokubimini_->setSdodata();
 
   // DO NOT use together with setSdodata();
-  rokubimini_->getSdodata();
+//  rokubimini_->getSdodata();
 
   txDatagram.resize(68);
   txDatagram.setZero();
