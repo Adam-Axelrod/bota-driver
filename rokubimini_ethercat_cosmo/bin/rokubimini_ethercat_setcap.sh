@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# setcap does not support symbolic links, so a potential symbolic link has to be resolved first.
+resolved_symlink=$(readlink -f ${6})
+
+printf ${1}
+
+# setcap using password
+echo ${7} | sudo -S setcap cap_net_raw+ep ${resolved_symlink}
+
+# Update the links and cache to the shared catkin libraries.
+# See https://stackoverflow.com/questions/9843178/linux-capabilities-setcap-seems-to-disable-ld-library-path
+sudo ldconfig /opt/ros/$ROS_DISTRO/lib
+
+# launch the node
+roslaunch rokubimini_ethercat_cosmo rokubimini_ethercat.launch standalone:="${2}" time_step:="${3}" num_spinner:="${4}" bus_name:="${5}"
