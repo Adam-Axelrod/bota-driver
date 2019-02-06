@@ -1,0 +1,8 @@
+CATKIN_IGNORE
+
+# Eclipse
+.autotools
+.project
+.cproject
+.settings
+

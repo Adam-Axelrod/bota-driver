@@ -1,0 +1,55 @@
+#pragma once
+
+// anydrive
+#include <soem_interface/EthercatSlaveBase.hpp>
+#include <soem_interface/EthercatBusBase.hpp>
+
+#include <rokubimini_ethercat/PdoTypeEnum.hpp>
+
+namespace rokubimini {
+namespace ethercat {
+
+class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase {
+public:
+ RokubiminiEthercatSlave(soem_interface::EthercatBusBase* bus, const uint32_t address);
+  ~RokubiminiEthercatSlave() override = default;
+
+  bool startup() override;
+  void updateRead() override;
+  void updateWrite() override;
+  void shutdown() override;
+
+  bool deviceIsMissing() const override;
+
+  void setState(const uint16_t state);
+  bool waitForState(const uint16_t state);
+
+  PdoInfo getCurrentPdoInfo() const override;
+  std::string getName() const override;
+
+  PdoTypeEnum getCurrentPdoTypeEnum() const { return currentPdoTypeEnum_; }
+
+  // Methods for all the SDOs
+
+
+private:
+  bool configurePdo(const PdoTypeEnum pdoTypeEnum);
+
+  using PdoInfos = std::map<PdoTypeEnum, PdoInfo>;
+
+  PdoInfos pdoInfos_;
+  std::atomic<PdoTypeEnum> pdoTypeEnum_;
+  std::atomic<PdoTypeEnum> currentPdoTypeEnum_;
+  
+  mutable std::recursive_mutex readingMutex_;
+  rokubimini::Reading reading_;
+
+  // mutable RecMutex commandMutex_;
+  // Command command_;
+
+
+};
+
+
+}
+} // rokubimini_ethercat

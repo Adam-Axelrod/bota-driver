@@ -2,10 +2,10 @@ cmake_minimum_required(VERSION 2.8.3)
 project(rokubimini_ethercat_driver)
 
 set(PACKAGE_DEPENDENCIES
-  tcan_ethercat
-  tcan
   any_measurements_ros
   kindr
+  tcan_ethercat
+  tcan
 )
 
 find_package(catkin REQUIRED COMPONENTS
