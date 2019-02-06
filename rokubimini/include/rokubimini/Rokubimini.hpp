@@ -1,11 +1,16 @@
 #pragma once
 
+#include <atomic>
 #include <functional>
 #include <string>
+#include <mutex>
 
 #include <rokubimini/Reading.hpp>
+#include <rokubimini/Statusword.hpp>
+#include <rokubimini/configuration/Configuration.hpp>
+#include <rokubimini/setup/Rokubimini.hpp>
 
-namespace rokubimini{
+namespace rokubimini {
 
 class Rokubimini {
 public:
@@ -22,16 +27,20 @@ public:
   using AnonymousErrorCb = std::function<void(void)>;
 
   Rokubimini() = default;
-  virtual Rokubimini() = default;
+  virtual ~Rokubimini() = default;
+
+  std::string getName() const { return name_; }
+  configuration::Configuration& getConfiguration() { return configuration_; }
+  const configuration::Configuration& getConfiguration() const { return configuration_; }
 
   bool loadSetup(const setup::Rokubimini* setup);
-  void addReadingCb(const ReadingCb& readingCb, const int priority = 0);
-  void addErrorCb(const ErrorCb& errorCb, const int priority = 0);
-  void addErrorRecoveredCb(const ErrorRecoveredCb& errorRecoveredCb, const int priority = 0);
-  void addFatalCb(const FatalCb& fatalCb, const int priority = 0);
-  void addFatalRecoveredCb(const FatalRecoveredCb& fatalRecoveredCb, const int priority = 0);
-  void addDeviceDisconnectedCb(const DeviceDisconnectedCb& deviceDisconnectedCb, const int priority = 0);
-  void addDeviceReconnectedCb(const DeviceReconnectedCb& deviceReconnectedCb, const int priority = 0);
+  void addReadingCb(const ReadingCb& readingCb, const int priority = 0) { readingCbs_.insert({priority, readingCb}); }
+  void addErrorCb(const ErrorCb& errorCb, const int priority = 0) { errorCbs_.insert({priority, errorCb}); }
+  void addErrorRecoveredCb(const ErrorRecoveredCb& errorRecoveredCb, const int priority = 0) { errorRecoveredCbs_.insert({priority, errorRecoveredCb}); }
+  void addFatalCb(const FatalCb& fatalCb, const int priority = 0) { fatalCbs_.insert({priority, fatalCb}); }
+  void addFatalRecoveredCb(const FatalRecoveredCb& fatalRecoveredCb, const int priority = 0) { fatalRecoveredCbs_.insert({priority, fatalRecoveredCb}); }
+  void addDeviceDisconnectedCb(const DeviceDisconnectedCb& deviceDisconnectedCb, const int priority = 0) { deviceDisconnectedCbs_.insert({priority, deviceDisconnectedCb}); }
+  void addDeviceReconnectedCb(const DeviceReconnectedCb& deviceReconnectedCb, const int priority = 0) { deviceReconnectedCbs_.insert({priority, deviceReconnectedCb}); }
   void startupWithoutCommunication();
   virtual void startupWithCommunication() = 0;
   virtual void updateProcessReading() = 0;
@@ -47,7 +56,7 @@ public:
   //     const bool reachState = false,
   //     const double timeout = 5.0,
   //     const double checkingFrequency = 100.0);
-  // void clearGoalStateEnum();
+  void clearGoalStateEnum();
 
   void errorCb();
   void errorRecoveredCb();
@@ -58,6 +67,8 @@ public:
   void deviceDisconnectedCb();
   void deviceReconnectedCb();
   virtual bool deviceIsMissing() const = 0;
+  Statusword getStatusword() const { return statusword_; }
+
 
   // Missing: Methods for calling SDO
 
@@ -71,8 +82,20 @@ public:
 protected:
   // Check if needed
   virtual void requestAndSetStatusword() = 0;
+  void setStatusword(Statusword& statusword);
+
+  //! NaN abbreviation for convenience.
+  static constexpr double nan_ = std::numeric_limits<double>::quiet_NaN();
 
   std::string name_;
+  //! Configuration of the device.
+  configuration::Configuration configuration_;  
+
+  //! Current statusword.
+  Statusword statusword_;
+  //! Remember if a statusword has been actively requested.
+  std::atomic<bool> statuswordRequested_;
+
   mutable std::recursive_mutex readingMutex_;
   Reading reading_;
 

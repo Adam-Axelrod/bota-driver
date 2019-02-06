@@ -29,13 +29,17 @@ include_directories(
 
 add_library(
   ${PROJECT_NAME}
-  src/Reading.cpp
-
+  src/${PROJECT_NAME}/configuration/Configuration.cpp
+  src/${PROJECT_NAME}/Reading.cpp
+  src/${PROJECT_NAME}/Rokubimini.cpp
+  src/${PROJECT_NAME}/Rokubimini.cpp
 )
+
 add_dependencies(
   ${PROJECT_NAME}
   ${catkin_EXPORTED_TARGETS}
 )
+
 target_link_libraries(
   ${PROJECT_NAME}
   ${catkin_LIBRARIES}

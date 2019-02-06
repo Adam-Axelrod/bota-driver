@@ -13,6 +13,7 @@
   
   <buildtool_depend>catkin</buildtool_depend>
 
+  <depend>rokubimini</depend>
   <depend>soem</depend>
   <depend>soem_interface</depend>
   

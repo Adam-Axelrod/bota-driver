@@ -1,9 +1,11 @@
 
 #include <rokubimini_ethercat/RokubiminiEthercatSlave.hpp>
 #include <rokubimini_ethercat/ObjectDictionary.hpp>
+#include <rokubimini_ethercat/TxPdoA.hpp>
 
 
-namespace rokubimini_ethercat {
+namespace rokubimini {
+namespace ethercat {
 
 RokubiminiEthercatSlave::RokubiminiEthercatSlave(soem_interface::EthercatBusBase* bus, const uint32_t address) :
 soem_interface::EthercatSlaveBase(bus, address) {
@@ -21,7 +23,7 @@ soem_interface::EthercatSlaveBase(bus, address) {
   // pdoInfo.rxPdoSize_ = sizeof(RxPdo);
   // pdoInfo.txPdoSize_ = sizeof(TxPdoB);
   // pdoInfo.moduleId_ = 0x00219800;
-  // pdoInfos_.insert({PdoTypeEnum::B, pdoInfo});
+// pdoInfos_.insert({PdoTypeEnum::B, pdoInfo});
 
   // pdoInfo.rxPdoId_ = OD_DSP402_RX_PDO_SID_VAL_C;
   // pdoInfo.txPdoId_ = OD_DSP402_TX_PDO_SID_VAL_C;
@@ -44,7 +46,6 @@ bool RokubiminiEthercatSlave::startup() {
 }
 
 void RokubiminiEthercatSlave::updateRead() {
-
   TxPdoA txPdoA;
   const any_measurements::Time updateStamp = bus_->getUpdateReadStamp();
 
@@ -54,25 +55,34 @@ void RokubiminiEthercatSlave::updateRead() {
       bus_->readTxPdo(address_, txPdoA);
       {
         std::lock_guard<std::recursive_mutex> lockReading(readingMutex_);
-        reading_.getState().setStamp(updateStamp);
-        reading_.getState().setStatusword(Statusword(txPdoA.statusword_));
-        reading_.getState().setTemperature(temperatureScalingInv_*txPdoA.measuredTemperature_ + temperatureOffset_);
-        reading_.getState().setVoltage(motorVoltageScalingInv_*txPdoA.measuredMotorVoltage_);
-        reading_.getState().setMotorPosition(motorPositionScalingInv_*txPdoA.measuredMotorPosition_);
-        reading_.getState().setGearPosition(gearPositionScalingInv_*txPdoA.measuredGearPosition_);
-        reading_.getState().setJointPosition(jointPositionScalingInv_*txPdoA.measuredJointPosition_);
-        reading_.getState().setCurrent(motorCurrentScalingInv_*txPdoA.measuredMotorCurrent_);
-        reading_.getState().setMotorVelocity(motorVelocityScalingInv_*txPdoA.measuredMotorVelocity_);
-        reading_.getState().setGearVelocity(gearVelocityScalingInv_*txPdoA.measuredGearVelocity_);
-        reading_.getState().setJointVelocity(jointVelocityScalingInv_*txPdoA.measuredJointVelocity_);
-        reading_.getState().setJointAcceleration(jointAccelerationScalingInv_*txPdoA.measuredJointAcceleration_);
-        reading_.getState().setJointTorque(jointTorqueScalingInv_*txPdoA.measuredJointTorque_);
+        reading_.getWrench().time_ = updateStamp;
+        reading_.getWrench().wrench_.getForce().x() = txPdoA.Force_x.floating;
+        reading_.getWrench().wrench_.getForce().y() = txPdoA.Force_y.floating;
+        reading_.getWrench().wrench_.getForce().z() = txPdoA.Force_z.floating;
+        reading_.getWrench().wrench_.getTorque().x() = txPdoA.Torque_x.floating;
+        reading_.getWrench().wrench_.getTorque().y() = txPdoA.Torque_y.floating;
+        reading_.getWrench().wrench_.getTorque().z() = txPdoA.Torque_z.floating;
+
+        reading_.getImu().time_ = updateStamp;
+        reading_.getImu().angularVelocity_.x() = txPdoA.Angular_Rate_x.floating;
+        reading_.getImu().angularVelocity_.y() = txPdoA.Angular_Rate_y.floating;
+        reading_.getImu().angularVelocity_.z() = txPdoA.Angular_Rate_z.floating;
+        reading_.getImu().linearAcceleration_.x() = txPdoA.Acceleration_x.floating;
+        reading_.getImu().linearAcceleration_.y() = txPdoA.Acceleration_y.floating;
+        reading_.getImu().linearAcceleration_.z() = txPdoA.Acceleration_z.floating; 
+
+        // reading_.getState().setStatusword(Statusword(txPdoA.statusword_));
       }
       break;
       default:
       break;
     }
 
+}
+
+void RokubiminiEthercatSlave::getReading(rokubimini::Reading& reading) const {
+  std::lock_guard<std::recursive_mutex> lock(readingMutex_);
+  reading = reading_;  
 }
 
 void RokubiminiEthercatSlave::updateWrite() {
@@ -133,4 +143,5 @@ bool RokubiminiEthercatSlave::configurePdo(const PdoTypeEnum pdoTypeEnum) {
 }
 
 
+}
 }

@@ -4,6 +4,7 @@ project(rokubimini_ethercat)
 add_definitions(-std=c++11 -Wall -Werror)
 
 set(PACKAGE_DEPENDENCIES
+    rokubimini
     soem
     soem_interface
 )
@@ -45,52 +46,7 @@ target_link_libraries(
   ${catkin_LIBRARIES}
 )
 
-# add_executable(
-#   ${PROJECT_NAME}_minimal_example
-#   src/${PROJECT_NAME}_minimal_example.cpp
-# )
-# add_dependencies(
-#   ${PROJECT_NAME}_minimal_example
-#   ${PROJECT_NAME}
-#   ${catkin_EXPORTED_TARGETS}
-# )
-# target_link_libraries(
-#   ${PROJECT_NAME}_minimal_example
-#   ${PROJECT_NAME}
-#   ${catkin_LIBRARIES}
-# )
-
-# add_executable(
-#   ${PROJECT_NAME}_setup_example
-#   src/${PROJECT_NAME}_setup_example.cpp
-# )
-# add_dependencies(
-#   ${PROJECT_NAME}_setup_example
-#   ${PROJECT_NAME}
-#   ${catkin_EXPORTED_TARGETS}
-# )
-# target_link_libraries(
-#   ${PROJECT_NAME}_setup_example
-#   ${PROJECT_NAME}
-#   ${catkin_LIBRARIES}
-# )
-
-# add_executable(
-#   ${PROJECT_NAME}_controller_example
-#   src/${PROJECT_NAME}_controller_example.cpp
-# )
-# add_dependencies(
-#   ${PROJECT_NAME}_controller_example
-#   ${PROJECT_NAME}
-#   ${catkin_EXPORTED_TARGETS}
-# )
-# target_link_libraries(
-#   ${PROJECT_NAME}_controller_example
-#   ${PROJECT_NAME}
-#   ${catkin_LIBRARIES}
-# )
-
-install(TARGETS ${PROJECT_NAME} #${PROJECT_NAME}_minimal_example ${PROJECT_NAME}_setup_example ${PROJECT_NAME}_controller_example
+install(TARGETS ${PROJECT_NAME}
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

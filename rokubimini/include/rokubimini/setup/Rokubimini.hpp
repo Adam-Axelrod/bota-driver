@@ -11,15 +11,14 @@
 // rokubimini
 #include "rokubimini/configuration/Configuration.hpp"
 
-
 namespace rokubimini {
 namespace setup {
 
 
 class Rokubimini {
 public:
-  Anydrive() = default;
-  virtual ~Anydrive() = default;
+  Rokubimini() = default;
+  virtual ~Rokubimini() = default;
   virtual void fromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile);
 
 public:

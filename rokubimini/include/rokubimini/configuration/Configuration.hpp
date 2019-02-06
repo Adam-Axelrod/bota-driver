@@ -2,6 +2,7 @@
 
 #include <climits>
 #include <string>
+#include <mutex>
 
 #include <yaml_tools/YamlNode.hpp>
 
@@ -19,7 +20,12 @@ public:
 
   void fromFile(const std::string& path);
 
+  void setSetReadingToNanOnDisconnect(const bool setReadingToNanOnDisconnect);
+  bool getSetReadingToNanOnDisconnect() const;
+
+
 protected:
+  mutable std::recursive_mutex mutex_;
   // No idea what to put here
   double maxCommandAge_{std::numeric_limits<double>::infinity()};
   bool autoStageLastCommand_{true};
