@@ -23,11 +23,11 @@ public:
   void setSetReadingToNanOnDisconnect(const bool setReadingToNanOnDisconnect);
   bool getSetReadingToNanOnDisconnect() const;
 
-  void setMaxCommandAge(const double maxCommandAge) {
-    maxCommandAge_ = maxCommandAge;
-  }
-  
-  double getMaxCommandAge() const { return maxCommandAge; }
+  void setMaxCommandAge(const double maxCommandAge);
+  double getMaxCommandAge() const;
+
+  void setAutoStageLastCommand(const bool keepSendingLastCommand);
+  bool getAutoStageLastCommand() const;
 
 protected:
   mutable std::recursive_mutex mutex_;

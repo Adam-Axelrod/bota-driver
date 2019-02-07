@@ -6,6 +6,7 @@
 
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_ethercat/PdoTypeEnum.hpp>
+#include <rokubimini_ethercat/RxPdo.hpp>
 
 namespace rokubimini {
 namespace ethercat {
@@ -31,6 +32,7 @@ public:
   PdoTypeEnum getCurrentPdoTypeEnum() const { return currentPdoTypeEnum_; }
 
   // Methods for all the SDOs
+  void setCommand(const Command& command);
   void getReading(rokubimini::Reading& reading) const;
 
 

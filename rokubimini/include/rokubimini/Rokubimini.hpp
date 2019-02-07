@@ -73,6 +73,9 @@ public:
 
   // Missing: Methods for calling SDO
 
+  void stageCommand(const Command& command);
+  bool commandIsStaged() const { return commandIsStaged_; }
+
   Reading getReading() const;
   void getReading(Reading& reading) const;
 

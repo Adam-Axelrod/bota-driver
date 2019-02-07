@@ -80,6 +80,11 @@ void RokubiminiEthercatSlave::updateRead() {
 
 }
 
+void RokubiminiEthercatSlave::setCommand(const Command& command) {
+  std::lock_guard<std::recursive_mutex> lock(commandMutex_);
+  command_ = command;
+}
+
 void RokubiminiEthercatSlave::getReading(rokubimini::Reading& reading) const {
   std::lock_guard<std::recursive_mutex> lock(readingMutex_);
   reading = reading_;  

@@ -93,102 +93,102 @@ bool RokubiminiEthercat::sendSdoWriteGeneric(const std::string& indexString, con
 }
 
 template <>
-bool AnydriveEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, int8_t& value) {
+bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, int8_t& value) {
   return slave_->sendSdoReadInt8(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, int16_t& value) {
+bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, int16_t& value) {
   return slave_->sendSdoReadInt16(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, int32_t& value) {
+bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, int32_t& value) {
   return slave_->sendSdoReadInt32(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, int64_t& value) {
+bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, int64_t& value) {
   return slave_->sendSdoReadInt64(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint8_t& value) {
+bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint8_t& value) {
   return slave_->sendSdoReadUInt8(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint16_t& value) {
+bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint16_t& value) {
   return slave_->sendSdoReadUInt16(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint32_t& value) {
+bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint32_t& value) {
   return slave_->sendSdoReadUInt32(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint64_t& value) {
+bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint64_t& value) {
   return slave_->sendSdoReadUInt64(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, float& value) {
+bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, float& value) {
   return slave_->sendSdoReadFloat(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, double& value) {
+bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, double& value) {
   return slave_->sendSdoReadDouble(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int8_t value) {
+bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int8_t value) {
   return slave_->sendSdoWriteInt8(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int16_t value) {
+bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int16_t value) {
   return slave_->sendSdoWriteInt16(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int32_t value) {
+bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int32_t value) {
   return slave_->sendSdoWriteInt32(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int64_t value) {
+bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int64_t value) {
   return slave_->sendSdoWriteInt64(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint8_t value) {
+bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint8_t value) {
   return slave_->sendSdoWriteUInt8(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint16_t value) {
+bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint16_t value) {
   return slave_->sendSdoWriteUInt16(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint32_t value) {
+bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint32_t value) {
   return slave_->sendSdoWriteUInt32(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint64_t value) {
+bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint64_t value) {
   return slave_->sendSdoWriteUInt64(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const float value) {
+bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const float value) {
   return slave_->sendSdoWriteFloat(index, subindex, completeAccess, value);
 }
 
 template <>
-bool AnydriveEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const double value) {
+bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const double value) {
   return slave_->sendSdoWriteDouble(index, subindex, completeAccess, value);
 }
 

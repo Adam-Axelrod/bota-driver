@@ -1,5 +1,6 @@
 #pragma once
 
+#include <any_measurements/Time.hpp>
 #include <any_measurements/Wrench.hpp>
 
 namespace rokubimini {
@@ -8,6 +9,7 @@ namespace rokubimini {
 class Command {
 public:
   using WrenchType = kindr::WrenchD;
+
   Command() = default;
   virtual ~Command() = default;
 
@@ -30,7 +32,16 @@ public:
   const WrenchType& getZeroTare() const { return zeroTare_; }
   WrenchType& getZeroTare() { return zeroTare_; }
 
+  void setStamp(const any_measurements::Time& stamp) {
+    stamp_ = stamp;
+  }
+
+  const any_measurements::Time& getStamp() const {
+    return stamp_;
+  }
+
 protected:
+  any_measurements::Time stamp_;
   bool setAsZeroTare_{false};
   bool resetTareLoad_{false};
   WrenchType zeroTare_;

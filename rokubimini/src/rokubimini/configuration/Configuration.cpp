@@ -132,5 +132,26 @@ bool Configuration::getSetReadingToNanOnDisconnect() const {
   return setReadingToNanOnDisconnect_;
 }
 
+void Configuration::setMaxCommandAge(const double maxCommandAge) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  maxCommandAge_ = maxCommandAge;
+}
+
+double Configuration::getMaxCommandAge() const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return maxCommandAge_; 
+}
+
+void Configuration::setAutoStageLastCommand(const bool keepSendingLastCommand) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  autoStageLastCommand_ = keepSendingLastCommand;
+}
+
+bool Configuration::getAutoStageLastCommand() const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return autoStageLastCommand_;
+}
+
+
 }
 }
