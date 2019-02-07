@@ -299,10 +299,6 @@ void Rokubimini::setStatusword(Statusword& statusword)
     for (const std::string& fatal : fatals) {
       MELO_ERROR_STREAM(fatal);
     }
-
-    if (statusword.getModeEnum() != statusword_.getModeEnum()) {
-      MELO_INFO_STREAM("Changed mode to '" << mode::modeEnumToName(statusword.getModeEnum()) << "'.");
-    }
   }
 
   // Always update statusword to set new time stamp.

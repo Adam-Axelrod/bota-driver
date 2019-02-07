@@ -6,6 +6,7 @@
 #include <mutex>
 
 #include <rokubimini/Reading.hpp>
+#include <rokubimini/Command.hpp>
 #include <rokubimini/Statusword.hpp>
 #include <rokubimini/configuration/Configuration.hpp>
 #include <rokubimini/setup/Rokubimini.hpp>
@@ -99,10 +100,9 @@ protected:
   mutable std::recursive_mutex readingMutex_;
   Reading reading_;
 
-  // Not sure if needed
-  // mutable std::recursive_mutex stagedCommandMutex_;
-  // Command stagedCommand_;
-  // std::atomic<bool> commandIsStaged_;
+  mutable std::recursive_mutex stagedCommandMutex_;
+  Command stagedCommand_;
+  std::atomic<bool> commandIsStaged_;
 
   std::multimap<int, ReadingCb, std::greater<int>> readingCbs_;
   std::multimap<int, ErrorCb, std::greater<int>> errorCbs_;

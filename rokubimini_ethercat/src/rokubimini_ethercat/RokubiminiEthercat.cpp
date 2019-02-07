@@ -4,38 +4,23 @@ namespace rokubimini {
 namespace ethercat {
 
 void RokubiminiEthercat::updateProcessReading() {
-  // Get reading.
+
+
   {
     std::lock_guard<std::recursive_mutex> lock(readingMutex_);
     slave_->getReading(reading_);
 
     // Update statusword.
-    auto statusword(reading_.getState().getStatusword());
+    auto statusword(reading_.getStatusword());
     setStatusword(statusword);
     statuswordRequested_ = false;
 
-    // Check joint position SDK limits.
-    if (getActiveStateEnum() == fsm::StateEnum::ControlOp) {
-      if (wasWithinJointPositionLimitsSdk_) {
-        if (!isWithinJointPositionLimitsSdk()) {
-          wasWithinJointPositionLimitsSdk_ = false;
-          ANYDRIVE_LOGGED_NAMED_ERROR("Joint position exceeded SDK limits.");
-          errorCb();
-        }
-      }
-      else {
-        if (isWithinJointPositionLimitsSdk()) {
-          wasWithinJointPositionLimitsSdk_ = true;
-          ANYDRIVE_NAMED_INFO("Joint position is again within SDK limits.");
-          //        errorRecoveredCb(); // TODO enable?
-        }
-      }
-    }
+    // Handle some errors here
 
     // Log if activated.
-    if (logger_.logIsActive()) {
-      logger_.addDataToLog(reading_);
-    }
+    // if (logger_.logIsActive()) {
+    //   logger_.addDataToLog(reading_);
+    // }
 
     // External reading callbacks.
     for (const auto& readingCb : readingCbs_) {
@@ -45,7 +30,7 @@ void RokubiminiEthercat::updateProcessReading() {
 
   if (deviceIsMissing()) {
     Statusword statusword;
-    statusword.setStateEnum(fsm::StateEnum::DeviceMissing);
+  //   statusword.setStateEnum(fsm::StateEnum::DeviceMissing);
     setStatusword(statusword);
   }
   else {

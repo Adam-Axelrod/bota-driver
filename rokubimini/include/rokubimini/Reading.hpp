@@ -21,6 +21,8 @@ public:
   const WrenchType& getWrench() const { return wrench_; }
   WrenchType& getWrench() { return wrench_; }
 
+  const Statusword& getStatusword() const { return statusword_; }
+
   void setStatusword(const Statusword& statusword) {
     statusword_ = statusword;
   }

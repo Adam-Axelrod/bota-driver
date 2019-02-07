@@ -20,9 +20,6 @@ bool Statusword::Data::operator!=(const Data& other)
   return !(*this == other);
 }
 
-
-Statusword::Statusword() {}
-
 Statusword::Statusword(const Statusword& statusword)
 : stamp_(statusword.getStamp()),
   data_(statusword.getData()) {}
@@ -31,8 +28,6 @@ Statusword::Statusword(uint32_t data)
 {
   setData(data);
 }
-
-Statusword::~Statusword() {}
 
 Statusword& Statusword::operator=(const Statusword& statusword)
 {
@@ -74,31 +69,19 @@ uint32_t Statusword::getData() const
   return data_.all_;
 }
 
-// fsm::StateEnum Statusword::getStateEnum() const
-// {
-//   std::lock_guard<std::recursive_mutex> lock(mutex_);
-//   return fsm::stateIdToEnum(data_.bits_.stateId_);
-// }
+fsm::StateEnum Statusword::getStateEnum() const
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return fsm::stateIdToEnum(data_.bits_.stateId_);
+}
 
-// void Statusword::setStateEnum(const fsm::StateEnum stateEnum)
-// {
-//   std::lock_guard<std::recursive_mutex> lock(mutex_);
-//   stamp_ = std::chrono::system_clock::now();
-//   data_.bits_.stateId_ = fsm::stateEnumToId(stateEnum);
-// }
+void Statusword::setStateEnum(const fsm::StateEnum stateEnum)
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  stamp_ = std::chrono::system_clock::now();
+  data_.bits_.stateId_ = fsm::stateEnumToId(stateEnum);
+}
 
-// mode::ModeEnum Statusword::getModeEnum() const
-// {
-//   std::lock_guard<std::recursive_mutex> lock(mutex_);
-//   return mode::modeIdToEnum(data_.bits_.modeId_);
-// }
-
-// void Statusword::setModeEnum(const mode::ModeEnum modeEnum)
-// {
-//   std::lock_guard<std::recursive_mutex> lock(mutex_);
-//   stamp_ = std::chrono::system_clock::now();
-//   data_.bits_.modeId_ = mode::modeEnumToId(modeEnum);
-// }
 
 void Statusword::getMessages(
     std::vector<std::string>& infos,

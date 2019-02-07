@@ -8,14 +8,13 @@
 
 // rokubimini
 // #include "rokubimini/mode/ModeEnum.hpp"
-// #include "rokubimini/fsm/StateEnum.hpp"
+#include <rokubimini/fsm/StateEnum.hpp>
 
 
 namespace rokubimini {
 
 
-class Statusword
-{
+class Statusword {
 public:
   struct DataBits {
     uint32_t fatalOverTemperature_ : 1;
@@ -59,10 +58,10 @@ protected:
 
 
 public:
-  Statusword();
+  Statusword() = default;
   Statusword(const Statusword& statusword);
   explicit Statusword(const uint32_t data);
-  virtual ~Statusword();
+  virtual ~Statusword() = default;
 
   Statusword& operator=(const Statusword& statusword);
 
@@ -74,11 +73,8 @@ public:
   void setData(const uint32_t data);
   uint32_t getData() const;
 
-  // fsm::StateEnum getStateEnum() const;
-  // void setStateEnum(const fsm::StateEnum stateEnum);
-
-  // mode::ModeEnum getModeEnum() const;
-  // void setModeEnum(const mode::ModeEnum modeEnum);
+  fsm::StateEnum getStateEnum() const;
+  void setStateEnum(const fsm::StateEnum stateEnum);
 
   void getMessages(
       std::vector<std::string>& infos,

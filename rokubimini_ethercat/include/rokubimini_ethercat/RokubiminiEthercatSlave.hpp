@@ -44,11 +44,10 @@ private:
   std::atomic<PdoTypeEnum> currentPdoTypeEnum_;
   
   mutable std::recursive_mutex readingMutex_;
-  rokubimini::Reading reading_;
+  Reading reading_;
 
-  // mutable RecMutex commandMutex_;
-  // Command command_;
-
+  mutable std::recursive_mutex commandMutex_;
+  Command command_;
 
 };
 

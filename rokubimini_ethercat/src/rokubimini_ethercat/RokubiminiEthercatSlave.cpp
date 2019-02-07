@@ -56,22 +56,22 @@ void RokubiminiEthercatSlave::updateRead() {
       {
         std::lock_guard<std::recursive_mutex> lockReading(readingMutex_);
         reading_.getWrench().time_ = updateStamp;
-        reading_.getWrench().wrench_.getForce().x() = txPdoA.Force_x.floating;
-        reading_.getWrench().wrench_.getForce().y() = txPdoA.Force_y.floating;
-        reading_.getWrench().wrench_.getForce().z() = txPdoA.Force_z.floating;
-        reading_.getWrench().wrench_.getTorque().x() = txPdoA.Torque_x.floating;
-        reading_.getWrench().wrench_.getTorque().y() = txPdoA.Torque_y.floating;
-        reading_.getWrench().wrench_.getTorque().z() = txPdoA.Torque_z.floating;
+        reading_.getWrench().wrench_.getForce().x() = txPdoA.forceX_;
+        reading_.getWrench().wrench_.getForce().y() = txPdoA.forceY_;
+        reading_.getWrench().wrench_.getForce().z() = txPdoA.forceZ_;
+        reading_.getWrench().wrench_.getTorque().x() = txPdoA.torqueX_;
+        reading_.getWrench().wrench_.getTorque().y() = txPdoA.torqueY_;
+        reading_.getWrench().wrench_.getTorque().z() = txPdoA.torqueZ_;
 
         reading_.getImu().time_ = updateStamp;
-        reading_.getImu().angularVelocity_.x() = txPdoA.Angular_Rate_x.floating;
-        reading_.getImu().angularVelocity_.y() = txPdoA.Angular_Rate_y.floating;
-        reading_.getImu().angularVelocity_.z() = txPdoA.Angular_Rate_z.floating;
-        reading_.getImu().linearAcceleration_.x() = txPdoA.Acceleration_x.floating;
-        reading_.getImu().linearAcceleration_.y() = txPdoA.Acceleration_y.floating;
-        reading_.getImu().linearAcceleration_.z() = txPdoA.Acceleration_z.floating; 
+        reading_.getImu().angularVelocity_.x() = txPdoA.angularRateX_;
+        reading_.getImu().angularVelocity_.y() = txPdoA.angularRateY_;
+        reading_.getImu().angularVelocity_.z() = txPdoA.angularRateZ_;
+        reading_.getImu().linearAcceleration_.x() = txPdoA.accelerationX_;
+        reading_.getImu().linearAcceleration_.y() = txPdoA.accelerationY_;
+        reading_.getImu().linearAcceleration_.z() = txPdoA.accelerationZ_; 
 
-        // reading_.getState().setStatusword(Statusword(txPdoA.statusword_));
+        reading_.setStatusword(Statusword(txPdoA.warningsErrorsFatals_));
       }
       break;
       default:
@@ -86,6 +86,24 @@ void RokubiminiEthercatSlave::getReading(rokubimini::Reading& reading) const {
 }
 
 void RokubiminiEthercatSlave::updateWrite() {
+  std::lock_guard<std::recursive_mutex> lock(commandMutex_);
+  // const mode::ModeEnum modeEnum = command_.getModeEnum();
+  // const uint16_t modeOfOperation = mode::modeEnumToId(modeEnum);
+  // const auto& mode = anydrive_->getConfiguration().getMode(modeEnum);
+  // if (!mode)
+  //   return;
+
+  RxPdo rxPdo;
+  rxPdo.setZeroTare_ = command_.isSetAsZeroTare();
+  rxPdo.setLoad1_ = static_cast<float>(command_.getZeroTare().getForce().x());
+  rxPdo.setLoad2_ = static_cast<float>(command_.getZeroTare().getForce().y());
+  rxPdo.setLoad3_ = static_cast<float>(command_.getZeroTare().getForce().z());
+  rxPdo.setLoad4_ = static_cast<float>(command_.getZeroTare().getTorque().x());
+  rxPdo.setLoad5_ = static_cast<float>(command_.getZeroTare().getTorque().y());
+  rxPdo.setLoad6_ = static_cast<float>(command_.getZeroTare().getTorque().z());
+  rxPdo.reset_ = command_.isResetTareLoad();
+
+  bus_->writeRxPdo(address_, rxPdo);
 
 }
 
@@ -131,12 +149,12 @@ bool RokubiminiEthercatSlave::configurePdo(const PdoTypeEnum pdoTypeEnum) {
     return true;
   }
 
-  {
-    std::lock_guard<std::recursive_mutex> lock(busMutex_);
-    if (!sendSdoWrite(OD_SWITCH_PDO_ID, OD_SWITCH_PDO_SID, false, pdoInfos_.at(pdoTypeEnum).moduleId_)) {
-      return false;
-    }
-  }
+  // {
+  //   std::lock_guard<std::recursive_mutex> lock(busMutex_);
+  //   if (!sendSdoWrite(OD_SWITCH_PDO_ID, OD_SWITCH_PDO_SID, false, pdoInfos_.at(pdoTypeEnum).moduleId_)) {
+  //     return false;
+  //   }
+  // }
 
   currentPdoTypeEnum_ = pdoTypeEnum;
   return true;
