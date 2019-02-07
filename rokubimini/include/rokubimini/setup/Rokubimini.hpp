@@ -22,7 +22,7 @@ public:
   virtual void fromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile);
 
 public:
-  std::string name_ = "rokubimini";
+  std::string name_{"rokubimini"};
   configuration::Configuration configuration_;
 };
 

@@ -17,6 +17,10 @@ public:
   void updateSendStagedCommand() override;
   bool deviceIsMissing() const override;
 
+  void setSlavePointer(RokubiminiEthercatSlave* slavePtr) {
+    slavePtr_ = slavePtr;
+  }
+
   // Missing: Methods for calling SDO
   template <typename Value>
   bool sendSdoRead(
@@ -46,7 +50,7 @@ public:
 
 
 protected:
-  RokubiminiEthercatSlave* slave_;
+  RokubiminiEthercatSlave* slavePtr_;
 
 };
 

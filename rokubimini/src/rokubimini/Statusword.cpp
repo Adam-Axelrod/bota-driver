@@ -1,8 +1,7 @@
 // anydrive
 #include "rokubimini/Statusword.hpp"
 
-
-namespace anydrive {
+namespace rokubimini {
 
 
 Statusword::Data::Data() {}
@@ -69,18 +68,30 @@ uint32_t Statusword::getData() const
   return data_.all_;
 }
 
-fsm::StateEnum Statusword::getStateEnum() const
-{
+bool Statusword::isBusy() const {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return fsm::stateIdToEnum(data_.bits_.stateId_);
+  return data_.bits_.warningIsBusy_;
 }
 
-void Statusword::setStateEnum(const fsm::StateEnum stateEnum)
-{
+void Statusword::setIsBusy(bool isBusy) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   stamp_ = std::chrono::system_clock::now();
-  data_.bits_.stateId_ = fsm::stateEnumToId(stateEnum);
+  data_.bits_.warningIsBusy_ = isBusy;
 }
+
+
+// fsm::StateEnum Statusword::getStateEnum() const
+// {
+//   std::lock_guard<std::recursive_mutex> lock(mutex_);
+//   return fsm::stateIdToEnum(data_.bits_.warningIsBusy_);
+// }
+
+// void Statusword::setStateEnum(const fsm::StateEnum stateEnum)
+// {
+//   std::lock_guard<std::recursive_mutex> lock(mutex_);
+//   stamp_ = std::chrono::system_clock::now();
+//   data_.bits_.warningIsBusy_ = fsm::stateEnumToId(stateEnum);
+// }
 
 
 void Statusword::getMessages(
@@ -261,4 +272,4 @@ std::ostream& operator<<(std::ostream& os, const Statusword& statusword)
 }
 
 
-} // anydrive
+} // rokubimini

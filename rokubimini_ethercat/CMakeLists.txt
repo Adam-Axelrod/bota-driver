@@ -30,7 +30,7 @@ include_directories(
 
 add_library(
   ${PROJECT_NAME}
-  # src/${PROJECT_NAME}/setup/RokubiminiEthercat.cpp
+  src/${PROJECT_NAME}/setup/RokubiminiEthercat.cpp
   # src/${PROJECT_NAME}/setup/SetupEthercat.cpp
   src/${PROJECT_NAME}/RokubiminiEthercat.cpp
   src/${PROJECT_NAME}/RokubiminiEthercatBusManager.cpp
@@ -46,7 +46,23 @@ target_link_libraries(
   ${catkin_LIBRARIES}
 )
 
-install(TARGETS ${PROJECT_NAME}
+add_executable(
+  ${PROJECT_NAME}_ethercat_example
+  src/examples/ethercat_example.cpp
+)
+add_dependencies(
+  ${PROJECT_NAME}_ethercat_example
+  ${PROJECT_NAME}
+  ${catkin_EXPORTED_TARGETS}
+)
+target_link_libraries(
+  ${PROJECT_NAME}_ethercat_example
+  ${PROJECT_NAME}
+  ${catkin_LIBRARIES}
+)
+
+
+install(TARGETS ${PROJECT_NAME} #${PROJECT_NAME}_ethercat_example
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

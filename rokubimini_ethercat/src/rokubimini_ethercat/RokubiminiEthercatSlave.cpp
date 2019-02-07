@@ -7,8 +7,10 @@
 namespace rokubimini {
 namespace ethercat {
 
-RokubiminiEthercatSlave::RokubiminiEthercatSlave(soem_interface::EthercatBusBase* bus, const uint32_t address) :
-soem_interface::EthercatSlaveBase(bus, address) {
+RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address) :
+soem_interface::EthercatSlaveBase(bus, address),
+name_(name)
+ {
   PdoInfo pdoInfo;
 
   // pdoInfo.rxPdoId_ = OD_DSP402_RX_PDO_SID_VAL_A;
@@ -134,13 +136,6 @@ bool RokubiminiEthercatSlave::waitForState(const uint16_t state) {
 
 RokubiminiEthercatSlave::PdoInfo RokubiminiEthercatSlave::getCurrentPdoInfo() const {
   return pdoInfos_.at(currentPdoTypeEnum_);
-}
-
-std::string RokubiminiEthercatSlave::getName() const {
-  std::string out;
-
-  return out;
-
 }
 
 bool RokubiminiEthercatSlave::configurePdo(const PdoTypeEnum pdoTypeEnum) {

@@ -73,8 +73,11 @@ public:
   void setData(const uint32_t data);
   uint32_t getData() const;
 
-  fsm::StateEnum getStateEnum() const;
-  void setStateEnum(const fsm::StateEnum stateEnum);
+  bool isBusy() const;
+  void setIsBusy(bool isBusy);
+
+  // fsm::StateEnum getStateEnum() const;
+  // void setStateEnum(const fsm::StateEnum stateEnum);
 
   void getMessages(
       std::vector<std::string>& infos,

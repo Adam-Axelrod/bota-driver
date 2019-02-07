@@ -4,7 +4,9 @@
 #include <soem_interface/EthercatSlaveBase.hpp>
 #include <soem_interface/EthercatBusBase.hpp>
 
-#include <rokubimini/Rokubimini.hpp>
+#include <rokubimini/Reading.hpp>
+#include <rokubimini/Command.hpp>
+
 #include <rokubimini_ethercat/PdoTypeEnum.hpp>
 #include <rokubimini_ethercat/RxPdo.hpp>
 
@@ -13,7 +15,8 @@ namespace ethercat {
 
 class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase {
 public:
- RokubiminiEthercatSlave(soem_interface::EthercatBusBase* bus, const uint32_t address);
+  RokubiminiEthercatSlave() = delete;
+  RokubiminiEthercatSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address);
   ~RokubiminiEthercatSlave() override = default;
 
   bool startup() override;
@@ -27,7 +30,7 @@ public:
   bool waitForState(const uint16_t state);
 
   PdoInfo getCurrentPdoInfo() const override;
-  std::string getName() const override;
+  std::string getName() const override { return name_; }
 
   PdoTypeEnum getCurrentPdoTypeEnum() const { return currentPdoTypeEnum_; }
 
@@ -40,6 +43,8 @@ private:
   bool configurePdo(const PdoTypeEnum pdoTypeEnum);
 
   using PdoInfos = std::map<PdoTypeEnum, PdoInfo>;
+
+  const std::string name_;
 
   PdoInfos pdoInfos_;
   std::atomic<PdoTypeEnum> pdoTypeEnum_;

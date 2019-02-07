@@ -46,8 +46,8 @@ public:
   virtual void startupWithCommunication() = 0;
   virtual void updateProcessReading() = 0;
   virtual void updateSendStagedCommand() = 0;
-  virtual void shutdownWithCommunication() = 0;
-  virtual void shutdownWithoutCommunication() = 0;
+  virtual void shutdownWithCommunication();
+  virtual void shutdownWithoutCommunication();
 
   // fsm::StateEnum getActiveStateEnum() const;
   // fsm::StateEnum getGoalStateEnum() const;
@@ -85,7 +85,7 @@ public:
 
 protected:
   // Check if needed
-  virtual void requestAndSetStatusword() = 0;
+  // virtual void requestAndSetStatusword() = 0;
   void setStatusword(Statusword& statusword);
 
   //! NaN abbreviation for convenience.

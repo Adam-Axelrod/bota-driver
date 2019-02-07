@@ -3,12 +3,18 @@
 namespace rokubimini {
 namespace ethercat {
 
+void RokubiminiEthercat::startupWithCommunication() {
+
+
+  
+}
+
 void RokubiminiEthercat::updateProcessReading() {
 
 
   {
     std::lock_guard<std::recursive_mutex> lock(readingMutex_);
-    slave_->getReading(reading_);
+    slavePtr_->getReading(reading_);
 
     // Update statusword.
     auto statusword(reading_.getStatusword());
@@ -34,12 +40,12 @@ void RokubiminiEthercat::updateProcessReading() {
     setStatusword(statusword);
   }
   else {
-    if (statusword_.isEmpty()) {
-      requestAndSetStatusword();
-    }
-    if (statusword_.isEmpty()) {
-      return;
-    }
+    // if (statusword_.isEmpty()) {
+    //   requestAndSetStatusword();
+    // }
+    // if (statusword_.isEmpty()) {
+    //   return;
+    // }
   }
 
   // const fsm::StateEnum activeState = statusword_.getStateEnum();
@@ -69,7 +75,7 @@ void RokubiminiEthercat::updateSendStagedCommand()
   }
 
   // Send the command.
-  slave_->setCommand(stagedCommand_);
+  slavePtr_->setCommand(stagedCommand_);
   commandIsStaged_ = false;
 
   // Auto-stage the last command if configured to do so.
@@ -81,115 +87,115 @@ void RokubiminiEthercat::updateSendStagedCommand()
 }
 
 bool RokubiminiEthercat::deviceIsMissing() const{
-  return slave_->deviceIsMissing();
+  return slavePtr_->deviceIsMissing();
 }
 
 bool RokubiminiEthercat::sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString, const std::string& valueTypeString, std::string& valueString){
-  return slave_->sendSdoReadGeneric(indexString, subindexString, valueTypeString, valueString);
+  return slavePtr_->sendSdoReadGeneric(indexString, subindexString, valueTypeString, valueString);
 }
 
 bool RokubiminiEthercat::sendSdoWriteGeneric(const std::string& indexString, const std::string& subindexString, const std::string& valueTypeString, const std::string& valueString){
-  return slave_->sendSdoWriteGeneric(indexString, subindexString, valueTypeString, valueString);
+  return slavePtr_->sendSdoWriteGeneric(indexString, subindexString, valueTypeString, valueString);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, int8_t& value) {
-  return slave_->sendSdoReadInt8(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoReadInt8(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, int16_t& value) {
-  return slave_->sendSdoReadInt16(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoReadInt16(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, int32_t& value) {
-  return slave_->sendSdoReadInt32(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoReadInt32(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, int64_t& value) {
-  return slave_->sendSdoReadInt64(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoReadInt64(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint8_t& value) {
-  return slave_->sendSdoReadUInt8(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoReadUInt8(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint16_t& value) {
-  return slave_->sendSdoReadUInt16(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoReadUInt16(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint32_t& value) {
-  return slave_->sendSdoReadUInt32(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoReadUInt32(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint64_t& value) {
-  return slave_->sendSdoReadUInt64(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoReadUInt64(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, float& value) {
-  return slave_->sendSdoReadFloat(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoReadFloat(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, double& value) {
-  return slave_->sendSdoReadDouble(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoReadDouble(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int8_t value) {
-  return slave_->sendSdoWriteInt8(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoWriteInt8(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int16_t value) {
-  return slave_->sendSdoWriteInt16(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoWriteInt16(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int32_t value) {
-  return slave_->sendSdoWriteInt32(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoWriteInt32(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int64_t value) {
-  return slave_->sendSdoWriteInt64(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoWriteInt64(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint8_t value) {
-  return slave_->sendSdoWriteUInt8(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoWriteUInt8(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint16_t value) {
-  return slave_->sendSdoWriteUInt16(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoWriteUInt16(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint32_t value) {
-  return slave_->sendSdoWriteUInt32(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoWriteUInt32(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint64_t value) {
-  return slave_->sendSdoWriteUInt64(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoWriteUInt64(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const float value) {
-  return slave_->sendSdoWriteFloat(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoWriteFloat(index, subindex, completeAccess, value);
 }
 
 template <>
 bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const double value) {
-  return slave_->sendSdoWriteDouble(index, subindex, completeAccess, value);
+  return slavePtr_->sendSdoWriteDouble(index, subindex, completeAccess, value);
 }
 
 

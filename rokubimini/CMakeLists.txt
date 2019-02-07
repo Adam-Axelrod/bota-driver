@@ -31,9 +31,11 @@ add_library(
   ${PROJECT_NAME}
   src/${PROJECT_NAME}/configuration/Configuration.cpp
   src/${PROJECT_NAME}/fsm/StateEnum.cpp
+  src/${PROJECT_NAME}/setup/Rokubimini.cpp
+  src/${PROJECT_NAME}/setup/Setup.cpp
   src/${PROJECT_NAME}/Reading.cpp
   src/${PROJECT_NAME}/Rokubimini.cpp
-  src/${PROJECT_NAME}/Rokubimini.cpp
+  src/${PROJECT_NAME}/Statusword.cpp
 )
 
 add_dependencies(

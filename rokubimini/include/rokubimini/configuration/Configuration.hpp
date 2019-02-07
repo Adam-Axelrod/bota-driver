@@ -12,7 +12,7 @@ namespace configuration{
 
 class Configuration {
 public:
-  Configuration();
+  Configuration() = default;
   Configuration(const Configuration& other);
   virtual ~Configuration() = default;
 
