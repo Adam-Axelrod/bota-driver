@@ -31,7 +31,7 @@ include_directories(
 add_library(
   ${PROJECT_NAME}
   src/${PROJECT_NAME}/setup/RokubiminiEthercat.cpp
-  # src/${PROJECT_NAME}/setup/SetupEthercat.cpp
+  src/${PROJECT_NAME}/setup/SetupEthercat.cpp
   src/${PROJECT_NAME}/RokubiminiEthercat.cpp
   src/${PROJECT_NAME}/RokubiminiEthercatBusManager.cpp
   src/${PROJECT_NAME}/RokubiminiEthercatSlave.cpp
