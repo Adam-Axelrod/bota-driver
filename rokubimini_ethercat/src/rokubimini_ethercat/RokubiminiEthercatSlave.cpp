@@ -190,18 +190,18 @@ void RokubiminiEthercatSlave::updateRead() {
 bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
   bool success = true;
 
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX, 
-    false, sensorConfiguration.getCalibrationMatrixActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION, 
-    false, sensorConfiguration.getTemperatureCompensationActive());
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX, 
+  //   false, sensorConfiguration.getCalibrationMatrixActive());
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION, 
+  //   false, sensorConfiguration.getTemperatureCompensationActive());
   success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_IMU_ACTIVE, 
     false, sensorConfiguration.getImuActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION, 
-    false, sensorConfiguration.getCoordinateSystemConfigurationActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION, 
-    false, sensorConfiguration.getInertiaCompensationActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION, 
-    false, sensorConfiguration.getOrientationEstimationActive());
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION, 
+  //   false, sensorConfiguration.getCoordinateSystemConfigurationActive());
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION, 
+  //   false, sensorConfiguration.getInertiaCompensationActive());
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION, 
+  //   false, sensorConfiguration.getOrientationEstimationActive());
 
   return success;
 }

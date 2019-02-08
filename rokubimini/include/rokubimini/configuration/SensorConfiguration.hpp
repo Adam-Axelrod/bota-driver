@@ -20,32 +20,32 @@ public:
 
   uint8_t getCalibrationMatrixActive() const { return calibrationMatrixActive_; }
   void setCalibrationMatrixActive(const uint8_t calibrationMatrixActive) {
-   calibrationMatrixActive_ = calibrationMatrixActive;
+    calibrationMatrixActive_ = calibrationMatrixActive;
   }
 
   uint8_t getTemperatureCompensationActive() const { return temperatureCompensationActive_; }
   void setTemperatureCompensationActive(const uint8_t temperatureCompensationActive) {
-   temperatureCompensationActive_ = temperatureCompensationActive;
+    temperatureCompensationActive_ = temperatureCompensationActive;
   }
 
   uint8_t getImuActive() const { return imuActive_; }
   void setImuActive(const uint8_t imuActive) {
-   imuActive_ = imuActive;
+    imuActive_ = imuActive;
   }
 
   uint8_t getCoordinateSystemConfigurationActive() const { return coordinateSystemConfigurationActive_; }
   void setCoordinateSystemConfigurationActive(const uint8_t coordinateSystemConfigurationActive) {
-   coordinateSystemConfigurationActive_ = coordinateSystemConfigurationActive;
+    coordinateSystemConfigurationActive_ = coordinateSystemConfigurationActive;
   }
 
   uint8_t getInertiaCompensationActive() const { return inertiaCompensationActive_; }
   void setInertiaCompensationActive(const uint8_t inertiaCompensationActive) {
-   inertiaCompensationActive_ = inertiaCompensationActive;
+    inertiaCompensationActive_ = inertiaCompensationActive;
   }
 
   uint8_t getOrientationEstimationActive() const { return orientationEstimationActive_; }
   void setOrientationEstimationActive(const uint8_t orientationEstimationActive) {
-   orientationEstimationActive_ = orientationEstimationActive;
+    orientationEstimationActive_ = orientationEstimationActive;
   }
 
 

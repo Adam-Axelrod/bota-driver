@@ -60,6 +60,11 @@ int main(int argc, char** argv) {
   const rokubimini::Command command;
   rokubimini::Reading reading;
 
+  configuration::SensorConfiguration sensorConfig;
+  sensorConfig.setImuActive(2);
+
+  bool firstRun = true;
+
   while(true) {
     bus->updateRead();
     for(auto& rokubimini : rokubiminis) {
@@ -78,6 +83,13 @@ int main(int argc, char** argv) {
 
     for(auto& rokubimini : rokubiminis) {
       rokubimini->getReading(reading);
+    }
+
+    if(firstRun) {
+      for(auto& rokubimini : rokubiminis) {
+        rokubimini->setSensorConfiguration(sensorConfig);
+      }
+      firstRun = false;
     }
 
     MELO_INFO_STREAM("external: " << reading.getExternalImu().linearAcceleration_);
