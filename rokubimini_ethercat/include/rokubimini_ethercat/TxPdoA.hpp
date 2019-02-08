@@ -38,8 +38,7 @@ typedef union {
 // } __attribute__((packed));
 
 
-struct TxPdoA
-{
+struct TxPdoA {
   // TODO change uint32_t to float
   uint8_t status_;
   uint32_t warningsErrorsFatals_;

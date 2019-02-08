@@ -140,7 +140,7 @@ tcan_ethercat::EtherCatDatagram RokubiminiEthercatDriver::setOutdata()
 	aa++;
 	bb++;
 	tcan_ethercat::EtherCatDatagram rxDatagram;
-	rxDatagram.resize(4);
+	rxDatagram.resize(26);
 	rxDatagram.setZero();
 	uint8_t databuffer[8];
 	for (unsigned int i = 0; i < 8; i++)
