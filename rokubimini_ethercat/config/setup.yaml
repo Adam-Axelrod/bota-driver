@@ -1,14 +1,6 @@
-max_command_age:                   .inf
-auto_stage_last_command:           true
-set_reading_to_nan_on_disconnect:  false
-
-# add for example the calibration parameters or whatever             
-#   sdk:                       
-#     min:                           -100.0
-#     max:                           100.0
-#   soft:                            
-#     min:                           -9.42
-#     max:                           9.42
-#   hard:                            
-#     min:                           -9.42
-#     max:                           9.42
+rokubiminis:
+- name:                     ROKUBIMINI_LF
+  configuration_file:       rokubimini_a.yaml
+  ethercat_bus:             enx000acd223d6c
+  ethercat_address:         1
+  ethercat_pdo_type:        A

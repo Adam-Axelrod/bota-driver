@@ -16,8 +16,7 @@
 namespace rokubimini {
 namespace setup {
 
-class Setup
-{
+class Setup {
 public:
   Setup();
   virtual ~Setup() = default;

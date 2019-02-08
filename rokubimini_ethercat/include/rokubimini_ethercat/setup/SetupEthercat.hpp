@@ -29,13 +29,13 @@ public:
   /*!
    * Destructor.
    */
-  virtual ~SetupEthercat() = default;
+  ~SetupEthercat() override = default;
 
   /*!
    * Create a pointer containing a new ANYdrive setup.
    * @return Pointer to a new ANYdrive setup.
    */
-  virtual rokubimini::setup::Rokubimini* createRokubimini() const override;
+  rokubimini::setup::Rokubimini* createRokubimini() const override;
 };
 
 } // setup

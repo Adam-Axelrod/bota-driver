@@ -11,47 +11,47 @@
 
 #include <soem_interface/EthercatBusBase.hpp>
 
+#include <message_logger/message_logger.hpp>
+
+using namespace rokubimini;
+using namespace ethercat;
 
 int main(int argc, char** argv) {
   constexpr static unsigned int waitMicroSeconds = 500;
 
+  std::string setupFile = "/home/markusta/git/rokubimini_ethercat_ros/rokubimini_ethercat/config/setup.yaml";
 
-  std::string busName = "enx000acd223d6c";
-  std::string slaveName = "rokubimini_a";
-  std::string setupFile = "/blabla/somePath";
-
-  //Manager does:
-  // ctor, loadSetup(setupFile), startup
-
-
-  const uint32_t busAdress = 0;
-  soem_interface::EthercatBusBase bus(busName);
-  rokubimini::ethercat::RokubiminiEthercatSlave* slave = 
-    new rokubimini::ethercat::RokubiminiEthercatSlave(slaveName, &bus, busAdress);
-
-  bus.addSlave(slave);
-
-  std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat> setup 
+  std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat> setup
     = std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat>(new rokubimini::ethercat::setup::SetupEthercat());
   setup->fromFile(setupFile);
 
-  std::vector<std::unique_ptr<rokubimini::ethercat::RokubiminiEthercat>> rokubiminis;
+  std::vector<std::unique_ptr<RokubiminiEthercat>> rokubiminis;
+  std::unique_ptr<soem_interface::EthercatBusBase> bus;
 
   for (const auto& rokubiminiSetup : setup->rokubiminis_) {
-    auto rokubimini = new rokubimini::ethercat::RokubiminiEthercat();
-    rokubimini->loadSetup(rokubiminiSetup);
-    rokubiminis.push_back(std::unique_ptr<rokubimini::ethercat::RokubiminiEthercat>(rokubimini));
-  }
 
-  for(auto& rokubimini : rokubiminis) {
+    const rokubimini::ethercat::setup::RokubiminiEthercat* rokubiminiEthercatSetup =
+        dynamic_cast<rokubimini::ethercat::setup::RokubiminiEthercat*>(rokubiminiSetup);
+
+    auto rokubimini = new RokubiminiEthercat();
+    rokubimini->loadSetup(rokubiminiSetup);
+    rokubiminis.push_back(std::unique_ptr<RokubiminiEthercat>(rokubimini));
+
+    bus = std::unique_ptr<soem_interface::EthercatBusBase>(new soem_interface::EthercatBusBase(rokubiminiEthercatSetup->ethercatBus_));
+    RokubiminiEthercatSlave* slave = 
+      new RokubiminiEthercatSlave(rokubiminiEthercatSetup->name_, bus.get(), rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
+    
+    bus->addSlave(slave);
+
     rokubimini->setSlavePointer(slave);
   }
+
 
   for(auto& rokubimini : rokubiminis) {
     rokubimini->startupWithoutCommunication();
   }
 
-  bus.startup();
+  bus->startup();
 
   for(auto& rokubimini : rokubiminis) {
     rokubimini->startupWithCommunication();
@@ -61,7 +61,7 @@ int main(int argc, char** argv) {
   rokubimini::Reading reading;
 
   while(true) {
-    bus.updateRead();
+    bus->updateRead();
     for(auto& rokubimini : rokubiminis) {
       rokubimini->updateProcessReading();
     }
@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
       rokubimini->updateSendStagedCommand();
     }
 
-    bus.updateWrite();
+    bus->updateWrite();
 
     for(auto& rokubimini : rokubiminis) {
       rokubimini->getReading(reading);

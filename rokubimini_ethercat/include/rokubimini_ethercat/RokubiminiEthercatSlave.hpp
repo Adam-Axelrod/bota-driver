@@ -16,7 +16,12 @@ namespace ethercat {
 class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase {
 public:
   RokubiminiEthercatSlave() = delete;
-  RokubiminiEthercatSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address);
+  RokubiminiEthercatSlave(
+    const std::string& name, 
+    soem_interface::EthercatBusBase* bus, 
+    const uint32_t address,
+    const PdoTypeEnum pdoTypeEnum);
+  
   ~RokubiminiEthercatSlave() override = default;
 
   bool startup() override;
@@ -49,6 +54,7 @@ private:
   PdoInfos pdoInfos_;
   std::atomic<PdoTypeEnum> pdoTypeEnum_;
   std::atomic<PdoTypeEnum> currentPdoTypeEnum_;
+  // PdoTypeEnum currentPdoTypeEnum_;
   
   mutable std::recursive_mutex readingMutex_;
   Reading reading_;

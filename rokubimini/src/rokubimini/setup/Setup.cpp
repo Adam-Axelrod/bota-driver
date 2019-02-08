@@ -11,8 +11,7 @@ Setup::Setup() {
   rokubiminis_.push_back(this->createRokubimini());
 }
 
-void Setup::fromFile(const std::string& setupFile)
-{
+void Setup::fromFile(const std::string& setupFile) {
   // Load the setup from the file.
   yaml_tools::YamlNode yamlNode = yaml_tools::YamlNode::FromFile(setupFile);
 

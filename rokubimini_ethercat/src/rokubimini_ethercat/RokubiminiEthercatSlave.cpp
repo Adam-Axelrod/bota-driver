@@ -7,18 +7,25 @@
 namespace rokubimini {
 namespace ethercat {
 
-RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address) :
+RokubiminiEthercatSlave::RokubiminiEthercatSlave(
+  const std::string& name, 
+  soem_interface::EthercatBusBase* bus, 
+  const uint32_t address, 
+  const PdoTypeEnum pdoTypeEnum) 
+:
 soem_interface::EthercatSlaveBase(bus, address),
-name_(name)
+name_(name),
+pdoTypeEnum_(pdoTypeEnum),
+currentPdoTypeEnum_(PdoTypeEnum::NA)
  {
   PdoInfo pdoInfo;
 
-  // pdoInfo.rxPdoId_ = OD_DSP402_RX_PDO_SID_VAL_A;
-  // pdoInfo.txPdoId_ = OD_DSP402_TX_PDO_SID_VAL_A;
-  // pdoInfo.rxPdoSize_ = sizeof(RxPdo);
-  // pdoInfo.txPdoSize_ = sizeof(TxPdoA);
-  // pdoInfo.moduleId_ = 0x00119800;
-  // pdoInfos_.insert({PdoTypeEnum::A, pdoInfo});
+  pdoInfo.rxPdoId_ = OD_RX_PDO_ID_VAL_A;
+  pdoInfo.txPdoId_ = OD_TX_PDO_ID_VAL_A;
+  pdoInfo.rxPdoSize_ = sizeof(RxPdo);
+  pdoInfo.txPdoSize_ = sizeof(TxPdoA);
+  pdoInfo.moduleId_ = 0x00119800;
+  pdoInfos_.insert({PdoTypeEnum::A, pdoInfo});
 
   // pdoInfo.rxPdoId_ = OD_DSP402_RX_PDO_SID_VAL_B;
   // pdoInfo.txPdoId_ = OD_DSP402_TX_PDO_SID_VAL_B;
@@ -43,6 +50,10 @@ name_(name)
 }
 
 bool RokubiminiEthercatSlave::startup() {
+  // Configure PDO setup
+  if (!configurePdo(pdoTypeEnum_)) {
+    return false;
+  }
 
   return true;
 }
@@ -135,6 +146,8 @@ bool RokubiminiEthercatSlave::waitForState(const uint16_t state) {
 }
 
 RokubiminiEthercatSlave::PdoInfo RokubiminiEthercatSlave::getCurrentPdoInfo() const {
+  // const auto a = pdoInfos_[PdoTypeEnum::A];
+  // MELO_INFO_STREAM("pdoInfos_: " << a.rxPdoId_);
   return pdoInfos_.at(currentPdoTypeEnum_);
 }
 
