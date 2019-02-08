@@ -30,6 +30,7 @@ include_directories(
 add_library(
   ${PROJECT_NAME}
   src/${PROJECT_NAME}/configuration/Configuration.cpp
+  src/${PROJECT_NAME}/configuration/SensorConfiguration.cpp
   src/${PROJECT_NAME}/fsm/StateEnum.cpp
   src/${PROJECT_NAME}/setup/Rokubimini.cpp
   src/${PROJECT_NAME}/setup/Setup.cpp

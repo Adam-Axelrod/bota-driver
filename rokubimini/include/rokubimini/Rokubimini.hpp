@@ -9,6 +9,7 @@
 #include <rokubimini/Command.hpp>
 #include <rokubimini/Statusword.hpp>
 #include <rokubimini/configuration/Configuration.hpp>
+#include <rokubimini/configuration/SensorConfiguration.hpp>
 #include <rokubimini/setup/Rokubimini.hpp>
 
 namespace rokubimini {
@@ -72,6 +73,9 @@ public:
 
 
   // Missing: Methods for calling SDO
+
+  virtual bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) = 0;
+
 
   void stageCommand(const Command& command);
   bool commandIsStaged() const { return commandIsStaged_; }

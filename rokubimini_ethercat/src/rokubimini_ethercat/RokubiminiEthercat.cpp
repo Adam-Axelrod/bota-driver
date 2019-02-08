@@ -90,6 +90,15 @@ bool RokubiminiEthercat::deviceIsMissing() const{
   return slavePtr_->deviceIsMissing();
 }
 
+bool RokubiminiEthercat::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
+
+  if (!slavePtr_->setSensorConfiguration(sensorConfiguration)) {
+    return false;
+  }
+  getConfiguration().setSensorConfiguration(sensorConfiguration);
+  return true;  
+}
+
 bool RokubiminiEthercat::sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString, const std::string& valueTypeString, std::string& valueString){
   return slavePtr_->sendSdoReadGeneric(indexString, subindexString, valueTypeString, valueString);
 }

@@ -80,15 +80,11 @@ int main(int argc, char** argv) {
       rokubimini->getReading(reading);
     }
 
-    MELO_INFO_STREAM("angularVelocity: " << reading.getImu().angularVelocity_);
-    MELO_INFO_STREAM("linearAcceleration: " << reading.getImu().linearAcceleration_);
+    MELO_INFO_STREAM("external: " << reading.getExternalImu().linearAcceleration_);
+    MELO_INFO_STREAM("internal: " << reading.getImu().linearAcceleration_);
 
     usleep(waitMicroSeconds);
 
   }
-
-
-
-
   return 0;
 }

@@ -19,6 +19,18 @@ void Configuration::fromFile(const std::string& path) {
   if (yamlNode.hasKey("set_reading_to_nan_on_disconnect"))
     setSetReadingToNanOnDisconnect(
         yamlNode["set_reading_to_nan_on_disconnect"].as<bool>());
+
+  if (yamlNode.hasKey("sensor_configuration"))
+  {
+      setSensorConfiguration(SensorConfiguration(
+          yamlNode["sensor_configuration"]["calibration_matrix_active"].as<bool>(),
+          yamlNode["sensor_configuration"]["temperature_compensation_active"].as<bool>(),
+          yamlNode["sensor_configuration"]["imu_active"].as<uint8_t>(),
+          yamlNode["sensor_configuration"]["coordinate_system_active"].as<bool>(),
+          yamlNode["sensor_configuration"]["inertia_compensation_active"].as<uint8_t>(),
+          yamlNode["sensor_configuration"]["orientation_estimation_active"].as<uint8_t>()));
+  }
+
 }
 
 Configuration& Configuration::operator=(const Configuration& other) {
@@ -59,6 +71,16 @@ void Configuration::setAutoStageLastCommand(const bool keepSendingLastCommand) {
 bool Configuration::getAutoStageLastCommand() const {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   return autoStageLastCommand_;
+}
+
+void Configuration::setSensorConfiguration(const SensorConfiguration& sensorConfiguration) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  sensorConfiguration_ = sensorConfiguration;
+}
+
+const SensorConfiguration& Configuration::getSensorConfiguration() const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return sensorConfiguration_;
 }
 
 

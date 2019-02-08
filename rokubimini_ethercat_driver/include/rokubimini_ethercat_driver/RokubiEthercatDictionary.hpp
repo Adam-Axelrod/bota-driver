@@ -1,7 +1,0 @@
-#ifndef __ROKUBI_ETHERCAT_DICTIONARY__
-#define __ROKUBI_ETHERCAT_DICTIONARY__
-
-
-
-
-#endif

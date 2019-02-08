@@ -6,6 +6,8 @@
 
 #include <yaml_tools/YamlNode.hpp>
 
+#include <rokubimini/configuration/SensorConfiguration.hpp>
+
 namespace rokubimini {
 namespace configuration{ 
 
@@ -29,12 +31,17 @@ public:
   void setAutoStageLastCommand(const bool keepSendingLastCommand);
   bool getAutoStageLastCommand() const;
 
+  void setSensorConfiguration(const SensorConfiguration& sensorConfiguration);
+  const SensorConfiguration& getSensorConfiguration() const;
+
 protected:
   mutable std::recursive_mutex mutex_;
   // No idea what to put here
   double maxCommandAge_{std::numeric_limits<double>::infinity()};
   bool autoStageLastCommand_{true};
   bool setReadingToNanOnDisconnect_{true};
+
+  SensorConfiguration sensorConfiguration_;
 
 };
 

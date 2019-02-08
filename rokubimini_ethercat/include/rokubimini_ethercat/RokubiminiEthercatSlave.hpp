@@ -6,6 +6,7 @@
 
 #include <rokubimini/Reading.hpp>
 #include <rokubimini/Command.hpp>
+#include <rokubimini/configuration/SensorConfiguration.hpp>
 
 #include <rokubimini_ethercat/PdoTypeEnum.hpp>
 #include <rokubimini_ethercat/RxPdo.hpp>
@@ -40,6 +41,9 @@ public:
   PdoTypeEnum getCurrentPdoTypeEnum() const { return currentPdoTypeEnum_; }
 
   // Methods for all the SDOs
+  bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration);
+
+
   void setCommand(const Command& command);
   void getReading(rokubimini::Reading& reading) const;
 

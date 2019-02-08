@@ -35,7 +35,7 @@ currentPdoTypeEnum_(PdoTypeEnum::NA)
   pdoInfo.rxPdoSize_ = sizeof(RxPdo);
   pdoInfo.txPdoSize_ = sizeof(TxPdoB);
   pdoInfo.moduleId_ = 0x00219800;
-pdoInfos_.insert({PdoTypeEnum::B, pdoInfo});
+  pdoInfos_.insert({PdoTypeEnum::B, pdoInfo});
 
   pdoInfo.rxPdoId_ = OD_RX_PDO_ID_VAL_C;
   pdoInfo.txPdoId_ = OD_TX_PDO_ID_VAL_C;
@@ -137,6 +137,14 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getImu().linearAcceleration_.y() = txPdoC.accelerationY_;
         reading_.getImu().linearAcceleration_.z() = txPdoC.accelerationZ_; 
 
+        reading_.getExternalImu().time_ = updateStamp;
+        reading_.getExternalImu().angularVelocity_.x() = txPdoC.externalAngularRateX_;
+        reading_.getExternalImu().angularVelocity_.y() = txPdoC.externalAccelerationY_;
+        reading_.getExternalImu().angularVelocity_.z() = txPdoC.externalAccelerationZ_;
+        reading_.getExternalImu().linearAcceleration_.x() = txPdoC.externalAccelerationX_;
+        reading_.getExternalImu().linearAcceleration_.y() = txPdoC.externalAccelerationY_;
+        reading_.getExternalImu().linearAcceleration_.z() = txPdoC.externalAccelerationZ_; 
+
         reading_.setStatusword(Statusword(txPdoC.warningsErrorsFatals_));
       }
 
@@ -160,7 +168,15 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getImu().angularVelocity_.z() = txPdoZ.angularRateZ_;
         reading_.getImu().linearAcceleration_.x() = txPdoZ.accelerationX_;
         reading_.getImu().linearAcceleration_.y() = txPdoZ.accelerationY_;
-        reading_.getImu().linearAcceleration_.z() = txPdoZ.accelerationZ_; 
+        reading_.getImu().linearAcceleration_.z() = txPdoZ.accelerationZ_;
+
+        reading_.getExternalImu().time_ = updateStamp;
+        reading_.getExternalImu().angularVelocity_.x() = txPdoZ.externalAngularRateX_;
+        reading_.getExternalImu().angularVelocity_.y() = txPdoZ.externalAccelerationY_;
+        reading_.getExternalImu().angularVelocity_.z() = txPdoZ.externalAccelerationZ_;
+        reading_.getExternalImu().linearAcceleration_.x() = txPdoZ.externalAccelerationX_;
+        reading_.getExternalImu().linearAcceleration_.y() = txPdoZ.externalAccelerationY_;
+        reading_.getExternalImu().linearAcceleration_.z() = txPdoZ.externalAccelerationZ_; 
 
         reading_.setStatusword(Statusword(txPdoZ.warningsErrorsFatals_));
       }
@@ -169,7 +185,25 @@ void RokubiminiEthercatSlave::updateRead() {
       default:
       break;
     }
+}
 
+bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
+  bool success = true;
+
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX, 
+    false, sensorConfiguration.getCalibrationMatrixActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION, 
+    false, sensorConfiguration.getTemperatureCompensationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_IMU_ACTIVE, 
+    false, sensorConfiguration.getImuActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION, 
+    false, sensorConfiguration.getCoordinateSystemConfigurationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION, 
+    false, sensorConfiguration.getInertiaCompensationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION, 
+    false, sensorConfiguration.getOrientationEstimationActive());
+
+  return success;
 }
 
 void RokubiminiEthercatSlave::setCommand(const Command& command) {
