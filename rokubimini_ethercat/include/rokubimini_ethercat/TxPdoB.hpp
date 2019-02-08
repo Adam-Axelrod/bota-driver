@@ -8,31 +8,39 @@
 namespace rokubimini {
 namespace ethercat {
 
+struct TxPdoB {
+  // TxPdoA
+  uint8_t status_;
+  uint32_t warningsErrorsFatals_;
+  uint64_t timeStamp_;
+  float forceX_;
+  float forceY_;
+  float forceZ_;
+  float torqueX_;
+  float torqueY_;
+  float torqueZ_;
+  uint8_t forceTorqueSaturated_;
+  float accelerationX_;
+  float accelerationY_;
+  float accelerationZ_;
+  uint8_t accelerationSaturated_;
+  float angularRateX_;
+  float angularRateY_;
+  float angularRateZ_;
+  uint8_t angularRateSaturated_;
+  float temperature_;
 
-// nothing here (yet)
+  float estimatedOrientationX_;
+  float estimatedOrientationY_;
+  float estimatedOrientationZ_;
+  float forceInWorldX_;
+  float forceInWorldY_;
+  float forceInWorldZ_;
+  float torqueInWorldX_;
+  float torqueInWorldY_;
+  float torqueInWorldZ_;
 
-// struct TxPdoB
-// {
-//   uint32_t statusword_ = 0;
-//   uint16_t measuredTemperature_ = 0;
-//   uint16_t measuredMotorVoltage_ = 0;
-//   double measuredMotorPosition_ = 0.0;
-//   double measuredGearPosition_ = 0.0;
-//   double measuredJointPosition_ = 0.0;
-//   float measuredMotorCurrent_ = 0.0;
-//   float measuredMotorVelocity_ = 0.0;
-//   float measuredGearVelocity_ = 0.0;
-//   float measuredJointVelocity_ = 0.0;
-//   float measuredJointAcceleration_ = 0.0;
-//   float measuredJointTorque_ = 0.0;
-//   float measuredImuLinearAccelerationX_ = 0.0;
-//   float measuredImuLinearAccelerationY_ = 0.0;
-//   float measuredImuLinearAccelerationZ_ = 0.0;
-//   float measuredImuAngularVelocityX_ = 0.0;
-//   float measuredImuAngularVelocityY_ = 0.0;
-//   float measuredImuAngularVelocityZ_ = 0.0;
-//   float measuredImuAngularVelocityW_ = 0.0;
-// } __attribute__((packed));
+} __attribute__((packed));
 
 
 }

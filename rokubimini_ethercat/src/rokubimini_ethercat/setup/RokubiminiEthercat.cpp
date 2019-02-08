@@ -26,6 +26,12 @@ void RokubiminiEthercat::fromFile(const yaml_tools::YamlNode& yamlNode, const st
     else if (pdoType == "B") {
       ethercatPdoTypeEnum_ = PdoTypeEnum::B;
     }
+    else if (pdoType == "C") {
+      ethercatPdoTypeEnum_ = PdoTypeEnum::C;
+    }
+    else if (pdoType == "Z") {
+      ethercatPdoTypeEnum_ = PdoTypeEnum::Z;
+    }
     else {
       throw message_logger::log::melo_fatal("EtherCAT PDO Type '" + pdoType + "' could not be parsed.");
     }

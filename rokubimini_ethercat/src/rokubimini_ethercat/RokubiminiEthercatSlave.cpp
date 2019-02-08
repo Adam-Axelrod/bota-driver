@@ -2,6 +2,9 @@
 #include <rokubimini_ethercat/RokubiminiEthercatSlave.hpp>
 #include <rokubimini_ethercat/ObjectDictionary.hpp>
 #include <rokubimini_ethercat/TxPdoA.hpp>
+#include <rokubimini_ethercat/TxPdoB.hpp>
+#include <rokubimini_ethercat/TxPdoC.hpp>
+#include <rokubimini_ethercat/TxPdoZ.hpp>
 
 
 namespace rokubimini {
@@ -27,26 +30,26 @@ currentPdoTypeEnum_(PdoTypeEnum::NA)
   pdoInfo.moduleId_ = 0x00119800;
   pdoInfos_.insert({PdoTypeEnum::A, pdoInfo});
 
-  // pdoInfo.rxPdoId_ = OD_DSP402_RX_PDO_SID_VAL_B;
-  // pdoInfo.txPdoId_ = OD_DSP402_TX_PDO_SID_VAL_B;
-  // pdoInfo.rxPdoSize_ = sizeof(RxPdo);
-  // pdoInfo.txPdoSize_ = sizeof(TxPdoB);
-  // pdoInfo.moduleId_ = 0x00219800;
-// pdoInfos_.insert({PdoTypeEnum::B, pdoInfo});
+  pdoInfo.rxPdoId_ = OD_RX_PDO_ID_VAL_B;
+  pdoInfo.txPdoId_ = OD_TX_PDO_ID_VAL_B;
+  pdoInfo.rxPdoSize_ = sizeof(RxPdo);
+  pdoInfo.txPdoSize_ = sizeof(TxPdoB);
+  pdoInfo.moduleId_ = 0x00219800;
+pdoInfos_.insert({PdoTypeEnum::B, pdoInfo});
 
-  // pdoInfo.rxPdoId_ = OD_DSP402_RX_PDO_SID_VAL_C;
-  // pdoInfo.txPdoId_ = OD_DSP402_TX_PDO_SID_VAL_C;
-  // pdoInfo.rxPdoSize_ = sizeof(RxPdo);
-  // pdoInfo.txPdoSize_ = sizeof(TxPdoC);
-  // pdoInfo.moduleId_ = 0x00319800;
-  // pdoInfos_.insert({PdoTypeEnum::C, pdoInfo});
+  pdoInfo.rxPdoId_ = OD_RX_PDO_ID_VAL_C;
+  pdoInfo.txPdoId_ = OD_TX_PDO_ID_VAL_C;
+  pdoInfo.rxPdoSize_ = sizeof(RxPdo);
+  pdoInfo.txPdoSize_ = sizeof(TxPdoC);
+  pdoInfo.moduleId_ = 0x00319800;
+  pdoInfos_.insert({PdoTypeEnum::C, pdoInfo});
 
-  // pdoInfo.rxPdoId_ = OD_DSP402_RX_PDO_SID_VAL_D;
-  // pdoInfo.txPdoId_ = OD_DSP402_TX_PDO_SID_VAL_D;
-  // pdoInfo.rxPdoSize_ = sizeof(RxPdo);
-  // pdoInfo.txPdoSize_ = sizeof(TxPdoD);
-  // pdoInfo.moduleId_ = 0x00419800;
-  // pdoInfos_.insert({PdoTypeEnum::D, pdoInfo});
+  pdoInfo.rxPdoId_ = OD_RX_PDO_ID_VAL_A;
+  pdoInfo.txPdoId_ = OD_TX_PDO_ID_VAL_A;
+  pdoInfo.rxPdoSize_ = sizeof(RxPdo);
+  pdoInfo.txPdoSize_ = sizeof(TxPdoZ);
+  pdoInfo.moduleId_ = 0x00419800;
+  pdoInfos_.insert({PdoTypeEnum::Z, pdoInfo});
 }
 
 bool RokubiminiEthercatSlave::startup() {
