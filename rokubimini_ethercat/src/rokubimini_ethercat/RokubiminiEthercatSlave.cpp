@@ -62,12 +62,13 @@ bool RokubiminiEthercatSlave::startup() {
 }
 
 void RokubiminiEthercatSlave::updateRead() {
-  TxPdoA txPdoA;
   const any_measurements::Time updateStamp = bus_->getUpdateReadStamp();
 
+  std::lock_guard<std::recursive_mutex> lock(busMutex_);
   switch (getCurrentPdoTypeEnum())
   {
     case PdoTypeEnum::A:
+      TxPdoA txPdoA;
       bus_->readTxPdo(address_, txPdoA);
       {
         std::lock_guard<std::recursive_mutex> lockReading(readingMutex_);
@@ -89,6 +90,81 @@ void RokubiminiEthercatSlave::updateRead() {
 
         reading_.setStatusword(Statusword(txPdoA.warningsErrorsFatals_));
       }
+      break;
+      case PdoTypeEnum::B:
+      TxPdoB txPdoB;
+      bus_->readTxPdo(address_, txPdoB);
+      {
+        std::lock_guard<std::recursive_mutex> lockReading(readingMutex_);
+        reading_.getWrench().time_ = updateStamp;
+        reading_.getWrench().wrench_.getForce().x() = txPdoB.forceX_;
+        reading_.getWrench().wrench_.getForce().y() = txPdoB.forceY_;
+        reading_.getWrench().wrench_.getForce().z() = txPdoB.forceZ_;
+        reading_.getWrench().wrench_.getTorque().x() = txPdoB.torqueX_;
+        reading_.getWrench().wrench_.getTorque().y() = txPdoB.torqueY_;
+        reading_.getWrench().wrench_.getTorque().z() = txPdoB.torqueZ_;
+
+        reading_.getImu().time_ = updateStamp;
+        reading_.getImu().angularVelocity_.x() = txPdoB.angularRateX_;
+        reading_.getImu().angularVelocity_.y() = txPdoB.angularRateY_;
+        reading_.getImu().angularVelocity_.z() = txPdoB.angularRateZ_;
+        reading_.getImu().linearAcceleration_.x() = txPdoB.accelerationX_;
+        reading_.getImu().linearAcceleration_.y() = txPdoB.accelerationY_;
+        reading_.getImu().linearAcceleration_.z() = txPdoB.accelerationZ_; 
+
+        reading_.setStatusword(Statusword(txPdoB.warningsErrorsFatals_));
+      }
+
+      break;
+      case PdoTypeEnum::C:
+      TxPdoC txPdoC;
+      bus_->readTxPdo(address_, txPdoC);
+      {
+        std::lock_guard<std::recursive_mutex> lockReading(readingMutex_);
+        reading_.getWrench().time_ = updateStamp;
+        reading_.getWrench().wrench_.getForce().x() = txPdoC.forceX_;
+        reading_.getWrench().wrench_.getForce().y() = txPdoC.forceY_;
+        reading_.getWrench().wrench_.getForce().z() = txPdoC.forceZ_;
+        reading_.getWrench().wrench_.getTorque().x() = txPdoC.torqueX_;
+        reading_.getWrench().wrench_.getTorque().y() = txPdoC.torqueY_;
+        reading_.getWrench().wrench_.getTorque().z() = txPdoC.torqueZ_;
+
+        reading_.getImu().time_ = updateStamp;
+        reading_.getImu().angularVelocity_.x() = txPdoC.angularRateX_;
+        reading_.getImu().angularVelocity_.y() = txPdoC.angularRateY_;
+        reading_.getImu().angularVelocity_.z() = txPdoC.angularRateZ_;
+        reading_.getImu().linearAcceleration_.x() = txPdoC.accelerationX_;
+        reading_.getImu().linearAcceleration_.y() = txPdoC.accelerationY_;
+        reading_.getImu().linearAcceleration_.z() = txPdoC.accelerationZ_; 
+
+        reading_.setStatusword(Statusword(txPdoC.warningsErrorsFatals_));
+      }
+
+      break;
+      case PdoTypeEnum::Z:
+      TxPdoZ txPdoZ;
+      bus_->readTxPdo(address_, txPdoZ);
+      {
+        std::lock_guard<std::recursive_mutex> lockReading(readingMutex_);
+        reading_.getWrench().time_ = updateStamp;
+        reading_.getWrench().wrench_.getForce().x() = txPdoZ.forceX_;
+        reading_.getWrench().wrench_.getForce().y() = txPdoZ.forceY_;
+        reading_.getWrench().wrench_.getForce().z() = txPdoZ.forceZ_;
+        reading_.getWrench().wrench_.getTorque().x() = txPdoZ.torqueX_;
+        reading_.getWrench().wrench_.getTorque().y() = txPdoZ.torqueY_;
+        reading_.getWrench().wrench_.getTorque().z() = txPdoZ.torqueZ_;
+
+        reading_.getImu().time_ = updateStamp;
+        reading_.getImu().angularVelocity_.x() = txPdoZ.angularRateX_;
+        reading_.getImu().angularVelocity_.y() = txPdoZ.angularRateY_;
+        reading_.getImu().angularVelocity_.z() = txPdoZ.angularRateZ_;
+        reading_.getImu().linearAcceleration_.x() = txPdoZ.accelerationX_;
+        reading_.getImu().linearAcceleration_.y() = txPdoZ.accelerationY_;
+        reading_.getImu().linearAcceleration_.z() = txPdoZ.accelerationZ_; 
+
+        reading_.setStatusword(Statusword(txPdoZ.warningsErrorsFatals_));
+      }
+
       break;
       default:
       break;

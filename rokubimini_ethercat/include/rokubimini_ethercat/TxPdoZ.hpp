@@ -11,25 +11,25 @@ namespace ethercat {
 // This PDO should only be used as long as the firmware doesn't provide the single PDO
 struct TxPdoZ {
   // PDO A, 0x6000
-  uint8_t statusA_;
-  uint32_t warningsErrorsFatalsA_;
-  uint64_t timeStampA_;
-  float forceXA_;
-  float forceYA_;
-  float forceZA_;
-  float torqueXA_;
-  float torqueYA_;
-  float torqueZA_;
-  uint8_t forceTorqueSaturatedA_;
-  float accelerationXA_;
-  float accelerationYA_;
-  float accelerationZA_;
-  uint8_t accelerationSaturatedA_;
-  float angularRateXA_;
-  float angularRateYA_;
-  float angularRateZA_;
-  uint8_t angularRateSaturatedA_;
-  float temperatureA_;
+  uint8_t status_;
+  uint32_t warningsErrorsFatals_;
+  uint64_t timeStamp_;
+  float forceX_;
+  float forceY_;
+  float forceZ_;
+  float torqueX_;
+  float torqueY_;
+  float torqueZ_;
+  uint8_t forceTorqueSaturated_;
+  float accelerationX_;
+  float accelerationY_;
+  float accelerationZ_;
+  uint8_t accelerationSaturated_;
+  float angularRateX_;
+  float angularRateY_;
+  float angularRateZ_;
+  uint8_t angularRateSaturated_;
+  float temperature_;
 
   // PDO B, 0x6001
   uint8_t statusB_;
@@ -64,25 +64,25 @@ struct TxPdoZ {
 
 
   // PDO C, 0x6002
-  uint8_t status_;
-  uint32_t warningsErrorsFatals_;
-  uint64_t timeStamp_;
-  float forceX_;
-  float forceY_;
-  float forceZ_;
-  float torqueX_;
-  float torqueY_;
-  float torqueZ_;
-  uint8_t forceTorqueSaturated_;
-  float accelerationX_;
-  float accelerationY_;
-  float accelerationZ_;
-  uint8_t accelerationSaturated_;
-  float angularRateX_;
-  float angularRateY_;
-  float angularRateZ_;
-  uint8_t angularRateSaturated_;
-  float temperature_;
+  uint8_t statusC_;
+  uint32_t warningsErrorsFatalsC_;
+  uint64_t timeStampC_;
+  float forceXC_;
+  float forceYC_;
+  float forceZC_;
+  float torqueXC_;
+  float torqueYC_;
+  float torqueZC_;
+  uint8_t forceTorqueSaturatedC_;
+  float accelerationXC_;
+  float accelerationYC_;
+  float accelerationZC_;
+  uint8_t accelerationSaturatedC_;
+  float angularRateXC_;
+  float angularRateYC_;
+  float angularRateZC_;
+  uint8_t angularRateSaturatedC_;
+  float temperatureC_;
 
   float estimatedOrientationXC_;
   float estimatedOrientationYC_;
