@@ -1,15 +1,19 @@
 #include <rokubimini_ethercat_cosmo/RokubiminiEthercatCosmo.hpp>
 #include <ros/package.h>
 
-namespace rokubimini_ethercat {
+namespace rokubimini_cosmo {
 
 RokubiminiEthercatCosmo::RokubiminiEthercatCosmo(any_node::Node::NodeHandlePtr nh):
   RokubiminiEthercatDriverBase(nh)
 {
 }
 
-bool RokubiminiEthercatCosmo::init()
-{
+bool RokubiminiEthercatCosmo::init() {
+
+
+
+
+  
   ROS_INFO("Init SensorNode ");
 
   // Starting the device involves:
@@ -77,15 +81,6 @@ bool RokubiminiEthercatCosmo::init()
   addWorker("RokubiminiEthercatCosmo::updateWorker", param<double>("time_step", 0.1), &RokubiminiEthercatCosmo::update, this);
 
   ROS_INFO("Initialized.");
-  return true;
-}
-
-bool RokubiminiEthercatCosmo::reset(std_srvs::Trigger::Request& req,
-                       std_srvs::Trigger::Response& res)
-{
-  // TODO: must implement a reset procedure  bool result = driver_.storeSensorOffset();
-  res.success = true;
-
   return true;
 }
 

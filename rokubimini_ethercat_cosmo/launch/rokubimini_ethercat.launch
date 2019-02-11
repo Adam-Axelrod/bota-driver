@@ -4,7 +4,7 @@
   <arg name="time_step"                 default="0.01"/>
   <arg name="num_spinners"              default="1" />
   <arg name="launch_prefix"             default="nice -n -10" />
-  <arg name="bus_name"                  default="enx000acd223d6c" />
+  <arg name="rokubimini_setup_file"     default="$(find rokubimini_ethercat_cosmo)/config/setup.yaml)" />
 
   <rosparam command="load" ns="rokubimini_ethercat" file="$(find rokubimini_ethercat_cosmo)/config/publishers.yaml" />
 
@@ -12,6 +12,6 @@
     <param name="standalone"                                type="bool"     value="$(arg standalone)"/>
     <param name="num_spinners"                              type="int"      value="$(arg num_spinners)"/>
     <param name="time_step"                                 type="double"   value="$(arg time_step)"/>
-    <param name="bus_name"                                  type="string"   value="$(arg bus_name)"/>
+    <param name="rokubimini_setup_file"                     type="string"   value="$(arg rokubimini_setup_file)"/>
   </node>
 </launch>

@@ -44,7 +44,6 @@ protected:
   kindr::QuaternionD externalOrientation_;
   bool isForceTorqueSaturated_;
   Statusword statusword_;
-
 };
 
 

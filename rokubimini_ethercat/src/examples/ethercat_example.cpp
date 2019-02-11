@@ -17,7 +17,7 @@ using namespace rokubimini;
 using namespace ethercat;
 
 int main(int argc, char** argv) {
-  constexpr static unsigned int waitMicroSeconds = 500;
+  constexpr static unsigned int waitMicroSeconds = 5000;
 
   std::string setupFile = "/home/markusta/git/rokubimini_ethercat_ros/rokubimini_ethercat/config/setup.yaml";
 
@@ -61,7 +61,7 @@ int main(int argc, char** argv) {
   rokubimini::Reading reading;
 
   configuration::SensorConfiguration sensorConfig;
-  sensorConfig.setImuActive(2);
+  sensorConfig.setImuActive(1);
 
   bool firstRun = true;
 

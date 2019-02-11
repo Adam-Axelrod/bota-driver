@@ -2,15 +2,15 @@ cmake_minimum_required(VERSION 2.8.3)
 project(rokubimini_ethercat_cosmo)
 
 set(PACKAGE_DEPENDENCIES
-  rokubimini_ethercat_driver
-  roscpp
-  roslib
   any_node
   any_measurements_ros
   any_measurements
   any_msgs
   cosmo
   cosmo_ros
+  rokubimini
+  rokubimini_ethercat
+  rokubimini_msgs
 )
 
 find_package(catkin REQUIRED COMPONENTS
@@ -71,21 +71,7 @@ install(DIRECTORY include/${PROJECT_NAME}/
 )
 
 install(DIRECTORY
-  #param
   launch
   scripts
   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
 )
-
-#############
-## Testing ##
-#############
-
-## Add gtest based cpp test target and link libraries
-# catkin_add_gtest(${PROJECT_NAME}-test test/test_tcan_example.cpp)
-# if(TARGET ${PROJECT_NAME}-test)
-#   target_link_libraries(${PROJECT_NAME}-test ${PROJECT_NAME})
-# endif()
-
-## Add folders to be run by python nosetests
-# catkin_add_nosetests(test)
