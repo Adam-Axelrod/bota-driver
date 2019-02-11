@@ -15,12 +15,10 @@ RokubiminiEthercatCosmo::RokubiminiEthercatCosmo(any_node::Node::NodeHandlePtr n
 bool RokubiminiEthercatCosmo::init() {
   const std::string setupFile = param<std::string>("rokubimini_setup_file", "");
 
-  std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat> setup
-    = std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat>(new rokubimini::ethercat::setup::SetupEthercat());
+  auto setup = std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat>(new rokubimini::ethercat::setup::SetupEthercat());
   setup->fromFile(setupFile);
 
-  const rokubimini::ethercat::setup::RokubiminiEthercat* rokubiminiEthercatSetup =
-      dynamic_cast<rokubimini::ethercat::setup::RokubiminiEthercat*>(setup->rokubiminis_.front());
+  const auto rokubiminiEthercatSetup = dynamic_cast<rokubimini::ethercat::setup::RokubiminiEthercat*>(setup->rokubiminis_.front());
 
   auto rokubiminiPtr = new RokubiminiEthercat();
   rokubiminiPtr->loadSetup(setup->rokubiminis_.front());
@@ -38,6 +36,14 @@ bool RokubiminiEthercatCosmo::init() {
   bus_->startup();
   rokubimini_->startupWithCommunication();
 
+  auto optionsImu = std::make_shared<cosmo_ros::PublisherRosOptions>("forcetorque_readings", getNodeHandle());
+  optionsImu->rosQueueSize_ = 10;
+  optionsImu->rosLatch_ = false;
+  optionsImu->autoPublishRos_ = true;
+  readingPublisher_ = cosmo_ros::advertiseShmRos<RokubiminiReadingShm, RokubiminiReadingRos, 
+                      rokubimini_ros::ConversionTraits>("forcetorque_readings", optionsImu);
+
+
   addWorker("RokubiminiEthercatCosmo::updateWorker", param<double>("time_step", 0.1), &RokubiminiEthercatCosmo::update, this);
 
   MELO_INFO_STREAM("Successfully setup RokubiminiEthercatCosmo");
@@ -53,6 +59,7 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event) {
   bus_->updateWrite();
   rokubimini_->getReading(reading_);
 
+  readingPublisher_->publish(reading_);  
   return true;
 }
 

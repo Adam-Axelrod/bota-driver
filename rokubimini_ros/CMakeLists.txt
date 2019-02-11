@@ -4,6 +4,8 @@ project(rokubimini_ros)
 add_definitions(-std=c++11 -Wall -Werror)
 
 set(PACKAGE_DEPENDENCIES
+    any_measurements
+    any_measurements_ros
     rokubimini
     rokubimini_msgs
 )

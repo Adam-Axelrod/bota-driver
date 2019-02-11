@@ -2,7 +2,7 @@
 
 
 #include <any_measurements/Wrench.hpp>
-#include <any_measurements/ImuWithCovariance.hpp>
+#include <any_measurements/Imu.hpp>
 
 #include <rokubimini/Statusword.hpp>
 
@@ -10,8 +10,10 @@ namespace rokubimini {
 
 class Reading {
 public:
-  using ImuType = any_measurements::ImuWithCovariance;
+  using ImuType = any_measurements::Imu;
   using WrenchType = any_measurements::Wrench;
+  using Quaternion = kindr::RotationQuaternionD;
+  
   Reading() = default;
   virtual ~Reading() = default;
 
@@ -21,14 +23,14 @@ public:
   const WrenchType& getWrench() const { return wrench_; }
   WrenchType& getWrench() { return wrench_; }
 
-  const kindr::QuaternionD& getOrientation() const { return orientation_; }
-  kindr::QuaternionD& getOrientation() { return orientation_; }  
+  const Quaternion& getOrientation() const { return orientation_; }
+  Quaternion& getOrientation() { return orientation_; }  
 
   const ImuType& getExternalImu() const { return externalImu_; }
   ImuType& getExternalImu() { return externalImu_; }
 
-  const kindr::QuaternionD& getExternalOrientation() const { return externalOrientation_; }
-  kindr::QuaternionD& getExternalOrientation() { return externalOrientation_; }    
+  const Quaternion& getExternalOrientation() const { return externalOrientation_; }
+  Quaternion& getExternalOrientation() { return externalOrientation_; }    
 
   const Statusword& getStatusword() const { return statusword_; }
 
@@ -36,12 +38,17 @@ public:
     statusword_ = statusword;
   }
 
+  bool isForceTorqueSaturated() const { return isForceTorqueSaturated_; }
+  void setForceTorqueSaturated(const bool isForceTorqueSaturated){
+   isForceTorqueSaturated_ = isForceTorqueSaturated; 
+  }
+
 protected:
   ImuType imu_;
   WrenchType wrench_;
-  kindr::QuaternionD orientation_;
+  Quaternion orientation_;
   ImuType externalImu_;
-  kindr::QuaternionD externalOrientation_;
+  Quaternion externalOrientation_;
   bool isForceTorqueSaturated_;
   Statusword statusword_;
 };

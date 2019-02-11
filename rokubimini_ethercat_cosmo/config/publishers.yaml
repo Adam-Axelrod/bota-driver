@@ -2,8 +2,4 @@ publishers:
   forcetorque_readings:
     topic: /rokubimini_cosmo/forcetorque_readings
     queue_size: 10
-    latch: false
-  forcetorque_readings_imu:
-    topic: /rokubimini_cosmo/imu
-    queue_size: 10
-    latch: false   
+    latch: false 

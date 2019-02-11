@@ -4,13 +4,14 @@ project(rokubimini_msgs)
 add_definitions(-std=c++11 -Wall -Werror)
 
 set(PACKAGE_DEPENDENCIES
-    message_generation
+    geometry_msgs
     sensor_msgs
     std_msgs
 )
 
 find_package(catkin REQUIRED
   COMPONENTS
+    message_generation
     ${PACKAGE_DEPENDENCIES}
 )
 
@@ -28,11 +29,11 @@ add_service_files(
 
 generate_messages(
   DEPENDENCIES
-    sensor_msgs
-    std_msgs
+    ${PACKAGE_DEPENDENCIES}
 )
 
 catkin_package(
   CATKIN_DEPENDS
     ${PACKAGE_DEPENDENCIES}
+    message_runtime
 )

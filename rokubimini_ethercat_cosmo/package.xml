@@ -16,6 +16,7 @@
   <depend>rokubimini</depend>
   <depend>rokubimini_ethercat</depend>
   <depend>rokubimini_msgs</depend>
+  <depend>rokubimini_ros</depend>
   <depend>soem_interface</depend>
 
 </package>

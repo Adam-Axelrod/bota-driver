@@ -226,12 +226,12 @@ void RokubiminiEthercatSlave::updateWrite() {
 
   RxPdo rxPdo;
   rxPdo.setZeroTare_ = command_.isSetAsZeroTare();
-  rxPdo.setLoad1_ = static_cast<float>(command_.getZeroTare().getForce().x());
-  rxPdo.setLoad2_ = static_cast<float>(command_.getZeroTare().getForce().y());
-  rxPdo.setLoad3_ = static_cast<float>(command_.getZeroTare().getForce().z());
-  rxPdo.setLoad4_ = static_cast<float>(command_.getZeroTare().getTorque().x());
-  rxPdo.setLoad5_ = static_cast<float>(command_.getZeroTare().getTorque().y());
-  rxPdo.setLoad6_ = static_cast<float>(command_.getZeroTare().getTorque().z());
+  rxPdo.setLoad1_ = static_cast<float>(command_.getZeroTare().wrench_.getForce().x());
+  rxPdo.setLoad2_ = static_cast<float>(command_.getZeroTare().wrench_.getForce().y());
+  rxPdo.setLoad3_ = static_cast<float>(command_.getZeroTare().wrench_.getForce().z());
+  rxPdo.setLoad4_ = static_cast<float>(command_.getZeroTare().wrench_.getTorque().x());
+  rxPdo.setLoad5_ = static_cast<float>(command_.getZeroTare().wrench_.getTorque().y());
+  rxPdo.setLoad6_ = static_cast<float>(command_.getZeroTare().wrench_.getTorque().z());
   rxPdo.reset_ = command_.isResetTareLoad();
 
   bus_->writeRxPdo(address_, rxPdo);

@@ -8,7 +8,7 @@ namespace rokubimini {
 // Todo clarification of bools
 class Command {
 public:
-  using WrenchType = kindr::WrenchD;
+  using WrenchType = any_measurements::Wrench;
 
   Command() = default;
   virtual ~Command() = default;

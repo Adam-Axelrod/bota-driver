@@ -8,6 +8,9 @@
 #include <rokubimini/Reading.hpp>
 #include <rokubimini/Command.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercat.hpp>
+#include <rokubimini_msgs/Command.h>
+#include <rokubimini_msgs/Reading.h>
+#include <rokubimini_ros/ConversionTraits.hpp>
 
 #include <soem_interface/EthercatBusBase.hpp>
 
@@ -18,10 +21,12 @@ using namespace ethercat;
 
 class RokubiminiEthercatCosmo : public any_node::Node {
 public:
-  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;    
+  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
+  using RokubiminiReadingShm = Reading;
+  using RokubiminiReadingRos = rokubimini_msgs::Reading;
 
   RokubiminiEthercatCosmo() = delete;
-  RokubiminiEthercatCosmo(NodeHandlePtr nh);
+  explicit RokubiminiEthercatCosmo(NodeHandlePtr nh);
   ~RokubiminiEthercatCosmo() override = default;
 
   bool init() override;
@@ -32,6 +37,9 @@ public:
 private:
   std::unique_ptr<RokubiminiEthercat> rokubimini_;
   std::unique_ptr<soem_interface::EthercatBusBase> bus_;
+
+  cosmo_ros::PublisherRosPtr<RokubiminiReadingShm, RokubiminiReadingRos, 
+    rokubimini_ros::ConversionTraits> readingPublisher_;
 
   rokubimini::Command command_;
   rokubimini::Reading reading_;
