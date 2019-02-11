@@ -11,7 +11,6 @@ void RokubiminiEthercat::startupWithCommunication() {
 
 void RokubiminiEthercat::updateProcessReading() {
 
-
   {
     std::lock_guard<std::recursive_mutex> lock(readingMutex_);
     slavePtr_->getReading(reading_);
@@ -84,6 +83,10 @@ void RokubiminiEthercat::updateSendStagedCommand()
     nextCommand.setStamp(any_measurements::Time::NowWallClock());
     stageCommand(nextCommand);
   }
+}
+
+void RokubiminiEthercat::shutdownWithCommunication() {
+  slavePtr_->shutdown();
 }
 
 bool RokubiminiEthercat::deviceIsMissing() const{

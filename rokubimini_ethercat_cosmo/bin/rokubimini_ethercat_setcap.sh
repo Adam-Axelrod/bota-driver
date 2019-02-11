@@ -13,4 +13,4 @@ echo ${7} | sudo -S setcap cap_net_raw+ep ${resolved_symlink}
 sudo ldconfig /opt/ros/$ROS_DISTRO/lib
 
 # launch the node
-roslaunch rokubimini_ethercat_cosmo rokubimini_ethercat.launch standalone:="${2}" time_step:="${3}" num_spinner:="${4}" bus_name:="${5}"
+roslaunch rokubimini_ethercat_cosmo rokubimini_ethercat.launch standalone:="${2}" time_step:="${3}" num_spinner:="${4}" rokubimini_setup_file:="${5}"

@@ -3,14 +3,12 @@ project(rokubimini_ethercat_cosmo)
 
 set(PACKAGE_DEPENDENCIES
   any_node
-  any_measurements_ros
-  any_measurements
-  any_msgs
   cosmo
   cosmo_ros
   rokubimini
   rokubimini_ethercat
   rokubimini_msgs
+  soem_interface
 )
 
 find_package(catkin REQUIRED COMPONENTS

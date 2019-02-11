@@ -98,5 +98,7 @@ int main(int argc, char** argv) {
     usleep(waitMicroSeconds);
 
   }
+
+  bus->shutdown();
   return 0;
 }

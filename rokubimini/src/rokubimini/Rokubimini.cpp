@@ -27,55 +27,6 @@ void Rokubimini::startupWithoutCommunication() {
   //   stageFreeze();
 }
 
-void Rokubimini::shutdownWithCommunication() {
-  // ANYDRIVE_NAMED_DEBUG("Preparing to shut down ANYdrive ...");
-  // fsm::StateEnum goalStateEnumShutdown = getConfiguration().getGoalStateEnumShutdown();
-  // if (deviceIsMissing())
-  // {
-  //   ANYDRIVE_NAMED_WARN("Device is missing, cannot transition to shutdown state '" <<
-  //       fsm::stateEnumToName(goalStateEnumShutdown) << "'.");
-  // }
-  // else if (getActiveStateEnum() == fsm::StateEnum::Error ||
-  //          getActiveStateEnum() == fsm::StateEnum::Fatal)
-  // {
-  //   // Nothing should be done.
-  //   return;
-  // }
-  // else
-  // {
-  //   // Special case if the drive is in ControlOp.
-  //   if (getActiveStateEnum() == fsm::StateEnum::ControlOp)
-  //   {
-  //     stageFreeze();
-
-  //     // The drive should not remain in ControlOp.
-  //     if (goalStateEnumShutdown == fsm::StateEnum::NA)
-  //     {
-  //       goalStateEnumShutdown = fsm::StateEnum::MotorOp;
-  //     }
-  //   }
-
-  //   // Reach the shutdown goal state if it is set.
-  //   if (goalStateEnumShutdown == fsm::StateEnum::NA)
-  //   {
-  //     ANYDRIVE_NAMED_DEBUG("No shutdown goal state has been set.");
-  //   }
-  //   else
-  //   {
-  //     if (setGoalStateEnum(goalStateEnumShutdown, true))
-  //       ANYDRIVE_NAMED_DEBUG("Shutdown goal state has been reached.")
-  //     else
-  //       ANYDRIVE_LOGGED_NAMED_ERROR("Shutdown goal state has not been reached within timeout.")
-  //   }
-  // }
-}
-
-void Rokubimini::shutdownWithoutCommunication()
-{
-  MELO_INFO_STREAM("Shutting down ANYdrive ...");
-//  communicationInterface_->shutdown();
-}
-
 // fsm::StateEnum Rokubimini::getActiveStateEnum() const
 // {
 //   return stateMachine_.getActiveStateEnum();

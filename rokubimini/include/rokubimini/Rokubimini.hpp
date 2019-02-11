@@ -47,8 +47,8 @@ public:
   virtual void startupWithCommunication() = 0;
   virtual void updateProcessReading() = 0;
   virtual void updateSendStagedCommand() = 0;
-  virtual void shutdownWithCommunication();
-  virtual void shutdownWithoutCommunication();
+  virtual void shutdownWithCommunication() = 0;
+  virtual void shutdownWithoutCommunication() { /* do nothing */ };
 
   // fsm::StateEnum getActiveStateEnum() const;
   // fsm::StateEnum getGoalStateEnum() const;

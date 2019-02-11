@@ -1,145 +1,64 @@
 #include <rokubimini_ethercat_cosmo/RokubiminiEthercatCosmo.hpp>
-#include <ros/package.h>
 
-namespace rokubimini_cosmo {
+#include <message_logger/message_logger.hpp>
+
+#include <rokubimini_ethercat/setup/SetupEthercat.hpp>
+#include <rokubimini_ethercat/RokubiminiEthercatSlave.hpp>
+
+namespace rokubimini_ethercat_cosmo {
 
 RokubiminiEthercatCosmo::RokubiminiEthercatCosmo(any_node::Node::NodeHandlePtr nh):
-  RokubiminiEthercatDriverBase(nh)
+  any_node::Node(nh)
 {
 }
 
 bool RokubiminiEthercatCosmo::init() {
+  const std::string setupFile = param<std::string>("rokubimini_setup_file", "");
 
+  std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat> setup
+    = std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat>(new rokubimini::ethercat::setup::SetupEthercat());
+  setup->fromFile(setupFile);
 
+  const rokubimini::ethercat::setup::RokubiminiEthercat* rokubiminiEthercatSetup =
+      dynamic_cast<rokubimini::ethercat::setup::RokubiminiEthercat*>(setup->rokubiminis_.front());
 
+  auto rokubiminiPtr = new RokubiminiEthercat();
+  rokubiminiPtr->loadSetup(setup->rokubiminis_.front());
+  rokubimini_ = std::unique_ptr<RokubiminiEthercat>(rokubiminiPtr);
 
+  bus_ = std::unique_ptr<soem_interface::EthercatBusBase>(new soem_interface::EthercatBusBase(rokubiminiEthercatSetup->ethercatBus_));
+
+  RokubiminiEthercatSlave* slave = 
+    new RokubiminiEthercatSlave(rokubiminiEthercatSetup->name_, bus_.get(), rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
   
-  ROS_INFO("Init SensorNode ");
+  bus_->addSlave(slave);
 
-  // Starting the device involves:
-  //  1. Retreiving the device info from the param server
-  //  2. Attempting to establish communicaiton with the device
+  rokubimini_->setSlavePointer(slave);
+  rokubimini_->startupWithoutCommunication();
+  bus_->startup();
+  rokubimini_->startupWithCommunication();
 
-  // Define the device options
-  std::string ns_prefix{"devices"};
-  std::vector<std::string> devs{"rokubimini"}; // keep like this? TBD TODO
-
-  //
-  // TODO: what aboout namespace
-  //
-  std::string ns = ns_prefix + "/" + devs[0] + "/";
-
-  // Read device specific parameters configuration
-  //ifaceID_                   = param(ns + "configuration/iface_id", std::string{"GSeries"});
-
-
-  MELO_INFO("[RokubiminiEthercatCosmo::init] Attempting to open and configure: ");
-
-  // Connect to device
-  // TODO this will need to be moved out
-
-  rokubimini_.reset(new RokubiminiEthercatDriver(1, "Rokubimini"));
-  bus_options_.reset( new tcan_ethercat::EtherCatBusOptions());
-  std::string busName = param<std::string>("bus_name", "enxd8eb97bf8390");
-  bus_options_->name_ = busName;//argv[1];
-  bus_options_->mode_ = mode_;
-  bus_.reset(new tcan_ethercat::EtherCatBus(std::move(bus_options_)));
-  //bus_.addSlave(&rokubimini_);
-  bus_->addSlave(rokubimini_.get()); // should be a shared pointer?
-
-  if (!bus_manager_.addBus(bus_.get())) {
-      MELO_ERROR_STREAM("Bus could not be added.");
-  }
-
-  if (!bus_->setupCommunication()) {
-      MELO_ERROR_STREAM("Bus communication could not be setup.");
-  }
-
-  rokubimini_->initializeInterface();
-
-  txDatagram.resize(68);
-  txDatagram.setZero();
-
-  // Setup outbound communication interfaces
-  std::string topicname{"wrench"};
-  //publisher_ = getNodeHandle().advertise<geometry_msgs::WrenchStamped>(topicname, 100);
-
-  // Setup actuator readings output stream
-  auto optionsWrenchReadings = std::make_shared<cosmo_ros::PublisherRosOptions>(topicname, getNodeHandle());
-  optionsWrenchReadings->rosQueueSize_ = 10;
-  optionsWrenchReadings->rosLatch_ = false;
-  optionsWrenchReadings->autoPublishRos_ = true;
-  wrenchPublisher_ = cosmo_ros::advertiseShmRos<WrenchReadingsShm, WrenchReadingsRos, any_measurements_ros::ConversionTraits>("forcetorque_readings", optionsWrenchReadings);
-
-  auto optionsImu = std::make_shared<cosmo_ros::PublisherRosOptions>(topicname, getNodeHandle());
-  optionsImu->rosQueueSize_ = 10;
-  optionsImu->rosLatch_ = false;
-  optionsImu->autoPublishRos_ = true;
-  imuPublisher_ = cosmo_ros::advertiseShmRos<ImuShm, ImuRos, any_measurements_ros::ConversionTraits>("forcetorque_readings_imu", optionsImu);
-
-  serviceReset_ = getNodeHandle().advertiseService("reset", &RokubiminiEthercatCosmo::reset, this);
   addWorker("RokubiminiEthercatCosmo::updateWorker", param<double>("time_step", 0.1), &RokubiminiEthercatCosmo::update, this);
 
-  ROS_INFO("Initialized.");
-  return true;
-}
-
-bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event)
-{
-  //if (.isConnected())
-  {
-
-
-    if (mode_ != tcan::BusOptions::Mode::Asynchronous) {
-        bus_manager_.readMessagesSynchronous();
-        bus_manager_.sanityCheckSynchronous();
-
-    }
-    rxDatagram = rokubimini_->setOutdata();
-    bus_->sendMessage(1,{rxDatagram, txDatagram});
-
-
-
-    // as an alternative, sendMessage(..) can be used, if emplacing the
-    // message is not appropriate
-
-    if (txDatagram.getData()) {
-       rokubimini_->parseIndata(txDatagram);
-
-    
-      // Retreive measurements
-      rokubimini_->getWrench(wrenchReadings_);
-      rokubimini_->getImu(imuReadings_);
-
-      // Publish output streams
-      wrenchPublisher_->publish(wrenchReadings_);
-      imuPublisher_->publish(imuReadings_);
-
-    }
-
-
-    if (mode_ != tcan::BusOptions::Mode::Asynchronous) {
-        bus_manager_.writeMessagesSynchronous();
-    }
-
-  }
-
-  // float value;
-  // bus_->sendSdoRead(1, 0x6000, 0x0D, false, value);
-  // ROS_INFO("SDO read: %f",value);
-
-/*  else if ()
-  {
-
-    }
-  }*/
+  MELO_INFO_STREAM("Successfully setup RokubiminiEthercatCosmo");
 
   return true;
 }
 
-void RokubiminiEthercatCosmo::cleanup()
-{
+bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event) {
+  bus_->updateRead();
+  rokubimini_->updateProcessReading();
+  rokubimini_->stageCommand(command_);
+  rokubimini_->updateSendStagedCommand();
+  bus_->updateWrite();
+  rokubimini_->getReading(reading_);
 
+  return true;
 }
 
+void RokubiminiEthercatCosmo::preCleanup() {
+  rokubimini_->shutdownWithCommunication();
+  bus_->shutdown();
 }
+
+} // namespace rokubimini_ethercat_cosmo

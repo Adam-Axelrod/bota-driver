@@ -5,9 +5,9 @@
   <arg name="standalone"                default="true" />
   <arg name="time_step"                 default="0.0025"/>
   <arg name="num_spinners"              default="1" />
-  <arg name="bus_name"                  default="enxd8eb97bf8386" />
+  <arg name="rokubimini_setup_file"     default="$(find rokubimini_ethercat_cosmo)/config/setup.yaml" />
   <arg name="node_path"                 default="$(find rokubimini_ethercat_cosmo)/../../devel/lib/rokubimini_ethercat_cosmo/rokubimini_ethercat_cosmo_node"/>
-  <arg name="password"                  default="rsl"/>
+  <arg name="password"                  default=""/>
 
   <!-- Launch the lowlevel controller: Setcap and ROS Node -->
   <node pkg="rokubimini_ethercat_cosmo" type="rokubimini_ethercat_setcap.sh" name="rokubimini_ethercat_setcap" output="$(arg output)"
@@ -15,8 +15,7 @@
               $(arg standalone)
               $(arg time_step)
               $(arg num_spinners)
-              $(arg bus_name)
+              $(arg rokubimini_setup_file)
               $(arg node_path)
-              $(arg password)"
-              />
+              $(arg password)"/>
 </launch>

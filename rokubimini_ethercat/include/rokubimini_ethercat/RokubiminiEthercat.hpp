@@ -16,6 +16,7 @@ public:
   void updateProcessReading() override;
   void updateSendStagedCommand() override;
   bool deviceIsMissing() const override;
+  void shutdownWithCommunication() override;
 
   void setSlavePointer(RokubiminiEthercatSlave* slavePtr) {
     slavePtr_ = slavePtr;
