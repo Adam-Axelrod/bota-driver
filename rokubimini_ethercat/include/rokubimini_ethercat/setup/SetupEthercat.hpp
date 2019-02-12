@@ -1,26 +1,22 @@
 #pragma once
 
-
 // rokubimini
 #include <rokubimini/setup/Setup.hpp>
 
 // rokubimini ethercat
 #include "rokubimini_ethercat/setup/RokubiminiEthercat.hpp"
 
-
 namespace rokubimini {
 namespace ethercat {
 namespace setup {
-
 
 /*!
  * Class containing an EtherCAT setup.
  * Contains equivalent data to the setup file.
  * Can be filled manually or by loading the data from a setup file.
  */
-class SetupEthercat : public rokubimini::setup::Setup
-{
-public:
+class SetupEthercat : public rokubimini::setup::Setup {
+ public:
   /*!
    * Constructor, setting all members to default.
    */
@@ -38,6 +34,6 @@ public:
   rokubimini::setup::Rokubimini* createRokubimini() const override;
 };
 
-} // setup
-} // rokubimini_ethercat
-}
+}  // namespace setup
+}  // namespace ethercat
+}  // namespace rokubimini

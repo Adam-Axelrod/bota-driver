@@ -4,12 +4,9 @@
 // rokubimini
 #include "rokubimini/Rokubimini.hpp"
 
-
 namespace rokubimini {
 
-
-bool Rokubimini::loadSetup(const setup::Rokubimini* setup)
-{
+bool Rokubimini::loadSetup(const setup::Rokubimini* setup) {
   name_ = setup->name_;
   configuration_ = setup->configuration_;
   return true;
@@ -88,8 +85,7 @@ bool Rokubimini::deviceIsInErrorState() {
   // return getStatusword().getStateEnum() == fsm::StateEnum::Error;
 }
 
-void Rokubimini::fatalCb()
-{
+void Rokubimini::fatalCb() {
   for (const auto& fatalCb : fatalCbs_) {
     fatalCb.second(getName());
   }
@@ -115,7 +111,7 @@ void Rokubimini::deviceDisconnectedCb() {
   }
 
   // Set statusword and reading accordingly.
-//  statusword_.resetData();
+  //  statusword_.resetData();
   Reading reading;
   const auto& stamp = any_measurements::Time::NowWallClock();
   {
@@ -136,8 +132,7 @@ void Rokubimini::deviceDisconnectedCb() {
       reading_.getImu().angularVelocity_.z() = nan_;
       reading_.getImu().linearAcceleration_.x() = nan_;
       reading_.getImu().linearAcceleration_.y() = nan_;
-      reading_.getImu().linearAcceleration_.z() = nan_; 
-
+      reading_.getImu().linearAcceleration_.z() = nan_;
     }
     reading = reading_;
   }
@@ -148,14 +143,12 @@ void Rokubimini::deviceDisconnectedCb() {
   }
 }
 
-void Rokubimini::deviceReconnectedCb()
-{
+void Rokubimini::deviceReconnectedCb() {
   // setGoalStateEnum(getConfiguration().getGoalStateEnumStartup());
   for (const auto& deviceReconnectedCb : deviceReconnectedCbs_) {
     deviceReconnectedCb.second(getName());
   }
 }
-
 
 // bool Rokubimini::getDriveInfo(DriveInfo& driveInfo) const
 // {
@@ -222,21 +215,18 @@ void Rokubimini::getReading(Reading& reading) const {
   reading = reading_;
 }
 
-
 // void Rokubimini::printInfo(const std::string& prefix) const {
 //   MELO_INFO_STREAM(prefix << getName());
 // }
 
-void Rokubimini::setStatusword(Statusword& statusword)
-{
+void Rokubimini::setStatusword(Statusword& statusword) {
   // If the stamp has not changed, we assume it is again the same statusword.
-  if (statusword.getStamp() == statusword_.getStamp())
+  if (statusword.getStamp() == statusword_.getStamp()) {
     return;
+  }
 
   // Check if statusword contains new data.
-  if (statusword_.isEmpty() ||
-      statusword.getData() != statusword_.getData())
-  {
+  if (statusword_.isEmpty() || statusword.getData() != statusword_.getData()) {
     MELO_INFO_STREAM("Received new statusword (" << statusword << ").");
     std::vector<std::string> infos;
     std::vector<std::string> warnings;
@@ -261,4 +251,4 @@ void Rokubimini::setStatusword(Statusword& statusword)
   statusword_ = statusword;
 }
 
-} // rokubimini
+}  // namespace rokubimini

@@ -3,14 +3,9 @@
 namespace rokubimini {
 namespace ethercat {
 
-void RokubiminiEthercat::startupWithCommunication() {
-
-
-  
-}
+void RokubiminiEthercat::startupWithCommunication() {}
 
 void RokubiminiEthercat::updateProcessReading() {
-
   {
     std::lock_guard<std::recursive_mutex> lock(readingMutex_);
     slavePtr_->getReading(reading_);
@@ -35,10 +30,9 @@ void RokubiminiEthercat::updateProcessReading() {
 
   if (deviceIsMissing()) {
     Statusword statusword;
-  //   statusword.setStateEnum(fsm::StateEnum::DeviceMissing);
+    //   statusword.setStateEnum(fsm::StateEnum::DeviceMissing);
     setStatusword(statusword);
-  }
-  else {
+  } else {
     // if (statusword_.isEmpty()) {
     //   requestAndSetStatusword();
     // }
@@ -55,8 +49,7 @@ void RokubiminiEthercat::updateProcessReading() {
   // stateMachine_.updateActiveState(activeState);
 }
 
-void RokubiminiEthercat::updateSendStagedCommand()
-{
+void RokubiminiEthercat::updateSendStagedCommand() {
   if (!commandIsStaged_) {
     return;
   }
@@ -85,28 +78,25 @@ void RokubiminiEthercat::updateSendStagedCommand()
   }
 }
 
-void RokubiminiEthercat::shutdownWithCommunication() {
-  slavePtr_->shutdown();
-}
+void RokubiminiEthercat::shutdownWithCommunication() { slavePtr_->shutdown(); }
 
-bool RokubiminiEthercat::deviceIsMissing() const{
-  return false;
-}
+bool RokubiminiEthercat::deviceIsMissing() const { return false; }
 
 bool RokubiminiEthercat::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
-
   if (!slavePtr_->setSensorConfiguration(sensorConfiguration)) {
     return false;
   }
   getConfiguration().setSensorConfiguration(sensorConfiguration);
-  return true;  
+  return true;
 }
 
-bool RokubiminiEthercat::sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString, const std::string& valueTypeString, std::string& valueString){
+bool RokubiminiEthercat::sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString,
+                                            const std::string& valueTypeString, std::string& valueString) {
   return slavePtr_->sendSdoReadGeneric(indexString, subindexString, valueTypeString, valueString);
 }
 
-bool RokubiminiEthercat::sendSdoWriteGeneric(const std::string& indexString, const std::string& subindexString, const std::string& valueTypeString, const std::string& valueString){
+bool RokubiminiEthercat::sendSdoWriteGeneric(const std::string& indexString, const std::string& subindexString,
+                                             const std::string& valueTypeString, const std::string& valueString) {
   return slavePtr_->sendSdoWriteGeneric(indexString, subindexString, valueTypeString, valueString);
 }
 
@@ -210,6 +200,5 @@ bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subind
   return slavePtr_->sendSdoWriteDouble(index, subindex, completeAccess, value);
 }
 
-
-}
-}
+}  // namespace ethercat
+}  // namespace rokubimini

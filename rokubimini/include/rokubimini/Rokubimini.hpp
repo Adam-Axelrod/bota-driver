@@ -2,11 +2,11 @@
 
 #include <atomic>
 #include <functional>
-#include <string>
 #include <mutex>
+#include <string>
 
-#include <rokubimini/Reading.hpp>
 #include <rokubimini/Command.hpp>
+#include <rokubimini/Reading.hpp>
 #include <rokubimini/Statusword.hpp>
 #include <rokubimini/configuration/Configuration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
@@ -15,7 +15,7 @@
 namespace rokubimini {
 
 class Rokubimini {
-public:
+ public:
   using ReadingCb = std::function<void(const std::string&, const Reading&)>;
   using ErrorCb = std::function<void(const std::string&)>;
   using ErrorRecoveredCb = std::function<void(const std::string&)>;
@@ -38,17 +38,25 @@ public:
   bool loadSetup(const setup::Rokubimini* setup);
   void addReadingCb(const ReadingCb& readingCb, const int priority = 0) { readingCbs_.insert({priority, readingCb}); }
   void addErrorCb(const ErrorCb& errorCb, const int priority = 0) { errorCbs_.insert({priority, errorCb}); }
-  void addErrorRecoveredCb(const ErrorRecoveredCb& errorRecoveredCb, const int priority = 0) { errorRecoveredCbs_.insert({priority, errorRecoveredCb}); }
+  void addErrorRecoveredCb(const ErrorRecoveredCb& errorRecoveredCb, const int priority = 0) {
+    errorRecoveredCbs_.insert({priority, errorRecoveredCb});
+  }
   void addFatalCb(const FatalCb& fatalCb, const int priority = 0) { fatalCbs_.insert({priority, fatalCb}); }
-  void addFatalRecoveredCb(const FatalRecoveredCb& fatalRecoveredCb, const int priority = 0) { fatalRecoveredCbs_.insert({priority, fatalRecoveredCb}); }
-  void addDeviceDisconnectedCb(const DeviceDisconnectedCb& deviceDisconnectedCb, const int priority = 0) { deviceDisconnectedCbs_.insert({priority, deviceDisconnectedCb}); }
-  void addDeviceReconnectedCb(const DeviceReconnectedCb& deviceReconnectedCb, const int priority = 0) { deviceReconnectedCbs_.insert({priority, deviceReconnectedCb}); }
+  void addFatalRecoveredCb(const FatalRecoveredCb& fatalRecoveredCb, const int priority = 0) {
+    fatalRecoveredCbs_.insert({priority, fatalRecoveredCb});
+  }
+  void addDeviceDisconnectedCb(const DeviceDisconnectedCb& deviceDisconnectedCb, const int priority = 0) {
+    deviceDisconnectedCbs_.insert({priority, deviceDisconnectedCb});
+  }
+  void addDeviceReconnectedCb(const DeviceReconnectedCb& deviceReconnectedCb, const int priority = 0) {
+    deviceReconnectedCbs_.insert({priority, deviceReconnectedCb});
+  }
   void startupWithoutCommunication();
   virtual void startupWithCommunication() = 0;
   virtual void updateProcessReading() = 0;
   virtual void updateSendStagedCommand() = 0;
   virtual void shutdownWithCommunication() = 0;
-  virtual void shutdownWithoutCommunication() { /* do nothing */ };
+  virtual void shutdownWithoutCommunication(){/* do nothing */};
 
   // fsm::StateEnum getActiveStateEnum() const;
   // fsm::StateEnum getGoalStateEnum() const;
@@ -71,11 +79,9 @@ public:
   virtual bool deviceIsMissing() const = 0;
   Statusword getStatusword() const { return statusword_; }
 
-
   // Missing: Methods for calling SDO
 
   virtual bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) = 0;
-
 
   void stageCommand(const Command& command);
   bool commandIsStaged() const { return commandIsStaged_; }
@@ -85,9 +91,7 @@ public:
 
   // Missing: Methods for logging
 
-
-
-protected:
+ protected:
   // Check if needed
   // virtual void requestAndSetStatusword() = 0;
   void setStatusword(Statusword& statusword);
@@ -97,19 +101,19 @@ protected:
 
   std::string name_;
   //! Configuration of the device.
-  configuration::Configuration configuration_;  
+  configuration::Configuration configuration_;
 
   //! Current statusword.
   Statusword statusword_;
   //! Remember if a statusword has been actively requested.
-  std::atomic<bool> statuswordRequested_;
+  std::atomic<bool> statuswordRequested_{false};
 
   mutable std::recursive_mutex readingMutex_;
   Reading reading_;
 
   mutable std::recursive_mutex stagedCommandMutex_;
   Command stagedCommand_;
-  std::atomic<bool> commandIsStaged_;
+  std::atomic<bool> commandIsStaged_{false};
 
   std::multimap<int, ReadingCb, std::greater<int>> readingCbs_;
   std::multimap<int, ErrorCb, std::greater<int>> errorCbs_;
@@ -118,8 +122,6 @@ protected:
   std::multimap<int, FatalRecoveredCb, std::greater<int>> fatalRecoveredCbs_;
   std::multimap<int, DeviceDisconnectedCb, std::greater<int>> deviceDisconnectedCbs_;
   std::multimap<int, DeviceReconnectedCb, std::greater<int>> deviceReconnectedCbs_;
-
 };
 
-
-}
+}  // namespace rokubimini

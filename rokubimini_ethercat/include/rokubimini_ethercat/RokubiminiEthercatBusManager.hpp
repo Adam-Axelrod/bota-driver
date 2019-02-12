@@ -1,6 +1,5 @@
 #pragma once
 
-
 // std
 #include <memory>
 #include <mutex>
@@ -15,15 +14,13 @@ namespace ethercat {
 
 class RokubiminiManagerEthercat;
 
-class RokubiminiEthercatBusManager : public soem_interface::EthercatBusManagerBase
-{
-public:
+class RokubiminiEthercatBusManager : public soem_interface::EthercatBusManagerBase {
+ public:
   RokubiminiEthercatBusManager() = default;
   virtual ~RokubiminiEthercatBusManager() = default;
 
   bool loadSetup(const rokubimini::ethercat::setup::Setup* setup, RokubiminiManagerEthercat* rokubiminiManager);
 };
 
-
-} // rokubimini_ethercat
-}
+}  // namespace ethercat
+}  // namespace rokubimini

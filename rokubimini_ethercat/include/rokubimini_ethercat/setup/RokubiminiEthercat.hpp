@@ -1,6 +1,5 @@
 #pragma once
 
-
 // std
 #include <cstdint>
 
@@ -10,14 +9,12 @@
 // rokubimini ethercat
 #include "rokubimini_ethercat/PdoTypeEnum.hpp"
 
-
 namespace rokubimini {
 namespace ethercat {
 namespace setup {
 
-class RokubiminiEthercat : public rokubimini::setup::Rokubimini
-{
-public:
+class RokubiminiEthercat : public rokubimini::setup::Rokubimini {
+ public:
   using Base = rokubimini::setup::Rokubimini;
 
   RokubiminiEthercat() = default;
@@ -30,6 +27,6 @@ public:
   PdoTypeEnum ethercatPdoTypeEnum_{PdoTypeEnum::A};
 };
 
-} // setup
-} // rokubimini_ethercat
-}
+}  // namespace setup
+}  // namespace ethercat
+}  // namespace rokubimini

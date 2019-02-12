@@ -1,19 +1,18 @@
 #pragma once
 
 #include <climits>
-#include <string>
 #include <mutex>
+#include <string>
 
 #include <yaml_tools/YamlNode.hpp>
 
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 
 namespace rokubimini {
-namespace configuration{ 
-
+namespace configuration {
 
 class Configuration {
-public:
+ public:
   Configuration() = default;
   Configuration(const Configuration& other);
   virtual ~Configuration() = default;
@@ -34,7 +33,7 @@ public:
   void setSensorConfiguration(const SensorConfiguration& sensorConfiguration);
   const SensorConfiguration& getSensorConfiguration() const;
 
-protected:
+ protected:
   mutable std::recursive_mutex mutex_;
   // No idea what to put here
   double maxCommandAge_{std::numeric_limits<double>::infinity()};
@@ -42,9 +41,8 @@ protected:
   bool setReadingToNanOnDisconnect_{true};
 
   SensorConfiguration sensorConfiguration_;
-
 };
 
-}
+}  // namespace configuration
 
-}
+}  // namespace rokubimini

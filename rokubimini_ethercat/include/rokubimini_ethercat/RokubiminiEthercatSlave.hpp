@@ -1,11 +1,11 @@
 #pragma once
 
 // anydrive
-#include <soem_interface/EthercatSlaveBase.hpp>
 #include <soem_interface/EthercatBusBase.hpp>
+#include <soem_interface/EthercatSlaveBase.hpp>
 
-#include <rokubimini/Reading.hpp>
 #include <rokubimini/Command.hpp>
+#include <rokubimini/Reading.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 
 #include <rokubimini_ethercat/PdoTypeEnum.hpp>
@@ -15,14 +15,11 @@ namespace rokubimini {
 namespace ethercat {
 
 class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase {
-public:
+ public:
   RokubiminiEthercatSlave() = delete;
-  RokubiminiEthercatSlave(
-    const std::string& name, 
-    soem_interface::EthercatBusBase* bus, 
-    const uint32_t address,
-    const PdoTypeEnum pdoTypeEnum);
-  
+  RokubiminiEthercatSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address,
+                          const PdoTypeEnum pdoTypeEnum);
+
   ~RokubiminiEthercatSlave() override = default;
 
   bool startup() override;
@@ -41,12 +38,10 @@ public:
   // Methods for all the SDOs
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration);
 
-
   void setCommand(const Command& command);
   void getReading(rokubimini::Reading& reading) const;
 
-
-private:
+ private:
   bool configurePdo(const PdoTypeEnum pdoTypeEnum);
 
   using PdoInfos = std::map<PdoTypeEnum, PdoInfo>;
@@ -57,15 +52,13 @@ private:
   std::atomic<PdoTypeEnum> pdoTypeEnum_;
   std::atomic<PdoTypeEnum> currentPdoTypeEnum_;
   // PdoTypeEnum currentPdoTypeEnum_;
-  
+
   mutable std::recursive_mutex readingMutex_;
   Reading reading_;
 
   mutable std::recursive_mutex commandMutex_;
   Command command_;
-
 };
 
-
-}
-} // rokubimini_ethercat
+}  // namespace ethercat
+}  // namespace rokubimini

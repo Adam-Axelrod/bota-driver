@@ -1,13 +1,13 @@
 
-#include <string>
 #include <unistd.h>
+#include <string>
 
-#include <rokubimini/Reading.hpp>
 #include <rokubimini/Command.hpp>
+#include <rokubimini/Reading.hpp>
 
-#include <rokubimini_ethercat/setup/SetupEthercat.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercat.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercatSlave.hpp>
+#include <rokubimini_ethercat/setup/SetupEthercat.hpp>
 
 #include <soem_interface/EthercatBusBase.hpp>
 
@@ -21,15 +21,14 @@ int main(int argc, char** argv) {
 
   std::string setupFile = "/home/markusta/git/rokubimini_ethercat_ros/rokubimini_ethercat/config/setup.yaml";
 
-  std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat> setup
-    = std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat>(new rokubimini::ethercat::setup::SetupEthercat());
+  std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat> setup =
+      std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat>(new rokubimini::ethercat::setup::SetupEthercat());
   setup->fromFile(setupFile);
 
   std::vector<std::unique_ptr<RokubiminiEthercat>> rokubiminis;
   std::unique_ptr<soem_interface::EthercatBusBase> bus;
 
   for (const auto& rokubiminiSetup : setup->rokubiminis_) {
-
     const rokubimini::ethercat::setup::RokubiminiEthercat* rokubiminiEthercatSetup =
         dynamic_cast<rokubimini::ethercat::setup::RokubiminiEthercat*>(rokubiminiSetup);
 
@@ -38,22 +37,21 @@ int main(int argc, char** argv) {
     rokubiminis.push_back(std::unique_ptr<RokubiminiEthercat>(rokubimini));
 
     bus = std::unique_ptr<soem_interface::EthercatBusBase>(new soem_interface::EthercatBusBase(rokubiminiEthercatSetup->ethercatBus_));
-    RokubiminiEthercatSlave* slave = 
-      new RokubiminiEthercatSlave(rokubiminiEthercatSetup->name_, bus.get(), rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
-    
+    auto slave = new RokubiminiEthercatSlave(rokubiminiEthercatSetup->name_, bus.get(), rokubiminiEthercatSetup->ethercatAddress_,
+                                             rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
+
     bus->addSlave(slave);
 
     rokubimini->setSlavePointer(slave);
   }
 
-
-  for(auto& rokubimini : rokubiminis) {
+  for (auto& rokubimini : rokubiminis) {
     rokubimini->startupWithoutCommunication();
   }
 
   bus->startup();
 
-  for(auto& rokubimini : rokubiminis) {
+  for (auto& rokubimini : rokubiminis) {
     rokubimini->startupWithCommunication();
   }
 
@@ -65,28 +63,28 @@ int main(int argc, char** argv) {
 
   bool firstRun = true;
 
-  while(true) {
+  while (true) {
     bus->updateRead();
-    for(auto& rokubimini : rokubiminis) {
+    for (auto& rokubimini : rokubiminis) {
       rokubimini->updateProcessReading();
     }
 
-    for(auto& rokubimini : rokubiminis) {
+    for (auto& rokubimini : rokubiminis) {
       rokubimini->stageCommand(command);
     }
 
-    for(auto& rokubimini : rokubiminis) {
+    for (auto& rokubimini : rokubiminis) {
       rokubimini->updateSendStagedCommand();
     }
 
     bus->updateWrite();
 
-    for(auto& rokubimini : rokubiminis) {
+    for (auto& rokubimini : rokubiminis) {
       rokubimini->getReading(reading);
     }
 
-    if(firstRun) {
-      for(auto& rokubimini : rokubiminis) {
+    if (firstRun) {
+      for (auto& rokubimini : rokubiminis) {
         rokubimini->setSensorConfiguration(sensorConfig);
       }
       firstRun = false;
@@ -96,7 +94,6 @@ int main(int argc, char** argv) {
     MELO_INFO_STREAM("internal: " << reading.getImu().linearAcceleration_);
 
     usleep(waitMicroSeconds);
-
   }
 
   bus->shutdown();

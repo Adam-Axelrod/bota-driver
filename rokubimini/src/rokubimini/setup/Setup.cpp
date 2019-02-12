@@ -1,10 +1,8 @@
 // rokubimini
 #include "rokubimini/setup/Setup.hpp"
 
-
 namespace rokubimini {
 namespace setup {
-
 
 Setup::Setup() {
   // Create the default setup.
@@ -28,10 +26,7 @@ void Setup::fromFile(const std::string& setupFile) {
   }
 }
 
-Rokubimini* Setup::createRokubimini() const {
-  return new Rokubimini();
-}
+Rokubimini* Setup::createRokubimini() const { return new Rokubimini(); }
 
-
-} // setup
-} // rokubimini
+}  // namespace setup
+}  // namespace rokubimini

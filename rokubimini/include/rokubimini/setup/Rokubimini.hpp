@@ -1,6 +1,5 @@
 #pragma once
 
-
 // std
 #include <memory>
 #include <string>
@@ -14,18 +13,16 @@
 namespace rokubimini {
 namespace setup {
 
-
 class Rokubimini {
-public:
+ public:
   Rokubimini() = default;
   virtual ~Rokubimini() = default;
   virtual void fromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile);
 
-public:
+ public:
   std::string name_{"rokubimini"};
   configuration::Configuration configuration_;
 };
 
-
-} // setup
-} // rokubimini
+}  // namespace setup
+}  // namespace rokubimini

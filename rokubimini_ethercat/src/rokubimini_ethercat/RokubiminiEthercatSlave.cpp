@@ -1,26 +1,17 @@
 
-#include <rokubimini_ethercat/RokubiminiEthercatSlave.hpp>
 #include <rokubimini_ethercat/ObjectDictionary.hpp>
+#include <rokubimini_ethercat/RokubiminiEthercatSlave.hpp>
 #include <rokubimini_ethercat/TxPdoA.hpp>
 #include <rokubimini_ethercat/TxPdoB.hpp>
 #include <rokubimini_ethercat/TxPdoC.hpp>
 #include <rokubimini_ethercat/TxPdoZ.hpp>
 
-
 namespace rokubimini {
 namespace ethercat {
 
-RokubiminiEthercatSlave::RokubiminiEthercatSlave(
-  const std::string& name, 
-  soem_interface::EthercatBusBase* bus, 
-  const uint32_t address, 
-  const PdoTypeEnum pdoTypeEnum) 
-:
-soem_interface::EthercatSlaveBase(bus, address),
-name_(name),
-pdoTypeEnum_(pdoTypeEnum),
-currentPdoTypeEnum_(PdoTypeEnum::NA)
- {
+RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address,
+                                                 const PdoTypeEnum pdoTypeEnum)
+    : soem_interface::EthercatSlaveBase(bus, address), name_(name), pdoTypeEnum_(pdoTypeEnum), currentPdoTypeEnum_(PdoTypeEnum::NA) {
   PdoInfo pdoInfo;
 
   pdoInfo.rxPdoId_ = OD_RX_PDO_ID_VAL_A;
@@ -65,8 +56,7 @@ void RokubiminiEthercatSlave::updateRead() {
   const any_measurements::Time updateStamp = bus_->getUpdateReadStamp();
 
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  switch (getCurrentPdoTypeEnum())
-  {
+  switch (getCurrentPdoTypeEnum()) {
     case PdoTypeEnum::A:
       TxPdoA txPdoA;
       bus_->readTxPdo(address_, txPdoA);
@@ -86,12 +76,12 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getImu().angularVelocity_.z() = txPdoA.angularRateZ_;
         reading_.getImu().linearAcceleration_.x() = txPdoA.accelerationX_;
         reading_.getImu().linearAcceleration_.y() = txPdoA.accelerationY_;
-        reading_.getImu().linearAcceleration_.z() = txPdoA.accelerationZ_; 
+        reading_.getImu().linearAcceleration_.z() = txPdoA.accelerationZ_;
 
         reading_.setStatusword(Statusword(txPdoA.warningsErrorsFatals_));
       }
       break;
-      case PdoTypeEnum::B:
+    case PdoTypeEnum::B:
       TxPdoB txPdoB;
       bus_->readTxPdo(address_, txPdoB);
       {
@@ -110,13 +100,13 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getImu().angularVelocity_.z() = txPdoB.angularRateZ_;
         reading_.getImu().linearAcceleration_.x() = txPdoB.accelerationX_;
         reading_.getImu().linearAcceleration_.y() = txPdoB.accelerationY_;
-        reading_.getImu().linearAcceleration_.z() = txPdoB.accelerationZ_; 
+        reading_.getImu().linearAcceleration_.z() = txPdoB.accelerationZ_;
 
         reading_.setStatusword(Statusword(txPdoB.warningsErrorsFatals_));
       }
 
       break;
-      case PdoTypeEnum::C:
+    case PdoTypeEnum::C:
       TxPdoC txPdoC;
       bus_->readTxPdo(address_, txPdoC);
       {
@@ -135,7 +125,7 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getImu().angularVelocity_.z() = txPdoC.angularRateZ_;
         reading_.getImu().linearAcceleration_.x() = txPdoC.accelerationX_;
         reading_.getImu().linearAcceleration_.y() = txPdoC.accelerationY_;
-        reading_.getImu().linearAcceleration_.z() = txPdoC.accelerationZ_; 
+        reading_.getImu().linearAcceleration_.z() = txPdoC.accelerationZ_;
 
         reading_.getExternalImu().time_ = updateStamp;
         reading_.getExternalImu().angularVelocity_.x() = txPdoC.externalAngularRateX_;
@@ -143,13 +133,13 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getExternalImu().angularVelocity_.z() = txPdoC.externalAccelerationZ_;
         reading_.getExternalImu().linearAcceleration_.x() = txPdoC.externalAccelerationX_;
         reading_.getExternalImu().linearAcceleration_.y() = txPdoC.externalAccelerationY_;
-        reading_.getExternalImu().linearAcceleration_.z() = txPdoC.externalAccelerationZ_; 
+        reading_.getExternalImu().linearAcceleration_.z() = txPdoC.externalAccelerationZ_;
 
         reading_.setStatusword(Statusword(txPdoC.warningsErrorsFatals_));
       }
 
       break;
-      case PdoTypeEnum::Z:
+    case PdoTypeEnum::Z:
       TxPdoZ txPdoZ;
       bus_->readTxPdo(address_, txPdoZ);
       {
@@ -176,31 +166,30 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getExternalImu().angularVelocity_.z() = txPdoZ.externalAccelerationZ_;
         reading_.getExternalImu().linearAcceleration_.x() = txPdoZ.externalAccelerationX_;
         reading_.getExternalImu().linearAcceleration_.y() = txPdoZ.externalAccelerationY_;
-        reading_.getExternalImu().linearAcceleration_.z() = txPdoZ.externalAccelerationZ_; 
+        reading_.getExternalImu().linearAcceleration_.z() = txPdoZ.externalAccelerationZ_;
 
         reading_.setStatusword(Statusword(txPdoZ.warningsErrorsFatals_));
       }
 
       break;
-      default:
+    default:
       break;
-    }
+  }
 }
 
 bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
   bool success = true;
 
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX, 
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX,
   //   false, sensorConfiguration.getCalibrationMatrixActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION, 
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION,
   //   false, sensorConfiguration.getTemperatureCompensationActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_IMU_ACTIVE, 
-    false, sensorConfiguration.getImuActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION, 
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_IMU_ACTIVE, false, sensorConfiguration.getImuActive());
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION,
   //   false, sensorConfiguration.getCoordinateSystemConfigurationActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION, 
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION,
   //   false, sensorConfiguration.getInertiaCompensationActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION, 
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION,
   //   false, sensorConfiguration.getOrientationEstimationActive());
 
   return success;
@@ -213,7 +202,7 @@ void RokubiminiEthercatSlave::setCommand(const Command& command) {
 
 void RokubiminiEthercatSlave::getReading(rokubimini::Reading& reading) const {
   std::lock_guard<std::recursive_mutex> lock(readingMutex_);
-  reading = reading_;  
+  reading = reading_;
 }
 
 void RokubiminiEthercatSlave::updateWrite() {
@@ -225,32 +214,23 @@ void RokubiminiEthercatSlave::updateWrite() {
   //   return;
 
   RxPdo rxPdo;
-  rxPdo.setZeroTare_ = command_.isSetAsZeroTare();
+  rxPdo.setZeroTare_ = static_cast<uint8_t>(command_.isSetAsZeroTare());
   rxPdo.setLoad1_ = static_cast<float>(command_.getZeroTare().wrench_.getForce().x());
   rxPdo.setLoad2_ = static_cast<float>(command_.getZeroTare().wrench_.getForce().y());
   rxPdo.setLoad3_ = static_cast<float>(command_.getZeroTare().wrench_.getForce().z());
   rxPdo.setLoad4_ = static_cast<float>(command_.getZeroTare().wrench_.getTorque().x());
   rxPdo.setLoad5_ = static_cast<float>(command_.getZeroTare().wrench_.getTorque().y());
   rxPdo.setLoad6_ = static_cast<float>(command_.getZeroTare().wrench_.getTorque().z());
-  rxPdo.reset_ = command_.isResetTareLoad();
+  rxPdo.reset_ = static_cast<uint8_t>(command_.isResetTareLoad());
 
   bus_->writeRxPdo(address_, rxPdo);
-
 }
 
-void RokubiminiEthercatSlave::shutdown() {
+void RokubiminiEthercatSlave::shutdown() {}
 
-}
+void RokubiminiEthercatSlave::setState(const uint16_t state) {}
 
-void RokubiminiEthercatSlave::setState(const uint16_t state) {
-
-
-}
-
-bool RokubiminiEthercatSlave::waitForState(const uint16_t state) {
-
-  return true;
-}
+bool RokubiminiEthercatSlave::waitForState(const uint16_t state) { return true; }
 
 RokubiminiEthercatSlave::PdoInfo RokubiminiEthercatSlave::getCurrentPdoInfo() const {
   // const auto a = pdoInfos_[PdoTypeEnum::A];
@@ -280,6 +260,5 @@ bool RokubiminiEthercatSlave::configurePdo(const PdoTypeEnum pdoTypeEnum) {
   return true;
 }
 
-
-}
-}
+}  // namespace ethercat
+}  // namespace rokubimini

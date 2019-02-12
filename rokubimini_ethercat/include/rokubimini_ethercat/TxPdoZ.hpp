@@ -1,9 +1,7 @@
 #pragma once
 
-
 // std
 #include <cstdint>
-
 
 namespace rokubimini {
 namespace ethercat {
@@ -62,7 +60,6 @@ struct TxPdoZ {
   float torqueInWorldY_;
   float torqueInWorldZ_;
 
-
   // PDO C, 0x6002
   uint8_t statusC_;
   uint32_t warningsErrorsFatalsC_;
@@ -111,6 +108,5 @@ struct TxPdoZ {
 
 } __attribute__((packed));
 
-
-}
-} // rokubimini_ethercat
+}  // namespace ethercat
+}  // namespace rokubimini

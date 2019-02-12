@@ -1,15 +1,12 @@
 #pragma once
 
-
 // std
 #include <cstdint>
-
 
 namespace rokubimini {
 namespace ethercat {
 
 struct TxPdoA {
-  // TODO change uint32_t to float
   uint8_t status_;
   uint32_t warningsErrorsFatals_;
   uint64_t timeStamp_;
@@ -31,6 +28,5 @@ struct TxPdoA {
   float temperature_;
 } __attribute__((packed));
 
-
-}
-} // rokubimini_ethercat
+}  // namespace ethercat
+}  // namespace rokubimini

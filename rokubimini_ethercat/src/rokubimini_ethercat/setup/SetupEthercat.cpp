@@ -5,7 +5,6 @@ namespace rokubimini {
 namespace ethercat {
 namespace setup {
 
-
 SetupEthercat::SetupEthercat() {
   // Create the default setup again.
   // The reason for this is that Setup() is called before SetupEthercat(),
@@ -14,11 +13,8 @@ SetupEthercat::SetupEthercat() {
   rokubiminis_.push_back(this->createRokubimini());
 }
 
-rokubimini::setup::Rokubimini* SetupEthercat::createRokubimini() const {
-  return new RokubiminiEthercat();
-}
+rokubimini::setup::Rokubimini* SetupEthercat::createRokubimini() const { return new RokubiminiEthercat(); }
 
-
-} // setup
-} // anydrive_ethercat
-}
+}  // namespace setup
+}  // namespace ethercat
+}  // namespace rokubimini

@@ -1,9 +1,7 @@
 #pragma once
 
-
 // std
 #include <cstdint>
-
 
 namespace rokubimini {
 namespace ethercat {
@@ -42,6 +40,5 @@ struct TxPdoB {
 
 } __attribute__((packed));
 
-
-}
-} // rokubimini_ethercat
+}  // namespace ethercat
+}  // namespace rokubimini

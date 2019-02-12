@@ -1,6 +1,5 @@
 #pragma once
 
-
 // std
 #include <memory>
 #include <vector>
@@ -12,20 +11,18 @@
 #include "rokubimini/configuration/Configuration.hpp"
 #include "rokubimini/setup/Rokubimini.hpp"
 
-
 namespace rokubimini {
 namespace setup {
 
 class Setup {
-public:
+ public:
   Setup();
   virtual ~Setup() = default;
   void fromFile(const std::string& setupFile);
   virtual Rokubimini* createRokubimini() const;
-  
+
   std::vector<Rokubimini*> rokubiminis_;
 };
 
-
-} // setup
-} // rokubimini
+}  // namespace setup
+}  // namespace rokubimini

@@ -1,7 +1,7 @@
 #include <rokubimini/setup/Rokubimini.hpp>
 
 namespace rokubimini {
-namespace setup {  
+namespace setup {
 
 void Rokubimini::fromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile) {
   if (yamlNode.hasKey("name")) {
@@ -11,11 +11,9 @@ void Rokubimini::fromFile(const yaml_tools::YamlNode& yamlNode, const std::strin
     std::string configurationFile = yamlNode["configuration_file"].as<std::string>();
     if (configurationFile.empty()) {
       throw message_logger::log::melo_fatal("The path to the configuration file is empty.");
-    }
-    else if (configurationFile.front() == '/') {
+    } else if (configurationFile.front() == '/') {
       // Path to the configuration file is absolute, we can use it as is.
-    }
-    else if (configurationFile.front() == '~') {
+    } else if (configurationFile.front() == '~') {
       // Path to the configuration file is absolute, we need to replace '~' with the home directory.
       const char* homeDirectory = getenv("HOME");
       if (homeDirectory == nullptr) {
@@ -23,15 +21,14 @@ void Rokubimini::fromFile(const yaml_tools::YamlNode& yamlNode, const std::strin
       }
       configurationFile.erase(configurationFile.begin());
       configurationFile = homeDirectory + configurationFile;
-    }
-    else {
+    } else {
       // Path to the configuration file is relative, we need to append it to the path of the setup file.
-      configurationFile = setupFile.substr(0, setupFile.find_last_of("/")+1) + configurationFile;
+      configurationFile = setupFile.substr(0, setupFile.find_last_of("/") + 1) + configurationFile;
     }
 
     configuration_.fromFile(configurationFile);
-  }  
+  }
 }
 
-}
-}
+}  // namespace setup
+}  // namespace rokubimini
