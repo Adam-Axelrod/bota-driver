@@ -30,8 +30,6 @@ public:
   void updateWrite() override;
   void shutdown() override;
 
-  bool deviceIsMissing() const override;
-
   void setState(const uint16_t state);
   bool waitForState(const uint16_t state);
 

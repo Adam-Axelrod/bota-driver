@@ -90,7 +90,7 @@ void RokubiminiEthercat::shutdownWithCommunication() {
 }
 
 bool RokubiminiEthercat::deviceIsMissing() const{
-  return slavePtr_->deviceIsMissing();
+  return false;
 }
 
 bool RokubiminiEthercat::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {

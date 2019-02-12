@@ -242,12 +242,6 @@ void RokubiminiEthercatSlave::shutdown() {
 
 }
 
-bool RokubiminiEthercatSlave::deviceIsMissing() const {
-
-
-  return false;
-}
-
 void RokubiminiEthercatSlave::setState(const uint16_t state) {
 
 

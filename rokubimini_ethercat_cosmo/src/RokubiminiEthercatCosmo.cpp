@@ -27,7 +27,8 @@ bool RokubiminiEthercatCosmo::init() {
   bus_ = std::unique_ptr<soem_interface::EthercatBusBase>(new soem_interface::EthercatBusBase(rokubiminiEthercatSetup->ethercatBus_));
 
   RokubiminiEthercatSlave* slave = 
-    new RokubiminiEthercatSlave(rokubiminiEthercatSetup->name_, bus_.get(), rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
+    new RokubiminiEthercatSlave(
+      rokubiminiEthercatSetup->name_, bus_.get(), rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
   
   bus_->addSlave(slave);
 
@@ -43,8 +44,16 @@ bool RokubiminiEthercatCosmo::init() {
   readingPublisher_ = cosmo_ros::advertiseShmRos<RokubiminiReadingShm, RokubiminiReadingRos, 
                       rokubimini_ros::ConversionTraits>("forcetorque_readings", optionsImu);
 
+  any_worker::WorkerOptions options;
+  options.callback_ = std::bind(&RokubiminiEthercatCosmo::update, this, std::placeholders::_1);
+  options.defaultPriority_ = 10; // this has high priority
+  options.name_ = "RokubiminiEthercatCosmo::updateWorker";
+  options.timeStep_ = param<double>("time_step", 0.01);
 
-  addWorker("RokubiminiEthercatCosmo::updateWorker", param<double>("time_step", 0.1), &RokubiminiEthercatCosmo::update, this);
+  if (!this->addWorker(options)) {
+    MELO_ERROR_STREAM("[RokubiminiEthercatCosmo] Worker " << options.name_ << "could not be added!");
+    return false;
+  }
 
   MELO_INFO_STREAM("Successfully setup RokubiminiEthercatCosmo");
 
