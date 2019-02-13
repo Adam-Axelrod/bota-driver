@@ -26,7 +26,7 @@ int main(int argc, char** argv) {
   setup->fromFile(setupFile);
 
   std::vector<std::unique_ptr<RokubiminiEthercat>> rokubiminis;
-  std::unique_ptr<soem_interface::EthercatBusBase> bus;
+  std::shared_ptr<soem_interface::EthercatBusBase> bus;
 
   for (const auto& rokubiminiSetup : setup->rokubiminis_) {
     const rokubimini::ethercat::setup::RokubiminiEthercat* rokubiminiEthercatSetup =
@@ -36,8 +36,8 @@ int main(int argc, char** argv) {
     rokubimini->loadSetup(rokubiminiSetup);
     rokubiminis.push_back(std::unique_ptr<RokubiminiEthercat>(rokubimini));
 
-    bus = std::unique_ptr<soem_interface::EthercatBusBase>(new soem_interface::EthercatBusBase(rokubiminiEthercatSetup->ethercatBus_));
-    auto slave = new RokubiminiEthercatSlave(rokubiminiEthercatSetup->name_, bus.get(), rokubiminiEthercatSetup->ethercatAddress_,
+    bus = std::make_shared<soem_interface::EthercatBusBase>(rokubiminiEthercatSetup->ethercatBus_);
+    auto slave = std::make_shared<RokubiminiEthercatSlave>(rokubiminiEthercatSetup->name_, bus, rokubiminiEthercatSetup->ethercatAddress_,
                                              rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
 
     bus->addSlave(slave);

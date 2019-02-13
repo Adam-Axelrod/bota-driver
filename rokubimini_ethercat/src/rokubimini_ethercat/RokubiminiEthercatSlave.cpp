@@ -9,7 +9,7 @@
 namespace rokubimini {
 namespace ethercat {
 
-RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address,
+RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, const soem_interface::EthercatBusBasePtr& bus, const uint32_t address,
                                                  const PdoTypeEnum pdoTypeEnum)
     : soem_interface::EthercatSlaveBase(bus, address), name_(name), pdoTypeEnum_(pdoTypeEnum), currentPdoTypeEnum_(PdoTypeEnum::NA) {
   PdoInfo pdoInfo;
@@ -53,6 +53,7 @@ bool RokubiminiEthercatSlave::startup() {
 }
 
 void RokubiminiEthercatSlave::updateRead() {
+  std::lock_guard<std::recursive_mutex> guard(busMutex_);
   const any_measurements::Time updateStamp = bus_->getUpdateReadStamp();
 
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
@@ -207,11 +208,6 @@ void RokubiminiEthercatSlave::getReading(rokubimini::Reading& reading) const {
 
 void RokubiminiEthercatSlave::updateWrite() {
   std::lock_guard<std::recursive_mutex> lock(commandMutex_);
-  // const mode::ModeEnum modeEnum = command_.getModeEnum();
-  // const uint16_t modeOfOperation = mode::modeEnumToId(modeEnum);
-  // const auto& mode = anydrive_->getConfiguration().getMode(modeEnum);
-  // if (!mode)
-  //   return;
 
   RxPdo rxPdo;
   rxPdo.setZeroTare_ = static_cast<uint8_t>(command_.isSetAsZeroTare());
@@ -222,13 +218,16 @@ void RokubiminiEthercatSlave::updateWrite() {
   rxPdo.setLoad5_ = static_cast<float>(command_.getZeroTare().wrench_.getTorque().y());
   rxPdo.setLoad6_ = static_cast<float>(command_.getZeroTare().wrench_.getTorque().z());
   rxPdo.reset_ = static_cast<uint8_t>(command_.isResetTareLoad());
-
+  std::lock_guard<std::recursive_mutex> guard(busMutex_);
   bus_->writeRxPdo(address_, rxPdo);
 }
 
 void RokubiminiEthercatSlave::shutdown() {}
 
-void RokubiminiEthercatSlave::setState(const uint16_t state) {}
+void RokubiminiEthercatSlave::setState(const uint16_t state) {
+  std::lock_guard<std::recursive_mutex> lock(busMutex_);
+  bus_->setState(state, address_);
+}
 
 bool RokubiminiEthercatSlave::waitForState(const uint16_t state) { return true; }
 

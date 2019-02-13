@@ -20,29 +20,28 @@ bool RokubiminiEthercatCosmo::init() {
 
   const auto rokubiminiEthercatSetup = dynamic_cast<rokubimini::ethercat::setup::RokubiminiEthercat*>(setup->rokubiminis_.front());
 
-  auto rokubiminiPtr = new RokubiminiEthercat();
-  rokubiminiPtr->loadSetup(setup->rokubiminis_.front());
-  rokubimini_ = std::unique_ptr<RokubiminiEthercat>(rokubiminiPtr);
+  rokubimini_ = std::make_shared<RokubiminiEthercat>();
+  rokubimini_->loadSetup(setup->rokubiminis_.front());
 
-  bus_ = std::unique_ptr<soem_interface::EthercatBusBase>(new soem_interface::EthercatBusBase(rokubiminiEthercatSetup->ethercatBus_));
+  bus_ = std::make_shared<soem_interface::EthercatBusBase>(rokubiminiEthercatSetup->ethercatBus_);
 
-  RokubiminiEthercatSlave* slave = 
-    new RokubiminiEthercatSlave(
-      rokubiminiEthercatSetup->name_, bus_.get(), rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
+  auto slave = std::make_shared<RokubiminiEthercatSlave> (
+      rokubiminiEthercatSetup->name_, bus_, rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
   
   bus_->addSlave(slave);
 
   rokubimini_->setSlavePointer(slave);
   rokubimini_->startupWithoutCommunication();
   bus_->startup();
+  bus_->setState(EC_STATE_OPERATIONAL);
   rokubimini_->startupWithCommunication();
 
-  auto optionsImu = std::make_shared<cosmo_ros::PublisherRosOptions>("forcetorque_readings", getNodeHandle());
-  optionsImu->rosQueueSize_ = 10;
-  optionsImu->rosLatch_ = false;
-  optionsImu->autoPublishRos_ = true;
+  auto pubOptions = std::make_shared<cosmo_ros::PublisherRosOptions>("forcetorque_readings", getNodeHandle());
+  pubOptions->rosQueueSize_ = 10;
+  pubOptions->rosLatch_ = false;
+  pubOptions->autoPublishRos_ = true;
   readingPublisher_ = cosmo_ros::advertiseShmRos<RokubiminiReadingShm, RokubiminiReadingRos, 
-                      rokubimini_ros::ConversionTraits>("forcetorque_readings", optionsImu);
+                      rokubimini_ros::ConversionTraits>("forcetorque_readings", pubOptions);
 
   any_worker::WorkerOptions options;
   options.callback_ = std::bind(&RokubiminiEthercatCosmo::update, this, std::placeholders::_1);
@@ -68,7 +67,7 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event) {
   bus_->updateWrite();
   rokubimini_->getReading(reading_);
 
-  readingPublisher_->publish(reading_);  
+  readingPublisher_->publish(reading_); 
   return true;
 }
 

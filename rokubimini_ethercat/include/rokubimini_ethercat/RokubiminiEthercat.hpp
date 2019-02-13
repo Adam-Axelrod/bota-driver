@@ -17,7 +17,7 @@ class RokubiminiEthercat : public Rokubimini {
   bool deviceIsMissing() const override;
   void shutdownWithCommunication() override;
 
-  void setSlavePointer(RokubiminiEthercatSlave* slavePtr) { slavePtr_ = slavePtr; }
+  void setSlavePointer(const RokubiminiEthercatSlavePtr& slavePtr) { slavePtr_ = slavePtr; }
 
   // Missing: Methods for calling SDO
 
@@ -36,7 +36,7 @@ class RokubiminiEthercat : public Rokubimini {
                            const std::string& valueString);
 
  protected:
-  RokubiminiEthercatSlave* slavePtr_{nullptr};
+  RokubiminiEthercatSlavePtr slavePtr_{nullptr};
 };
 
 template <>

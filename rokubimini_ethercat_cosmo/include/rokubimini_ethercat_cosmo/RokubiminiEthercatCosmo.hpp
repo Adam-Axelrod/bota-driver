@@ -35,8 +35,8 @@ public:
   bool update(const any_worker::WorkerEvent& event);
 
 private:
-  std::unique_ptr<RokubiminiEthercat> rokubimini_;
-  std::unique_ptr<soem_interface::EthercatBusBase> bus_;
+  std::shared_ptr<RokubiminiEthercat> rokubimini_;
+  std::shared_ptr<soem_interface::EthercatBusBase> bus_;
 
   cosmo_ros::PublisherRosPtr<RokubiminiReadingShm, RokubiminiReadingRos, 
     rokubimini_ros::ConversionTraits> readingPublisher_;
