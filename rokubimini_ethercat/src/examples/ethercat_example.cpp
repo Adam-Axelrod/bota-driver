@@ -29,11 +29,11 @@ int main(int argc, char** argv) {
   std::shared_ptr<soem_interface::EthercatBusBase> bus;
 
   for (const auto& rokubiminiSetup : setup->rokubiminis_) {
-    const rokubimini::ethercat::setup::RokubiminiEthercat* rokubiminiEthercatSetup =
-        dynamic_cast<rokubimini::ethercat::setup::RokubiminiEthercat*>(rokubiminiSetup);
+    const auto& rokubiminiEthercatSetup =
+        std::dynamic_pointer_cast<rokubimini::ethercat::setup::RokubiminiEthercat>(rokubiminiSetup);
 
     auto rokubimini = new RokubiminiEthercat();
-    rokubimini->loadSetup(rokubiminiSetup);
+    rokubimini->loadSetup(rokubiminiSetup.get());
     rokubiminis.push_back(std::unique_ptr<RokubiminiEthercat>(rokubimini));
 
     bus = std::make_shared<soem_interface::EthercatBusBase>(rokubiminiEthercatSetup->ethercatBus_);

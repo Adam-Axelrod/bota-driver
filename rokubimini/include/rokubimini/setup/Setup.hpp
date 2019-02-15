@@ -19,10 +19,12 @@ class Setup {
   Setup();
   virtual ~Setup() = default;
   void fromFile(const std::string& setupFile);
-  virtual Rokubimini* createRokubimini() const;
+  virtual std::shared_ptr<Rokubimini> createRokubimini() const;
 
-  std::vector<Rokubimini*> rokubiminis_;
+  std::vector<std::shared_ptr<Rokubimini>> rokubiminis_;
 };
+
+using SetupPtr = std::shared_ptr<Setup>;
 
 }  // namespace setup
 }  // namespace rokubimini

@@ -13,7 +13,9 @@ SetupEthercat::SetupEthercat() {
   rokubiminis_.push_back(this->createRokubimini());
 }
 
-rokubimini::setup::Rokubimini* SetupEthercat::createRokubimini() const { return new RokubiminiEthercat(); }
+std::shared_ptr<rokubimini::setup::Rokubimini> SetupEthercat::createRokubimini() const {
+ return std::make_shared<RokubiminiEthercat>(); 
+}
 
 }  // namespace setup
 }  // namespace ethercat

@@ -44,6 +44,7 @@ RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, const 
 }
 
 bool RokubiminiEthercatSlave::startup() {
+  MELO_WARN_STREAM("startup rokubimini: " << this);
   // Configure PDO setup
   if (!configurePdo(pdoTypeEnum_)) {
     return false;
@@ -53,16 +54,14 @@ bool RokubiminiEthercatSlave::startup() {
 }
 
 void RokubiminiEthercatSlave::updateRead() {
-  std::lock_guard<std::recursive_mutex> guard(busMutex_);
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   const any_measurements::Time updateStamp = bus_->getUpdateReadStamp();
 
-  std::lock_guard<std::recursive_mutex> lock(busMutex_);
   switch (getCurrentPdoTypeEnum()) {
     case PdoTypeEnum::A:
       TxPdoA txPdoA;
       bus_->readTxPdo(address_, txPdoA);
       {
-        std::lock_guard<std::recursive_mutex> lockReading(readingMutex_);
         reading_.getWrench().time_ = updateStamp;
         reading_.getWrench().wrench_.getForce().x() = txPdoA.forceX_;
         reading_.getWrench().wrench_.getForce().y() = txPdoA.forceY_;
@@ -86,7 +85,6 @@ void RokubiminiEthercatSlave::updateRead() {
       TxPdoB txPdoB;
       bus_->readTxPdo(address_, txPdoB);
       {
-        std::lock_guard<std::recursive_mutex> lockReading(readingMutex_);
         reading_.getWrench().time_ = updateStamp;
         reading_.getWrench().wrench_.getForce().x() = txPdoB.forceX_;
         reading_.getWrench().wrench_.getForce().y() = txPdoB.forceY_;
@@ -111,7 +109,6 @@ void RokubiminiEthercatSlave::updateRead() {
       TxPdoC txPdoC;
       bus_->readTxPdo(address_, txPdoC);
       {
-        std::lock_guard<std::recursive_mutex> lockReading(readingMutex_);
         reading_.getWrench().time_ = updateStamp;
         reading_.getWrench().wrench_.getForce().x() = txPdoC.forceX_;
         reading_.getWrench().wrench_.getForce().y() = txPdoC.forceY_;
@@ -144,7 +141,6 @@ void RokubiminiEthercatSlave::updateRead() {
       TxPdoZ txPdoZ;
       bus_->readTxPdo(address_, txPdoZ);
       {
-        std::lock_guard<std::recursive_mutex> lockReading(readingMutex_);
         reading_.getWrench().time_ = updateStamp;
         reading_.getWrench().wrench_.getForce().x() = txPdoZ.forceX_;
         reading_.getWrench().wrench_.getForce().y() = txPdoZ.forceY_;
@@ -179,35 +175,37 @@ void RokubiminiEthercatSlave::updateRead() {
 }
 
 bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;
 
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX,
-  //   false, sensorConfiguration.getCalibrationMatrixActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION,
-  //   false, sensorConfiguration.getTemperatureCompensationActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_IMU_ACTIVE, false, sensorConfiguration.getImuActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION,
-  //   false, sensorConfiguration.getCoordinateSystemConfigurationActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION,
-  //   false, sensorConfiguration.getInertiaCompensationActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION,
-  //   false, sensorConfiguration.getOrientationEstimationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX,
+    false, sensorConfiguration.getCalibrationMatrixActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION,
+    false, sensorConfiguration.getTemperatureCompensationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_IMU_ACTIVE, 
+    false, sensorConfiguration.getImuActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION,
+    false, sensorConfiguration.getCoordinateSystemConfigurationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION,
+    false, sensorConfiguration.getInertiaCompensationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION,
+    false, sensorConfiguration.getOrientationEstimationActive());
 
   return success;
 }
 
 void RokubiminiEthercatSlave::setCommand(const Command& command) {
-  std::lock_guard<std::recursive_mutex> lock(commandMutex_);
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   command_ = command;
 }
 
 void RokubiminiEthercatSlave::getReading(rokubimini::Reading& reading) const {
-  std::lock_guard<std::recursive_mutex> lock(readingMutex_);
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   reading = reading_;
 }
 
 void RokubiminiEthercatSlave::updateWrite() {
-  std::lock_guard<std::recursive_mutex> lock(commandMutex_);
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
 
   RxPdo rxPdo;
   rxPdo.setZeroTare_ = static_cast<uint8_t>(command_.isSetAsZeroTare());
@@ -218,26 +216,29 @@ void RokubiminiEthercatSlave::updateWrite() {
   rxPdo.setLoad5_ = static_cast<float>(command_.getZeroTare().wrench_.getTorque().y());
   rxPdo.setLoad6_ = static_cast<float>(command_.getZeroTare().wrench_.getTorque().z());
   rxPdo.reset_ = static_cast<uint8_t>(command_.isResetTareLoad());
-  std::lock_guard<std::recursive_mutex> guard(busMutex_);
   bus_->writeRxPdo(address_, rxPdo);
 }
 
 void RokubiminiEthercatSlave::shutdown() {}
 
 void RokubiminiEthercatSlave::setState(const uint16_t state) {
-  std::lock_guard<std::recursive_mutex> lock(busMutex_);
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   bus_->setState(state, address_);
 }
 
-bool RokubiminiEthercatSlave::waitForState(const uint16_t state) { return true; }
+bool RokubiminiEthercatSlave::waitForState(const uint16_t state) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return true;
+}
 
 RokubiminiEthercatSlave::PdoInfo RokubiminiEthercatSlave::getCurrentPdoInfo() const {
   // const auto a = pdoInfos_[PdoTypeEnum::A];
-  // MELO_INFO_STREAM("pdoInfos_: " << a.rxPdoId_);
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   return pdoInfos_.at(currentPdoTypeEnum_);
 }
 
 bool RokubiminiEthercatSlave::configurePdo(const PdoTypeEnum pdoTypeEnum) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   if (pdoTypeEnum == PdoTypeEnum::NA) {
     MELO_ERROR_STREAM("Invalid EtherCAT PDO Type.");
     return false;

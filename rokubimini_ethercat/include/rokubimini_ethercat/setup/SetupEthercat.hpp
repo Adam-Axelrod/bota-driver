@@ -31,7 +31,7 @@ class SetupEthercat : public rokubimini::setup::Setup {
    * Create a pointer containing a new ANYdrive setup.
    * @return Pointer to a new ANYdrive setup.
    */
-  rokubimini::setup::Rokubimini* createRokubimini() const override;
+  std::shared_ptr<rokubimini::setup::Rokubimini> createRokubimini() const override;
 };
 
 }  // namespace setup

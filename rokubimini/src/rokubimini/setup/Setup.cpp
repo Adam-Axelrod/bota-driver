@@ -19,14 +19,16 @@ void Setup::fromFile(const std::string& setupFile) {
 
     const yaml_tools::YamlNode rokubiminis = yamlNode["rokubiminis"];
     for (size_t i = 0; i < rokubiminis.size(); i++) {
-      Rokubimini* rokubimini = this->createRokubimini();
+      auto rokubimini = this->createRokubimini();
       rokubimini->fromFile(rokubiminis[i], setupFile);
       rokubiminis_.push_back(rokubimini);
     }
   }
 }
 
-Rokubimini* Setup::createRokubimini() const { return new Rokubimini(); }
+std::shared_ptr<Rokubimini> Setup::createRokubimini() const { 
+  return std::make_shared<Rokubimini>(); 
+}
 
 }  // namespace setup
 }  // namespace rokubimini

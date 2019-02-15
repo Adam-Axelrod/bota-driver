@@ -51,12 +51,8 @@ class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase {
   PdoInfos pdoInfos_;
   std::atomic<PdoTypeEnum> pdoTypeEnum_;
   std::atomic<PdoTypeEnum> currentPdoTypeEnum_;
-  // PdoTypeEnum currentPdoTypeEnum_;
 
-  mutable std::recursive_mutex readingMutex_;
   Reading reading_;
-
-  mutable std::recursive_mutex commandMutex_;
   Command command_;
 };
 
