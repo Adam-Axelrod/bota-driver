@@ -8,6 +8,7 @@
 #include <rokubimini_ethercat/RokubiminiEthercat.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercatSlave.hpp>
 #include <rokubimini_ethercat/setup/SetupEthercat.hpp>
+#include <rokubimini_ethercat/RokubiminiManagerEthercat.hpp>
 
 #include <soem_interface/EthercatBusBase.hpp>
 
@@ -18,42 +19,14 @@ using namespace ethercat;
 
 int main(int argc, char** argv) {
   constexpr static unsigned int waitMicroSeconds = 5000;
+  const std::string setupFile = "/home/markusta/git/rokubimini_ethercat_ros/rokubimini_ethercat/config/setup.yaml";
 
-  std::string setupFile = "/home/markusta/git/rokubimini_ethercat_ros/rokubimini_ethercat/config/setup.yaml";
+  RokubiminiManagerEthercat rokubiminiManager;
+  rokubiminiManager.loadSetup(setupFile);
 
-  std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat> setup =
-      std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat>(new rokubimini::ethercat::setup::SetupEthercat());
-  setup->fromFile(setupFile);
+  rokubiminiManager.startup();
 
-  std::vector<std::unique_ptr<RokubiminiEthercat>> rokubiminis;
-  std::shared_ptr<soem_interface::EthercatBusBase> bus;
-
-  for (const auto& rokubiminiSetup : setup->rokubiminis_) {
-    const auto& rokubiminiEthercatSetup =
-        std::dynamic_pointer_cast<rokubimini::ethercat::setup::RokubiminiEthercat>(rokubiminiSetup);
-
-    auto rokubimini = new RokubiminiEthercat();
-    rokubimini->loadSetup(rokubiminiSetup.get());
-    rokubiminis.push_back(std::unique_ptr<RokubiminiEthercat>(rokubimini));
-
-    bus = std::make_shared<soem_interface::EthercatBusBase>(rokubiminiEthercatSetup->ethercatBus_);
-    auto slave = std::make_shared<RokubiminiEthercatSlave>(rokubiminiEthercatSetup->name_, bus, rokubiminiEthercatSetup->ethercatAddress_,
-                                             rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
-
-    bus->addSlave(slave);
-
-    rokubimini->setSlavePointer(slave);
-  }
-
-  for (auto& rokubimini : rokubiminis) {
-    rokubimini->startupWithoutCommunication();
-  }
-
-  bus->startup();
-
-  for (auto& rokubimini : rokubiminis) {
-    rokubimini->startupWithCommunication();
-  }
+  auto rokubiminis = rokubiminiManager.getRokubiminis();
 
   const rokubimini::Command command;
   rokubimini::Reading reading;
@@ -64,20 +37,15 @@ int main(int argc, char** argv) {
   bool firstRun = true;
 
   while (true) {
-    bus->updateRead();
-    for (auto& rokubimini : rokubiminis) {
-      rokubimini->updateProcessReading();
-    }
+    rokubiminiManager.updateCommunicationManagerReadMessages();
+    rokubiminiManager.updateProcessReadings();
 
     for (auto& rokubimini : rokubiminis) {
       rokubimini->stageCommand(command);
     }
+    rokubiminiManager.updateSendStagedCommands();
 
-    for (auto& rokubimini : rokubiminis) {
-      rokubimini->updateSendStagedCommand();
-    }
-
-    bus->updateWrite();
+    rokubiminiManager.updateCommunicationManagerWriteMessages();
 
     for (auto& rokubimini : rokubiminis) {
       rokubimini->getReading(reading);
@@ -96,6 +64,6 @@ int main(int argc, char** argv) {
     usleep(waitMicroSeconds);
   }
 
-  bus->shutdown();
+  rokubiminiManager.shutdown();
   return 0;
 }

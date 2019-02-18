@@ -18,10 +18,10 @@ bool RokubiminiEthercatCosmo::init() {
   auto setup = std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat>(new rokubimini::ethercat::setup::SetupEthercat());
   setup->fromFile(setupFile);
 
-  const auto rokubiminiEthercatSetup = dynamic_cast<rokubimini::ethercat::setup::RokubiminiEthercat*>(setup->rokubiminis_.front());
+  const auto rokubiminiEthercatSetup = std::dynamic_pointer_cast<rokubimini::ethercat::setup::RokubiminiEthercat>(setup->rokubiminis_.front());
 
   rokubimini_ = std::make_shared<RokubiminiEthercat>();
-  rokubimini_->loadSetup(setup->rokubiminis_.front());
+  rokubimini_->loadSetup(setup->rokubiminis_.front().get());
 
   bus_ = std::make_shared<soem_interface::EthercatBusBase>(rokubiminiEthercatSetup->ethercatBus_);
 

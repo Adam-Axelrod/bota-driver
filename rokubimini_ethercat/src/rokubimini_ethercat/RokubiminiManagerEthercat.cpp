@@ -1,3 +1,5 @@
+#include <rokubimini_ethercat/setup/SetupEthercat.hpp>
+
 #include <rokubimini_ethercat/RokubiminiManagerEthercat.hpp>
 
 
@@ -7,11 +9,20 @@ namespace ethercat {
 RokubiminiEthercat* RokubiminiManagerEthercat::getRokubimini(const std::string& name) const {
   for (auto& rokubimini : rokubiminis_) {
     if (rokubimini->getName() == name) {
-      return rokubimini.get();
+      return dynamic_cast<RokubiminiEthercat*>(rokubimini.get());
     }
   }
 
   return new RokubiminiEthercat();
+}
+
+std::vector<Rokubimini*> RokubiminiManagerEthercat::getRokubiminis() const {
+  std::vector<Rokubimini*> rokubiminiOut;
+  rokubiminiOut.reserve(rokubiminis_.size());
+  for(const auto& rokubimini : rokubiminis_) {
+    rokubiminiOut.emplace_back(rokubimini.get()); 
+  }
+  return rokubiminiOut; 
 }
 
 bool RokubiminiManagerEthercat::loadSetup(const std::string& setupFile) {
@@ -30,17 +41,17 @@ bool RokubiminiManagerEthercat::loadSetup(const std::string& setupFile) {
   return loadSetup(setup);
 }
 
-setup::SetupPtr RokubiminiManagerEthercat::createSetup() const {
+rokubimini::setup::SetupPtr RokubiminiManagerEthercat::createSetup() const {
   // setup ethercat
   return rokubimini::setup::SetupPtr(new setup::SetupEthercat());
 }
 
-bool RokubiminiManagerEthercat::loadSetup(const setup::SetupPtr& setup) {
+bool RokubiminiManagerEthercat::loadSetup(const rokubimini::setup::SetupPtr& setup) {
   rokubiminis_.clear();
 
   for (const auto& rokubiminiSetup : setup->rokubiminis_) {
-    RokubiminiPtr rokubimini = this->createRokubimini();
-    if (!rokubimini->loadSetup(rokubiminiSetup)) {
+    auto rokubimini = this->createRokubimini();
+    if (!rokubimini->loadSetup(rokubiminiSetup.get())) {
       return false;
     }
     if (!addRokubimini(rokubimini)) {
@@ -55,18 +66,17 @@ bool RokubiminiManagerEthercat::loadSetup(const setup::SetupPtr& setup) {
   return true;
 }
 
-bool RokubiminiManagerEthercat::addRokubimini(const RokubiminiPtr& rokubimini) {
+bool RokubiminiManagerEthercat::addRokubimini(Rokubimini* rokubimini) {
   const std::string name = rokubimini->getName();
   if (rokubiminiExists(name)) {
-    ANYDRIVE_ERROR("Cannot add ANYdrive with name '" << name << "', because it already exists.");
+    MELO_ERROR_STREAM("Cannot add Rokubimini with name '" << name << "', because it already exists.");
     return false;
   }
-  rokubiminis_.push_back(rokubimini);
+  rokubiminis_.push_back(std::unique_ptr<Rokubimini>(rokubimini));
   return true;
 }
 
-bool RokubiminiManagerEthercat::rokubiminiExists(const std::string& name) const
-{
+bool RokubiminiManagerEthercat::rokubiminiExists(const std::string& name) const {
   for (const auto& rokubimini : rokubiminis_) {
     if (rokubimini->getName() == name) {
       return true;
@@ -78,21 +88,21 @@ bool RokubiminiManagerEthercat::rokubiminiExists(const std::string& name) const
 bool RokubiminiManagerEthercat::startup() {
   std::lock_guard<std::recursive_mutex> lock(isRunningMutex_);
   if (isRunning_) {
-    MELO_WARN_STREAM("Cannot start up, ANYdrive Manager is already running.");
+    MELO_WARN_STREAM("Cannot start up, Rokubimini Manager is already running.");
     return false;
   }
 
-  MELO_INFO_STREAM("Starting up ANYdrive Manager ...");
+  MELO_INFO_STREAM("Starting up Rokubimini Manager ...");
 
   if (!busManagerPtr_) {
-    throw Exception("Cannot start up, communication manager has not been set.");
+    throw message_logger::log::melo_fatal("Cannot start up, communication manager has not been set.");
   }
 
   for (const auto& rokubimini : rokubiminis_) {
     rokubimini->startupWithoutCommunication();
   }
 
-  if (!busManagerPtr_->startup()) {
+  if (!busManagerPtr_->startupAllBuses()) {
     MELO_WARN_STREAM("[RokubiminiManagerEthercat::startup] ffailed");
     for (const auto& rokubimini : rokubiminis_) {
       rokubimini->shutdownWithoutCommunication();
@@ -109,7 +119,7 @@ bool RokubiminiManagerEthercat::startup() {
     updateWorkerOptions.enforceRate_ = true;
     updateWorker_.reset(new any_worker::Worker(updateWorkerOptions));
     if (!updateWorker_->start()) {
-      throw Exception("Update worker could not be started.");
+      throw message_logger::log::melo_fatal("Update worker could not be started.");
     }
   }
   
@@ -130,7 +140,7 @@ bool RokubiminiManagerEthercat::update() {
 }
 
 void RokubiminiManagerEthercat::updateCommunicationManagerReadMessages() {
-  busManagerPtr_->updateRead();
+  busManagerPtr_->readAllBuses();
 }
 
 void RokubiminiManagerEthercat::updateProcessReadings() {
@@ -146,7 +156,7 @@ void RokubiminiManagerEthercat::updateSendStagedCommands() {
 }
 
 void RokubiminiManagerEthercat::updateCommunicationManagerWriteMessages() {
-  busManagerPtr_->updateWrite();
+  busManagerPtr_->writeToAllBuses();
 }
 
 void RokubiminiManagerEthercat::shutdown() {
@@ -154,11 +164,6 @@ void RokubiminiManagerEthercat::shutdown() {
   if (!isRunning_) {
     MELO_WARN_STREAM("Cannot shut down, Rokubimini Manager is not running.");
     return;
-  }
-
-  MELO_INFO_STREAM("Shutting down Rokubimini Manager ...");
-  if (runningCalibration_) {
-    runningCalibration_->shutdown();
   }
 
   // If not in standalone mode, the exterior worker is already shutdown at this point.
@@ -180,7 +185,7 @@ void RokubiminiManagerEthercat::shutdown() {
   }
   // Stop the worker here (in both modes, standalone and not).
   updateWorker_->stop(true);
-  busManagerPtr_->shutdown();
+  busManagerPtr_->shutdownAllBuses();
   for (const auto& rokubimini : rokubiminis_) {
     rokubimini->shutdownWithoutCommunication();
   }
@@ -188,8 +193,12 @@ void RokubiminiManagerEthercat::shutdown() {
   isRunning_ = false;
 }
 
-RokubiminiPtr RokubiminiManagerEthercat::createRokubimini() const {
-  return RokubiminiPtr(new Rokubimini());
+RokubiminiEthercat* RokubiminiManagerEthercat::createRokubimini() const {
+  return new RokubiminiEthercat();
+}
+
+bool RokubiminiManagerEthercat::updateWorkerCb(const any_worker::WorkerEvent& event) {
+  return update();
 }
 
 } // namespace ethercat

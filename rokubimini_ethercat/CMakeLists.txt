@@ -4,9 +4,10 @@ project(rokubimini_ethercat)
 add_definitions(-std=c++11 -Wall -Werror)
 
 set(PACKAGE_DEPENDENCIES
-    rokubimini
-    soem
-    soem_interface
+  any_worker  
+  rokubimini
+  soem
+  soem_interface
 )
 
 find_package(catkin REQUIRED
