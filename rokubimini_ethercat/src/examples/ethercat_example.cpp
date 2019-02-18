@@ -34,7 +34,7 @@ int main(int argc, char** argv) {
   configuration::SensorConfiguration sensorConfig;
   sensorConfig.setImuActive(1);
 
-  bool firstRun = true;
+  // bool firstRun = true;
 
   while (true) {
     rokubiminiManager.updateCommunicationManagerReadMessages();
@@ -51,15 +51,15 @@ int main(int argc, char** argv) {
       rokubimini->getReading(reading);
     }
 
-    if (firstRun) {
-      for (auto& rokubimini : rokubiminis) {
-        rokubimini->setSensorConfiguration(sensorConfig);
-      }
-      firstRun = false;
-    }
+    // if (firstRun) {
+    //   for (auto& rokubimini : rokubiminis) {
+    //     rokubimini->setSensorConfiguration(sensorConfig);
+    //   }
+    //   firstRun = false;
+    // }
 
-    MELO_INFO_STREAM("external: " << reading.getExternalImu().linearAcceleration_);
-    MELO_INFO_STREAM("internal: " << reading.getImu().linearAcceleration_);
+    // MELO_INFO_STREAM("external: " << reading.getExternalImu().linearAcceleration_);
+    // MELO_INFO_STREAM("internal: " << reading.getImu().linearAcceleration_);
 
     usleep(waitMicroSeconds);
   }

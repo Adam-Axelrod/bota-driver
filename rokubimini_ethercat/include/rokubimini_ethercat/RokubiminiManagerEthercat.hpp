@@ -16,13 +16,13 @@ namespace ethercat {
 
 class RokubiminiManagerEthercat {
 public:
-  RokubiminiManagerEthercat() = default;
+  RokubiminiManagerEthercat();
   virtual ~RokubiminiManagerEthercat() = default;
 
   RokubiminiEthercat* getRokubimini(const std::string& name) const;
-  std::vector<Rokubimini*> getRokubiminis() const;
+  std::vector<RokubiminiEthercat*> getRokubiminis() const;
 
-  const RokubiminiEthercatBusManagerPtr getBusManager() const { return busManagerPtr_; }
+  RokubiminiEthercatBusManagerPtr getBusManager() { return busManagerPtr_; }
   void setBusManager(RokubiminiEthercatBusManagerPtr managerPtr) { busManagerPtr_ = managerPtr; }
 
   bool loadSetup(const std::string& setupFile = "");
@@ -39,7 +39,7 @@ public:
   void shutdown();
 
   RokubiminiEthercat* createRokubimini() const;
-  bool addRokubimini(Rokubimini* rokubimini);
+  bool addRokubimini(RokubiminiEthercat* rokubimini);
   bool rokubiminiExists(const std::string& name) const;
 
 private:
@@ -51,7 +51,7 @@ private:
   mutable std::recursive_mutex isRunningMutex_;
   bool isRunning_ = false;
 
-  std::vector<std::unique_ptr<Rokubimini>> rokubiminis_;
+  std::vector<std::unique_ptr<RokubiminiEthercat>> rokubiminis_;
   RokubiminiEthercatBusManagerPtr busManagerPtr_;
 
 };

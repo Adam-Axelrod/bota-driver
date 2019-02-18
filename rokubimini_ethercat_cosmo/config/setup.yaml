@@ -1,6 +1,6 @@
 rokubiminis:
 - name:                     ROKUB
   configuration_file:       rokubimini_sensor.yaml
-  ethercat_bus:             enp0s31f6
-  ethercat_address:         2
+  ethercat_bus:             enx000acd223d6c
+  ethercat_address:         1
   ethercat_pdo_type:        Z

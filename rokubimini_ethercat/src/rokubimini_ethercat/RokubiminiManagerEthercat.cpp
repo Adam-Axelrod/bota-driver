@@ -6,6 +6,10 @@
 namespace rokubimini {
 namespace ethercat {
 
+RokubiminiManagerEthercat::RokubiminiManagerEthercat() {
+  setBusManager(std::make_shared<RokubiminiEthercatBusManager>());
+}
+
 RokubiminiEthercat* RokubiminiManagerEthercat::getRokubimini(const std::string& name) const {
   for (auto& rokubimini : rokubiminis_) {
     if (rokubimini->getName() == name) {
@@ -16,8 +20,8 @@ RokubiminiEthercat* RokubiminiManagerEthercat::getRokubimini(const std::string& 
   return new RokubiminiEthercat();
 }
 
-std::vector<Rokubimini*> RokubiminiManagerEthercat::getRokubiminis() const {
-  std::vector<Rokubimini*> rokubiminiOut;
+std::vector<RokubiminiEthercat*> RokubiminiManagerEthercat::getRokubiminis() const {
+  std::vector<RokubiminiEthercat*> rokubiminiOut;
   rokubiminiOut.reserve(rokubiminis_.size());
   for(const auto& rokubimini : rokubiminis_) {
     rokubiminiOut.emplace_back(rokubimini.get()); 
@@ -28,7 +32,7 @@ std::vector<Rokubimini*> RokubiminiManagerEthercat::getRokubiminis() const {
 bool RokubiminiManagerEthercat::loadSetup(const std::string& setupFile) {
   // If loadSetup() without argument is called, the setupFile is empty.
   // In this case, the default setup is used.
-  rokubimini::setup::SetupPtr setup = this->createSetup();
+  auto setup = this->createSetup();
   if (!setupFile.empty()) {
     try {
       setup->fromFile(setupFile);
@@ -38,6 +42,7 @@ bool RokubiminiManagerEthercat::loadSetup(const std::string& setupFile) {
       return false;
     }
   }
+
   return loadSetup(setup);
 }
 
@@ -66,13 +71,13 @@ bool RokubiminiManagerEthercat::loadSetup(const rokubimini::setup::SetupPtr& set
   return true;
 }
 
-bool RokubiminiManagerEthercat::addRokubimini(Rokubimini* rokubimini) {
+bool RokubiminiManagerEthercat::addRokubimini(RokubiminiEthercat* rokubimini) {
   const std::string name = rokubimini->getName();
   if (rokubiminiExists(name)) {
     MELO_ERROR_STREAM("Cannot add Rokubimini with name '" << name << "', because it already exists.");
     return false;
   }
-  rokubiminis_.push_back(std::unique_ptr<Rokubimini>(rokubimini));
+  rokubiminis_.push_back(std::unique_ptr<RokubiminiEthercat>(rokubimini));
   return true;
 }
 
@@ -102,13 +107,13 @@ bool RokubiminiManagerEthercat::startup() {
     rokubimini->startupWithoutCommunication();
   }
 
-  if (!busManagerPtr_->startupAllBuses()) {
-    MELO_WARN_STREAM("[RokubiminiManagerEthercat::startup] ffailed");
-    for (const auto& rokubimini : rokubiminis_) {
-      rokubimini->shutdownWithoutCommunication();
-    }
-    return false;
-  }
+  // if (!busManagerPtr_->startupAllBuses()) {
+  //   MELO_WARN_STREAM("[RokubiminiManagerEthercat::startup] ffailed");
+  //   for (const auto& rokubimini : rokubiminis_) {
+  //     rokubimini->shutdownWithoutCommunication();
+  //   }
+  //   return false;
+  // }
 
  if (standalone_) {
     any_worker::WorkerOptions updateWorkerOptions;

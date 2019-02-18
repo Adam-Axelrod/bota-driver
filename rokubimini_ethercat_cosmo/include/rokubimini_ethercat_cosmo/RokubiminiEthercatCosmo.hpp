@@ -8,6 +8,7 @@
 #include <rokubimini/Reading.hpp>
 #include <rokubimini/Command.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercat.hpp>
+#include <rokubimini_ethercat/RokubiminiManagerEthercat.hpp>
 #include <rokubimini_msgs/Command.h>
 #include <rokubimini_msgs/Reading.h>
 #include <rokubimini_ros/ConversionTraits.hpp>
@@ -37,6 +38,7 @@ public:
 private:
   std::shared_ptr<RokubiminiEthercat> rokubimini_;
   std::shared_ptr<soem_interface::EthercatBusBase> bus_;
+  RokubiminiManagerEthercat rokubiminiManager_;
 
   cosmo_ros::PublisherRosPtr<RokubiminiReadingShm, RokubiminiReadingRos, 
     rokubimini_ros::ConversionTraits> readingPublisher_;

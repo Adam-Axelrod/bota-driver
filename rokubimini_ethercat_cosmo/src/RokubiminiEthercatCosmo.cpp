@@ -14,27 +14,16 @@ RokubiminiEthercatCosmo::RokubiminiEthercatCosmo(any_node::Node::NodeHandlePtr n
 
 bool RokubiminiEthercatCosmo::init() {
   const std::string setupFile = param<std::string>("rokubimini_setup_file", "");
+  if(!rokubiminiManager_.loadSetup(setupFile)) {
+    MELO_ERROR_STREAM("Could not load setup file");
+  }
 
-  auto setup = std::unique_ptr<rokubimini::ethercat::setup::SetupEthercat>(new rokubimini::ethercat::setup::SetupEthercat());
-  setup->fromFile(setupFile);
+  rokubimini_ = std::shared_ptr<RokubiminiEthercat>(rokubiminiManager_.getRokubimini("ROKUB"));
+  bus_ = rokubiminiManager_.getBusManager()->getBusByName("enx000acd223d6c");
 
-  const auto rokubiminiEthercatSetup = std::dynamic_pointer_cast<rokubimini::ethercat::setup::RokubiminiEthercat>(setup->rokubiminis_.front());
-
-  rokubimini_ = std::make_shared<RokubiminiEthercat>();
-  rokubimini_->loadSetup(setup->rokubiminis_.front().get());
-
-  bus_ = std::make_shared<soem_interface::EthercatBusBase>(rokubiminiEthercatSetup->ethercatBus_);
-
-  auto slave = std::make_shared<RokubiminiEthercatSlave> (
-      rokubiminiEthercatSetup->name_, bus_, rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
-  
-  bus_->addSlave(slave);
-
-  rokubimini_->setSlavePointer(slave);
-  rokubimini_->startupWithoutCommunication();
+  // rokubiminiManager_.startup();
   bus_->startup();
   bus_->setState(EC_STATE_OPERATIONAL);
-  rokubimini_->startupWithCommunication();
 
   auto pubOptions = std::make_shared<cosmo_ros::PublisherRosOptions>("forcetorque_readings", getNodeHandle());
   pubOptions->rosQueueSize_ = 10;
@@ -60,11 +49,11 @@ bool RokubiminiEthercatCosmo::init() {
 }
 
 bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event) {
-  bus_->updateRead();
-  rokubimini_->updateProcessReading();
+  rokubiminiManager_.updateCommunicationManagerReadMessages();
+  rokubiminiManager_.updateProcessReadings();
   rokubimini_->stageCommand(command_);
-  rokubimini_->updateSendStagedCommand();
-  bus_->updateWrite();
+  rokubiminiManager_.updateSendStagedCommands();
+  rokubiminiManager_.updateCommunicationManagerWriteMessages();
   rokubimini_->getReading(reading_);
 
   readingPublisher_->publish(reading_); 
