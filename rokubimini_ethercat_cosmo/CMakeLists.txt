@@ -70,3 +70,7 @@ install(DIRECTORY include/${PROJECT_NAME}/
 install(DIRECTORY bin config launch
   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
 )
+
+install(PROGRAMS bin/rokubimini_ethercat_setcap.sh
+  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)

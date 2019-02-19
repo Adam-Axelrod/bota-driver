@@ -21,48 +21,36 @@ int main(int argc, char** argv) {
   constexpr static unsigned int waitMicroSeconds = 5000;
   const bool isStandalone = false;
   const bool installSignalHandler = false;
-  const std::string setupFile = "/home/markusta/git/rokubimini_ethercat_ros/rokubimini_ethercat/config/setup.yaml";
+
+  std::string setupFile;
+  if (argc == 2) {
+    setupFile = argv[1];
+  }
+  else {
+    MELO_WARN_STREAM("No config file specified");
+    MELO_ERROR_STREAM("Correct usage 'rosrun rokubimini_ethercat rokubimini_ethercat_ethercat_example path_to_setup_file'");
+  }
 
   RokubiminiManagerEthercat rokubiminiManager(isStandalone, installSignalHandler);
   rokubiminiManager.loadSetup(setupFile);
-
   rokubiminiManager.startup();
-
+  
   auto rokubiminis = rokubiminiManager.getRokubiminis();
 
   const rokubimini::Command command;
   rokubimini::Reading reading;
 
-  configuration::SensorConfiguration sensorConfig;
-  sensorConfig.setImuActive(1);
-
-  // bool firstRun = true;
-
   while (true) {
     rokubiminiManager.updateCommunicationManagerReadMessages();
     rokubiminiManager.updateProcessReadings();
-
     for (auto& rokubimini : rokubiminis) {
       rokubimini->stageCommand(command);
     }
     rokubiminiManager.updateSendStagedCommands();
-
     rokubiminiManager.updateCommunicationManagerWriteMessages();
-
     for (auto& rokubimini : rokubiminis) {
       rokubimini->getReading(reading);
     }
-
-    // if (firstRun) {
-    //   for (auto& rokubimini : rokubiminis) {
-    //     rokubimini->setSensorConfiguration(sensorConfig);
-    //   }
-    //   firstRun = false;
-    // }
-
-    // MELO_INFO_STREAM("external: " << reading.getExternalImu().linearAcceleration_);
-    // MELO_INFO_STREAM("internal: " << reading.getImu().linearAcceleration_);
-
     usleep(waitMicroSeconds);
   }
 

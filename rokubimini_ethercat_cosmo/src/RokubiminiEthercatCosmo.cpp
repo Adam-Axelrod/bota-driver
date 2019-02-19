@@ -25,7 +25,10 @@ bool RokubiminiEthercatCosmo::init() {
   }
 
   rokubimini_ = std::shared_ptr<RokubiminiEthercat>(rokubiminiManager_->getRokubimini("ROKUB"));
-  rokubiminiManager_->startup();
+  if(!rokubiminiManager_->startup()) {
+    MELO_WARN_STREAM("Manager could not startup");
+    return false;
+  }
 
   auto pubOptions = std::make_shared<cosmo_ros::PublisherRosOptions>("forcetorque_readings", getNodeHandle());
   pubOptions->rosQueueSize_ = 10;
@@ -63,7 +66,7 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event) {
 }
 
 void RokubiminiEthercatCosmo::preCleanup() {
-  rokubimini_->shutdownWithCommunication();
+  rokubiminiManager_->shutdown();
   bus_->shutdown();
 }
 

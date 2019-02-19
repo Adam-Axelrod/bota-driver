@@ -7,10 +7,10 @@
 namespace rokubimini {
 namespace ethercat {
 
-void RokubiminiEthercatBusManager::addEthercatBus(const std::pair<std::string, soem_interface::EthercatBusBasePtr>& busPair) {
-  const auto& it = buses_.find(busPair.first);
+void RokubiminiEthercatBusManager::addEthercatBus(const soem_interface::EthercatBusBasePtr& bus) {
+  const auto& it = buses_.find(bus->getName());
   if (it == buses_.end()) {
-    buses_.insert(busPair);
+    buses_.insert(std::make_pair(bus->getName(), bus));
   }
 }
 

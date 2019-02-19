@@ -44,7 +44,6 @@ RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, const 
 }
 
 bool RokubiminiEthercatSlave::startup() {
-  MELO_WARN_STREAM("startup rokubimini: " << this);
   // Configure PDO setup
   if (!configurePdo(pdoTypeEnum_)) {
     return false;
@@ -127,8 +126,8 @@ void RokubiminiEthercatSlave::updateRead() {
 
         reading_.getExternalImu().time_ = updateStamp;
         reading_.getExternalImu().angularVelocity_.x() = txPdoC.externalAngularRateX_;
-        reading_.getExternalImu().angularVelocity_.y() = txPdoC.externalAccelerationY_;
-        reading_.getExternalImu().angularVelocity_.z() = txPdoC.externalAccelerationZ_;
+        reading_.getExternalImu().angularVelocity_.y() = txPdoC.externalAngularRateY_;
+        reading_.getExternalImu().angularVelocity_.z() = txPdoC.externalAngularRateZ_;
         reading_.getExternalImu().linearAcceleration_.x() = txPdoC.externalAccelerationX_;
         reading_.getExternalImu().linearAcceleration_.y() = txPdoC.externalAccelerationY_;
         reading_.getExternalImu().linearAcceleration_.z() = txPdoC.externalAccelerationZ_;
@@ -159,8 +158,8 @@ void RokubiminiEthercatSlave::updateRead() {
 
         reading_.getExternalImu().time_ = updateStamp;
         reading_.getExternalImu().angularVelocity_.x() = txPdoZ.externalAngularRateX_;
-        reading_.getExternalImu().angularVelocity_.y() = txPdoZ.externalAccelerationY_;
-        reading_.getExternalImu().angularVelocity_.z() = txPdoZ.externalAccelerationZ_;
+        reading_.getExternalImu().angularVelocity_.y() = txPdoZ.externalAngularRateY_;
+        reading_.getExternalImu().angularVelocity_.z() = txPdoZ.externalAngularRateZ_;
         reading_.getExternalImu().linearAcceleration_.x() = txPdoZ.externalAccelerationX_;
         reading_.getExternalImu().linearAcceleration_.y() = txPdoZ.externalAccelerationY_;
         reading_.getExternalImu().linearAcceleration_.z() = txPdoZ.externalAccelerationZ_;

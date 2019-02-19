@@ -119,7 +119,6 @@ bool RokubiminiManagerEthercat::startup() {
   }
 
   if (!busManagerPtr_->startupAllBuses()) {
-    MELO_WARN_STREAM("[RokubiminiManagerEthercat::startup] ffailed");
     for (const auto& rokubimini : rokubiminis_) {
       rokubimini->shutdownWithoutCommunication();
     }

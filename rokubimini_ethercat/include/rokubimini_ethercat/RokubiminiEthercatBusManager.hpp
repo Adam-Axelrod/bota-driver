@@ -19,7 +19,7 @@ class RokubiminiEthercatBusManager : public soem_interface::EthercatBusManagerBa
   RokubiminiEthercatBusManager() = default;
   ~RokubiminiEthercatBusManager() = default;
 
-  void addEthercatBus(const std::pair<std::string, soem_interface::EthercatBusBasePtr>& busPair);
+  void addEthercatBus(const soem_interface::EthercatBusBasePtr& bus);
 
   bool loadSetup(const std::shared_ptr<rokubimini::setup::Setup> setup, RokubiminiManagerEthercat* rokubiminiManager);
 };
