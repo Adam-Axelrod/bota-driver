@@ -16,7 +16,12 @@ namespace ethercat {
 
 class RokubiminiManagerEthercat {
 public:
-  RokubiminiManagerEthercat();
+  RokubiminiManagerEthercat() = delete;
+  RokubiminiManagerEthercat(
+    const bool standalone,
+    const bool installSignalHandler,
+    const double timeStep = 0.01);
+
   virtual ~RokubiminiManagerEthercat() = default;
 
   RokubiminiEthercat* getRokubimini(const std::string& name) const;
@@ -44,11 +49,14 @@ public:
 
 private:
   bool updateWorkerCb(const any_worker::WorkerEvent& event);
+  void requestShutdown();
+  void handleSignal(const int signum);
 
   bool standalone_{true};
-  std::shared_ptr<any_worker::Worker> updateWorker_;
+  std::shared_ptr<any_worker::Worker> updateWorker_{nullptr};
   double timeStep_{0.0};
   std::atomic<bool> isRunning_{false};
+  std::atomic<bool> shutdownRequested_{false};
 
   std::vector<std::unique_ptr<RokubiminiEthercat>> rokubiminis_;
   RokubiminiEthercatBusManagerPtr busManagerPtr_{nullptr};

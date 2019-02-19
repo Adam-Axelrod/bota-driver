@@ -38,7 +38,7 @@ public:
 private:
   std::shared_ptr<RokubiminiEthercat> rokubimini_;
   std::shared_ptr<soem_interface::EthercatBusBase> bus_;
-  RokubiminiManagerEthercat rokubiminiManager_;
+  std::unique_ptr<RokubiminiManagerEthercat> rokubiminiManager_;
 
   cosmo_ros::PublisherRosPtr<RokubiminiReadingShm, RokubiminiReadingRos, 
     rokubimini_ros::ConversionTraits> readingPublisher_;

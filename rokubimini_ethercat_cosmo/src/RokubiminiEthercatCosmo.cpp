@@ -13,17 +13,19 @@ RokubiminiEthercatCosmo::RokubiminiEthercatCosmo(any_node::Node::NodeHandlePtr n
 }
 
 bool RokubiminiEthercatCosmo::init() {
+  const bool isStandalone = false;
+  const bool installSignalHandler = false;
+  const double timeStep = param<double>("time_step", 0.01);
   const std::string setupFile = param<std::string>("rokubimini_setup_file", "");
-  if(!rokubiminiManager_.loadSetup(setupFile)) {
+
+  rokubiminiManager_ = std::make_unique<RokubiminiManagerEthercat>(isStandalone, installSignalHandler, timeStep);
+
+  if(!rokubiminiManager_->loadSetup(setupFile)) {
     MELO_ERROR_STREAM("Could not load setup file");
   }
 
-  rokubimini_ = std::shared_ptr<RokubiminiEthercat>(rokubiminiManager_.getRokubimini("ROKUB"));
-  bus_ = rokubiminiManager_.getBusManager()->getBusByName("enx000acd223d6c");
-
-  rokubiminiManager_.startup();
-  bus_->startup();
-  bus_->setState(EC_STATE_OPERATIONAL);
+  rokubimini_ = std::shared_ptr<RokubiminiEthercat>(rokubiminiManager_->getRokubimini("ROKUB"));
+  rokubiminiManager_->startup();
 
   auto pubOptions = std::make_shared<cosmo_ros::PublisherRosOptions>("forcetorque_readings", getNodeHandle());
   pubOptions->rosQueueSize_ = 10;
@@ -36,7 +38,7 @@ bool RokubiminiEthercatCosmo::init() {
   options.callback_ = std::bind(&RokubiminiEthercatCosmo::update, this, std::placeholders::_1);
   options.defaultPriority_ = 10; // this has high priority
   options.name_ = "RokubiminiEthercatCosmo::updateWorker";
-  options.timeStep_ = param<double>("time_step", 0.01);
+  options.timeStep_ = timeStep;
 
   if (!this->addWorker(options)) {
     MELO_ERROR_STREAM("[RokubiminiEthercatCosmo] Worker " << options.name_ << "could not be added!");
@@ -49,11 +51,11 @@ bool RokubiminiEthercatCosmo::init() {
 }
 
 bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event) {
-  rokubiminiManager_.updateCommunicationManagerReadMessages();
-  rokubiminiManager_.updateProcessReadings();
+  rokubiminiManager_->updateCommunicationManagerReadMessages();
+  rokubiminiManager_->updateProcessReadings();
   rokubimini_->stageCommand(command_);
-  rokubiminiManager_.updateSendStagedCommands();
-  rokubiminiManager_.updateCommunicationManagerWriteMessages();
+  rokubiminiManager_->updateSendStagedCommands();
+  rokubiminiManager_->updateCommunicationManagerWriteMessages();
   rokubimini_->getReading(reading_);
 
   readingPublisher_->publish(reading_); 

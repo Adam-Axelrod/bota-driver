@@ -14,6 +14,7 @@
 
   <depend>any_worker</depend>
   <depend>rokubimini</depend>
+  <depend>signal_handler</depend>
   <depend>soem</depend>
   <depend>soem_interface</depend>
   

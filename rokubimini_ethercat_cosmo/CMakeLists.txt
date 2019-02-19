@@ -16,7 +16,7 @@ find_package(catkin REQUIRED COMPONENTS
   ${PACKAGE_DEPENDENCIES}
 )
 
-add_definitions("--std=c++11")
+add_definitions("--std=c++14")
 
 ###################################
 ## catkin specific configuration ##

@@ -19,9 +19,11 @@ using namespace ethercat;
 
 int main(int argc, char** argv) {
   constexpr static unsigned int waitMicroSeconds = 5000;
+  const bool isStandalone = false;
+  const bool installSignalHandler = false;
   const std::string setupFile = "/home/markusta/git/rokubimini_ethercat_ros/rokubimini_ethercat/config/setup.yaml";
 
-  RokubiminiManagerEthercat rokubiminiManager;
+  RokubiminiManagerEthercat rokubiminiManager(isStandalone, installSignalHandler);
   rokubiminiManager.loadSetup(setupFile);
 
   rokubiminiManager.startup();

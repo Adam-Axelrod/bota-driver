@@ -6,6 +6,7 @@ add_definitions(-std=c++11 -Wall -Werror)
 set(PACKAGE_DEPENDENCIES
   any_worker  
   rokubimini
+  signal_handler
   soem
   soem_interface
 )

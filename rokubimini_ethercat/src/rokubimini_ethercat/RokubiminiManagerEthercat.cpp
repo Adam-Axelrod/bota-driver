@@ -1,12 +1,24 @@
+// rokubimini_ethercat
 #include <rokubimini_ethercat/setup/SetupEthercat.hpp>
+// signal handler
+#include <signal_handler/SignalHandler.hpp>
 
 #include <rokubimini_ethercat/RokubiminiManagerEthercat.hpp>
-
 
 namespace rokubimini {
 namespace ethercat {
 
-RokubiminiManagerEthercat::RokubiminiManagerEthercat() {
+RokubiminiManagerEthercat::RokubiminiManagerEthercat(
+    const bool standalone,
+    const bool installSignalHandler,
+    const double timeStep) :
+standalone_(standalone),
+timeStep_(timeStep)
+{
+  if (installSignalHandler) {
+    signal_handler::SignalHandler::bindAll(&RokubiminiManagerEthercat::handleSignal, this);
+  }
+
   setBusManager(std::make_shared<RokubiminiEthercatBusManager>());
 }
 
@@ -106,13 +118,13 @@ bool RokubiminiManagerEthercat::startup() {
     rokubimini->startupWithoutCommunication();
   }
 
-  // if (!busManagerPtr_->startupAllBuses()) {
-  //   MELO_WARN_STREAM("[RokubiminiManagerEthercat::startup] ffailed");
-  //   for (const auto& rokubimini : rokubiminis_) {
-  //     rokubimini->shutdownWithoutCommunication();
-  //   }
-  //   return false;
-  // }
+  if (!busManagerPtr_->startupAllBuses()) {
+    MELO_WARN_STREAM("[RokubiminiManagerEthercat::startup] ffailed");
+    for (const auto& rokubimini : rokubiminis_) {
+      rokubimini->shutdownWithoutCommunication();
+    }
+    return false;
+  }
 
  if (standalone_) {
     any_worker::WorkerOptions updateWorkerOptions;
@@ -202,6 +214,21 @@ RokubiminiEthercat* RokubiminiManagerEthercat::createRokubimini() const {
 
 bool RokubiminiManagerEthercat::updateWorkerCb(const any_worker::WorkerEvent& event) {
   return update();
+}
+
+void RokubiminiManagerEthercat::requestShutdown() {
+  shutdownRequested_ = true;
+  // shutdown processes which take a longer period of time
+}
+
+void RokubiminiManagerEthercat::handleSignal(const int signum) {
+  MELO_INFO_STREAM("Received signal (" << signum << "), requesting shutdown ...");
+  requestShutdown();
+  if (signum == SIGSEGV)
+  {
+    signal(signum, SIG_DFL);
+    kill(getpid(), signum);
+  }
 }
 
 } // namespace ethercat
