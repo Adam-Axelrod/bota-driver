@@ -9,8 +9,9 @@ find_package(catkin REQUIRED
 )
 
 catkin_package(
-  CATKIN_DEPENDS
-    soem
+  CATKIN_DEPENDS soem
+  LIBRARIES ${PROJECT_NAME}
+  CATKIN_DEPENDS ${PACKAGE_DEPENDENCIES}    
 )
 
 ###########
@@ -27,8 +28,8 @@ add_dependencies(${PROJECT_NAME} ${catkin_EXPORTED_TARGETS})
 target_link_libraries(${PROJECT_NAME} ${catkin_LIBRARIES})
 
 add_executable(flashloader src/rokubimini_flashloader.cpp)
-add_dependencies(flashloader ${catkin_EXPORTED_TARGETS})
-target_link_libraries(rokubimini_flashloader
+add_dependencies(flashloader ${PROJECT_NAME} ${catkin_EXPORTED_TARGETS})
+target_link_libraries(flashloader
   ${PROJECT_NAME}
   ${catkin_LIBRARIES}
 )
@@ -38,7 +39,7 @@ target_link_libraries(rokubimini_flashloader
 #############
 
 # Mark executables and/or libraries for installation
-install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_node
+install(TARGETS ${PROJECT_NAME} flashloader
  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
