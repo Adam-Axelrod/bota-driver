@@ -21,7 +21,7 @@ bool RokubiminiEthercatCosmo::init() {
   rokubimini_ = std::shared_ptr<RokubiminiEthercat>(rokubiminiManager_.getRokubimini("ROKUB"));
   bus_ = rokubiminiManager_.getBusManager()->getBusByName("enx000acd223d6c");
 
-  // rokubiminiManager_.startup();
+  rokubiminiManager_.startup();
   bus_->startup();
   bus_->setState(EC_STATE_OPERATIONAL);
 

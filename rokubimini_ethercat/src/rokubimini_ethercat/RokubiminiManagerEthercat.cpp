@@ -91,7 +91,6 @@ bool RokubiminiManagerEthercat::rokubiminiExists(const std::string& name) const 
 }
 
 bool RokubiminiManagerEthercat::startup() {
-  std::lock_guard<std::recursive_mutex> lock(isRunningMutex_);
   if (isRunning_) {
     MELO_WARN_STREAM("Cannot start up, Rokubimini Manager is already running.");
     return false;
@@ -165,7 +164,6 @@ void RokubiminiManagerEthercat::updateCommunicationManagerWriteMessages() {
 }
 
 void RokubiminiManagerEthercat::shutdown() {
-  std::lock_guard<std::recursive_mutex> lock(isRunningMutex_);
   if (!isRunning_) {
     MELO_WARN_STREAM("Cannot shut down, Rokubimini Manager is not running.");
     return;

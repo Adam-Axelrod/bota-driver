@@ -45,14 +45,13 @@ public:
 private:
   bool updateWorkerCb(const any_worker::WorkerEvent& event);
 
-  bool standalone_ = true;
+  bool standalone_{true};
   std::shared_ptr<any_worker::Worker> updateWorker_;
-  double timeStep_ = 0.0;
-  mutable std::recursive_mutex isRunningMutex_;
-  bool isRunning_ = false;
+  double timeStep_{0.0};
+  std::atomic<bool> isRunning_{false};
 
   std::vector<std::unique_ptr<RokubiminiEthercat>> rokubiminis_;
-  RokubiminiEthercatBusManagerPtr busManagerPtr_;
+  RokubiminiEthercatBusManagerPtr busManagerPtr_{nullptr};
 
 };
 
