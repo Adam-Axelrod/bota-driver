@@ -4,6 +4,7 @@
   <version>0.0.1</version>
   <description>Cosmo node for the ethercat version of the rokubimini sensor</description>
 
+  <license>Proprietary</license>
   <author email="markus.staeuble@mavt.ethz.ch">Markus Staeuble</author>
   <author email="pagmarco@ethz.ch">Marco Pagnamenta</author>
   <maintainer email="markus.staeuble@mavt.ethz.ch">Markus Staeuble</maintainer>
