@@ -67,7 +67,6 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event) {
 
 void RokubiminiEthercatCosmo::preCleanup() {
   rokubiminiManager_->shutdown();
-  bus_->shutdown();
 }
 
 } // namespace rokubimini_ethercat_cosmo
