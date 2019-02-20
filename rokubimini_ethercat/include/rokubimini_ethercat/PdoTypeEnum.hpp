@@ -9,7 +9,8 @@ enum class PdoTypeEnum : int8_t {
   A,  // Normal usage
   B,  // Advanced Measurements??
   C,
-  Z  // We use z for now, since the slave outputs all the pdo at the same time
+  Z,  // We use z for now, since the slave outputs all the pdo at the same time
+  EXTIMU
 };
 
 }  // namespace ethercat

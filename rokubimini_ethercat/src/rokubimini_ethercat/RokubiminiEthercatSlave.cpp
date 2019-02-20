@@ -41,6 +41,13 @@ RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, const 
   pdoInfo.txPdoSize_ = sizeof(TxPdoZ);
   pdoInfo.moduleId_ = 0x00419800;
   pdoInfos_.insert({PdoTypeEnum::Z, pdoInfo});
+
+  pdoInfo.rxPdoId_ = OD_RX_PDO_ID_VAL_A;
+  pdoInfo.txPdoId_ = OD_TX_PDO_ID_VAL_A;
+  pdoInfo.rxPdoSize_ = sizeof(RxPdo);
+  pdoInfo.txPdoSize_ = sizeof(TxPdoZ);
+  pdoInfo.moduleId_ = 0x00519800;
+  pdoInfos_.insert({PdoTypeEnum::EXTIMU, pdoInfo});  
 }
 
 bool RokubiminiEthercatSlave::startup() {
@@ -166,7 +173,37 @@ void RokubiminiEthercatSlave::updateRead() {
 
         reading_.setStatusword(Statusword(txPdoZ.warningsErrorsFatals_));
       }
+      break;
+    case PdoTypeEnum::EXTIMU:
+      TxPdoZ txPdoExtImu;
+      bus_->readTxPdo(address_, txPdoExtImu);
+      {
+        reading_.getWrench().time_ = updateStamp;
+        reading_.getWrench().wrench_.getForce().x() = txPdoExtImu.forceXC_;
+        reading_.getWrench().wrench_.getForce().y() = txPdoExtImu.forceYC_;
+        reading_.getWrench().wrench_.getForce().z() = txPdoExtImu.forceZC_;
+        reading_.getWrench().wrench_.getTorque().x() = txPdoExtImu.torqueXC_;
+        reading_.getWrench().wrench_.getTorque().y() = txPdoExtImu.torqueYC_;
+        reading_.getWrench().wrench_.getTorque().z() = txPdoExtImu.torqueZC_;
 
+        reading_.getImu().time_ = updateStamp;
+        reading_.getImu().angularVelocity_.x() = txPdoExtImu.angularRateXC_;
+        reading_.getImu().angularVelocity_.y() = txPdoExtImu.angularRateYC_;
+        reading_.getImu().angularVelocity_.z() = txPdoExtImu.angularRateZC_;
+        reading_.getImu().linearAcceleration_.x() = txPdoExtImu.accelerationXC_;
+        reading_.getImu().linearAcceleration_.y() = txPdoExtImu.accelerationYC_;
+        reading_.getImu().linearAcceleration_.z() = txPdoExtImu.accelerationZC_;
+
+        reading_.getExternalImu().time_ = updateStamp;
+        reading_.getExternalImu().angularVelocity_.x() = txPdoExtImu.externalAngularRateX_;
+        reading_.getExternalImu().angularVelocity_.y() = txPdoExtImu.externalAngularRateY_;
+        reading_.getExternalImu().angularVelocity_.z() = txPdoExtImu.externalAngularRateZ_;
+        reading_.getExternalImu().linearAcceleration_.x() = txPdoExtImu.externalAccelerationX_;
+        reading_.getExternalImu().linearAcceleration_.y() = txPdoExtImu.externalAccelerationY_;
+        reading_.getExternalImu().linearAcceleration_.z() = txPdoExtImu.externalAccelerationZ_;
+
+        reading_.setStatusword(Statusword(txPdoExtImu.warningsErrorsFatalsC_));
+      }
       break;
     default:
       break;
@@ -177,18 +214,18 @@ bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::Sensor
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;
 
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX,
-    false, sensorConfiguration.getCalibrationMatrixActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION,
-    false, sensorConfiguration.getTemperatureCompensationActive());
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX,
+  //   false, sensorConfiguration.getCalibrationMatrixActive());
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION,
+  //   false, sensorConfiguration.getTemperatureCompensationActive());
   success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_IMU_ACTIVE, 
     false, sensorConfiguration.getImuActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION,
-    false, sensorConfiguration.getCoordinateSystemConfigurationActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION,
-    false, sensorConfiguration.getInertiaCompensationActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION,
-    false, sensorConfiguration.getOrientationEstimationActive());
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION,
+  //   false, sensorConfiguration.getCoordinateSystemConfigurationActive());
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION,
+  //   false, sensorConfiguration.getInertiaCompensationActive());
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION,
+  //   false, sensorConfiguration.getOrientationEstimationActive());
 
   return success;
 }
