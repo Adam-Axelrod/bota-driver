@@ -5,7 +5,11 @@
 This software package will provide a driver and a ROS interface for the ethercat version of the rokubi mini force-torque sensor.
 This is at the moment just a skeleton to connect to an ethercat slave and support the driver development of it sfirmware. 
 
-**Authors(s):** Marco Pagnamenta
+**Authors(s):** Marco Pagnamenta, Markus Staeuble
+
+## Building
+
+[![Build Status](https://ci.leggedrobotics.com/buildStatus/icon?job=bitbucket_leggedrobotics/rokubimini_ethercat_sdk/master)](https://ci.leggedrobotics.com/job/bitbucket_leggedrobotics/job/rokubimini_ethercat_sdk/job/master/)
 
 ## Installation
 
