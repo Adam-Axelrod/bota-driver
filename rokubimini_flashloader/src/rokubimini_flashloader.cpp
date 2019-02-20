@@ -15,8 +15,8 @@ int main(int argc, char *argv[]) {
 
   std::string interfaceName = "enxd8eb97bf8390";
   uint16_t slave = 1;
-  // std::string filePath = "/home/markusta/rokubimini/rokubimini_ethercat_firmware/build/xmc4800-ecat-slave.elf";
-  std::string filePath = "/home/markusta/git/rokubimini_ethercat_ros/rokubimini_flashloader/src/array.elf";
+  std::string filePath = "/home/markusta/rokubimini/rokubimini_ethercat_firmware/build/xmc4800-ecat-slave.bin";
+  // std::string filePath = "/home/markusta/git/rokubimini_ethercat_ros/rokubimini_flashloader/src/array.elf";
 
   flashloader.setInterface(interfaceName);
   flashloader.setSlave(slave);

@@ -1,0 +1,62 @@
+#pragma once
+
+// anydrive
+#include <soem_interface/EthercatBusBase.hpp>
+#include <soem_interface/EthercatSlaveBase.hpp>
+
+#include <rokubimini/Command.hpp>
+#include <rokubimini/Reading.hpp>
+#include <rokubimini/configuration/SensorConfiguration.hpp>
+
+#include <rokubimini_ethercat/PdoTypeEnum.hpp>
+#include <rokubimini_ethercat/RxPdo.hpp>
+
+namespace rokubimini {
+namespace ethercat {
+
+class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase {
+ public:
+  RokubiminiEthercatSlave() = delete;
+  RokubiminiEthercatSlave(const std::string& name, const soem_interface::EthercatBusBasePtr& bus, const uint32_t address,
+                          const PdoTypeEnum pdoTypeEnum);
+
+  ~RokubiminiEthercatSlave() override = default;
+
+  bool startup() override;
+  void updateRead() override;
+  void updateWrite() override;
+  void shutdown() override;
+
+  void setState(const uint16_t state);
+  bool waitForState(const uint16_t state);
+
+  PdoInfo getCurrentPdoInfo() const override;
+  std::string getName() const override { return name_; }
+
+  PdoTypeEnum getCurrentPdoTypeEnum() const { return currentPdoTypeEnum_; }
+
+  // Methods for all the SDOs
+  bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration);
+
+  void setCommand(const Command& command);
+  void getReading(rokubimini::Reading& reading) const;
+
+ private:
+  bool configurePdo(const PdoTypeEnum pdoTypeEnum);
+
+  using PdoInfos = std::map<PdoTypeEnum, PdoInfo>;
+
+  const std::string name_;
+
+  PdoInfos pdoInfos_;
+  std::atomic<PdoTypeEnum> pdoTypeEnum_;
+  std::atomic<PdoTypeEnum> currentPdoTypeEnum_;
+
+  Reading reading_;
+  Command command_;
+};
+
+using RokubiminiEthercatSlavePtr = std::shared_ptr<RokubiminiEthercatSlave>;
+
+}  // namespace ethercat
+}  // namespace rokubimini

@@ -2,22 +2,21 @@ cmake_minimum_required(VERSION 2.8.3)
 project(rokubimini_ethercat_cosmo)
 
 set(PACKAGE_DEPENDENCIES
-  rokubimini_ethercat_driver
-  roscpp
-  roslib
   any_node
-  any_measurements_ros
-  any_measurements
-  any_msgs
   cosmo
   cosmo_ros
+  rokubimini
+  rokubimini_ethercat
+  rokubimini_msgs
+  rokubimini_ros
+  soem_interface
 )
 
 find_package(catkin REQUIRED COMPONENTS
   ${PACKAGE_DEPENDENCIES}
 )
 
-add_definitions("--std=c++11")
+add_definitions("--std=c++14")
 
 ###################################
 ## catkin specific configuration ##
@@ -65,27 +64,13 @@ install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_node
 
 # Mark cpp header files for installation
 install(DIRECTORY include/${PROJECT_NAME}/
- DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
- FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp"
- PATTERN ".svn" EXCLUDE
+  DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
 )
 
-install(DIRECTORY
-  #param
-  launch
-  scripts
+install(DIRECTORY bin config launch
   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
 )
 
-#############
-## Testing ##
-#############
-
-## Add gtest based cpp test target and link libraries
-# catkin_add_gtest(${PROJECT_NAME}-test test/test_tcan_example.cpp)
-# if(TARGET ${PROJECT_NAME}-test)
-#   target_link_libraries(${PROJECT_NAME}-test ${PROJECT_NAME})
-# endif()
-
-## Add folders to be run by python nosetests
-# catkin_add_nosetests(test)
+install(PROGRAMS bin/rokubimini_ethercat_setcap.sh
+  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)
