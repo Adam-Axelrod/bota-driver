@@ -19,6 +19,7 @@ This is at the moment just a skeleton to connect to an ethercat slave and suppor
 
 - [Robot Operating System (ROS)](http://wiki.ros.org) (middleware for robotics),
 - [any_common](https://bitbucket.org/leggedrobotics/any_common)
+- [cosmo](https://bitbucket.org/leggedrobotics/cosmo)
 - [message_logger](https://bitbucket.org/leggedrobotics/message_logger)
 - [kindr_ros](https://github.com/ethz-asl/kindr_ros)
 - [kindr](https://github.com/ethz-asl/kindr)
@@ -27,12 +28,12 @@ This is at the moment just a skeleton to connect to an ethercat slave and suppor
 
 #### Building
 
-To build from source, clone the latest version from this repository into your catkin workspace and compile the package using
+To build the cosmo node from source, clone the latest version from this repository into your catkin workspace and compile the package using
 
 	cd catkin_workspace/src
-	git clone https://bitbucket.org/leggedrobotics/rokubimini_ethercat_ros
+	git clone https://bitbucket.org/leggedrobotics/rokubimini_ethercat_sdk
 	cd ../
-	catkin build rokubimini_ethercat_ros
+	catkin build rokubimini_ethercat_cosmo
 
 ### Unit Tests
 
@@ -41,12 +42,13 @@ No unit tests so far.
 
 ## Usage
 
-You need to have sudo rights to the network card
+You need to have sudo rights to the network card. Use the provided setcap launch files to achieve this
 
+  roslaunch rokubimini_ethercat_cosmo  rokubimini_ethercat_setcap.launch password:=<your_sudo_password>
 
 ## Nodes
 
-### rokubimini_ros
+### rokubimini_cosmo
 
 
 #### Subscribed Topics
@@ -55,13 +57,8 @@ None
 
 #### Published Topics
 
-* **`/topic_name`** ([geometry_msgs/WrenchStamped])
+* **`/topic_name`** ([rokubimini_msgs/Reading])
 
-	Forces and torques read by the sensor. Values are calibrated if the parameter to use the calibration is enabled. topic_name shall be set in the launch file
+	All possible sensor readings. Values are calibrated if the parameter to use the calibration is enabled. topic_name shall can be set in the publishers.yaml file
 
 #### Parameters
-
-
-## Building
-
-[![Build Status](http://rsl-ci.ethz.ch/buildStatus/icon?job=rokubimini_interface&build=178)](http://rsl-ci.ethz.ch/job/rokubimini_interface/178/)

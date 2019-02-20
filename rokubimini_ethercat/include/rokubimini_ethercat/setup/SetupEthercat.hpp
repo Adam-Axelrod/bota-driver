@@ -28,8 +28,8 @@ class SetupEthercat : public rokubimini::setup::Setup {
   ~SetupEthercat() override = default;
 
   /*!
-   * Create a pointer containing a new ANYdrive setup.
-   * @return Pointer to a new ANYdrive setup.
+   * Create a pointer containing a new Rokubimini setup.
+   * @return Pointer to a new Rokubimini setup.
    */
   std::shared_ptr<rokubimini::setup::Rokubimini> createRokubimini() const override;
 };

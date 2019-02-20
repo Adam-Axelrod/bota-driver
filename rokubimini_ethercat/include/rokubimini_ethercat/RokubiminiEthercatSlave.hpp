@@ -1,6 +1,6 @@
 #pragma once
 
-// anydrive
+// soem_interface
 #include <soem_interface/EthercatBusBase.hpp>
 #include <soem_interface/EthercatSlaveBase.hpp>
 

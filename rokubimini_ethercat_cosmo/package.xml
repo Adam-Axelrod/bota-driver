@@ -2,11 +2,12 @@
 <package format="2">
   <name>rokubimini_ethercat_cosmo</name>
   <version>0.0.1</version>
-  <description>Ros node for the ethercat version of the rokubimini sensor</description>
+  <description>Cosmo node for the ethercat version of the rokubimini sensor</description>
 
-  <maintainer email="pagmarco@ethz.ch">Marco Pagnamenta</maintainer>
-  <license>TBDlicence</license>
+  <author email="markus.staeuble@mavt.ethz.ch">Markus Staeuble</author>
   <author email="pagmarco@ethz.ch">Marco Pagnamenta</author>
+  <maintainer email="markus.staeuble@mavt.ethz.ch">Markus Staeuble</maintainer>
+  <maintainer email="pagmarco@ethz.ch">Marco Pagnamenta</maintainer>
 
   <buildtool_depend>catkin</buildtool_depend>
   <depend>any_node</depend>

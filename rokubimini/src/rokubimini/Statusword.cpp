@@ -1,4 +1,4 @@
-// anydrive
+// rokubimini
 #include "rokubimini/Statusword.hpp"
 
 namespace rokubimini {

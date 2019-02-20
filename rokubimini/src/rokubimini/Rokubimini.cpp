@@ -13,55 +13,8 @@ bool Rokubimini::loadSetup(const setup::Rokubimini* setup) {
 }
 
 void Rokubimini::startupWithoutCommunication() {
-  // ANYDRIVE_NAMED_DEBUG("Starting up ANYdrive without communication ...");
-
-  // const fsm::StateEnum goalStateEnumStartup = getConfiguration().getGoalStateEnumStartup();
-  // if (goalStateEnumStartup == fsm::StateEnum::NA)
-  //   ANYDRIVE_NAMED_DEBUG("No startup goal state has been set.")
-  // else
-  //   stateMachine_.setGoalStateEnum(goalStateEnumStartup);
-  // if (getConfiguration().getAutoStageLastCommand())
-  //   stageFreeze();
 }
 
-// fsm::StateEnum Rokubimini::getActiveStateEnum() const
-// {
-//   return stateMachine_.getActiveStateEnum();
-// }
-
-// fsm::StateEnum Rokubimini::getGoalStateEnum() const
-// {
-//   return stateMachine_.getGoalStateEnum();
-// }
-
-// bool Rokubimini::goalStateHasBeenReached() const
-// {
-//   return stateMachine_.goalStateHasBeenReached();
-// }
-
-// bool Rokubimini::setGoalStateEnum(
-//     const fsm::StateEnum goalStateEnum,
-//     const bool reachState,
-//     const double timeout,
-//     const double checkingFrequency)
-// {
-//   stateMachine_.setGoalStateEnum(goalStateEnum);
-
-//   if (!reachState)
-//     return true;
-
-//   const double timeStep = 1.0/checkingFrequency;
-//   double timeSlept = 0.0;
-//   while (true)
-//   {
-//     if (timeSlept > timeout)
-//       return false;
-//     if (goalStateHasBeenReached())
-//       return true;
-//     thread_sleep(timeStep);
-//     timeSlept += timeStep;
-//   }
-// }
 
 void Rokubimini::clearGoalStateEnum() {
   // stateMachine_.clearGoalStateEnum();
@@ -150,55 +103,6 @@ void Rokubimini::deviceReconnectedCb() {
   }
 }
 
-// bool Rokubimini::getDriveInfo(DriveInfo& driveInfo) const
-// {
-//   if (getActiveStateEnum() != fsm::StateEnum::Configure)
-//   {
-//     ANYDRIVE_LOGGED_NAMED_ERROR("Device needs to be in configure state to get the drive info.");
-//     return false;
-//   }
-
-//   bool success = true;
-//   success &= getDriveInfoSerialNumber(driveInfo.getSerialNumber());
-//   success &= getDriveInfoName(driveInfo.getName());
-//   success &= getDriveInfoId(driveInfo.getId());
-//   success &= getDriveInfoBootloaderVersion(driveInfo.getBootloaderVersion());
-//   success &= getDriveInfoFirmwareVersion(driveInfo.getFirmwareVersion());
-//   return success;
-// }
-
-// bool Rokubimini::getCalibration(
-//     const calibration::CalibrationTypeEnum calibrationTypeEnum,
-//     calibration::parameter::Calibration& calibration) const
-// {
-//   if (getActiveStateEnum() != fsm::StateEnum::Calibrate)
-//   {
-//     ANYDRIVE_LOGGED_NAMED_ERROR("Device needs to be in calibrate state to get calibration values.");
-//     return false;
-//   }
-
-//   bool success = true;
-//   success &= getCalibrationMotorEncoderOffset(calibrationTypeEnum, calibration.motorEncoderOffset_);
-//   success &= getCalibrationMotorEncoderParameters(calibrationTypeEnum, calibration.motorEncoderParameters_);
-//   success &= getCalibrationGearJointEncoderOffset(calibrationTypeEnum, calibration.gearJointEncoderOffset_);
-//   success &= getCalibrationGearAndJointEncoderHoming(calibrationTypeEnum, calibration.gearAndJointEncoderHoming_);
-//   success &= getCalibrationImuGyroscopeDcBias(calibrationTypeEnum, calibration.imuGyroscopeDcBias_);
-//   success &= getCalibrationSpringStiffness(calibrationTypeEnum, calibration.springStiffness_);
-//   success &= getCalibrationFrictionEstimation(calibrationTypeEnum, calibration.frictionEstimation_);
-//   return success;
-// }
-
-// void Rokubimini::stageCommand(const Command& command) {
-//   std::lock_guard<std::recursive_mutex> lock(stagedCommandMutex_);
-//   stagedCommand_ = command;
-//   commandIsStaged_ = true;
-// }
-
-// bool Rokubimini::commandIsStaged() const
-// {
-//   return commandIsStaged_;
-// }
-
 void Rokubimini::stageCommand(const Command& command) {
   std::lock_guard<std::recursive_mutex> lock(stagedCommandMutex_);
   stagedCommand_ = command;
@@ -214,10 +118,6 @@ void Rokubimini::getReading(Reading& reading) const {
   std::lock_guard<std::recursive_mutex> lock(readingMutex_);
   reading = reading_;
 }
-
-// void Rokubimini::printInfo(const std::string& prefix) const {
-//   MELO_INFO_STREAM(prefix << getName());
-// }
 
 void Rokubimini::setStatusword(Statusword& statusword) {
   // If the stamp has not changed, we assume it is again the same statusword.

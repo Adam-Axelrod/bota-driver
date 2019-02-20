@@ -17,7 +17,7 @@ void RokubiminiEthercatBusManager::addEthercatBus(const soem_interface::Ethercat
 bool RokubiminiEthercatBusManager::loadSetup(const std::shared_ptr<rokubimini::setup::Setup> setup, RokubiminiManagerEthercat* rokubiminiManager) {
   assert(std::dynamic_pointer_cast<setup::SetupEthercat>(setup));
 
-  // Loop through all ANYdrives and create their buses.
+  // Loop through all Rokubiminis and create their buses.
   for (const auto& rokubiminiSetup : setup->rokubiminis_) {
     const auto& rokubiminiEthercatSetup =
         std::dynamic_pointer_cast<setup::RokubiminiEthercat>(rokubiminiSetup);
