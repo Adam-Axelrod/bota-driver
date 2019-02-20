@@ -1,5 +1,7 @@
 #include <rokubimini/setup/Rokubimini.hpp>
 
+#include <message_logger/message_logger.hpp>
+
 namespace rokubimini {
 namespace setup {
 
