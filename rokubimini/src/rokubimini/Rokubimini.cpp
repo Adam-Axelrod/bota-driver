@@ -2,7 +2,9 @@
 #include <chrono>
 
 // rokubimini
-#include "rokubimini/Rokubimini.hpp"
+#include <rokubimini/Rokubimini.hpp>
+
+#include <message_logger/message_logger.hpp>
 
 namespace rokubimini {
 
