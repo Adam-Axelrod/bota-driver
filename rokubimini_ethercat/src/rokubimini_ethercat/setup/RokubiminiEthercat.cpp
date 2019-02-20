@@ -1,6 +1,8 @@
 // rokubimini
 #include <rokubimini_ethercat/setup/RokubiminiEthercat.hpp>
 
+#include <message_logger/message_logger.hpp>
+
 namespace rokubimini {
 namespace ethercat {
 namespace setup {
