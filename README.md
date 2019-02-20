@@ -16,10 +16,10 @@ This is at the moment just a skeleton to connect to an ethercat slave and suppor
 - [Robot Operating System (ROS)](http://wiki.ros.org) (middleware for robotics),
 - [any_common](https://bitbucket.org/leggedrobotics/any_common)
 - [message_logger](https://bitbucket.org/leggedrobotics/message_logger)
-- [tcan](https://bitbucket.org/leggedrobotics/tcan) 
 - [kindr_ros](https://github.com/ethz-asl/kindr_ros)
 - [kindr](https://github.com/ethz-asl/kindr)
 - [openethercat_soem](https://bitbucket.org/leggedrobotics/openethercat_soem)
+- [soem_interface](https://bitbucket.org/leggedrobotics/soem_interface)
 
 #### Building
 
