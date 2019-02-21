@@ -79,9 +79,8 @@ class Rokubimini {
   virtual bool deviceIsMissing() const = 0;
   Statusword getStatusword() const { return statusword_; }
 
-  // Missing: Methods for calling SDO
-
   virtual bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) = 0;
+  virtual bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) = 0;
 
   void stageCommand(const Command& command);
   bool commandIsStaged() const { return commandIsStaged_; }

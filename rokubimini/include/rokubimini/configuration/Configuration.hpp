@@ -6,6 +6,7 @@
 
 #include <yaml_tools/YamlNode.hpp>
 
+#include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 
 namespace rokubimini {
@@ -33,6 +34,9 @@ class Configuration {
   void setSensorConfiguration(const SensorConfiguration& sensorConfiguration);
   const SensorConfiguration& getSensorConfiguration() const;
 
+  void setSensorCalibration(const calibration::SensorCalibration& sensorConfiguration);
+  const calibration::SensorCalibration& getSensorCalibration() const;
+
  protected:
   mutable std::recursive_mutex mutex_;
   // No idea what to put here
@@ -41,6 +45,8 @@ class Configuration {
   bool setReadingToNanOnDisconnect_{true};
 
   SensorConfiguration sensorConfiguration_;
+  calibration::SensorCalibration sensorCalibration_;
+
 };
 
 }  // namespace configuration

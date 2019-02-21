@@ -230,6 +230,23 @@ bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::Sensor
   return success;
 }
 
+bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  bool success = true;
+
+  success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_PASSPHRASE, 
+    false, sensorCalibration.getPassPhrase());
+
+  for(int col = 0; col < 6; ++col) {
+    for(int row = 0; row < 6; ++row) {  
+      success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_CALIBRATION_MATRIX, 
+        false, sensorCalibration.getCalibrationMatrix()(col, row)); 
+    }
+  }
+  
+  return success;
+}
+
 void RokubiminiEthercatSlave::setCommand(const Command& command) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   command_ = command;

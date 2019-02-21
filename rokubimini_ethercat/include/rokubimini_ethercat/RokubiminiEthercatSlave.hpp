@@ -6,6 +6,7 @@
 
 #include <rokubimini/Command.hpp>
 #include <rokubimini/Reading.hpp>
+#include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 
 #include <rokubimini_ethercat/PdoTypeEnum.hpp>
@@ -37,6 +38,7 @@ class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase {
 
   // Methods for all the SDOs
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration);
+  bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration);
 
   void setCommand(const Command& command);
   void getReading(rokubimini::Reading& reading) const;

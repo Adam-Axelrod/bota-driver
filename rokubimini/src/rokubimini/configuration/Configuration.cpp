@@ -78,5 +78,15 @@ const SensorConfiguration& Configuration::getSensorConfiguration() const {
   return sensorConfiguration_;
 }
 
+void Configuration::setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  sensorCalibration_ = sensorCalibration;
+}
+
+const calibration::SensorCalibration& Configuration::getSensorCalibration() const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return sensorCalibration_;
+}
+
 }  // namespace configuration
 }  // namespace rokubimini

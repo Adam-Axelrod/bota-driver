@@ -13,5 +13,11 @@ SensorConfiguration::SensorConfiguration(const uint8_t calibrationMatrixActive, 
       inertiaCompensationActive_(inertiaCompensationActive),
       orientationEstimationActive_(orientationEstimationActive) {}
 
+void SensorConfiguration::fromFile(const yaml_tools::YamlNode& yamlNode) {
+  // TODO
+
+
+}
+
 }  // namespace configuration
 }  // namespace rokubimini

@@ -22,6 +22,7 @@ class RokubiminiEthercat : public Rokubimini {
   // Missing: Methods for calling SDO
 
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) override;
+  bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) override;
 
   template <typename Value>
   bool sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, Value& value);
