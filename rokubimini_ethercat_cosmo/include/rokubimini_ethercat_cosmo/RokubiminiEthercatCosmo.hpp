@@ -11,7 +11,7 @@
 #include <rokubimini_ethercat/RokubiminiManagerEthercat.hpp>
 #include <rokubimini_msgs/Command.h>
 #include <rokubimini_msgs/Reading.h>
-#include <rokubimini_ros/ConversionTraits.hpp>
+#include <rokubimini_ethercat_ros/ConversionTraits.hpp>
 
 #include <soem_interface/EthercatBusBase.hpp>
 
@@ -31,8 +31,7 @@ public:
   ~RokubiminiEthercatCosmo() override = default;
 
   bool init() override;
-  void cleanup() override { /* no nothing */ };
-  void preCleanup() override;
+  void cleanup() override;
   bool update(const any_worker::WorkerEvent& event);
 
 private:
@@ -40,7 +39,7 @@ private:
   std::unique_ptr<RokubiminiManagerEthercat> rokubiminiManager_;
 
   cosmo_ros::PublisherRosPtr<RokubiminiReadingShm, RokubiminiReadingRos, 
-    rokubimini_ros::ConversionTraits> readingPublisher_;
+    rokubimini_ethercat_ros::ConversionTraits> readingPublisher_;
 
   rokubimini::Command command_;
   rokubimini::Reading reading_;

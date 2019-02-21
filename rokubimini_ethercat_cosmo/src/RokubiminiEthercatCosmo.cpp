@@ -35,7 +35,7 @@ bool RokubiminiEthercatCosmo::init() {
   pubOptions->rosLatch_ = false;
   pubOptions->autoPublishRos_ = true;
   readingPublisher_ = cosmo_ros::advertiseShmRos<RokubiminiReadingShm, RokubiminiReadingRos, 
-                      rokubimini_ros::ConversionTraits>("forcetorque_readings", pubOptions);
+                      rokubimini_ethercat_ros::ConversionTraits>("forcetorque_readings", pubOptions);
 
   any_worker::WorkerOptions options;
   options.callback_ = std::bind(&RokubiminiEthercatCosmo::update, this, std::placeholders::_1);
@@ -65,7 +65,7 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event) {
   return true;
 }
 
-void RokubiminiEthercatCosmo::preCleanup() {
+void RokubiminiEthercatCosmo::cleanup() {
   rokubiminiManager_->shutdown();
 }
 

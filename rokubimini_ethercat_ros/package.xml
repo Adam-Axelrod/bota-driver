@@ -2,7 +2,7 @@
 
 <package format="2">
 
-  <name>rokubimini_ros</name>
+  <name>rokubimini_ethercat_ros</name>
   <version>0.4.0</version>
   <description>Rokubimini Ros interface library</description>
   

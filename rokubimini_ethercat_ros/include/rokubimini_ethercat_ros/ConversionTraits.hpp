@@ -11,7 +11,7 @@
 
 #include <kindr_ros/kindr_ros.hpp>
 
-namespace rokubimini_ros {
+namespace rokubimini_ethercat_ros {
 
 template<typename Msg_, typename MsgRos_>
 class ConversionTraits;
@@ -93,4 +93,4 @@ public:
 };
 
 
-} // namespace rokubimini_ros
+} // namespace rokubimini_ethercat_ros
