@@ -13,6 +13,8 @@
 #include <rokubimini_msgs/Reading.h>
 #include <rokubimini_ethercat_ros/ConversionTraits.hpp>
 
+#include <any_msgs/Toggle.h>
+
 #include <soem_interface/EthercatBusBase.hpp>
 
 namespace rokubimini_ethercat_cosmo {
@@ -33,8 +35,12 @@ public:
   bool init() override;
   void cleanup() override;
   bool update(const any_worker::WorkerEvent& event);
+  bool calibrateCb(any_msgs::Toggle::Request& req, any_msgs::Toggle::Response& res);
 
 private:
+  void setCalibration();
+  ros::ServiceServer calibrationServer_;
+
   std::shared_ptr<RokubiminiEthercat> rokubimini_;
   std::unique_ptr<RokubiminiManagerEthercat> rokubiminiManager_;
 

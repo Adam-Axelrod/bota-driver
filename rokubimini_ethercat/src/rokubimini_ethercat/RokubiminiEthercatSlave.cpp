@@ -5,6 +5,7 @@
 #include <rokubimini_ethercat/TxPdoB.hpp>
 #include <rokubimini_ethercat/TxPdoC.hpp>
 #include <rokubimini_ethercat/TxPdoZ.hpp>
+#include <rokubimini_ethercat/sdo/RxSdoCalibration.hpp>
 
 namespace rokubimini {
 namespace ethercat {
@@ -233,17 +234,62 @@ bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::Sensor
 bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;
+  sdo::RxSdoCalibration sdo;
+  sdo.passphrase_ = sensorCalibration.getPassPhrase();
+  sdo.Force_Torque_Calibration_Matrix_0_0_ = sensorCalibration.getCalibrationMatrix()(0,0);
+  sdo.Force_Torque_Calibration_Matrix_0_1_ = sensorCalibration.getCalibrationMatrix()(0,1);
+  sdo.Force_Torque_Calibration_Matrix_0_2_ = sensorCalibration.getCalibrationMatrix()(0,2);
+  sdo.Force_Torque_Calibration_Matrix_0_3_ = sensorCalibration.getCalibrationMatrix()(0,3);
+  sdo.Force_Torque_Calibration_Matrix_0_4_ = sensorCalibration.getCalibrationMatrix()(0,4);
+  sdo.Force_Torque_Calibration_Matrix_0_5_ = sensorCalibration.getCalibrationMatrix()(0,5);
+  sdo.Force_Torque_Calibration_Matrix_1_0_ = sensorCalibration.getCalibrationMatrix()(1,0);
+  sdo.Force_Torque_Calibration_Matrix_1_1_ = sensorCalibration.getCalibrationMatrix()(1,1);
+  sdo.Force_Torque_Calibration_Matrix_1_2_ = sensorCalibration.getCalibrationMatrix()(1,2);
+  sdo.Force_Torque_Calibration_Matrix_1_3_ = sensorCalibration.getCalibrationMatrix()(1,3);
+  sdo.Force_Torque_Calibration_Matrix_1_4_ = sensorCalibration.getCalibrationMatrix()(1,4);
+  sdo.Force_Torque_Calibration_Matrix_1_5_ = sensorCalibration.getCalibrationMatrix()(1,5);
+  sdo.Force_Torque_Calibration_Matrix_2_0_ = sensorCalibration.getCalibrationMatrix()(2,0);
+  sdo.Force_Torque_Calibration_Matrix_2_1_ = sensorCalibration.getCalibrationMatrix()(2,1);
+  sdo.Force_Torque_Calibration_Matrix_2_2_ = sensorCalibration.getCalibrationMatrix()(2,2);
+  sdo.Force_Torque_Calibration_Matrix_2_3_ = sensorCalibration.getCalibrationMatrix()(2,3);
+  sdo.Force_Torque_Calibration_Matrix_2_4_ = sensorCalibration.getCalibrationMatrix()(2,4);
+  sdo.Force_Torque_Calibration_Matrix_2_5_ = sensorCalibration.getCalibrationMatrix()(2,5);
+  sdo.Force_Torque_Calibration_Matrix_3_0_ = sensorCalibration.getCalibrationMatrix()(3,0);
+  sdo.Force_Torque_Calibration_Matrix_3_1_ = sensorCalibration.getCalibrationMatrix()(3,1);
+  sdo.Force_Torque_Calibration_Matrix_3_2_ = sensorCalibration.getCalibrationMatrix()(3,2);
+  sdo.Force_Torque_Calibration_Matrix_3_3_ = sensorCalibration.getCalibrationMatrix()(3,3);
+  sdo.Force_Torque_Calibration_Matrix_3_4_ = sensorCalibration.getCalibrationMatrix()(3,4);
+  sdo.Force_Torque_Calibration_Matrix_3_5_ = sensorCalibration.getCalibrationMatrix()(3,5);
+  sdo.Force_Torque_Calibration_Matrix_4_0_ = sensorCalibration.getCalibrationMatrix()(4,0);
+  sdo.Force_Torque_Calibration_Matrix_4_1_ = sensorCalibration.getCalibrationMatrix()(4,1);
+  sdo.Force_Torque_Calibration_Matrix_4_2_ = sensorCalibration.getCalibrationMatrix()(4,2);
+  sdo.Force_Torque_Calibration_Matrix_4_3_ = sensorCalibration.getCalibrationMatrix()(4,3);
+  sdo.Force_Torque_Calibration_Matrix_4_4_ = sensorCalibration.getCalibrationMatrix()(4,4);
+  sdo.Force_Torque_Calibration_Matrix_4_5_ = sensorCalibration.getCalibrationMatrix()(4,5);
+  sdo.Force_Torque_Calibration_Matrix_5_0_ = sensorCalibration.getCalibrationMatrix()(5,0);
+  sdo.Force_Torque_Calibration_Matrix_5_1_ = sensorCalibration.getCalibrationMatrix()(5,1);
+  sdo.Force_Torque_Calibration_Matrix_5_2_ = sensorCalibration.getCalibrationMatrix()(5,2);
+  sdo.Force_Torque_Calibration_Matrix_5_3_ = sensorCalibration.getCalibrationMatrix()(5,3);
+  sdo.Force_Torque_Calibration_Matrix_5_4_ = sensorCalibration.getCalibrationMatrix()(5,4);
+  sdo.Force_Torque_Calibration_Matrix_5_5_ = sensorCalibration.getCalibrationMatrix()(5,5);
 
-  success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_PASSPHRASE, 
-    false, sensorCalibration.getPassPhrase());
+  MELO_WARN_STREAM("SENDING TO SLAVE: " << static_cast<uint16_t>(getAddress()));
 
-  for(int col = 0; col < 6; ++col) {
-    for(int row = 0; row < 6; ++row) {  
-      success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_CALIBRATION_MATRIX, 
-        false, sensorCalibration.getCalibrationMatrix()(col, row)); 
-    }
-  }
-  
+  // bus_->setState(EC_STATE_PRE_OP, getAddress());
+  // bus_->waitForState(EC_STATE_PRE_OP, getAddress(), 1, EC_TIMEOUTSTATE * 4);
+
+  success &= bus_->sendSdoWrite(static_cast<uint16_t>(getAddress()), 
+    OD_SENSOR_CALIBRATION_ID, 0x01, true, &sdo);
+
+  // Check sdo:
+  int sdodata[4]={0,0};//, sdodatasize=16;
+  success &= bus_->sendSdoRead(static_cast<uint16_t>(getAddress()), 
+    OD_SENSOR_CALIBRATION_ID, 0x01, true, sdodata);  
+
+  // bus_->setState(EC_STATE_OPERATIONAL, getAddress());
+  // bus_->waitForState(EC_STATE_OPERATIONAL, getAddress(), 1, EC_TIMEOUTSTATE * 4);
+
+
   return success;
 }
 

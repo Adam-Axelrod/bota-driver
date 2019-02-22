@@ -18,6 +18,7 @@ public:
   void setPassPhrase(const uint32_t passphrase) { passphrase_  = passphrase; }
 
   const Eigen::Matrix<double, 6, 6>& getCalibrationMatrix() const { return calibrationMatrix_; }
+  Eigen::Matrix<double, 6, 6>& getCalibrationMatrix() { return calibrationMatrix_; }
   void setCalibrationMatrix(const Eigen::Matrix<double, 6, 6>& calibrationMatrix) { calibrationMatrix_ = calibrationMatrix; }
 
 private:
