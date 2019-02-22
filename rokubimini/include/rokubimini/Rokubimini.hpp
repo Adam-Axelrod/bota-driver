@@ -79,6 +79,7 @@ class Rokubimini {
   virtual bool deviceIsMissing() const = 0;
   Statusword getStatusword() const { return statusword_; }
 
+  virtual bool setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) = 0;
   virtual bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) = 0;
   virtual bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) = 0;
 

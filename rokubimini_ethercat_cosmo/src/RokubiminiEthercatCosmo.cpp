@@ -46,6 +46,33 @@ bool RokubiminiEthercatCosmo::init() {
   options.name_ = "RokubiminiEthercatCosmo::updateWorker";
   options.timeStep_ = timeStep;
 
+  MELO_WARN_STREAM("waiting for state");
+  //operational
+
+  rokubimini_->setState(EC_STATE_PRE_OP);
+  if(!rokubimini_->waitForState(EC_STATE_PRE_OP)) {
+    MELO_WARN_STREAM("EC_STATE_PRE_OP state NOT reached");
+  } 
+
+  
+
+  rokubimini_->setState(EC_STATE_SAFE_OP);
+  if(!rokubimini_->waitForState(EC_STATE_SAFE_OP)) {
+    MELO_WARN_STREAM("EC_STATE_PRE_OP state NOT reached");
+  } 
+
+
+  rokubimini_->setState(EC_STATE_OPERATIONAL);
+  if(!rokubimini_->waitForState(EC_STATE_OPERATIONAL)) {
+    MELO_WARN_STREAM("EC_STATE_PRE_OP state NOT reached");
+  }
+
+  // rokubimini_->setLoadOffset(Eigen::Matrix<double, 6, 1>::Zero());
+
+  rokubimini::configuration::SensorConfiguration sensorConfig;
+  sensorConfig.setImuActive(1);
+  rokubimini_->setSensorConfiguration(sensorConfig);
+
   setCalibration();
 
   MELO_WARN_STREAM("STARTING WORKER");
@@ -67,6 +94,7 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event) {
   //   setCalibration();
   //   firstRun = false;
   // }
+
 
   rokubiminiManager_->updateCommunicationManagerReadMessages();
   rokubiminiManager_->updateProcessReadings();
@@ -128,7 +156,7 @@ void RokubiminiEthercatCosmo::setCalibration() {
   sensorCalibration.getCalibrationMatrix()(5,4) = -0.0000145;
   sensorCalibration.getCalibrationMatrix()(5,5) = -0.0000077;
 
-  rokubimini_->setSensorCalibration(sensorCalibration);  
+  rokubimini_->setSensorCalibration(sensorCalibration);
 }
 
 } // namespace rokubimini_ethercat_cosmo

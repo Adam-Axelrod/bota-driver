@@ -82,6 +82,10 @@ void RokubiminiEthercat::shutdownWithCommunication() { slavePtr_->shutdown(); }
 
 bool RokubiminiEthercat::deviceIsMissing() const { return false; }
 
+bool RokubiminiEthercat::setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) {
+  return slavePtr_->setLoadOffset(loadOffset);
+}
+
 bool RokubiminiEthercat::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
   if (!slavePtr_->setSensorConfiguration(sensorConfiguration)) {
     return false;

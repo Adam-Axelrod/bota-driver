@@ -19,8 +19,17 @@ class RokubiminiEthercat : public Rokubimini {
 
   void setSlavePointer(const RokubiminiEthercatSlavePtr& slavePtr) { slavePtr_ = slavePtr; }
 
+  void setState(const uint16_t state) {
+    slavePtr_->setState(state);
+  }
+  
+  bool waitForState(const uint16_t state) {
+    return slavePtr_->waitForState(state);
+  }
+
   // Missing: Methods for calling SDO
 
+  bool setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) override;
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) override;
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) override;
 

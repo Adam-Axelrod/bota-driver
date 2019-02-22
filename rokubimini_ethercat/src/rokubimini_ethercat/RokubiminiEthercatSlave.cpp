@@ -6,6 +6,7 @@
 #include <rokubimini_ethercat/TxPdoC.hpp>
 #include <rokubimini_ethercat/TxPdoZ.hpp>
 #include <rokubimini_ethercat/sdo/RxSdoCalibration.hpp>
+#include <rokubimini_ethercat/sdo/RxSdoOffset.hpp>
 
 namespace rokubimini {
 namespace ethercat {
@@ -211,6 +212,30 @@ void RokubiminiEthercatSlave::updateRead() {
   }
 }
 
+bool RokubiminiEthercatSlave::setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  bool success = true;
+
+  MELO_WARN_STREAM("SENDING TO SLAVE: " << static_cast<uint16_t>(getAddress()));
+
+  sdo::RxSdoOffset sdo;
+  sdo.Force_Torque_Calibration_Offset_Fx_ = loadOffset(0);
+  sdo.Force_Torque_Calibration_Offset_Fy_ = loadOffset(1);
+  sdo.Force_Torque_Calibration_Offset_Fz_ = loadOffset(2);
+  sdo.Force_Torque_Calibration_Offset_Tx_ = loadOffset(3);
+  sdo.Force_Torque_Calibration_Offset_Ty_ = loadOffset(4);
+  sdo.Force_Torque_Calibration_Offset_Tz_ = loadOffset(5);
+
+  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_1, 
+    false, loadOffset(0));
+
+  // success &= bus_->sendSdoWrite(static_cast<uint16_t>(getAddress()), 
+  //   OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_1, true, &sdo);
+
+  return success;
+
+}
+
 bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;
@@ -275,19 +300,13 @@ bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCali
 
   MELO_WARN_STREAM("SENDING TO SLAVE: " << static_cast<uint16_t>(getAddress()));
 
-  // bus_->setState(EC_STATE_PRE_OP, getAddress());
-  // bus_->waitForState(EC_STATE_PRE_OP, getAddress(), 1, EC_TIMEOUTSTATE * 4);
-
   success &= bus_->sendSdoWrite(static_cast<uint16_t>(getAddress()), 
     OD_SENSOR_CALIBRATION_ID, 0x01, true, &sdo);
 
   // Check sdo:
-  int sdodata[4]={0,0};//, sdodatasize=16;
-  success &= bus_->sendSdoRead(static_cast<uint16_t>(getAddress()), 
-    OD_SENSOR_CALIBRATION_ID, 0x01, true, sdodata);  
-
-  // bus_->setState(EC_STATE_OPERATIONAL, getAddress());
-  // bus_->waitForState(EC_STATE_OPERATIONAL, getAddress(), 1, EC_TIMEOUTSTATE * 4);
+  // int sdodata[4]={0,0};//, sdodatasize=16;
+  // success &= bus_->sendSdoRead(static_cast<uint16_t>(getAddress()), 
+  //   OD_SENSOR_CALIBRATION_ID, 0x01, true, sdodata);  
 
 
   return success;
@@ -327,7 +346,7 @@ void RokubiminiEthercatSlave::setState(const uint16_t state) {
 
 bool RokubiminiEthercatSlave::waitForState(const uint16_t state) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return true;
+  return bus_->waitForState(state, address_);
 }
 
 RokubiminiEthercatSlave::PdoInfo RokubiminiEthercatSlave::getCurrentPdoInfo() const {
