@@ -39,6 +39,10 @@ public:
 
 private:
   void setCalibration();
+  void setAccelerationRange();
+
+  void setAngularRateRange();
+
   ros::ServiceServer calibrationServer_;
 
   std::shared_ptr<RokubiminiEthercat> rokubimini_;

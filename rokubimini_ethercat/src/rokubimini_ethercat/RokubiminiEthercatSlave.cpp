@@ -212,6 +212,21 @@ void RokubiminiEthercatSlave::updateRead() {
   }
 }
 
+bool RokubiminiEthercatSlave::setAccelerationRange(const uint8_t range) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  bool success = true;
+  success &= sendSdoWrite(OD_ACCELERATION_RANGE_ID, 0x00, false, range);
+  return success;
+}
+
+bool RokubiminiEthercatSlave::setAngularRateRange(const uint8_t range) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  bool success = true;
+  success &= sendSdoWrite(OD_ANGULAR_RATE_RANGE_ID, 0x00, false, range);
+  return success;
+}
+
+
 bool RokubiminiEthercatSlave::setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;

@@ -88,14 +88,6 @@ bool RokubiminiEthercatCosmo::init() {
 }
 
 bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event) {
-  // static bool firstRun = true;
-
-  // if(firstRun) {
-  //   setCalibration();
-  //   firstRun = false;
-  // }
-
-
   rokubiminiManager_->updateCommunicationManagerReadMessages();
   rokubiminiManager_->updateProcessReadings();
   rokubimini_->stageCommand(command_);
@@ -113,7 +105,8 @@ void RokubiminiEthercatCosmo::cleanup() {
 
 bool RokubiminiEthercatCosmo::calibrateCb(any_msgs::Toggle::Request& req, any_msgs::Toggle::Response& res) {
   // MELO_INFO_STREAM("[AnydriveLowLevelController]: CALIBRATING: " << req.state);
-  setCalibration();
+  // setCalibration();
+  setAccelerationRange();
   return true;
 }
 
@@ -157,6 +150,14 @@ void RokubiminiEthercatCosmo::setCalibration() {
   sensorCalibration.getCalibrationMatrix()(5,5) = -0.0000077;
 
   rokubimini_->setSensorCalibration(sensorCalibration);
+}
+
+void RokubiminiEthercatCosmo::setAccelerationRange() {
+  rokubimini_->setAccelerationRange(2); 
+}
+
+void RokubiminiEthercatCosmo::setAngularRateRange() {
+  rokubimini_->setAngularRateRange(2); 
 }
 
 } // namespace rokubimini_ethercat_cosmo

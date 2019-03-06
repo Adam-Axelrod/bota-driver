@@ -37,6 +37,8 @@ class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase {
   PdoTypeEnum getCurrentPdoTypeEnum() const { return currentPdoTypeEnum_; }
 
   // Methods for all the SDOs
+  bool setAccelerationRange(const uint8_t range);
+  bool setAngularRateRange(const uint8_t range);
   bool setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset);
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration);
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration);

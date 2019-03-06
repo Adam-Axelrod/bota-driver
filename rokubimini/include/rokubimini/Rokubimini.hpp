@@ -58,14 +58,6 @@ class Rokubimini {
   virtual void shutdownWithCommunication() = 0;
   virtual void shutdownWithoutCommunication(){/* do nothing */};
 
-  // fsm::StateEnum getActiveStateEnum() const;
-  // fsm::StateEnum getGoalStateEnum() const;
-  // bool goalStateHasBeenReached() const;
-  // bool setGoalStateEnum(
-  //     const fsm::StateEnum goalStateEnum,
-  //     const bool reachState = false,
-  //     const double timeout = 5.0,
-  //     const double checkingFrequency = 100.0);
   void clearGoalStateEnum();
 
   void errorCb();
@@ -79,6 +71,8 @@ class Rokubimini {
   virtual bool deviceIsMissing() const = 0;
   Statusword getStatusword() const { return statusword_; }
 
+  virtual bool setAccelerationRange(const uint8_t range) = 0;
+  virtual bool setAngularRateRange(const uint8_t range) = 0;
   virtual bool setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) = 0;
   virtual bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) = 0;
   virtual bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) = 0;
@@ -93,7 +87,6 @@ class Rokubimini {
 
  protected:
   // Check if needed
-  // virtual void requestAndSetStatusword() = 0;
   void setStatusword(Statusword& statusword);
 
   //! NaN abbreviation for convenience.

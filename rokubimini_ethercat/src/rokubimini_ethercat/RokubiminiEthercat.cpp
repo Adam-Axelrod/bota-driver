@@ -82,6 +82,14 @@ void RokubiminiEthercat::shutdownWithCommunication() { slavePtr_->shutdown(); }
 
 bool RokubiminiEthercat::deviceIsMissing() const { return false; }
 
+bool RokubiminiEthercat::setAccelerationRange(const uint8_t range) {
+  return slavePtr_->setAccelerationRange(range);
+}
+
+bool RokubiminiEthercat::setAngularRateRange(const uint8_t range) {
+  return slavePtr_->setAngularRateRange(range);
+}
+
 bool RokubiminiEthercat::setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) {
   return slavePtr_->setLoadOffset(loadOffset);
 }
