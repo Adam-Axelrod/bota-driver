@@ -19,6 +19,7 @@ This is at the moment just a skeleton to connect to an ethercat slave and suppor
 
 - [Robot Operating System (ROS)](http://wiki.ros.org) (middleware for robotics),
 - [any_common](https://bitbucket.org/leggedrobotics/any_common)
+- [any_utils](https://bitbucket.org/leggedrobotics/any_utils)
 - [cosmo](https://bitbucket.org/leggedrobotics/cosmo)
 - [message_logger](https://bitbucket.org/leggedrobotics/message_logger)
 - [kindr_ros](https://github.com/ethz-asl/kindr_ros)
@@ -40,25 +41,63 @@ To build the cosmo node from source, clone the latest version from this reposito
 No unit tests so far.
 
 
+## Packages
+
+### rokubimini
+
+The core C++ library to interface one or multiple rokubimini devices. Contains abstract interfaces to start the communication
+
+### rokubimini_ethercat
+
+The ethercat implementation of rokubimini
+
+### rokubimini_ethercat_cosmo
+
+Contains a ROS node to start the master node for a single rokubimini. This package contains config files config/setup.yaml and config/rokubimini_sensor.yaml to configure the ethercat communication and the sensor itself
+
+### rokubimini_ethercat_ros
+
+The ros implementation of rokubimini_ethercat. Contains conversiontraits to convert between ROS messages and the reading and command types used in rokubimini_ethercat
+
+### rokubimini_msgs
+
+Containts the definitions of the ROS messages and services used for communication over ROS
+
 ## Usage
 
 You need to have sudo rights to the network card. Use the provided setcap launch files to achieve this
 
   roslaunch rokubimini_ethercat_cosmo  rokubimini_ethercat_setcap.launch password:=<your_sudo_password>
+  
+### Configuration
 
-## Nodes
+The following parameters can be set in setup.yaml:
 
-### rokubimini_cosmo
+- name: The name of the rokubimini devices. Needed to handle multpile devices on the master side,
+- configuration_file: The relative path to the configuration file of the sensor
+- ethercat_bus: The ethercat bus containing the sensor
+- ethercat_address: The address of the slave. Ethercat addresss are distributed to each slave incrementally. The slave closest to the master has address 1, the second one 2 etc.
+- ethercat_pdo_type: The PDO type used for communication. Details about different PDO types can be found in the object dictionary. Currently, we only support Z
 
+The following parameters can be set in setup.yaml:
 
-#### Subscribed Topics
+- max_command_age: Commands that are "older" than this age get discarded
+- auto_stage_last_command: The last command will be staged automatically with calling updateSendStagedCommands() in the rokubimini manager
+- set_reading_to_nan_on_disconnect: Sets the reading to nan when the sensor disconnects
+- calibration_matrix_active: Use the calibration matrix to compute sensor output
+- temperature_compensation_active: Compensate drift due to temperature !not supported yet!
+- imu_active: Chooses which IMU type is active: 0 = no imu active, 1 = internal IMU active, 2 = external IMU active (if available), 3 = both IMUs active
+- coordinate_system_active: Set a user defined coordinate system
+- inertia_compensation_active: Enables compensation due to inertia effect
+- orientation_estimation_active: Enables orientation estimation and outputs a quaternion
+
+### Subscribed Topics
 
 None
 
-#### Published Topics
+### Published Topics
 
 * **`/topic_name`** ([rokubimini_msgs/Reading])
 
 	All possible sensor readings. Values are calibrated if the parameter to use the calibration is enabled. topic_name shall can be set in the publishers.yaml file
-
-#### Parameters
+	
