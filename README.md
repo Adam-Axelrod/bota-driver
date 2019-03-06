@@ -43,21 +43,25 @@ No unit tests so far.
 
 ## Packages
 
-### rokubimini
+#### rokubimini
 
 The core C++ library to interface one or multiple rokubimini devices. Contains abstract interfaces to start the communication
 
-### rokubimini_ethercat
+#### rokubimini_ethercat
 
 The ethercat implementation of rokubimini
 
-### rokubimini_ethercat_cosmo
+#### rokubimini_ethercat_cosmo
 
 Contains a ROS node to start the master node for a single rokubimini. This package contains config files config/setup.yaml and config/rokubimini_sensor.yaml to configure the ethercat communication and the sensor itself
 
-### rokubimini_ethercat_ros
+#### rokubimini_ethercat_ros
 
 The ros implementation of rokubimini_ethercat. Contains conversiontraits to convert between ROS messages and the reading and command types used in rokubimini_ethercat
+
+#### rokubimini_flashloader
+
+The flashloader performs file over ethercat for firmware flashing
 
 ### rokubimini_msgs
 
