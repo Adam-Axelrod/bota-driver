@@ -43,12 +43,12 @@ class SensorConfiguration {
   }
 
  private:
-  uint8_t calibrationMatrixActive_{0b00000001};
-  uint8_t temperatureCompensationActive_{0b00000001};
-  uint8_t imuActive_{0b00000001};
-  uint8_t coordinateSystemConfigurationActive_{0b00000000};
-  uint8_t inertiaCompensationActive_{0b00000001};
-  uint8_t orientationEstimationActive_{0b00000000};
+  uint8_t calibrationMatrixActive_{1};
+  uint8_t temperatureCompensationActive_{1};
+  uint8_t imuActive_{1};
+  uint8_t coordinateSystemConfigurationActive_{0};
+  uint8_t inertiaCompensationActive_{1};
+  uint8_t orientationEstimationActive_{0};
 };
 
 }  // namespace configuration

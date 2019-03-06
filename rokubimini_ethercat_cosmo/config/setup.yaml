@@ -3,4 +3,4 @@ rokubiminis:
   configuration_file:       rokubimini_sensor.yaml
   ethercat_bus:             enx000acd223d6c
   ethercat_address:         1
-  ethercat_pdo_type:        Z
+  ethercat_pdo_type:        Z #EXTIMU

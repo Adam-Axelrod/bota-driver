@@ -2,7 +2,9 @@ max_command_age:                   .inf
 auto_stage_last_command:           true
 set_reading_to_nan_on_disconnect:  false
 
-# add for example the calibration parameters or whatever
+imu_acceleration_range: 1
+imu_angular_rate_range: 1
+
 sensor_configuration:        
   calibration_matrix_active:            true
   temperature_compensation_active:      true

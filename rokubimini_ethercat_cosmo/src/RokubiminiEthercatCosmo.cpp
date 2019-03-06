@@ -46,34 +46,13 @@ bool RokubiminiEthercatCosmo::init() {
   options.name_ = "RokubiminiEthercatCosmo::updateWorker";
   options.timeStep_ = timeStep;
 
-  MELO_WARN_STREAM("waiting for state");
-  //operational
-
-  // rokubimini_->setState(EC_STATE_PRE_OP);
-  // if(!rokubimini_->waitForState(EC_STATE_PRE_OP)) {
-  //   MELO_WARN_STREAM("EC_STATE_PRE_OP state NOT reached");
-  // } 
-
-  
-
-  // rokubimini_->setState(EC_STATE_SAFE_OP);
-  // if(!rokubimini_->waitForState(EC_STATE_SAFE_OP)) {
-  //   MELO_WARN_STREAM("EC_STATE_PRE_OP state NOT reached");
-  // } 
-
-
-  // rokubimini_->setState(EC_STATE_OPERATIONAL);
-  // if(!rokubimini_->waitForState(EC_STATE_OPERATIONAL)) {
-  //   MELO_WARN_STREAM("EC_STATE_PRE_OP state NOT reached");
-  // }
-
   // rokubimini_->setLoadOffset(Eigen::Matrix<double, 6, 1>::Zero());
 
-  rokubimini::configuration::SensorConfiguration sensorConfig;
-  sensorConfig.setImuActive(1);
-  rokubimini_->setSensorConfiguration(sensorConfig);
+  // rokubimini::configuration::SensorConfiguration sensorConfig;
+  // sensorConfig.setImuActive(1);
+  // rokubimini_->setSensorConfiguration(sensorConfig);
 
-  setCalibration();
+  // setCalibration();
 
   MELO_WARN_STREAM("STARTING WORKER");
 

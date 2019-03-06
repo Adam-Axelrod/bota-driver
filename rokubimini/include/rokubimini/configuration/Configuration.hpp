@@ -37,6 +37,11 @@ class Configuration {
   void setSensorCalibration(const calibration::SensorCalibration& sensorConfiguration);
   const calibration::SensorCalibration& getSensorCalibration() const;
 
+  void setImuAccelerationRange(const uint8_t imuAccelerationRange);
+  uint8_t getImuAccelerationRange() const;
+  void setImuAngularRateRange(const uint8_t imuAngularRateRange);
+  uint8_t getImuAngularRateRange() const;
+
  protected:
   mutable std::recursive_mutex mutex_;
   // No idea what to put here
@@ -46,6 +51,8 @@ class Configuration {
 
   SensorConfiguration sensorConfiguration_;
   calibration::SensorCalibration sensorCalibration_;
+  uint8_t imuAccelerationRange_{1};
+  uint8_t imuAngularRateRange_{1};
 
 };
 

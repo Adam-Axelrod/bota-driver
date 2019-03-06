@@ -4,8 +4,9 @@ namespace rokubimini {
 namespace ethercat {
 
 void RokubiminiEthercat::startupWithCommunication() {
-  // setSensorConfiguration(configuration_.getSensorConfiguration());
-  // setSensorCalibration(configuration_.getSensorCalibration());
+  setAccelerationRange(configuration_.getImuAccelerationRange());
+  setAngularRateRange(configuration_.getImuAngularRateRange());
+  setSensorConfiguration(configuration_.getSensorConfiguration());
 }
 
 void RokubiminiEthercat::updateProcessReading() {

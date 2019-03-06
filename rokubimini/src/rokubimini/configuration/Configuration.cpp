@@ -18,6 +18,12 @@ void Configuration::fromFile(const std::string& path) {
   if (yamlNode.hasKey("set_reading_to_nan_on_disconnect")) {
     setSetReadingToNanOnDisconnect(yamlNode["set_reading_to_nan_on_disconnect"].as<bool>());
   }
+  if (yamlNode.hasKey("imu_acceleration_range")) {
+    setImuAccelerationRange(yamlNode["imu_acceleration_range"].as<uint8_t>());
+  }
+  if (yamlNode.hasKey("imu_angular_rate_range")) {
+    setImuAngularRateRange(yamlNode["imu_angular_rate_range"].as<uint8_t>());
+  }
 
   if (yamlNode.hasKey("sensor_configuration")) {
     SensorConfiguration configuration;
@@ -36,7 +42,10 @@ Configuration& Configuration::operator=(const Configuration& other) {
   maxCommandAge_ = other.getMaxCommandAge();
   autoStageLastCommand_ = other.getAutoStageLastCommand();
   setReadingToNanOnDisconnect_ = other.getSetReadingToNanOnDisconnect();
-
+  sensorConfiguration_ = other.getSensorConfiguration();
+  sensorCalibration_ = other.getSensorCalibration();
+  imuAccelerationRange_ = other.imuAccelerationRange_;
+  imuAngularRateRange_ = other.imuAngularRateRange_;
   return *this;
 }
 
@@ -73,6 +82,7 @@ bool Configuration::getAutoStageLastCommand() const {
 void Configuration::setSensorConfiguration(const SensorConfiguration& sensorConfiguration) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   sensorConfiguration_ = sensorConfiguration;
+  MELO_WARN_STREAM("sensorConfiguration_: " << static_cast<int>(sensorConfiguration_.getImuActive()));
 }
 
 const SensorConfiguration& Configuration::getSensorConfiguration() const {
@@ -89,6 +99,27 @@ const calibration::SensorCalibration& Configuration::getSensorCalibration() cons
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   return sensorCalibration_;
 }
+
+void Configuration::setImuAccelerationRange(const uint8_t imuAccelerationRange) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  imuAccelerationRange_ = imuAccelerationRange;
+}
+
+uint8_t Configuration::getImuAccelerationRange() const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return imuAccelerationRange_;
+}
+
+void Configuration::setImuAngularRateRange(const uint8_t imuAngularRateRange) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  imuAngularRateRange_ = imuAngularRateRange;
+}
+
+uint8_t Configuration::getImuAngularRateRange() const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return imuAngularRateRange_;
+}
+
 
 }  // namespace configuration
 }  // namespace rokubimini

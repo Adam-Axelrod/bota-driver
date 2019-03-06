@@ -228,6 +228,7 @@ bool RokubiminiEthercatSlave::setAngularRateRange(const uint8_t range) {
 
 bool RokubiminiEthercatSlave::setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_INFO_STREAM("Setting load offset");
   bool success = true;
   success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_1, 
     false, static_cast<float>(loadOffset(0)));
@@ -246,20 +247,23 @@ bool RokubiminiEthercatSlave::setLoadOffset(const Eigen::Matrix<double, 6, 1>& l
 
 bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_INFO_STREAM("Setting sensor configuration");
+  MELO_INFO_STREAM("sensorConfiguration.getImuActive(): " << static_cast<int>(sensorConfiguration.getImuActive()));
   bool success = true;
 
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX_ACTIVE,
-  //   false, sensorConfiguration.getCalibrationMatrixActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION,
-  //   false, sensorConfiguration.getTemperatureCompensationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX_ACTIVE,
+    false, sensorConfiguration.getCalibrationMatrixActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION,
+    false, sensorConfiguration.getTemperatureCompensationActive());
   success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_IMU_ACTIVE, 
     false, sensorConfiguration.getImuActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION,
-  //   false, sensorConfiguration.getCoordinateSystemConfigurationActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION,
-  //   false, sensorConfiguration.getInertiaCompensationActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION,
-  //   false, sensorConfiguration.getOrientationEstimationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION,
+    false, sensorConfiguration.getCoordinateSystemConfigurationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION,
+    false, sensorConfiguration.getInertiaCompensationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION,
+    false, sensorConfiguration.getOrientationEstimationActive());
+
 
   return success;
 }
