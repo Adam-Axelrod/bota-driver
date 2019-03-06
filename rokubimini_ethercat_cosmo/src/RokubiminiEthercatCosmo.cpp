@@ -49,23 +49,23 @@ bool RokubiminiEthercatCosmo::init() {
   MELO_WARN_STREAM("waiting for state");
   //operational
 
-  rokubimini_->setState(EC_STATE_PRE_OP);
-  if(!rokubimini_->waitForState(EC_STATE_PRE_OP)) {
-    MELO_WARN_STREAM("EC_STATE_PRE_OP state NOT reached");
-  } 
+  // rokubimini_->setState(EC_STATE_PRE_OP);
+  // if(!rokubimini_->waitForState(EC_STATE_PRE_OP)) {
+  //   MELO_WARN_STREAM("EC_STATE_PRE_OP state NOT reached");
+  // } 
 
   
 
-  rokubimini_->setState(EC_STATE_SAFE_OP);
-  if(!rokubimini_->waitForState(EC_STATE_SAFE_OP)) {
-    MELO_WARN_STREAM("EC_STATE_PRE_OP state NOT reached");
-  } 
+  // rokubimini_->setState(EC_STATE_SAFE_OP);
+  // if(!rokubimini_->waitForState(EC_STATE_SAFE_OP)) {
+  //   MELO_WARN_STREAM("EC_STATE_PRE_OP state NOT reached");
+  // } 
 
 
-  rokubimini_->setState(EC_STATE_OPERATIONAL);
-  if(!rokubimini_->waitForState(EC_STATE_OPERATIONAL)) {
-    MELO_WARN_STREAM("EC_STATE_PRE_OP state NOT reached");
-  }
+  // rokubimini_->setState(EC_STATE_OPERATIONAL);
+  // if(!rokubimini_->waitForState(EC_STATE_OPERATIONAL)) {
+  //   MELO_WARN_STREAM("EC_STATE_PRE_OP state NOT reached");
+  // }
 
   // rokubimini_->setLoadOffset(Eigen::Matrix<double, 6, 1>::Zero());
 
@@ -104,9 +104,11 @@ void RokubiminiEthercatCosmo::cleanup() {
 }
 
 bool RokubiminiEthercatCosmo::calibrateCb(any_msgs::Toggle::Request& req, any_msgs::Toggle::Response& res) {
-  // MELO_INFO_STREAM("[AnydriveLowLevelController]: CALIBRATING: " << req.state);
+  MELO_INFO_STREAM("[AnydriveLowLevelController]: Setting acceleration range");
   // setCalibration();
   setAccelerationRange();
+  setAngularRateRange();
+  rokubimini_->setLoadOffset(Eigen::Matrix<double, 6, 1>::Zero());
   return true;
 }
 

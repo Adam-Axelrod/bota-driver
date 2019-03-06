@@ -3,7 +3,10 @@
 namespace rokubimini {
 namespace ethercat {
 
-void RokubiminiEthercat::startupWithCommunication() {}
+void RokubiminiEthercat::startupWithCommunication() {
+  // setSensorConfiguration(configuration_.getSensorConfiguration());
+  // setSensorCalibration(configuration_.getSensorCalibration());
+}
 
 void RokubiminiEthercat::updateProcessReading() {
   {

@@ -6,7 +6,6 @@
 #include <rokubimini_ethercat/TxPdoC.hpp>
 #include <rokubimini_ethercat/TxPdoZ.hpp>
 #include <rokubimini_ethercat/sdo/RxSdoCalibration.hpp>
-#include <rokubimini_ethercat/sdo/RxSdoOffset.hpp>
 
 namespace rokubimini {
 namespace ethercat {
@@ -230,32 +229,26 @@ bool RokubiminiEthercatSlave::setAngularRateRange(const uint8_t range) {
 bool RokubiminiEthercatSlave::setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;
-
-  MELO_WARN_STREAM("SENDING TO SLAVE: " << static_cast<uint16_t>(getAddress()));
-
-  sdo::RxSdoOffset sdo;
-  sdo.Force_Torque_Calibration_Offset_Fx_ = loadOffset(0);
-  sdo.Force_Torque_Calibration_Offset_Fy_ = loadOffset(1);
-  sdo.Force_Torque_Calibration_Offset_Fz_ = loadOffset(2);
-  sdo.Force_Torque_Calibration_Offset_Tx_ = loadOffset(3);
-  sdo.Force_Torque_Calibration_Offset_Ty_ = loadOffset(4);
-  sdo.Force_Torque_Calibration_Offset_Tz_ = loadOffset(5);
-
   success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_1, 
-    false, loadOffset(0));
-
-  // success &= bus_->sendSdoWrite(static_cast<uint16_t>(getAddress()), 
-  //   OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_1, true, &sdo);
-
+    false, static_cast<float>(loadOffset(0)));
+  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_2, 
+    false, static_cast<float>(loadOffset(1)));
+  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_3, 
+    false, static_cast<float>(loadOffset(2)));
+  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_4, 
+    false, static_cast<float>(loadOffset(3)));
+  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_5, 
+    false, static_cast<float>(loadOffset(4)));
+  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_6, 
+    false, static_cast<float>(loadOffset(5)));
   return success;
-
 }
 
 bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;
 
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX,
+  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX_ACTIVE,
   //   false, sensorConfiguration.getCalibrationMatrixActive());
   // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION,
   //   false, sensorConfiguration.getTemperatureCompensationActive());
@@ -271,58 +264,52 @@ bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::Sensor
   return success;
 }
 
+bool RokubiminiEthercatSlave::sendCalibrationMatrixEntry(const uint8_t subId, const double entry) {
+  return sendSdoWrite(OD_SENSOR_CALIBRATION_ID, subId, false, static_cast<float>(entry));
+}
+
 bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;
-  sdo::RxSdoCalibration sdo;
-  sdo.passphrase_ = sensorCalibration.getPassPhrase();
-  sdo.Force_Torque_Calibration_Matrix_0_0_ = sensorCalibration.getCalibrationMatrix()(0,0);
-  sdo.Force_Torque_Calibration_Matrix_0_1_ = sensorCalibration.getCalibrationMatrix()(0,1);
-  sdo.Force_Torque_Calibration_Matrix_0_2_ = sensorCalibration.getCalibrationMatrix()(0,2);
-  sdo.Force_Torque_Calibration_Matrix_0_3_ = sensorCalibration.getCalibrationMatrix()(0,3);
-  sdo.Force_Torque_Calibration_Matrix_0_4_ = sensorCalibration.getCalibrationMatrix()(0,4);
-  sdo.Force_Torque_Calibration_Matrix_0_5_ = sensorCalibration.getCalibrationMatrix()(0,5);
-  sdo.Force_Torque_Calibration_Matrix_1_0_ = sensorCalibration.getCalibrationMatrix()(1,0);
-  sdo.Force_Torque_Calibration_Matrix_1_1_ = sensorCalibration.getCalibrationMatrix()(1,1);
-  sdo.Force_Torque_Calibration_Matrix_1_2_ = sensorCalibration.getCalibrationMatrix()(1,2);
-  sdo.Force_Torque_Calibration_Matrix_1_3_ = sensorCalibration.getCalibrationMatrix()(1,3);
-  sdo.Force_Torque_Calibration_Matrix_1_4_ = sensorCalibration.getCalibrationMatrix()(1,4);
-  sdo.Force_Torque_Calibration_Matrix_1_5_ = sensorCalibration.getCalibrationMatrix()(1,5);
-  sdo.Force_Torque_Calibration_Matrix_2_0_ = sensorCalibration.getCalibrationMatrix()(2,0);
-  sdo.Force_Torque_Calibration_Matrix_2_1_ = sensorCalibration.getCalibrationMatrix()(2,1);
-  sdo.Force_Torque_Calibration_Matrix_2_2_ = sensorCalibration.getCalibrationMatrix()(2,2);
-  sdo.Force_Torque_Calibration_Matrix_2_3_ = sensorCalibration.getCalibrationMatrix()(2,3);
-  sdo.Force_Torque_Calibration_Matrix_2_4_ = sensorCalibration.getCalibrationMatrix()(2,4);
-  sdo.Force_Torque_Calibration_Matrix_2_5_ = sensorCalibration.getCalibrationMatrix()(2,5);
-  sdo.Force_Torque_Calibration_Matrix_3_0_ = sensorCalibration.getCalibrationMatrix()(3,0);
-  sdo.Force_Torque_Calibration_Matrix_3_1_ = sensorCalibration.getCalibrationMatrix()(3,1);
-  sdo.Force_Torque_Calibration_Matrix_3_2_ = sensorCalibration.getCalibrationMatrix()(3,2);
-  sdo.Force_Torque_Calibration_Matrix_3_3_ = sensorCalibration.getCalibrationMatrix()(3,3);
-  sdo.Force_Torque_Calibration_Matrix_3_4_ = sensorCalibration.getCalibrationMatrix()(3,4);
-  sdo.Force_Torque_Calibration_Matrix_3_5_ = sensorCalibration.getCalibrationMatrix()(3,5);
-  sdo.Force_Torque_Calibration_Matrix_4_0_ = sensorCalibration.getCalibrationMatrix()(4,0);
-  sdo.Force_Torque_Calibration_Matrix_4_1_ = sensorCalibration.getCalibrationMatrix()(4,1);
-  sdo.Force_Torque_Calibration_Matrix_4_2_ = sensorCalibration.getCalibrationMatrix()(4,2);
-  sdo.Force_Torque_Calibration_Matrix_4_3_ = sensorCalibration.getCalibrationMatrix()(4,3);
-  sdo.Force_Torque_Calibration_Matrix_4_4_ = sensorCalibration.getCalibrationMatrix()(4,4);
-  sdo.Force_Torque_Calibration_Matrix_4_5_ = sensorCalibration.getCalibrationMatrix()(4,5);
-  sdo.Force_Torque_Calibration_Matrix_5_0_ = sensorCalibration.getCalibrationMatrix()(5,0);
-  sdo.Force_Torque_Calibration_Matrix_5_1_ = sensorCalibration.getCalibrationMatrix()(5,1);
-  sdo.Force_Torque_Calibration_Matrix_5_2_ = sensorCalibration.getCalibrationMatrix()(5,2);
-  sdo.Force_Torque_Calibration_Matrix_5_3_ = sensorCalibration.getCalibrationMatrix()(5,3);
-  sdo.Force_Torque_Calibration_Matrix_5_4_ = sensorCalibration.getCalibrationMatrix()(5,4);
-  sdo.Force_Torque_Calibration_Matrix_5_5_ = sensorCalibration.getCalibrationMatrix()(5,5);
-
   MELO_WARN_STREAM("SENDING TO SLAVE: " << static_cast<uint16_t>(getAddress()));
 
-  success &= bus_->sendSdoWrite(static_cast<uint16_t>(getAddress()), 
-    OD_SENSOR_CALIBRATION_ID, 0x01, true, &sdo);
-
-  // Check sdo:
-  // int sdodata[4]={0,0};//, sdodatasize=16;
-  // success &= bus_->sendSdoRead(static_cast<uint16_t>(getAddress()), 
-  //   OD_SENSOR_CALIBRATION_ID, 0x01, true, sdodata);  
-
+  success &= sendCalibrationMatrixEntry(0x02, sensorCalibration.getCalibrationMatrix()(0,0));
+  success &= sendCalibrationMatrixEntry(0x03, sensorCalibration.getCalibrationMatrix()(0,1));
+  success &= sendCalibrationMatrixEntry(0x04, sensorCalibration.getCalibrationMatrix()(0,2));
+  success &= sendCalibrationMatrixEntry(0x05, sensorCalibration.getCalibrationMatrix()(0,3));
+  success &= sendCalibrationMatrixEntry(0x06, sensorCalibration.getCalibrationMatrix()(0,4));
+  success &= sendCalibrationMatrixEntry(0x07, sensorCalibration.getCalibrationMatrix()(0,5));
+  success &= sendCalibrationMatrixEntry(0x08, sensorCalibration.getCalibrationMatrix()(1,0));
+  success &= sendCalibrationMatrixEntry(0x09, sensorCalibration.getCalibrationMatrix()(1,1));
+  success &= sendCalibrationMatrixEntry(0x0A, sensorCalibration.getCalibrationMatrix()(1,2));
+  success &= sendCalibrationMatrixEntry(0x0B, sensorCalibration.getCalibrationMatrix()(1,3));
+  success &= sendCalibrationMatrixEntry(0x0C, sensorCalibration.getCalibrationMatrix()(1,4));
+  success &= sendCalibrationMatrixEntry(0x0D, sensorCalibration.getCalibrationMatrix()(1,5));
+  success &= sendCalibrationMatrixEntry(0x0E, sensorCalibration.getCalibrationMatrix()(2,0));
+  success &= sendCalibrationMatrixEntry(0x0F, sensorCalibration.getCalibrationMatrix()(2,1));
+  success &= sendCalibrationMatrixEntry(0x10, sensorCalibration.getCalibrationMatrix()(2,2));
+  success &= sendCalibrationMatrixEntry(0x11, sensorCalibration.getCalibrationMatrix()(2,3));
+  success &= sendCalibrationMatrixEntry(0x12, sensorCalibration.getCalibrationMatrix()(2,4));
+  success &= sendCalibrationMatrixEntry(0x13, sensorCalibration.getCalibrationMatrix()(2,5));
+  success &= sendCalibrationMatrixEntry(0x14, sensorCalibration.getCalibrationMatrix()(3,0));
+  success &= sendCalibrationMatrixEntry(0x15, sensorCalibration.getCalibrationMatrix()(3,1));
+  success &= sendCalibrationMatrixEntry(0x16, sensorCalibration.getCalibrationMatrix()(3,2));
+  success &= sendCalibrationMatrixEntry(0x17, sensorCalibration.getCalibrationMatrix()(3,3));
+  success &= sendCalibrationMatrixEntry(0x18, sensorCalibration.getCalibrationMatrix()(3,4));
+  success &= sendCalibrationMatrixEntry(0x19, sensorCalibration.getCalibrationMatrix()(3,5));
+  success &= sendCalibrationMatrixEntry(0x1A, sensorCalibration.getCalibrationMatrix()(4,0));
+  success &= sendCalibrationMatrixEntry(0x1B, sensorCalibration.getCalibrationMatrix()(4,1));
+  success &= sendCalibrationMatrixEntry(0x1C, sensorCalibration.getCalibrationMatrix()(4,2));
+  success &= sendCalibrationMatrixEntry(0x1D, sensorCalibration.getCalibrationMatrix()(4,3));
+  success &= sendCalibrationMatrixEntry(0x1E, sensorCalibration.getCalibrationMatrix()(4,4));
+  success &= sendCalibrationMatrixEntry(0x1F, sensorCalibration.getCalibrationMatrix()(4,5));
+  success &= sendCalibrationMatrixEntry(0x20, sensorCalibration.getCalibrationMatrix()(5,0));
+  success &= sendCalibrationMatrixEntry(0x21, sensorCalibration.getCalibrationMatrix()(5,1));
+  success &= sendCalibrationMatrixEntry(0x22, sensorCalibration.getCalibrationMatrix()(5,2));
+  success &= sendCalibrationMatrixEntry(0x23, sensorCalibration.getCalibrationMatrix()(5,3));
+  success &= sendCalibrationMatrixEntry(0x24, sensorCalibration.getCalibrationMatrix()(5,4));
+  success &= sendCalibrationMatrixEntry(0x25, sensorCalibration.getCalibrationMatrix()(5,5));
+  success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, 0x01, false, sensorCalibration.getPassPhrase());
 
   return success;
 }

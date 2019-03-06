@@ -20,13 +20,15 @@ void Configuration::fromFile(const std::string& path) {
   }
 
   if (yamlNode.hasKey("sensor_configuration")) {
-    setSensorConfiguration(
-        SensorConfiguration(static_cast<uint8_t>(yamlNode["sensor_configuration"]["calibration_matrix_active"].as<bool>()),
-                            static_cast<uint8_t>(yamlNode["sensor_configuration"]["temperature_compensation_active"].as<bool>()),
-                            static_cast<uint8_t>(yamlNode["sensor_configuration"]["imu_active"].as<uint8_t>()),
-                            static_cast<uint8_t>(yamlNode["sensor_configuration"]["coordinate_system_active"].as<bool>()),
-                            static_cast<uint8_t>(yamlNode["sensor_configuration"]["inertia_compensation_active"].as<uint8_t>()),
-                            static_cast<uint8_t>(yamlNode["sensor_configuration"]["orientation_estimation_active"].as<uint8_t>())));
+    SensorConfiguration configuration;
+    configuration.fromFile(yamlNode);
+    setSensorConfiguration(configuration);
+  }
+
+  if(yamlNode.hasKey("sensor_calibration")) {
+    calibration::SensorCalibration calibration;
+    calibration.fromFile(yamlNode);
+    setSensorCalibration(calibration);
   }
 }
 

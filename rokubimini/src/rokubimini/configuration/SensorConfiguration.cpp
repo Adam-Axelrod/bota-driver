@@ -14,9 +14,12 @@ SensorConfiguration::SensorConfiguration(const uint8_t calibrationMatrixActive, 
       orientationEstimationActive_(orientationEstimationActive) {}
 
 void SensorConfiguration::fromFile(const yaml_tools::YamlNode& yamlNode) {
-  // TODO
-
-
+  calibrationMatrixActive_ = static_cast<uint8_t>(yamlNode["sensor_configuration"]["calibration_matrix_active"].as<bool>());
+  temperatureCompensationActive_ = static_cast<uint8_t>(yamlNode["sensor_configuration"]["temperature_compensation_active"].as<bool>());
+  imuActive_ = static_cast<uint8_t>(yamlNode["sensor_configuration"]["imu_active"].as<uint8_t>());
+  coordinateSystemConfigurationActive_ = static_cast<uint8_t>(yamlNode["sensor_configuration"]["coordinate_system_active"].as<bool>());
+  inertiaCompensationActive_ = static_cast<uint8_t>(yamlNode["sensor_configuration"]["inertia_compensation_active"].as<uint8_t>());
+  orientationEstimationActive_ = static_cast<uint8_t>(yamlNode["sensor_configuration"]["orientation_estimation_active"].as<uint8_t>());
 }
 
 }  // namespace configuration

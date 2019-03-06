@@ -48,6 +48,7 @@ class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase {
 
  private:
   bool configurePdo(const PdoTypeEnum pdoTypeEnum);
+  bool sendCalibrationMatrixEntry(const uint8_t subId, const double entry);
 
   using PdoInfos = std::map<PdoTypeEnum, PdoInfo>;
 
