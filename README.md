@@ -19,6 +19,7 @@ This is at the moment just a skeleton to connect to an ethercat slave and suppor
 
 - [Robot Operating System (ROS)](http://wiki.ros.org) (middleware for robotics),
 - [any_common](https://bitbucket.org/leggedrobotics/any_common)
+- [any_node](https://bitbucket.org/leggedrobotics/any_node/)
 - [any_utils](https://bitbucket.org/leggedrobotics/any_utils)
 - [cosmo](https://bitbucket.org/leggedrobotics/cosmo)
 - [message_logger](https://bitbucket.org/leggedrobotics/message_logger)
