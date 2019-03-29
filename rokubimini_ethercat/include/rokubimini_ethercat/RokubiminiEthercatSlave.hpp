@@ -6,6 +6,7 @@
 
 #include <rokubimini/Command.hpp>
 #include <rokubimini/Reading.hpp>
+#include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 
 #include <rokubimini_ethercat/PdoTypeEnum.hpp>
@@ -36,13 +37,18 @@ class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase {
   PdoTypeEnum getCurrentPdoTypeEnum() const { return currentPdoTypeEnum_; }
 
   // Methods for all the SDOs
+  bool setAccelerationRange(const uint8_t range);
+  bool setAngularRateRange(const uint8_t range);
+  bool setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset);
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration);
+  bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration);
 
   void setCommand(const Command& command);
   void getReading(rokubimini::Reading& reading) const;
 
  private:
   bool configurePdo(const PdoTypeEnum pdoTypeEnum);
+  bool sendCalibrationMatrixEntry(const uint8_t subId, const double entry);
 
   using PdoInfos = std::map<PdoTypeEnum, PdoInfo>;
 

@@ -118,14 +118,23 @@ bool RokubiminiManagerEthercat::startup() {
     rokubimini->startupWithoutCommunication();
   }
 
-  if (!busManagerPtr_->startupAllBuses()) {
+  if (!busManagerPtr_->startupCommunication()) {
     for (const auto& rokubimini : rokubiminis_) {
       rokubimini->shutdownWithoutCommunication();
     }
     return false;
   }
 
- if (standalone_) {
+  busManagerPtr_->setBussesPreOperational();
+  
+  for (const auto& rokubimini : rokubiminis_) {
+    rokubimini->startupWithCommunication();
+  }
+
+  busManagerPtr_->setBussesSafeOperational();
+  busManagerPtr_->setBussesOperational();
+
+  if (standalone_) {
     any_worker::WorkerOptions updateWorkerOptions;
     updateWorkerOptions.callback_ = std::bind(&RokubiminiManagerEthercat::updateWorkerCb, this, std::placeholders::_1);
     updateWorkerOptions.defaultPriority_ = 90;
@@ -137,10 +146,7 @@ bool RokubiminiManagerEthercat::startup() {
       throw message_logger::log::melo_fatal("Update worker could not be started.");
     }
   }
-  
-  for (const auto& rokubimini : rokubiminis_) {
-    rokubimini->startupWithCommunication();
-  }
+
 
   isRunning_ = true; 
   return true;

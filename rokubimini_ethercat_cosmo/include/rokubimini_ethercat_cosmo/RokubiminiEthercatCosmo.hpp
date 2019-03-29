@@ -13,6 +13,8 @@
 #include <rokubimini_msgs/Reading.h>
 #include <rokubimini_ethercat_ros/ConversionTraits.hpp>
 
+#include <any_msgs/Toggle.h>
+
 #include <soem_interface/EthercatBusBase.hpp>
 
 namespace rokubimini_ethercat_cosmo {
@@ -35,7 +37,7 @@ public:
   bool update(const any_worker::WorkerEvent& event);
 
 private:
-  std::shared_ptr<RokubiminiEthercat> rokubimini_;
+  RokubiminiEthercat* rokubimini_;
   std::unique_ptr<RokubiminiManagerEthercat> rokubiminiManager_;
 
   cosmo_ros::PublisherRosPtr<RokubiminiReadingShm, RokubiminiReadingRos, 

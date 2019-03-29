@@ -3,3 +3,7 @@ publishers:
     topic: /rokubimini_cosmo/forcetorque_readings
     queue_size: 10
     latch: false 
+
+servers:
+  calibrate:
+    service:            /rokubimini/calibrate

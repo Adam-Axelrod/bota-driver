@@ -2,6 +2,8 @@
 
 #include <cstdint>
 
+#include <yaml_tools/YamlNode.hpp>
+
 namespace rokubimini {
 namespace configuration {
 
@@ -13,6 +15,8 @@ class SensorConfiguration {
                       const uint8_t orientationEstimationActive);
 
   ~SensorConfiguration() = default;
+
+  void fromFile(const yaml_tools::YamlNode& yamlNode);
 
   uint8_t getCalibrationMatrixActive() const { return calibrationMatrixActive_; }
   void setCalibrationMatrixActive(const uint8_t calibrationMatrixActive) { calibrationMatrixActive_ = calibrationMatrixActive; }
@@ -39,12 +43,12 @@ class SensorConfiguration {
   }
 
  private:
-  uint8_t calibrationMatrixActive_{0b00000001};
-  uint8_t temperatureCompensationActive_{0b00000001};
-  uint8_t imuActive_{0b00000001};
-  uint8_t coordinateSystemConfigurationActive_{0b00000000};
-  uint8_t inertiaCompensationActive_{0b00000001};
-  uint8_t orientationEstimationActive_{0b00000000};
+  uint8_t calibrationMatrixActive_{1};
+  uint8_t temperatureCompensationActive_{1};
+  uint8_t imuActive_{1};
+  uint8_t coordinateSystemConfigurationActive_{0};
+  uint8_t inertiaCompensationActive_{1};
+  uint8_t orientationEstimationActive_{0};
 };
 
 }  // namespace configuration

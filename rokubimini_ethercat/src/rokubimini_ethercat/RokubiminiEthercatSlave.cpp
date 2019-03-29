@@ -5,6 +5,7 @@
 #include <rokubimini_ethercat/TxPdoB.hpp>
 #include <rokubimini_ethercat/TxPdoC.hpp>
 #include <rokubimini_ethercat/TxPdoZ.hpp>
+#include <rokubimini_ethercat/sdo/RxSdoCalibration.hpp>
 
 namespace rokubimini {
 namespace ethercat {
@@ -210,22 +211,106 @@ void RokubiminiEthercatSlave::updateRead() {
   }
 }
 
+bool RokubiminiEthercatSlave::setAccelerationRange(const uint8_t range) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  bool success = true;
+  success &= sendSdoWrite(OD_ACCELERATION_RANGE_ID, 0x00, false, range);
+  return success;
+}
+
+bool RokubiminiEthercatSlave::setAngularRateRange(const uint8_t range) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  bool success = true;
+  success &= sendSdoWrite(OD_ANGULAR_RATE_RANGE_ID, 0x00, false, range);
+  return success;
+}
+
+
+bool RokubiminiEthercatSlave::setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_INFO_STREAM("Setting load offset");
+  bool success = true;
+  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_1, 
+    false, static_cast<float>(loadOffset(0)));
+  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_2, 
+    false, static_cast<float>(loadOffset(1)));
+  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_3, 
+    false, static_cast<float>(loadOffset(2)));
+  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_4, 
+    false, static_cast<float>(loadOffset(3)));
+  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_5, 
+    false, static_cast<float>(loadOffset(4)));
+  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_6, 
+    false, static_cast<float>(loadOffset(5)));
+  return success;
+}
+
 bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_INFO_STREAM("Setting sensor configuration");
+  bool success = true;
+
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX_ACTIVE,
+    false, sensorConfiguration.getCalibrationMatrixActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION,
+    false, sensorConfiguration.getTemperatureCompensationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_IMU_ACTIVE, 
+    false, sensorConfiguration.getImuActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION,
+    false, sensorConfiguration.getCoordinateSystemConfigurationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION,
+    false, sensorConfiguration.getInertiaCompensationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION,
+    false, sensorConfiguration.getOrientationEstimationActive());
+
+  return success;
+}
+
+bool RokubiminiEthercatSlave::sendCalibrationMatrixEntry(const uint8_t subId, const double entry) {
+  return sendSdoWrite(OD_SENSOR_CALIBRATION_ID, subId, false, static_cast<float>(entry));
+}
+
+bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;
 
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX,
-  //   false, sensorConfiguration.getCalibrationMatrixActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION,
-  //   false, sensorConfiguration.getTemperatureCompensationActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_IMU_ACTIVE, 
-    false, sensorConfiguration.getImuActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION,
-  //   false, sensorConfiguration.getCoordinateSystemConfigurationActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION,
-  //   false, sensorConfiguration.getInertiaCompensationActive());
-  // success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION,
-  //   false, sensorConfiguration.getOrientationEstimationActive());
+  success &= sendCalibrationMatrixEntry(0x02, sensorCalibration.getCalibrationMatrix()(0,0));
+  success &= sendCalibrationMatrixEntry(0x03, sensorCalibration.getCalibrationMatrix()(0,1));
+  success &= sendCalibrationMatrixEntry(0x04, sensorCalibration.getCalibrationMatrix()(0,2));
+  success &= sendCalibrationMatrixEntry(0x05, sensorCalibration.getCalibrationMatrix()(0,3));
+  success &= sendCalibrationMatrixEntry(0x06, sensorCalibration.getCalibrationMatrix()(0,4));
+  success &= sendCalibrationMatrixEntry(0x07, sensorCalibration.getCalibrationMatrix()(0,5));
+  success &= sendCalibrationMatrixEntry(0x08, sensorCalibration.getCalibrationMatrix()(1,0));
+  success &= sendCalibrationMatrixEntry(0x09, sensorCalibration.getCalibrationMatrix()(1,1));
+  success &= sendCalibrationMatrixEntry(0x0A, sensorCalibration.getCalibrationMatrix()(1,2));
+  success &= sendCalibrationMatrixEntry(0x0B, sensorCalibration.getCalibrationMatrix()(1,3));
+  success &= sendCalibrationMatrixEntry(0x0C, sensorCalibration.getCalibrationMatrix()(1,4));
+  success &= sendCalibrationMatrixEntry(0x0D, sensorCalibration.getCalibrationMatrix()(1,5));
+  success &= sendCalibrationMatrixEntry(0x0E, sensorCalibration.getCalibrationMatrix()(2,0));
+  success &= sendCalibrationMatrixEntry(0x0F, sensorCalibration.getCalibrationMatrix()(2,1));
+  success &= sendCalibrationMatrixEntry(0x10, sensorCalibration.getCalibrationMatrix()(2,2));
+  success &= sendCalibrationMatrixEntry(0x11, sensorCalibration.getCalibrationMatrix()(2,3));
+  success &= sendCalibrationMatrixEntry(0x12, sensorCalibration.getCalibrationMatrix()(2,4));
+  success &= sendCalibrationMatrixEntry(0x13, sensorCalibration.getCalibrationMatrix()(2,5));
+  success &= sendCalibrationMatrixEntry(0x14, sensorCalibration.getCalibrationMatrix()(3,0));
+  success &= sendCalibrationMatrixEntry(0x15, sensorCalibration.getCalibrationMatrix()(3,1));
+  success &= sendCalibrationMatrixEntry(0x16, sensorCalibration.getCalibrationMatrix()(3,2));
+  success &= sendCalibrationMatrixEntry(0x17, sensorCalibration.getCalibrationMatrix()(3,3));
+  success &= sendCalibrationMatrixEntry(0x18, sensorCalibration.getCalibrationMatrix()(3,4));
+  success &= sendCalibrationMatrixEntry(0x19, sensorCalibration.getCalibrationMatrix()(3,5));
+  success &= sendCalibrationMatrixEntry(0x1A, sensorCalibration.getCalibrationMatrix()(4,0));
+  success &= sendCalibrationMatrixEntry(0x1B, sensorCalibration.getCalibrationMatrix()(4,1));
+  success &= sendCalibrationMatrixEntry(0x1C, sensorCalibration.getCalibrationMatrix()(4,2));
+  success &= sendCalibrationMatrixEntry(0x1D, sensorCalibration.getCalibrationMatrix()(4,3));
+  success &= sendCalibrationMatrixEntry(0x1E, sensorCalibration.getCalibrationMatrix()(4,4));
+  success &= sendCalibrationMatrixEntry(0x1F, sensorCalibration.getCalibrationMatrix()(4,5));
+  success &= sendCalibrationMatrixEntry(0x20, sensorCalibration.getCalibrationMatrix()(5,0));
+  success &= sendCalibrationMatrixEntry(0x21, sensorCalibration.getCalibrationMatrix()(5,1));
+  success &= sendCalibrationMatrixEntry(0x22, sensorCalibration.getCalibrationMatrix()(5,2));
+  success &= sendCalibrationMatrixEntry(0x23, sensorCalibration.getCalibrationMatrix()(5,3));
+  success &= sendCalibrationMatrixEntry(0x24, sensorCalibration.getCalibrationMatrix()(5,4));
+  success &= sendCalibrationMatrixEntry(0x25, sensorCalibration.getCalibrationMatrix()(5,5));
+  success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, 0x01, false, sensorCalibration.getPassPhrase());
 
   return success;
 }
@@ -264,7 +349,7 @@ void RokubiminiEthercatSlave::setState(const uint16_t state) {
 
 bool RokubiminiEthercatSlave::waitForState(const uint16_t state) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return true;
+  return bus_->waitForState(state, address_);
 }
 
 RokubiminiEthercatSlave::PdoInfo RokubiminiEthercatSlave::getCurrentPdoInfo() const {

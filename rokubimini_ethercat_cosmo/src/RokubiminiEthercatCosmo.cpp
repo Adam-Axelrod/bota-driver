@@ -24,7 +24,7 @@ bool RokubiminiEthercatCosmo::init() {
     MELO_ERROR_STREAM("Could not load setup file");
   }
 
-  rokubimini_ = std::shared_ptr<RokubiminiEthercat>(rokubiminiManager_->getRokubimini("ROKUB"));
+  rokubimini_ = rokubiminiManager_->getRokubimini("ROKUB");
   if(!rokubiminiManager_->startup()) {
     MELO_WARN_STREAM("Manager could not startup");
     return false;
@@ -42,6 +42,8 @@ bool RokubiminiEthercatCosmo::init() {
   options.defaultPriority_ = 10; // this has high priority
   options.name_ = "RokubiminiEthercatCosmo::updateWorker";
   options.timeStep_ = timeStep;
+
+  MELO_WARN_STREAM("STARTING WORKER");
 
   if (!this->addWorker(options)) {
     MELO_ERROR_STREAM("[RokubiminiEthercatCosmo] Worker " << options.name_ << "could not be added!");

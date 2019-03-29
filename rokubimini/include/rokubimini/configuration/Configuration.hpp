@@ -6,6 +6,7 @@
 
 #include <yaml_tools/YamlNode.hpp>
 
+#include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 
 namespace rokubimini {
@@ -30,8 +31,19 @@ class Configuration {
   void setAutoStageLastCommand(const bool keepSendingLastCommand);
   bool getAutoStageLastCommand() const;
 
+  void setUseCustomCalibration(const bool useCustomCalibration);
+  bool getUseCustomCalibration() const;
+
   void setSensorConfiguration(const SensorConfiguration& sensorConfiguration);
   const SensorConfiguration& getSensorConfiguration() const;
+
+  void setSensorCalibration(const calibration::SensorCalibration& sensorConfiguration);
+  const calibration::SensorCalibration& getSensorCalibration() const;
+
+  void setImuAccelerationRange(const uint8_t imuAccelerationRange);
+  uint8_t getImuAccelerationRange() const;
+  void setImuAngularRateRange(const uint8_t imuAngularRateRange);
+  uint8_t getImuAngularRateRange() const;
 
  protected:
   mutable std::recursive_mutex mutex_;
@@ -41,6 +53,11 @@ class Configuration {
   bool setReadingToNanOnDisconnect_{true};
 
   SensorConfiguration sensorConfiguration_;
+  bool useCustomCalibration_{false};
+  calibration::SensorCalibration sensorCalibration_;
+  uint8_t imuAccelerationRange_{1};
+  uint8_t imuAngularRateRange_{1};
+
 };
 
 }  // namespace configuration
