@@ -31,6 +31,7 @@ struct TxPdoB {
   float estimatedOrientationX_;
   float estimatedOrientationY_;
   float estimatedOrientationZ_;
+  float estimatedOrientationW_;
   float forceInWorldX_;
   float forceInWorldY_;
   float forceInWorldZ_;
