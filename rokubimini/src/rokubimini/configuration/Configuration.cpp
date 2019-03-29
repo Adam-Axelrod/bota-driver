@@ -31,6 +31,10 @@ void Configuration::fromFile(const std::string& path) {
     setSensorConfiguration(configuration);
   }
 
+  if(yamlNode.hasKey("use_custom_calibration")) {
+    setUseCustomCalibration(yamlNode["use_custom_calibration"].as<bool>());
+  }
+
   if(yamlNode.hasKey("sensor_calibration")) {
     calibration::SensorCalibration calibration;
     calibration.fromFile(yamlNode);
@@ -43,10 +47,21 @@ Configuration& Configuration::operator=(const Configuration& other) {
   autoStageLastCommand_ = other.getAutoStageLastCommand();
   setReadingToNanOnDisconnect_ = other.getSetReadingToNanOnDisconnect();
   sensorConfiguration_ = other.getSensorConfiguration();
+  useCustomCalibration_ = other.getUseCustomCalibration();
   sensorCalibration_ = other.getSensorCalibration();
   imuAccelerationRange_ = other.imuAccelerationRange_;
   imuAngularRateRange_ = other.imuAngularRateRange_;
   return *this;
+}
+
+void Configuration::setUseCustomCalibration(const bool useCustomCalibration) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  useCustomCalibration_ = useCustomCalibration;
+}
+
+bool Configuration::getUseCustomCalibration() const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return useCustomCalibration_;
 }
 
 void Configuration::setSetReadingToNanOnDisconnect(const bool setReadingToNanOnDisconnect) {

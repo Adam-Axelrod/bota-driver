@@ -35,17 +35,9 @@ public:
   bool init() override;
   void cleanup() override;
   bool update(const any_worker::WorkerEvent& event);
-  bool calibrateCb(any_msgs::Toggle::Request& req, any_msgs::Toggle::Response& res);
 
 private:
-  void setCalibration();
-  void setAccelerationRange();
-
-  void setAngularRateRange();
-
-  ros::ServiceServer calibrationServer_;
-
-  std::shared_ptr<RokubiminiEthercat> rokubimini_;
+  RokubiminiEthercat* rokubimini_;
   std::unique_ptr<RokubiminiManagerEthercat> rokubiminiManager_;
 
   cosmo_ros::PublisherRosPtr<RokubiminiReadingShm, RokubiminiReadingRos, 

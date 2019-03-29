@@ -248,7 +248,6 @@ bool RokubiminiEthercatSlave::setLoadOffset(const Eigen::Matrix<double, 6, 1>& l
 bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   MELO_INFO_STREAM("Setting sensor configuration");
-  MELO_INFO_STREAM("sensorConfiguration.getImuActive(): " << static_cast<int>(sensorConfiguration.getImuActive()));
   bool success = true;
 
   success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX_ACTIVE,
@@ -264,7 +263,6 @@ bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::Sensor
   success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION,
     false, sensorConfiguration.getOrientationEstimationActive());
 
-
   return success;
 }
 
@@ -275,7 +273,6 @@ bool RokubiminiEthercatSlave::sendCalibrationMatrixEntry(const uint8_t subId, co
 bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;
-  MELO_WARN_STREAM("SENDING TO SLAVE: " << static_cast<uint16_t>(getAddress()));
 
   success &= sendCalibrationMatrixEntry(0x02, sensorCalibration.getCalibrationMatrix()(0,0));
   success &= sendCalibrationMatrixEntry(0x03, sensorCalibration.getCalibrationMatrix()(0,1));

@@ -31,6 +31,9 @@ class Configuration {
   void setAutoStageLastCommand(const bool keepSendingLastCommand);
   bool getAutoStageLastCommand() const;
 
+  void setUseCustomCalibration(const bool useCustomCalibration);
+  bool getUseCustomCalibration() const;
+
   void setSensorConfiguration(const SensorConfiguration& sensorConfiguration);
   const SensorConfiguration& getSensorConfiguration() const;
 
@@ -50,6 +53,7 @@ class Configuration {
   bool setReadingToNanOnDisconnect_{true};
 
   SensorConfiguration sensorConfiguration_;
+  bool useCustomCalibration_{false};
   calibration::SensorCalibration sensorCalibration_;
   uint8_t imuAccelerationRange_{1};
   uint8_t imuAngularRateRange_{1};

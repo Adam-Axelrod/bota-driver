@@ -7,6 +7,9 @@ void RokubiminiEthercat::startupWithCommunication() {
   setAccelerationRange(configuration_.getImuAccelerationRange());
   setAngularRateRange(configuration_.getImuAngularRateRange());
   setSensorConfiguration(configuration_.getSensorConfiguration());
+  if(configuration_.getUseCustomCalibration()) {
+    setSensorCalibration(configuration_.getSensorCalibration());
+  }
 }
 
 void RokubiminiEthercat::updateProcessReading() {
