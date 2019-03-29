@@ -53,6 +53,7 @@ struct TxPdoZ {
   float estimatedOrientationX_;
   float estimatedOrientationY_;
   float estimatedOrientationZ_;
+  float estimatedOrientationW_;
   float forceInWorldX_;
   float forceInWorldY_;
   float forceInWorldZ_;
@@ -84,6 +85,7 @@ struct TxPdoZ {
   float estimatedOrientationXC_;
   float estimatedOrientationYC_;
   float estimatedOrientationZC_;
+  float estimatedOrientationWC_;
   float forceInWorldXC_;
   float forceInWorldYC_;
   float forceInWorldZC_;
@@ -102,6 +104,7 @@ struct TxPdoZ {
   float externalEstimatedOrientationX_;
   float externalEstimatedOrientationY_;
   float externalEstimatedOrientationZ_;
+  float externalEstimatedOrientationW_;
   float relativeOrientationX_;
   float relativeOrientationY_;
   float relativeOrientationZ_;

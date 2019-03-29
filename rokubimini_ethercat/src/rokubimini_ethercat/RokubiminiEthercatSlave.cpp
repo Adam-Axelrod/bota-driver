@@ -10,7 +10,7 @@
 namespace rokubimini {
 namespace ethercat {
 
-RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, const soem_interface::EthercatBusBasePtr& bus, const uint32_t address,
+RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address,
                                                  const PdoTypeEnum pdoTypeEnum)
     : soem_interface::EthercatSlaveBase(bus, address), name_(name), pdoTypeEnum_(pdoTypeEnum), currentPdoTypeEnum_(PdoTypeEnum::NA) {
   PdoInfo pdoInfo;
@@ -62,7 +62,7 @@ bool RokubiminiEthercatSlave::startup() {
 
 void RokubiminiEthercatSlave::updateRead() {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  const any_measurements::Time updateStamp = bus_->getUpdateReadStamp();
+  const auto& updateStamp = bus_->getUpdateReadStamp();
 
   switch (getCurrentPdoTypeEnum()) {
     case PdoTypeEnum::A:
@@ -330,7 +330,7 @@ void RokubiminiEthercatSlave::getReading(rokubimini::Reading& reading) const {
 
 void RokubiminiEthercatSlave::updateWrite() {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-
+  
   RxPdo rxPdo;
   rxPdo.setZeroTare_ = static_cast<uint8_t>(command_.isSetAsZeroTare());
   rxPdo.setLoad1_ = static_cast<float>(command_.getZeroTare().wrench_.getForce().x());

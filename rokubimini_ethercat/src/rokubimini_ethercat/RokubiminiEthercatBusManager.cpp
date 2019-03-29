@@ -41,7 +41,7 @@ bool RokubiminiEthercatBusManager::loadSetup(const std::shared_ptr<rokubimini::s
 
     const auto& rokubimini = rokubiminiManager->getRokubimini(rokubiminiEthercatSetup->name_);
     auto slave = std::make_shared<RokubiminiEthercatSlave>(
-      rokubiminiEthercatSetup->name_, bus, rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
+      rokubiminiEthercatSetup->name_, bus.get(), rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
 
     if (!bus->addSlave(slave)) {
       return false;    
