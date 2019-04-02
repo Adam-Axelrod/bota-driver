@@ -8,7 +8,7 @@ void Configuration::fromFile(const std::string& path) {
   // Clear the configuration first.
   *this = Configuration();
 
-  yaml_tools::YamlNode yamlNode = yaml_tools::YamlNode::FromFile(path);
+  yaml_tools::YamlNode yamlNode = yaml_tools::YamlNode::fromFile(path);
   if (yamlNode.hasKey("max_command_age")) {
     setMaxCommandAge(yamlNode["max_command_age"].as<double>());
   }
