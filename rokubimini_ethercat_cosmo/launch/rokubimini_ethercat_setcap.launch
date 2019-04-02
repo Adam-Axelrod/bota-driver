@@ -3,7 +3,7 @@
   <arg name="output"                    default="screen"/>
   <arg name="launch_prefix"             default="'nice -n -10'" />
   <arg name="standalone"                default="true" />
-  <arg name="time_step"                 default="0.01"/>
+  <arg name="time_step"                 default="0.0025"/>
   <arg name="num_spinners"              default="1" />
   <arg name="rokubimini_setup_file"     default="$(find rokubimini_ethercat_cosmo)/config/setup.yaml" />
   <arg name="node_path"                 default="$(find rokubimini_ethercat_cosmo)/../../devel/lib/rokubimini_ethercat_cosmo/rokubimini_ethercat_cosmo_node"/>
