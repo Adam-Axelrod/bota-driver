@@ -15,8 +15,6 @@
 
 #include <any_msgs/Toggle.h>
 
-#include <soem_interface/EthercatBusBase.hpp>
-
 namespace rokubimini_ethercat_cosmo {
 
 using namespace rokubimini;

@@ -6,6 +6,7 @@
   <arg name="time_step"                 default="0.0025"/>
   <arg name="num_spinners"              default="1" />
   <arg name="rokubimini_setup_file"     default="$(find rokubimini_ethercat_cosmo)/config/setup.yaml" />
+  <arg name="ros_publishers_file"       default="$(find rokubimini_ethercat_cosmo)/config/publishers.yaml"/>
   <arg name="node_path"                 default="$(find rokubimini_ethercat_cosmo)/../../devel/lib/rokubimini_ethercat_cosmo/rokubimini_ethercat_cosmo_node"/>
   <arg name="password"                  default=""/>
 
@@ -16,6 +17,7 @@
               $(arg time_step)
               $(arg num_spinners)
               $(arg rokubimini_setup_file)
+              $(arg ros_publishers_file)
               $(arg node_path)
               $(arg password)"/>
 </launch>
