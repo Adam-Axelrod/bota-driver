@@ -7,13 +7,6 @@
 namespace rokubimini {
 namespace ethercat {
 
-void RokubiminiEthercatBusManager::addEthercatBus(const soem_interface::EthercatBusBasePtr& bus) {
-  const auto& it = buses_.find(bus->getName());
-  if (it == buses_.end()) {
-    buses_.insert(std::make_pair(bus->getName(), bus));
-  }
-}
-
 bool RokubiminiEthercatBusManager::loadSetup(const std::shared_ptr<rokubimini::setup::Setup> setup, RokubiminiManagerEthercat* rokubiminiManager) {
   assert(std::dynamic_pointer_cast<setup::SetupEthercat>(setup));
 
@@ -27,21 +20,21 @@ bool RokubiminiEthercatBusManager::loadSetup(const std::shared_ptr<rokubimini::s
       MELO_ERROR_STREAM("Rokubimini '" << rokubiminiSetup->name_ << "': The name of the bus is empty.");
       return false;
     }
-    soem_interface::EthercatBusBasePtr bus;
+    soem_interface::EthercatBusBase* bus;
     const auto& it = buses_.find(busName);
     if (it == buses_.end()) {
       // Create a new bus.
-      bus = std::make_shared<soem_interface::EthercatBusBase>(busName);
-      buses_.insert(std::make_pair(busName, bus));
+      bus = new soem_interface::EthercatBusBase(busName);
+      buses_.insert(std::make_pair(busName, std::unique_ptr<soem_interface::EthercatBusBase>(bus)));
     }
     else {
       // Take existing bus.
-      bus = it->second;
+      bus = it->second.get();
     }
 
     const auto& rokubimini = rokubiminiManager->getRokubimini(rokubiminiEthercatSetup->name_);
     auto slave = std::make_shared<RokubiminiEthercatSlave>(
-      rokubiminiEthercatSetup->name_, bus.get(), rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
+      rokubiminiEthercatSetup->name_, bus, rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
 
     if (!bus->addSlave(slave)) {
       return false;    
