@@ -31,9 +31,8 @@ public:
   void setBusManager(RokubiminiEthercatBusManagerPtr managerPtr) { busManagerPtr_ = managerPtr; }
 
   bool loadSetup(const std::string& setupFile = "");
+  bool loadSetup(const std::string& setupFile, soem_interface::EthercatBusBase* bus);
   rokubimini::setup::SetupPtr createSetup() const;
-
-  bool loadSetup(const rokubimini::setup::SetupPtr& setup);
 
   bool startup();
   bool update();
@@ -48,6 +47,9 @@ public:
   bool rokubiminiExists(const std::string& name) const;
 
 private:
+  bool loadSetup(const rokubimini::setup::SetupPtr& setup);
+  bool loadSetup(const rokubimini::setup::SetupPtr& setup, soem_interface::EthercatBusBase* bus);
+
   bool updateWorkerCb(const any_worker::WorkerEvent& event);
   void requestShutdown();
   void handleSignal(const int signum);
