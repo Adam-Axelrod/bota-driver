@@ -6,9 +6,12 @@
 #include <any_worker/Worker.hpp>
 
 #include <rokubimini/setup/Setup.hpp>
-#include <rokubimini_ethercat/RokubiminiEthercat.hpp>
+#include <rokubimini/setup/Rokubimini.hpp>
 
+// rokubimini_ethercat
+#include <rokubimini_ethercat/RokubiminiEthercat.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercatBusManager.hpp>
+#include <rokubimini_ethercat/setup/SetupEthercat.hpp>
 
 
 namespace rokubimini {
@@ -32,7 +35,8 @@ public:
 
   bool loadSetup(const std::string& setupFile = "");
   bool loadSetup(const std::string& setupFile, soem_interface::EthercatBusBase* bus);
-  rokubimini::setup::SetupPtr createSetup() const;
+  bool loadSetup(const std::string& setupFile, const std::unordered_map<std::string, soem_interface::EthercatBusBase*>& buses);
+  
 
   bool startup();
   bool update();
@@ -47,8 +51,14 @@ public:
   bool rokubiminiExists(const std::string& name) const;
 
 private:
+  rokubimini::setup::SetupPtr createSetup() const;
+  bool checkAndLoadSetupFromFile(rokubimini::setup::SetupPtr setup, const std::string& setupFile);
+
   bool loadSetup(const rokubimini::setup::SetupPtr& setup);
   bool loadSetup(const rokubimini::setup::SetupPtr& setup, soem_interface::EthercatBusBase* bus);
+  bool loadSetup(const rokubimini::setup::SetupPtr& setup, const std::unordered_map<std::string, soem_interface::EthercatBusBase*>& bus);
+  bool createAndConfigureRokubimini(const std::shared_ptr<rokubimini::setup::Rokubimini> rokubiminiSetup);
+  bool addRokubiminiToBus(soem_interface::EthercatBusBase* bus, const std::shared_ptr<rokubimini::setup::Rokubimini> rokubiminiSetup);
 
   bool updateWorkerCb(const any_worker::WorkerEvent& event);
   void requestShutdown();
