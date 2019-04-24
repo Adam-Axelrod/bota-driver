@@ -52,6 +52,10 @@
   <build_depend>sensor_msgs</build_depend>
   <build_depend>std_msgs</build_depend>
   <build_depend>xacro</build_depend>
+  <depend>message_logger</depend>
+  <depend>anybot_gazebo_plugin</depend>
+  <depend>mabi_description</depend>
+  <depend>mabi_model</depend>
   <build_export_depend>sensor_msgs</build_export_depend>
   <build_export_depend>std_msgs</build_export_depend>
   <build_export_depend>xacro</build_export_depend>

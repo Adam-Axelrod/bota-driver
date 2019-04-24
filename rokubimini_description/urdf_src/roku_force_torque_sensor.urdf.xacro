@@ -10,7 +10,7 @@
 
   <xacro:include filename="$(find rokubimini_description)/urdf_src/include/roku_parameters.urdf.xacro" ns="roku"/>
 
-  <xacro:macro name = "forceTorqueSensor" params = "link_name joint_name parent_name">
+  <xacro:macro name = "forceTorqueSensor" params = "link_name joint_name parent_name tool_name">
     <!-- Joint: SENSOR_FRAME -->
     <joint name="${joint_name}" type="fixed">
       <parent link="${parent_name}"/>
@@ -77,6 +77,7 @@
       </collision>
       <inertial>
         <origin xyz="0 0 0.068" rpy="0 0 0"/>
+<!--        <mass   value="0.1"/> -->
         <mass   value="0.1"/>
         <inertia ixx="0.001666667"
                  ixy="0.0" iyy="0.001666667"
@@ -85,15 +86,15 @@
     </link>
 
     <!-- tool joint for visual -->
-    <joint name="TOOL_joint" type="fixed">
+    <joint name="${tool_name}_joint" type="fixed">
 	<parent link="${link_name}"/>
-	<child link="TOOL"/>
+	<child link="${tool_name}"/>
 	<origin xyz="${roku.x_tf} ${roku.y_tf} ${roku.z_tf}" rpy="0 0 0"/>
         <limit effort="0" lower="0" upper="0" velocity="0"/>
     </joint>
 
     <!-- tool link visual -->
-    <link name="TOOL">
+    <link name="${tool_name}">
 	<visual>
 	  <origin xyz="0 0 0.05" rpy="0 0 0"/>
 	  <geometry>
