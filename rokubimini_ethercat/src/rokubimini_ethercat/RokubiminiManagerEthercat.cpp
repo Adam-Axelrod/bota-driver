@@ -120,7 +120,7 @@ bool RokubiminiManagerEthercat::loadSetup(
     const std::string busName = rokubiminiEthercatSetup->ethercatBus_;
     const auto& it = buses.find(busName);
     if (it == buses.end()) {
-      MELO_ERROR_STREAM("Bus " << busName << " does not exist. Please use the regular loadSetup method to create new busses");
+      MELO_ERROR_STREAM("Bus " << busName << " does not exist. Please use the loadSetup(std::string) method to create new busses");
       return false;
     }
 
