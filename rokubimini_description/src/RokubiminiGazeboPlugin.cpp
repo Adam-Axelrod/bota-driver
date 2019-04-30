@@ -14,6 +14,12 @@ namespace gazebo{
 
     model_ = model;
 
+    robotNameSpace_ = sdf->GetElement("robotNamespace")->Get<std::string>();
+
+    pluginTopicName_ = robotNameSpace_ + "/joint_states";
+    MELO_WARN("topic name: %s",pluginTopicName_.c_str())
+    MELO_WARN("namespace: %s", robotNameSpace_.c_str())
+
     updateConnection_ = event::Events::ConnectWorldUpdateBegin(
     boost::bind(&RokubiminiGazeboPlugin::update, this));
 
@@ -90,7 +96,7 @@ namespace gazebo{
   /// Inits the ROS publishers
   void RokubiminiGazeboPlugin::initPublishers()
   {
-    jointStatePublisher_ = nodeHandle_->advertise<sensor_msgs::JointState>("mabi/joint_states", 1);
+    jointStatePublisher_ = nodeHandle_->advertise<sensor_msgs::JointState>(pluginTopicName_, 1);
 
     ftSensorPublisherRos_ = nodeHandle_->advertise<geometry_msgs::WrenchStamped>("ee_wrench_gazebo", 10);
     auto ftOptions = std::make_shared<cosmo_ros::PublisherRosOptions>("/forcetorque_readings_compensated", *nodeHandle_);

@@ -133,4 +133,16 @@
       <minDepth>0.001</minDepth>
     </gazebo>  
   </xacro:macro>
+
+  <xacro:macro name="gazebo_rokubimini" params="plugin_name file_name ns update_rate">
+    <xacro:if value="$(arg simulation)">
+      <gazebo>
+        <plugin name="${plugin_name}" filename="${file_name}">
+          <robotNamespace>${ns}</robotNamespace> 
+          <statePublisherRate>${update_rate}</statePublisherRate>
+        </plugin>
+      </gazebo>
+    </xacro:if>
+  </xacro:macro>
+
 </robot>

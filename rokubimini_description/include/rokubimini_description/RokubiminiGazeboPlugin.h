@@ -64,6 +64,9 @@ namespace gazebo
       ros::Publisher jointStatePublisher_;
       sensor_msgs::JointState jointStateRos_;
 
+      std::string robotNameSpace_;
+      std::string pluginTopicName_;
+
       ros::Publisher ftSensorPublisherRos_;
       // COSMO publisher for simulated F/T sensor
       cosmo_ros::PublisherRosPtr<forceTorqueSensorReadingShm,
