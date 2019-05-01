@@ -1,14 +1,19 @@
-#include "rokubimini_description/RokubiminiGazeboPlugin.h"
+#include "rokubimini_gazebo_plugin/RokubiminiGazeboPlugin.h"
 
 
 namespace gazebo{
 
   RokubiminiGazeboPlugin::RokubiminiGazeboPlugin()
-  : AnybotGazeboPlugin<mabi_model::RD>("MabiSpeedy12")//,
+//   : ModelPlugin ()
+//  : AnybotGazeboPlugin<mabi_model::RD>("MabiSpeedy12")//,
 //    highLevelCtrlRuning_(false),
 //    receiveMaxLockTime_{std::chrono::microseconds{200}}
 {}
+RokubiminiGazeboPlugin::~RokubiminiGazeboPlugin(){
+  nodeHandle_->shutdown();
+  delete nodeHandle_;
 
+}
   void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf)
   {
 
@@ -41,8 +46,8 @@ namespace gazebo{
   }
   void RokubiminiGazeboPlugin::update()
   {
-    common::Time currentTime = model_->GetWorld()->GetSimTime();
-    jointStateRos_.header.stamp = ros::Time(currentTime.sec, currentTime.nsec);
+    //common::Time currentTime = model_->GetSensor()->GetSimTime();
+    jointStateRos_.header.stamp = ros::Time::now();//ros::Time(currentTime.sec, currentTime.nsec);
     jointStatePublisher_.publish(jointStateRos_);
 
     auto ft = sensorJoint_->GetForceTorque(0);
@@ -117,20 +122,20 @@ namespace gazebo{
   void RokubiminiGazeboPlugin::publishActuatorReadings()
   {}
 
-  double RokubiminiGazeboPlugin::computeActuatorCommand(const mabi_model::RD::ActuatorEnum& actuatorEnum)
+/*  double RokubiminiGazeboPlugin::computeActuatorCommand(const mabi_model::RD::ActuatorEnum& actuatorEnum)
   {
     return 0.0;
   }
-
+*/
   /// update actuator readings
-  void RokubiminiGazeboPlugin::updateActuatorReading(
+/*  void RokubiminiGazeboPlugin::updateActuatorReading(
   const mabi_model::RD::ActuatorEnum& actuatorEnum,
   const double jointPosition,
   const double jointVelocity,
   const double jointAcceleration,
   const double jointTorque)
   {}
-
+*/
   GZ_REGISTER_MODEL_PLUGIN(RokubiminiGazeboPlugin)
 
 }

@@ -6,14 +6,13 @@ find_package(catkin REQUIRED COMPONENTS
   std_msgs
   xacro
   message_logger
-    anybot_gazebo_plugin
-    mabi_description
-    mabi_model
+  rokubimini_gazebo_plugin
 )
 
-find_package(gazebo REQUIRED)
-
 catkin_package(
+  CATKIN_DEPENDS
+  message_logger
+  rokubimini_gazebo_plugin
 )
 
 include_directories(
@@ -26,16 +25,5 @@ link_directories(
   ${GAZEBO_LIBRARY_DIRS}
 )
 
-add_library(rokubimini_gazebo src/RokubiminiGazeboPlugin.cpp)
-add_dependencies(rokubimini_gazebo ${catkin_EXPORTED_TARGETS})
-target_link_libraries(rokubimini_gazebo ${catkin_LIBRARIES})
-list(APPEND CMAKE_CXX_FLAGS "${GAZEBO_CXX_FLAGS}")
-
-install(
-  TARGETS rokubimini_gazebo
-  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
-)
 
 
