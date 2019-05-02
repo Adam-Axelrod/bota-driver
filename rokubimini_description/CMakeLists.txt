@@ -15,7 +15,7 @@ find_package(catkin REQUIRED
 
 catkin_package(
   CATKIN_DEPENDS
-  message_logger
+  ${PACKAGE_DEPENDENCIES}
 )
 
 include_directories(

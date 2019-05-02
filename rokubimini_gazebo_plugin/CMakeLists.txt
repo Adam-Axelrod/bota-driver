@@ -24,9 +24,7 @@ catkin_package(
     include
     ${GAZEBO_INCLUDE_DIRS}
   CATKIN_DEPENDS
-    any_measurements_ros
-    robot_utils
-    cosmo_ros
+    ${PACKAGE_DEPENDENCIES}
 )
 
 include_directories(
