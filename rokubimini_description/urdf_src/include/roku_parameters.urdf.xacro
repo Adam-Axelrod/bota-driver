@@ -24,9 +24,4 @@
   <xacro:property name="y_sf" value="0.0"/>
   <xacro:property name="z_sf" value="0.016"/>
 
-  <!-- Tool frame -->
-  <xacro:property name="x_tf" value="0.0"/>
-  <xacro:property name="y_tf" value="0.0"/>
-  <xacro:property name="z_tf" value="0.018"/>
-
 </robot>

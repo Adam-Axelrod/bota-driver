@@ -4,8 +4,8 @@
   <version>0.0.0</version>
   <description>The rokubimini_gazebo_plugin package</description>
 
-  <maintainer email="dario@todo.todo">dario</maintainer>
-
+  <author email="nastasid@ethz.ch">Dario Nastasi</author>
+  <maintainer email="martiwer@mavt.ethz.ch">Martin Wermelinger</maintainer>
 
   <license>TODO</license>
 

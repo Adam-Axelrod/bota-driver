@@ -36,16 +36,12 @@
       </visual>
       <inertial>
         <origin xyz="0 0 0.015" rpy="0 0 0"/>
-<!--        <mass   value="0.5"/>
-        <inertia ixx="0.000174698"
-                 ixy="0.0" iyy="0.000174698"
-                 ixz="0.0" iyz="0.0" izz="0.000264063"/> -->
         <mass   value="0.00001"/>
         <inertia ixx="0.0"
                  ixy="0.0" iyy="0.0"
                  ixz="0.0" iyz="0.0" izz="0.0"/> 
       </inertial>
-<!--      <collision name="collision">
+      <collision name="collision">
         <origin 
 	  xyz="${roku.x_sl} ${roku.y_sl} ${roku.z_sl}" 
 	  rpy="${roku.r_sl} ${roku.p_sl} ${roku.yaw_sl}"/>
@@ -54,64 +50,17 @@
             filename="${meshes_path}/R210.STL"
             scale="${meshes_scale}"/> 
         </geometry>
-      </collision> -->
+      </collision>
     </link>
 
     <!-- Joint: SENSOR_JOINT -->
     <joint name="SENSOR_JOINT" type="revolute">
       <parent link="${link_name}"/>
       <child link="${link_name}_inertia"/> 
-<!--      <origin xyz="0 0 0.018" rpy="0 0 0"/> -->
       <origin xyz="0 0 0" rpy="0 0 0"/> 
       <limit effort="0" lower="0" upper="0" velocity="0"/>
     </joint>
 
-    <!-- link that defines inertia of the load only -->
-    <link name="${link_name}_inertia">
-      <collision name="collision">
-<!--        <origin xyz="0 0 0.05" rpy="0 0 0"/> -->
-        <origin xyz="0 0 0.068" rpy="0 0 0"/> 
-        <geometry>
-	  <box size="0.1 0.1 0.1"/>
-        </geometry>
-      </collision>
-      <inertial>
-        <origin xyz="0 0 0.068" rpy="0 0 0"/>
-<!--        <mass   value="0.1"/> -->
-        <mass   value="0.1"/>
-        <inertia ixx="0.001666667"
-                 ixy="0.0" iyy="0.001666667"
-                 ixz="0.0" iyz="0.0" izz="0.001666667"/>
-      </inertial>
-    </link>
-
-    <!-- tool joint for visual -->
-    <joint name="${tool_name}_joint" type="fixed">
-	<parent link="${link_name}"/>
-	<child link="${tool_name}"/>
-	<origin xyz="${roku.x_tf} ${roku.y_tf} ${roku.z_tf}" rpy="0 0 0"/>
-        <limit effort="0" lower="0" upper="0" velocity="0"/>
-    </joint>
-
-    <!-- tool link visual -->
-    <link name="${tool_name}">
-	<visual>
-	  <origin xyz="0 0 0.05" rpy="0 0 0"/>
-	  <geometry>
-            <box size="0.1 0.1 0.1" /> 
-	  </geometry>
-        <material name="gray">
-          <color rgba="${105/255} ${105/255} ${105/255} 1.0"/>
-        </material>
-      </visual>
-      <inertial>
-        <origin xyz="0 0 0.05" rpy="0 0 0"/>
-        <mass   value="0.00001"/>
-        <inertia ixx="0.000001"
-                 ixy="0.0" iyy="0.000001"
-                 ixz="0.0" iyz="0.0" izz="0.000001"/>
-      </inertial>
-    </link> 
 
     <!-- Gazebo customization -->
     <gazebo reference="${link_name}">
@@ -124,14 +73,6 @@
     <gazebo reference="SENSOR_JOINT">
       <provideFeedback>1</provideFeedback>
     </gazebo>
-    <gazebo reference="${link_name}_inertia">
-      <kp>1000000.0</kp>
-      <kd>1.0</kd>
-      <mu1>0.8</mu1>
-      <mu2>0.8</mu2>
-      <maxVel>0.0</maxVel>
-      <minDepth>0.001</minDepth>
-    </gazebo>  
   </xacro:macro>
 
   <xacro:macro name="gazebo_rokubimini" params="plugin_name file_name ns update_rate">

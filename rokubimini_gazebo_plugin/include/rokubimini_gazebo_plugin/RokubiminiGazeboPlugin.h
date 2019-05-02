@@ -4,8 +4,6 @@
 #include <ros/ros.h>
 #include <sensor_msgs/JointState.h>
 #include <geometry_msgs/WrenchStamped.h>
-//#include <anybot_gazebo_plugin/AnybotGazeboPlugin.hpp>
-//#include <mabi_model/MabiModel.hpp>
 #include <gazebo/common/Plugin.hh>
 #include <gazebo/sensors/sensors.hh>
 #include <robot_utils/filters/filters.hpp>
@@ -18,41 +16,37 @@
 
 namespace gazebo
 {
-  class RokubiminiGazeboPlugin : public ModelPlugin //AnybotGazeboPlugin<mabi_model::RD>
+  class RokubiminiGazeboPlugin : public ModelPlugin
   {
     public:
       using forceTorqueSensorReadingShm = any_measurements::Wrench;
       using forceTorqueSensorReadingRos = geometry_msgs::WrenchStamped;
 
-      RokubiminiGazeboPlugin();// : ModelPlugin()
-      //{}
-      virtual ~RokubiminiGazeboPlugin();// override = default;
+      RokubiminiGazeboPlugin();
+
+      ~RokubiminiGazeboPlugin() override;
 
       void Load(physics::ModelPtr model, sdf::ElementPtr sdf) override;
 
     private:
       /// Reads parameters from the parameter server
-      void readParameters();// override;
+      void readParameters()
+      {}
       /// Init joint structures
-      void initJointStructures();// override;
+      void initJointStructures();
       /// Inits the ROS subscribers
-      void initSubscribers();// override;
+      void initSubscribers()
+      {}
       /// Inits the ROS publishers
-      void initPublishers();// override;
+      void initPublishers();
       /// Inits the ROS services
-      void initServices();// override;
+      void initServices()
+      {}
 
-      /// update actuator readings
-//      void updateActuatorReading(
-      /*const mabi_model::RD::ActuatorEnum& actuatorEnum,
-      const double jointPosition,
-      const double jointVelocity,
-      const double jointAcceleration,
-      const double jointTorque) override;
-*/
-      void publishRobotState();// override;
-      void publishActuatorReadings();// override;
-      //double computeActuatorCommand(const mabi_model::RD::ActuatorEnum& actuatorEnum) override;
+      void publishRobotState()
+      {}
+      void publishActuatorReadings()
+      {}
 
       physics::ModelPtr model_;
       event::ConnectionPtr updateConnection_;
@@ -73,7 +67,6 @@ namespace gazebo
       std::string robotNameSpace_;
       std::string pluginTopicName_;
 
-      ros::Publisher ftSensorPublisherRos_;
       // COSMO publisher for simulated F/T sensor
       cosmo_ros::PublisherRosPtr<forceTorqueSensorReadingShm,
                                  forceTorqueSensorReadingRos,

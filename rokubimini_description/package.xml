@@ -4,21 +4,15 @@
   <version>0.0.0</version>
   <description>The rokubimini_description package</description>
 
-  <maintainer email="dario@todo.todo">dario</maintainer>
+  <author email="nastasid@ethz.ch">Dario Nastasi</author>
+  <maintainer email="martiwer@mavt.ethz.ch">Martin Wermelinger</maintainer>
 
   <license>TODO</license>
 
   <buildtool_depend>catkin</buildtool_depend>
-  <build_depend>sensor_msgs</build_depend>
-  <build_depend>std_msgs</build_depend>
-  <build_depend>xacro</build_depend>
   <depend>message_logger</depend>
-  <depend>rokubimini_gazebo_plugin</depend>
-  <build_export_depend>sensor_msgs</build_export_depend>
-  <build_export_depend>std_msgs</build_export_depend>
-  <build_export_depend>xacro</build_export_depend>
-  <exec_depend>sensor_msgs</exec_depend>
-  <exec_depend>std_msgs</exec_depend>
-  <exec_depend>xacro</exec_depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>xacro</depend>
 
 </package>
