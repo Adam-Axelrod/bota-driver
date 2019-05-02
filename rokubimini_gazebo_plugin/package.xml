@@ -14,6 +14,8 @@
   <depend>any_measurements_ros</depend>
   <depend>roscpp</depend>
   <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
   <depend>robot_utils</depend>
   <depend>cosmo_ros</depend>
 
