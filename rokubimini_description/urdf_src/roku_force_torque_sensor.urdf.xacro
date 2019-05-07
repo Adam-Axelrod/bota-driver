@@ -54,12 +54,22 @@
     </link>
 
     <!-- Joint: SENSOR_JOINT -->
-    <joint name="SENSOR_JOINT" type="revolute">
-      <parent link="${link_name}"/>
-      <child link="${link_name}_inertia"/> 
-      <origin xyz="0 0 0" rpy="0 0 0"/> 
-      <limit effort="0" lower="0" upper="0" velocity="0"/>
-    </joint>
+    <xacro:if value="$(arg simulation)">
+      <joint name="SENSOR_JOINT" type="revolute">
+        <parent link="${link_name}"/>
+        <child link="${link_name}_inertia"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <limit effort="0" lower="0" upper="0" velocity="0"/>
+      </joint>
+    </xacro:if>
+    <xacro:unless value="$(arg simulation)">
+      <joint name="SENSOR_JOINT" type="fixed">
+        <parent link="${link_name}"/>
+        <child link="${link_name}_inertia"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </joint>
+    </xacro:unless>
+
 
 
     <!-- Gazebo customization -->
