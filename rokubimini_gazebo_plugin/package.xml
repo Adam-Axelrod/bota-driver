@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>rokubimini_gazebo_plugin</name>
+  <version>0.0.0</version>
+  <description>The rokubimini_gazebo_plugin package</description>
+
+  <author email="nastasid@ethz.ch">Dario Nastasi</author>
+  <maintainer email="martiwer@mavt.ethz.ch">Martin Wermelinger</maintainer>
+
+  <license>TODO</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>message_logger</depend>
+  <depend>any_measurements_ros</depend>
+  <depend>roscpp</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>robot_utils</depend>
+  <depend>cosmo_ros</depend>
+
+</package>
