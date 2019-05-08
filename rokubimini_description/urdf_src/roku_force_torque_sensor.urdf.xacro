@@ -27,7 +27,7 @@
 	  rpy="${roku.r_sl} ${roku.p_sl} ${roku.yaw_sl}"/>
         <geometry>
           <mesh
-            filename="${meshes_path}/R210.STL"
+            filename="${meshes_path}/R212.STL"
             scale="${meshes_scale}"/> 
         </geometry>
         <material name="gray">
@@ -47,7 +47,7 @@
 	  rpy="${roku.r_sl} ${roku.p_sl} ${roku.yaw_sl}"/>
         <geometry>
           <mesh
-            filename="${meshes_path}/R210.STL"
+            filename="${meshes_path}/R212.STL"
             scale="${meshes_scale}"/> 
         </geometry>
       </collision>
@@ -69,8 +69,6 @@
         <origin xyz="0 0 0" rpy="0 0 0"/>
       </joint>
     </xacro:unless>
-
-
 
     <!-- Gazebo customization -->
     <gazebo reference="${link_name}">
