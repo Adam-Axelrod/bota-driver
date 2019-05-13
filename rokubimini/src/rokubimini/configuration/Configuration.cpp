@@ -19,10 +19,10 @@ void Configuration::fromFile(const std::string& path) {
     setSetReadingToNanOnDisconnect(yamlNode["set_reading_to_nan_on_disconnect"].as<bool>());
   }
   if (yamlNode.hasKey("imu_acceleration_range")) {
-    setImuAccelerationRange(yamlNode["imu_acceleration_range"].as<uint8_t>());
+    setImuAccelerationRange(yamlNode["imu_acceleration_range"].as<unsigned int>());
   }
   if (yamlNode.hasKey("imu_angular_rate_range")) {
-    setImuAngularRateRange(yamlNode["imu_angular_rate_range"].as<uint8_t>());
+    setImuAngularRateRange(yamlNode["imu_angular_rate_range"].as<unsigned int>());
   }
 
   if (yamlNode.hasKey("sensor_configuration")) {

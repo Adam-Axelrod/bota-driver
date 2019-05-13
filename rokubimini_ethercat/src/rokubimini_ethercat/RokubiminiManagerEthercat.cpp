@@ -174,11 +174,12 @@ bool RokubiminiManagerEthercat::startup() {
   }
 
   busManagerPtr_->setBussesPreOperational();
-  
+
   for (const auto& rokubimini : rokubiminis_) {
     rokubimini->startupWithCommunication();
   }
-
+  //TODO: if comment out the above for the sensor is not 
+  //performing the following transitions
   busManagerPtr_->setBussesSafeOperational();
   busManagerPtr_->setBussesOperational();
 
