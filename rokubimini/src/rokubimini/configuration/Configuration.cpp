@@ -40,6 +40,18 @@ void Configuration::fromFile(const std::string& path) {
     calibration.fromFile(yamlNode);
     setSensorCalibration(calibration);
   }
+
+  printConfiguration();
+}
+
+void Configuration::printConfiguration() const {
+  MELO_INFO_STREAM("maxCommandAge_: " << maxCommandAge_);
+  MELO_INFO_STREAM("autoStageLastCommand_: " << autoStageLastCommand_);
+  MELO_INFO_STREAM("setReadingToNanOnDisconnect_: " << setReadingToNanOnDisconnect_);
+  MELO_INFO_STREAM("useCustomCalibration_: " << useCustomCalibration_);
+  MELO_INFO_STREAM("imuAccelerationRange_: " << static_cast<int>(imuAccelerationRange_));
+  MELO_INFO_STREAM("imuAngularRateRange_: " << static_cast<int>(imuAngularRateRange_));
+  sensorConfiguration_.print();
 }
 
 Configuration& Configuration::operator=(const Configuration& other) {

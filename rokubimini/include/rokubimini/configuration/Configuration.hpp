@@ -45,6 +45,8 @@ class Configuration {
   void setImuAngularRateRange(const uint8_t imuAngularRateRange);
   uint8_t getImuAngularRateRange() const;
 
+  void printConfiguration() const;
+
  protected:
   mutable std::recursive_mutex mutex_;
   // No idea what to put here
