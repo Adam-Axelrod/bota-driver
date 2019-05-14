@@ -40,8 +40,6 @@ void Configuration::fromFile(const std::string& path) {
     calibration.fromFile(yamlNode);
     setSensorCalibration(calibration);
   }
-
-  printConfiguration();
 }
 
 void Configuration::printConfiguration() const {
