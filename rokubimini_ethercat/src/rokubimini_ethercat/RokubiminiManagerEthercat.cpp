@@ -1,5 +1,3 @@
-// rokubimini_ethercat
-#include <rokubimini_ethercat/setup/SetupEthercat.hpp>
 // signal handler
 #include <signal_handler/SignalHandler.hpp>
 
@@ -42,17 +40,9 @@ std::vector<RokubiminiEthercat*> RokubiminiManagerEthercat::getRokubiminis() con
 }
 
 bool RokubiminiManagerEthercat::loadSetup(const std::string& setupFile) {
-  // If loadSetup() without argument is called, the setupFile is empty.
-  // In this case, the default setup is used.
   auto setup = this->createSetup();
-  if (!setupFile.empty()) {
-    try {
-      setup->fromFile(setupFile);
-    }
-    catch (const message_logger::log::melo_fatal& exception) {
-      MELO_ERROR_STREAM("Caught an exception while loading the setup: " << exception.what());
-      return false;
-    }
+  if(!checkAndLoadSetupFromFile(setup, setupFile)) {
+    return false;
   }
 
   return loadSetup(setup);
@@ -62,9 +52,29 @@ bool RokubiminiManagerEthercat::loadSetup(const std::string& setupFile, soem_int
   if(bus == nullptr) {
     return false;
   }
+
+  auto setup = this->createSetup();
+  if(!checkAndLoadSetupFromFile(setup, setupFile)) {
+    return false;
+  }
+
+  return loadSetup(setup, bus);
+}
+
+
+bool RokubiminiManagerEthercat::loadSetup(const std::string& setupFile, const std::unordered_map<std::string, soem_interface::EthercatBusBase*>& buses) {
+  auto setup = this->createSetup();
+  if(!checkAndLoadSetupFromFile(setup, setupFile)) {
+    return false;
+  }
+
+  return loadSetup(setup, buses);
+}
+
+bool RokubiminiManagerEthercat::checkAndLoadSetupFromFile(rokubimini::setup::SetupPtr setup, const std::string& setupFile) {
   // If loadSetup() without argument is called, the setupFile is empty.
   // In this case, the default setup is used.
-  auto setup = this->createSetup();
+
   if (!setupFile.empty()) {
     try {
       setup->fromFile(setupFile);
@@ -74,14 +84,52 @@ bool RokubiminiManagerEthercat::loadSetup(const std::string& setupFile, soem_int
       return false;
     }
   }
-
-  return loadSetup(setup, bus);
+  return true;  
 }
 
 
 rokubimini::setup::SetupPtr RokubiminiManagerEthercat::createSetup() const {
   // setup ethercat
   return rokubimini::setup::SetupPtr(new setup::SetupEthercat());
+}
+
+bool RokubiminiManagerEthercat::addRokubiminiToBus(soem_interface::EthercatBusBase* bus, const std::shared_ptr<rokubimini::setup::Rokubimini> rokubiminiSetup) {
+  if(!createAndConfigureRokubimini(rokubiminiSetup)) {
+    return false;
+  }
+
+  const auto& rokubiminiEthercatSetup =
+      std::dynamic_pointer_cast<setup::RokubiminiEthercat>(rokubiminiSetup);
+
+  if(!busManagerPtr_->addRokubiminiToBus(getRokubimini(rokubiminiSetup->name_), bus, rokubiminiEthercatSetup)) {
+      return false;
+  }
+  return true;
+}
+
+bool RokubiminiManagerEthercat::loadSetup(
+  const rokubimini::setup::SetupPtr& setup, 
+  const std::unordered_map<std::string, soem_interface::EthercatBusBase*>& buses) {
+
+  rokubiminis_.clear();
+  for (const auto& rokubiminiSetup : setup->rokubiminis_) {
+
+    const auto& rokubiminiEthercatSetup =
+        std::dynamic_pointer_cast<setup::RokubiminiEthercat>(rokubiminiSetup);
+
+    const std::string busName = rokubiminiEthercatSetup->ethercatBus_;
+    const auto& it = buses.find(busName);
+    if (it == buses.end()) {
+      MELO_ERROR_STREAM("Bus " << busName << " does not exist. Please use the loadSetup(std::string) method to create new busses");
+      return false;
+    }
+
+    auto bus = buses.at(busName);
+
+    addRokubiminiToBus(bus, rokubiminiSetup);
+  }
+
+  return true;
 }
 
 bool RokubiminiManagerEthercat::loadSetup(
@@ -91,23 +139,21 @@ bool RokubiminiManagerEthercat::loadSetup(
   rokubiminis_.clear();
 
   for (const auto& rokubiminiSetup : setup->rokubiminis_) {
+
     const auto& rokubiminiEthercatSetup =
-        std::dynamic_pointer_cast<setup::RokubiminiEthercat>(rokubiminiSetup);    
-    auto rokubimini = this->createRokubimini();
-    if (!rokubimini->loadSetup(rokubiminiSetup.get())) {
-      return false;
-    }
-    if (!addRokubimini(rokubimini)) {
+        std::dynamic_pointer_cast<setup::RokubiminiEthercat>(rokubiminiSetup);
+
+    if(!(rokubiminiEthercatSetup->ethercatBus_ == bus->getName())) {
+      MELO_ERROR_STREAM("Tried to add rokubimini " << rokubiminiSetup->name_ << " to bus " << 
+        bus->getName() << ". However, it is configured to be on bus " << 
+        rokubiminiEthercatSetup->ethercatBus_ << 
+        ". Please check you configuration")
       return false;
     }
 
-    auto slave = std::make_shared<RokubiminiEthercatSlave>(
-      rokubiminiEthercatSetup->name_, bus, rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
+    addRokubiminiToBus(bus, rokubiminiSetup);
 
-    bus->addSlave(slave);
-    rokubimini->setSlavePointer(slave);
   }
-
   return true;
 }
 
@@ -115,11 +161,7 @@ bool RokubiminiManagerEthercat::loadSetup(const rokubimini::setup::SetupPtr& set
   rokubiminis_.clear();
 
   for (const auto& rokubiminiSetup : setup->rokubiminis_) {
-    auto rokubimini = this->createRokubimini();
-    if (!rokubimini->loadSetup(rokubiminiSetup.get())) {
-      return false;
-    }
-    if (!addRokubimini(rokubimini)) {
+    if(!createAndConfigureRokubimini(rokubiminiSetup)) {
       return false;
     }
   }
@@ -128,6 +170,17 @@ bool RokubiminiManagerEthercat::loadSetup(const rokubimini::setup::SetupPtr& set
     return false;
   }
 
+  return true;
+}
+
+bool RokubiminiManagerEthercat::createAndConfigureRokubimini(const std::shared_ptr<rokubimini::setup::Rokubimini> rokubiminiSetup){ 
+  auto rokubimini = this->createRokubimini();
+  if (!rokubimini->loadSetup(rokubiminiSetup.get())) {
+    return false;
+  }
+  if (!addRokubimini(rokubimini)) {
+    return false;
+  }
   return true;
 }
 
