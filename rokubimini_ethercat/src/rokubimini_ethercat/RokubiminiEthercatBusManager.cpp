@@ -12,7 +12,7 @@ bool RokubiminiEthercatBusManager::loadSetup(const std::shared_ptr<rokubimini::s
 
   // Loop through all Rokubiminis and create their buses.
   for (const auto& rokubiminiSetup : setup->rokubiminis_) {
-    const auto& rokubiminiEthercatSetup =
+    const auto rokubiminiEthercatSetup =
         std::dynamic_pointer_cast<setup::RokubiminiEthercat>(rokubiminiSetup);
         
     const std::string busName = rokubiminiEthercatSetup->ethercatBus_;
@@ -32,17 +32,30 @@ bool RokubiminiEthercatBusManager::loadSetup(const std::shared_ptr<rokubimini::s
       bus = it->second.get();
     }
 
-    const auto& rokubimini = rokubiminiManager->getRokubimini(rokubiminiEthercatSetup->name_);
-    auto slave = std::make_shared<RokubiminiEthercatSlave>(
-      rokubiminiEthercatSetup->name_, bus, rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
+    const auto rokubimini = rokubiminiManager->getRokubimini(rokubiminiEthercatSetup->name_);
 
-    if (!bus->addSlave(slave)) {
-      return false;    
+    if(!addRokubiminiToBus(rokubimini, bus, rokubiminiEthercatSetup)) {
+      return false;
     }
-
-    rokubimini->setSlavePointer(slave);
   }
+
   return true;
+}
+
+bool RokubiminiEthercatBusManager::addRokubiminiToBus(
+  RokubiminiEthercat* rokubimini, 
+  soem_interface::EthercatBusBase* bus,
+  const std::shared_ptr<setup::RokubiminiEthercat> rokubiminiEthercatSetup) const{
+
+  auto slave = std::make_shared<RokubiminiEthercatSlave>(
+    rokubiminiEthercatSetup->name_, bus, rokubiminiEthercatSetup->ethercatAddress_, rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
+
+  if (!bus->addSlave(slave)) {
+    return false;    
+  }
+
+  rokubimini->setSlavePointer(slave);
+  return true;  
 }
 
 }
