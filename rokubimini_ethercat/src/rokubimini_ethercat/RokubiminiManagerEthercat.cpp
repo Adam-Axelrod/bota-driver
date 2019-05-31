@@ -227,7 +227,9 @@ bool RokubiminiManagerEthercat::startup() {
   }
 
   busManagerPtr_->setBussesPreOperational();
-  
+  // Sleep for some time to give the slave time to execute the pre-op cb
+  soem_interface::threadSleep(0.5);
+
   for (const auto& rokubimini : rokubiminis_) {
     rokubimini->startupWithCommunication();
   }

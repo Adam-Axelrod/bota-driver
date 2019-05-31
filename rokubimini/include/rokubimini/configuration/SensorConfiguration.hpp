@@ -42,6 +42,8 @@ class SensorConfiguration {
     orientationEstimationActive_ = orientationEstimationActive;
   }
 
+  void print() const;
+
  private:
   uint8_t calibrationMatrixActive_{1};
   uint8_t temperatureCompensationActive_{1};

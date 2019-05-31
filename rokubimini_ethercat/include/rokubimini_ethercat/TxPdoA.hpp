@@ -9,14 +9,13 @@ namespace ethercat {
 struct TxPdoA {
   uint8_t status_;
   uint32_t warningsErrorsFatals_;
-  uint64_t timeStamp_;
   float forceX_;
   float forceY_;
   float forceZ_;
   float torqueX_;
   float torqueY_;
   float torqueZ_;
-  uint8_t forceTorqueSaturated_;
+  uint16_t forceTorqueSaturated_;
   float accelerationX_;
   float accelerationY_;
   float accelerationZ_;
@@ -26,6 +25,10 @@ struct TxPdoA {
   float angularRateZ_;
   uint8_t angularRateSaturated_;
   float temperature_;
+  float estimatedOrientationX_;
+  float estimatedOrientationY_;
+  float estimatedOrientationZ_;
+  float estimatedOrientationW_;
 } __attribute__((packed));
 
 }  // namespace ethercat

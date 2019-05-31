@@ -329,14 +329,7 @@ void RokubiminiEthercatSlave::updateWrite() {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   
   RxPdo rxPdo;
-  rxPdo.setZeroTare_ = static_cast<uint8_t>(command_.isSetAsZeroTare());
-  rxPdo.setLoad1_ = static_cast<float>(command_.getZeroTare().wrench_.getForce().x());
-  rxPdo.setLoad2_ = static_cast<float>(command_.getZeroTare().wrench_.getForce().y());
-  rxPdo.setLoad3_ = static_cast<float>(command_.getZeroTare().wrench_.getForce().z());
-  rxPdo.setLoad4_ = static_cast<float>(command_.getZeroTare().wrench_.getTorque().x());
-  rxPdo.setLoad5_ = static_cast<float>(command_.getZeroTare().wrench_.getTorque().y());
-  rxPdo.setLoad6_ = static_cast<float>(command_.getZeroTare().wrench_.getTorque().z());
-  rxPdo.reset_ = static_cast<uint8_t>(command_.isResetTareLoad());
+  rxPdo.digitalOutput_ = static_cast<uint8_t>(0);
   bus_->writeRxPdo(address_, rxPdo);
 }
 
