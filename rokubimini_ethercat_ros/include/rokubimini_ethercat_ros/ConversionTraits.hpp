@@ -4,8 +4,8 @@
 #include <rokubimini/Reading.hpp>
 #include <rokubimini/Statusword.hpp>
 
-#include <rokubimini_msgs/Command.h>
-#include <rokubimini_msgs/Reading.h>
+#include <rokubimini_ethercat_msgs/Command.h>
+#include <rokubimini_ethercat_msgs/Reading.h>
 
 #include <any_measurements_ros/ConvertRosMessages.hpp>
 
@@ -17,10 +17,10 @@ template<typename Msg_, typename MsgRos_>
 class ConversionTraits;
 
 template<>
-class ConversionTraits<rokubimini::Reading, rokubimini_msgs::Reading> {
+class ConversionTraits<rokubimini::Reading, rokubimini_ethercat_msgs::Reading> {
 public:
   using Msg = rokubimini::Reading;
-  using MsgRos = rokubimini_msgs::Reading;
+  using MsgRos = rokubimini_ethercat_msgs::Reading;
 
   inline static void convert(const Msg& msg, MsgRos& rosMsg) {
     rosMsg.header.stamp = any_measurements_ros::toRos(msg.getWrench().time_);
@@ -60,10 +60,10 @@ public:
 
 
 template<>
-class ConversionTraits<rokubimini::Command, rokubimini_msgs::Command> {
+class ConversionTraits<rokubimini::Command, rokubimini_ethercat_msgs::Command> {
 public:
   using Msg = rokubimini::Command;
-  using MsgRos = rokubimini_msgs::Command;
+  using MsgRos = rokubimini_ethercat_msgs::Command;
 
   inline static void convert(const Msg& msg, MsgRos& rosMsg) {
     rosMsg.header.stamp = any_measurements_ros::toRos(msg.getStamp());

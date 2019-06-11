@@ -2,7 +2,7 @@
 
 <package format="2">
 
-  <name>rokubimini_msgs</name>
+  <name>rokubimini_ethercat_msgs</name>
   <version>0.4.0</version>
   <description>ROS message and service definitions.</description>
   

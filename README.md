@@ -64,7 +64,7 @@ The ros implementation of rokubimini_ethercat. Contains conversiontraits to conv
 
 The flashloader performs file over ethercat for firmware flashing
 
-### rokubimini_msgs
+### rokubimini_ethercat_msgs
 
 Containts the definitions of the ROS messages and services used for communication over ROS
 
@@ -102,7 +102,7 @@ None
 
 ### Published Topics
 
-* **`/topic_name`** ([rokubimini_msgs/Reading])
+* **`/topic_name`** ([rokubimini_ethercat_msgs/Reading])
 
 	All possible sensor readings. Values are calibrated if the parameter to use the calibration is enabled. topic_name shall can be set in the publishers.yaml file
 	
