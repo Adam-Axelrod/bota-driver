@@ -7,7 +7,7 @@ set(PACKAGE_DEPENDENCIES
   cosmo_ros
   rokubimini
   rokubimini_ethercat
-  rokubimini_msgs
+  rokubimini_ethercat_msgs
   rokubimini_ethercat_ros
   soem_interface
 )

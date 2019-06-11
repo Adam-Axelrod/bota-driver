@@ -9,8 +9,8 @@
 #include <rokubimini/Command.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercat.hpp>
 #include <rokubimini_ethercat/RokubiminiManagerEthercat.hpp>
-#include <rokubimini_msgs/Command.h>
-#include <rokubimini_msgs/Reading.h>
+#include <rokubimini_ethercat_msgs/Command.h>
+#include <rokubimini_ethercat_msgs/Reading.h>
 #include <rokubimini_ethercat_ros/ConversionTraits.hpp>
 
 #include <any_msgs/Toggle.h>
@@ -24,7 +24,7 @@ class RokubiminiEthercatCosmo : public any_node::Node {
 public:
   using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
   using RokubiminiReadingShm = Reading;
-  using RokubiminiReadingRos = rokubimini_msgs::Reading;
+  using RokubiminiReadingRos = rokubimini_ethercat_msgs::Reading;
 
   RokubiminiEthercatCosmo() = delete;
   explicit RokubiminiEthercatCosmo(NodeHandlePtr nh);

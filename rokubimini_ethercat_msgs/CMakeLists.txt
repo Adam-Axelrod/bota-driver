@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8.3)
-project(rokubimini_msgs)
+project(rokubimini_ethercat_msgs)
 
 add_definitions(-std=c++11 -Wall -Werror)
 
