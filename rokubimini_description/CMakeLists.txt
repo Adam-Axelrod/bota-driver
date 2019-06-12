@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 2.8.3)
 project(rokubimini_description)
 
 set(PACKAGE_DEPENDENCIES
+
   sensor_msgs
   std_msgs
   xacro
@@ -29,4 +30,3 @@ install(DIRECTORY meshes/
 install(DIRECTORY urdf_src/
 		DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/urdf_src
 		)
-
