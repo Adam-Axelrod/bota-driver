@@ -26,6 +26,11 @@ void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf) 
     MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find F/T sensor joint")
   }
 
+  if (sdf->HasElement("topicName"))
+      topic_name_ = sdf->GetElement("topicName")->GetValue()->GetAsString();
+  else
+      MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find topic name")
+
   initFilters();
   initPublishers();
 
@@ -96,11 +101,11 @@ void RokubiminiGazeboPlugin::initPublishers() {
 
   // Advertise sensor wrench rostopic with name according to sensor joint name
   std::string ftReatingsTopicName;
-  for (int j = 0; j < joint_name_.length(); ++j) {
+/*  for (int j = 0; j < joint_name_.length(); ++j) {
     ftReatingsTopicName += (char)tolower(joint_name_[j]);
   }
-  ftReatingsTopicName = "/mabi_highlevel_controller/"+ftReatingsTopicName+"_readings";
-
+*/
+  ftReatingsTopicName = "/mabi_highlevel_controller/" + topic_name_;
   auto ftOptions = std::make_shared<cosmo_ros::PublisherRosOptions>(ftReatingsTopicName, *nodeHandle_);
   ftOptions->rosQueueSize_ = 10u;
   ftOptions->rosLatch_ = false;
