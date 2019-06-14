@@ -105,7 +105,7 @@ void RokubiminiGazeboPlugin::initPublishers() {
     ftReatingsTopicName += (char)tolower(joint_name_[j]);
   }
 */
-  ftReatingsTopicName = "/mabi_highlevel_controller/" + topic_name_;
+  ftReatingsTopicName = topic_name_;
   auto ftOptions = std::make_shared<cosmo_ros::PublisherRosOptions>(ftReatingsTopicName, *nodeHandle_);
   ftOptions->rosQueueSize_ = 10u;
   ftOptions->rosLatch_ = false;
