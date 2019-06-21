@@ -27,6 +27,8 @@ class RokubiminiGazeboPlugin : public ModelPlugin {
 
   void Load(physics::ModelPtr model, sdf::ElementPtr sdf) override;
 
+  void update();
+
  private:
   /// Init joint structures
   void initFilters();
@@ -60,6 +62,5 @@ class RokubiminiGazeboPlugin : public ModelPlugin {
   cosmo_ros::PublisherRosPtr<forceTorqueSensorReadingShm, forceTorqueSensorReadingRos, any_measurements_ros::ConversionTraits>
       ftSensorPublisher_;
 
-  void update();
 };
 }  // namespace gazebo

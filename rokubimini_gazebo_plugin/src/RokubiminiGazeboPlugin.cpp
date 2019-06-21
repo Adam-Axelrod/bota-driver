@@ -20,6 +20,8 @@ void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf) 
   {
     joint_name_ = sdf->GetElement("bodyName")->GetValue()->GetAsString();
     sensorJoint_ = model_->GetJoint(joint_name_);
+    if(!sensorJoint_)
+      MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot load joint " << joint_name_)
   }
   else
   {
@@ -30,6 +32,11 @@ void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf) 
       topic_name_ = sdf->GetElement("topicName")->GetValue()->GetAsString();
   else
       MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find topic name")
+
+  if(sdf->HasElement("statePublisherRate"))
+      loopUpdateRate_ = 1.0/sdf->GetElement("statePublisherRate")->Get<double>();
+  else
+      MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find update rate")
 
   initFilters();
   initPublishers();
