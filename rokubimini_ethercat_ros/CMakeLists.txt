@@ -7,7 +7,7 @@ set(PACKAGE_DEPENDENCIES
     any_measurements
     any_measurements_ros
     rokubimini
-    rokubimini_msgs
+    rokubimini_ethercat_msgs
 )
 
 find_package(catkin REQUIRED

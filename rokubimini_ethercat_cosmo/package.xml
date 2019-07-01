@@ -17,7 +17,7 @@
   <depend>cosmo_ros</depend>
   <depend>rokubimini</depend>
   <depend>rokubimini_ethercat</depend>
-  <depend>rokubimini_msgs</depend>
+  <depend>rokubimini_ethercat_msgs</depend>
   <depend>rokubimini_ethercat_ros</depend>
   <depend>soem_interface</depend>
 
