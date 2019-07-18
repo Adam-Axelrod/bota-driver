@@ -19,15 +19,18 @@
   <xacro:property name="z_sf" value="0.016"/>
   <xacro:property name="r_sf" value="0.0"/>
   <xacro:property name="p_sf" value="0.0"/>
-  <xacro:property name="yaw_sf" value="1.57079327"/>
-  
+  <!-- xacro:property name="yaw_sf" value="1.57079327"/ -->
+  <xacro:property name="yaw_sf" value="0"/>
+
   <!-- Sensor link -->
-  <xacro:property name="x_sl" value="-0.1323" />
-  <xacro:property name="y_sl" value="0.2458" />
+  <!--xacro:property name="x_sl" value="-0.1323" />
+  <xacro:property name="y_sl" value="0.2458" /-->
+  <xacro:property name="y_sl" value="-0.1323" />
+  <xacro:property name="x_sl" value="-0.2458" />
   <xacro:property name="z_sl" value="-0.018" />
   <xacro:property name="r_sl" value="1.570796327" />
   <xacro:property name="p_sl" value="0.0" />
-  <xacro:property name="yaw_sl" value="0.0" />
+  <xacro:property name="yaw_sl" value="1.57079327" />
   <xacro:property name="m_sl" value="0.230"/> <!-- [kg]  estimated value -->
   <xacro:property name="s_x_sl" value="0.0"/> <!-- COM [m] estimated value -->
   <xacro:property name="s_y_sl" value= "0.0"/> <!-- COM [m] estimated value -->
