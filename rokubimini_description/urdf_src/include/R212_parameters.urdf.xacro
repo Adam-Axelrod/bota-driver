@@ -19,7 +19,7 @@
   <xacro:property name="z_sf" value="0.016"/>
   <xacro:property name="r_sf" value="0.0"/>
   <xacro:property name="p_sf" value="0.0"/>
-  <xacro:property name="yaw_sf" value="0.0"/>
+  <xacro:property name="yaw_sf" value="1.57079327"/>
   
   <!-- Sensor link -->
   <xacro:property name="x_sl" value="-0.1323" />
