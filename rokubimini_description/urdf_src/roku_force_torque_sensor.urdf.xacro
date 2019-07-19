@@ -43,7 +43,7 @@
         </material>
       </visual>
       <inertial>
-        <origin xyz="${roku.s_x_sl} ${roku.s_y_sl} ${roku.s_z_sl}" rpy="0 0 0"/>
+        <origin xyz="${roku.s_x_sl} ${roku.s_y_sl} ${roku.s_z_sl}" rpy="0 0 1.57079327"/>
         <mass   value="${roku.m_sl}"/>
         <inertia ixx="${roku.ixx_sl}"
                  ixy="${roku.ixy_sl}" iyy="${roku.iyy_sl}"
