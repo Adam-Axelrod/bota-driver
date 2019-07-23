@@ -7,15 +7,8 @@ namespace rokubimini{
      */
     ForceTorqueCalibration::ForceTorqueCalibration(){
       MELO_INFO("[rokubimini][ForceTorqueCalibration][constructor]")
-
-      ftReadings_.resize(0);
-      measurementMat_.resize(0,0);
-      numMeasurements_ = 0;
     }
-    ForceTorqueCalibration::~ForceTorqueCalibration(){
-      ftReadings_.resize(0);
-      measurementMat_.resize(0,0);
-    }
+    ForceTorqueCalibration::~ForceTorqueCalibration(){}
 
     /*!
      * Add measurements to the calibration process as one data point for the LS estimate.
@@ -133,8 +126,6 @@ namespace rokubimini{
     void ForceTorqueCalibration::resetCalibration()
     {
       MELO_INFO("[rokubimini::ForceTorqueCalibration][resetCalibration]")
-      ftReadings_.resize(0);
-      measurementMat_.resize(0,0);
       numMeasurements_ = 0;
     }
   }
