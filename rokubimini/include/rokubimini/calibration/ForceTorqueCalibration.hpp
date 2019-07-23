@@ -31,7 +31,5 @@ namespace rokubimini {
       int numMeasurements_;
 
     };
-      const int numParameters_ = 10;
-      const int numForceReadings_ = 6;
   }
 }
