@@ -41,6 +41,8 @@ class RokubiminiGazeboPlugin : public ModelPlugin {
   gazebo::physics::JointPtr sensorJoint_;
   std::string joint_name_;
   std::string topic_name_;
+  std::string tool_name_;
+  std::string tool_topic_name_;
 
   robot_utils::FirstOrderFilterD wrenchFilterFx_;
   robot_utils::FirstOrderFilterD wrenchFilterFy_;
@@ -51,7 +53,9 @@ class RokubiminiGazeboPlugin : public ModelPlugin {
 
   ros::NodeHandle* nodeHandle_ = nullptr;
   ros::Publisher jointStatePublisher_;
+  ros::Publisher toolJointPublisher_;
   sensor_msgs::JointState jointStateRos_;
+  sensor_msgs::JointState toolStateRos_;
 
   std::string robotNameSpace_;
   std::string pluginTopicName_;

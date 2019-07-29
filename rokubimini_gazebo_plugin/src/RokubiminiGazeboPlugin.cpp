@@ -28,8 +28,9 @@ void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf) 
     MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find F/T sensor joint")
   }
 
-  if (sdf->HasElement("topicName"))
-      topic_name_ = sdf->GetElement("topicName")->GetValue()->GetAsString();
+  if (sdf->HasElement("topicName")) {
+    topic_name_ = sdf->GetElement("topicName")->GetValue()->GetAsString();
+  }
   else
       MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find topic name")
 
@@ -37,6 +38,14 @@ void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf) 
       loopUpdateRate_ = 1.0/sdf->GetElement("statePublisherRate")->Get<double>();
   else
       MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find update rate")
+
+  if (sdf->HasElement("toolJoint")) {
+    tool_name_ = sdf->GetElement("toolJoint")->GetValue()->GetAsString();
+    if (tool_name_ != "NONE")
+      tool_topic_name_ = robotNameSpace_ + "/" + tool_name_;
+  }
+  else
+    MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find tool joint name")
 
   initFilters();
   initPublishers();
@@ -50,6 +59,17 @@ void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf) 
   jointStateRos_.position[0] = 0.0;
   jointStateRos_.velocity[0] = 0.0;
   jointStateRos_.effort[0] = 0.0;
+
+  toolStateRos_.name.resize(1);
+  toolStateRos_.position.resize(1);
+  toolStateRos_.velocity.resize(1);
+  toolStateRos_.effort.resize(1);
+  toolStateRos_.name[0] = tool_name_;
+
+  toolStateRos_.position[0] = 0.0;
+  toolStateRos_.velocity[0] = 0.0;
+  toolStateRos_.effort[0] = 0.0;
+
 }
 
 void RokubiminiGazeboPlugin::update() {
@@ -66,6 +86,11 @@ void RokubiminiGazeboPlugin::update() {
   ros::Time currentTime = ros::Time::now();
   jointStateRos_.header.stamp = currentTime;
   jointStatePublisher_.publish(jointStateRos_);
+
+  if (tool_name_ != "NONE"){
+    toolStateRos_.header.stamp = currentTime;
+    jointStatePublisher_.publish(toolStateRos_);
+  }
 
   auto ft = sensorJoint_->GetForceTorque(0);
   geometry_msgs::WrenchStamped wrench;
@@ -93,18 +118,20 @@ void RokubiminiGazeboPlugin::update() {
 // Initialise Filters //
 void RokubiminiGazeboPlugin::initFilters() {
   MELO_INFO("[RokubiminiGazeboPlugin::initFilters] Initializing force/torque filters")
-  wrenchFilterFx_ = robot_utils::FirstOrderFilterD(0.0025, 0.005, 1.0);
-  wrenchFilterFy_ = robot_utils::FirstOrderFilterD(0.0025, 0.005, 1.0);
-  wrenchFilterFz_ = robot_utils::FirstOrderFilterD(0.0025, 0.005, 1.0);
-  wrenchFilterMx_ = robot_utils::FirstOrderFilterD(0.0025, 0.005, 1.0);
-  wrenchFilterMy_ = robot_utils::FirstOrderFilterD(0.0025, 0.005, 1.0);
-  wrenchFilterMz_ = robot_utils::FirstOrderFilterD(0.0025, 0.005, 1.0);
+  wrenchFilterFx_ = robot_utils::FirstOrderFilterD(loopUpdateRate_, 0.005, 1.0);
+  wrenchFilterFy_ = robot_utils::FirstOrderFilterD(loopUpdateRate_, 0.005, 1.0);
+  wrenchFilterFz_ = robot_utils::FirstOrderFilterD(loopUpdateRate_, 0.005, 1.0);
+  wrenchFilterMx_ = robot_utils::FirstOrderFilterD(loopUpdateRate_, 0.005, 1.0);
+  wrenchFilterMy_ = robot_utils::FirstOrderFilterD(loopUpdateRate_, 0.005, 1.0);
+  wrenchFilterMz_ = robot_utils::FirstOrderFilterD(loopUpdateRate_, 0.005, 1.0);
 }
 
 // Inits the ROS publishers //
 void RokubiminiGazeboPlugin::initPublishers() {
   // Advertise
   jointStatePublisher_ = nodeHandle_->advertise<sensor_msgs::JointState>(pluginTopicName_, 1);
+//  if (tool_name_ != "NONE")
+//    toolJointPublisher_ = nodeHandle_->advertise<sensor_msgs::JointState>(tool_topic_name_, 1);
 
   // Advertise sensor wrench rostopic with name according to sensor joint name
   std::string ftReatingsTopicName;
