@@ -1,4 +1,4 @@
-#include <geometry_msgs/WrenchStamped.h>
+#include <math.h>
 #include <ros/ros.h>
 #include <sensor_msgs/JointState.h>
 #include <any_measurements/Wrench.hpp>
@@ -26,25 +26,20 @@ class RokubiminiGazeboPlugin : public ModelPlugin {
 
   void Load(physics::ModelPtr model, sdf::ElementPtr sdf) override;
 
+  void update();
+
  private:
-  /// Reads parameters from the parameter server
-  void readParameters() {}
   /// Init joint structures
-  void initJointStructures();
-  /// Inits the ROS subscribers
-  void initSubscribers() {}
+  void initFilters();
   /// Inits the ROS publishers
   void initPublishers();
-  /// Inits the ROS services
-  void initServices() {}
-
-  void publishRobotState() {}
-  void publishActuatorReadings() {}
 
   physics::ModelPtr model_;
   event::ConnectionPtr updateConnection_;
 
   gazebo::physics::JointPtr sensorJoint_;
+  std::string joint_name_;
+  std::string topic_name_;
 
   robot_utils::FirstOrderFilterD wrenchFilterFx_;
   robot_utils::FirstOrderFilterD wrenchFilterFy_;
@@ -60,10 +55,10 @@ class RokubiminiGazeboPlugin : public ModelPlugin {
   std::string robotNameSpace_;
   std::string pluginTopicName_;
 
+  double loopUpdateRate_;
+
   // COSMO publisher for simulated F/T sensor
   cosmo_ros::PublisherRosPtr<forceTorqueSensorReadingShm, forceTorqueSensorReadingRos, any_measurements_ros::ConversionTraits>
       ftSensorPublisher_;
-
-  void update();
 };
 }  // namespace gazebo
