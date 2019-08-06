@@ -1,12 +1,12 @@
 publishers:
 
-  ee_forcetorquesensor:
-    topic: /mabi_highlevel_controller/ee_forcetorquesensor
+  ee_ft_readings:
+    topic: /ee_ft_readings
     queue_size: 10
     latch: false
 
-  base_forcetorquesensor:
-    topic: /mabi_highlevel_controller/base_forcetorquesensor
+  base_ft_readings:
+    topic: /base_ft_readings
     queue_size: 10
     latch: false
 
