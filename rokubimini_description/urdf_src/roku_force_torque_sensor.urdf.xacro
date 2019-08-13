@@ -8,15 +8,7 @@
   <xacro:property name="meshes_scale"
     value="0.001 0.001 0.001"/>
 
-  <xacro:macro name = "forceTorqueSensor" params = "frame_name link_name joint_name parent_name child_name sensor_type">
-    <!-- Load parameters for the chosen sensor type -->
-    <xacro:if value="${sensor_type}">
-      <xacro:include filename="$(find rokubimini_description)/urdf_src/include/RKL100_parameters.urdf.xacro" ns="roku"/>
-    </xacro:if>
-    <xacro:unless value="${sensor_type}">
-      <xacro:include filename="$(find rokubimini_description)/urdf_src/include/R212_parameters.urdf.xacro" ns="roku"/>
-    </xacro:unless>
-
+  <xacro:macro name = "forceTorqueSensor" params = "frame_name link_name joint_name parent_name child_name">
     <!-- Joint: SENSOR_FRAME -->
     <joint name="${frame_name}" type="fixed">
       <parent link="${parent_name}"/>
