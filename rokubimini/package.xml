@@ -15,5 +15,6 @@
 
   <depend>any_measurements</depend>
   <depend>yaml_tools</depend>
+  <depend>abb_arm_controller</depend>
   
 </package>
