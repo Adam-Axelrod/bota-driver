@@ -93,12 +93,12 @@ void RokubiminiGazeboPlugin::update() {
 // Initialise Filters //
 void RokubiminiGazeboPlugin::initFilters() {
   MELO_INFO("[RokubiminiGazeboPlugin::initFilters] Initializing force/torque filters")
-  wrenchFilterFx_ = robot_utils::FirstOrderFilterD(0.0025, 0.005, 1.0);
-  wrenchFilterFy_ = robot_utils::FirstOrderFilterD(0.0025, 0.005, 1.0);
-  wrenchFilterFz_ = robot_utils::FirstOrderFilterD(0.0025, 0.005, 1.0);
-  wrenchFilterMx_ = robot_utils::FirstOrderFilterD(0.0025, 0.005, 1.0);
-  wrenchFilterMy_ = robot_utils::FirstOrderFilterD(0.0025, 0.005, 1.0);
-  wrenchFilterMz_ = robot_utils::FirstOrderFilterD(0.0025, 0.005, 1.0);
+  wrenchFilterFx_ = basic_filters::FirstOrderFilterD(0.0025, 0.005, 1.0);
+  wrenchFilterFy_ = basic_filters::FirstOrderFilterD(0.0025, 0.005, 1.0);
+  wrenchFilterFz_ = basic_filters::FirstOrderFilterD(0.0025, 0.005, 1.0);
+  wrenchFilterMx_ = basic_filters::FirstOrderFilterD(0.0025, 0.005, 1.0);
+  wrenchFilterMy_ = basic_filters::FirstOrderFilterD(0.0025, 0.005, 1.0);
+  wrenchFilterMz_ = basic_filters::FirstOrderFilterD(0.0025, 0.005, 1.0);
 }
 
 // Inits the ROS publishers //
