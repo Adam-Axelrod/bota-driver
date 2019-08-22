@@ -80,7 +80,7 @@ The following parameters can be set in setup.yaml:
 
 - name: The name of the rokubimini devices. Needed to handle multpile devices on the master side,
 - configuration_file: The relative path to the configuration file of the sensor
-- ethercat_bus: The ethercat bus containing the sensor
+- ethercat_bus: The ethercat bus containing the sensor. Is the ethernet adapter name on which the sensor is connected to, as indicated in the ifconfig command output.
 - ethercat_address: The address of the slave. Ethercat addresss are distributed to each slave incrementally. The slave closest to the master has address 1, the second one 2 etc.
 - ethercat_pdo_type: The PDO type used for communication. Details about different PDO types can be found in the object dictionary. Currently, we only support Z
 
