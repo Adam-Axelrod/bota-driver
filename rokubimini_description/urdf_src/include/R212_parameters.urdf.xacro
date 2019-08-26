@@ -16,17 +16,15 @@
   <!-- Sensor frame -->
   <xacro:property name="x_sf" value="0.0"/>
   <xacro:property name="y_sf" value="0.0"/>
-  <xacro:property name="z_sf" value="0.034"/>
+  <xacro:property name="z_sf" value="0.035"/>
   <xacro:property name="r_sf" value="0.0"/>
   <xacro:property name="p_sf" value="0.0"/>
   <xacro:property name="yaw_sf" value="0"/>
 
   <!-- Sensor link -->
-  <!--xacro:property name="x_sl" value="-0.1323" />
-  <xacro:property name="y_sl" value="0.2458" /-->
   <xacro:property name="y_sl" value="-0.1323" />
   <xacro:property name="x_sl" value="-0.2458" />
-  <xacro:property name="z_sl" value="-0.034" />
+  <xacro:property name="z_sl" value="-0.035" />
   <xacro:property name="r_sl" value="1.570796327" />
   <xacro:property name="p_sl" value="0.0" />
   <xacro:property name="yaw_sl" value="1.57079327" />
@@ -40,5 +38,11 @@
   <xacro:property name="ixy_sl" value="0.0"/> <!-- [kg * m^2] until I get the real value-->
   <xacro:property name="ixz_sl" value="0.0"/> <!-- [kg * m^2] until I get the real value-->
   <xacro:property name="iyz_sl" value="0.0"/> <!-- [kg * m^2] until I get the real value-->
+  <xacro:property name="collision_r_sl" value="0.034"/> <!-- [m] -->
+  <xacro:property name="collision_l_sl" value="0.035"/> <!-- [m] -->
+  <xacro:property name="collision_x_offset_sl" value="0.0"/> <!-- [m] -->
+  <xacro:property name="collision_y_offset_sl" value="0.0"/> <!-- [m] -->
+  <xacro:property name="collision_z_offset_sl" value="-0.0175"/> <!-- [m] -->
+
 
 </robot>

@@ -41,12 +41,10 @@
       </inertial>
       <collision name="collision">
         <origin
-                xyz="${roku.x_sl} ${roku.y_sl} ${roku.z_sl}"
-                rpy="${roku.r_sl} ${roku.p_sl} ${roku.yaw_sl}"/>
+                xyz="${roku.collision_x_offset_sl} ${roku.collision_y_offset_sl} ${roku.collision_z_offset_sl}"
+                rpy="0 0 0"/>
         <geometry>
-          <mesh
-                  filename="${meshes_path}/${roku.mesh_file_name}"
-                  scale="${meshes_scale}"/>
+          <cylinder radius="${roku.collision_r_sl}" length="${roku.collision_r_sl}"/>
         </geometry>
       </collision>
     </link>
