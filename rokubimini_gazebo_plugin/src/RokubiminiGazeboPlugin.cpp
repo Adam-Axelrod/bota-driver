@@ -130,8 +130,6 @@ void RokubiminiGazeboPlugin::initFilters() {
 void RokubiminiGazeboPlugin::initPublishers() {
   // Advertise
   jointStatePublisher_ = nodeHandle_->advertise<sensor_msgs::JointState>(pluginTopicName_, 1);
-//  if (tool_name_ != "NONE")
-//    toolJointPublisher_ = nodeHandle_->advertise<sensor_msgs::JointState>(tool_topic_name_, 1);
 
   // Advertise sensor wrench rostopic with name according to sensor joint name
   std::string ftReatingsTopicName;
