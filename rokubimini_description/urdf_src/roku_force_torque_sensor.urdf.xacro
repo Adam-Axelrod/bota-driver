@@ -92,7 +92,7 @@
     </gazebo>
   </xacro:macro>
 
-  <xacro:macro name="gazebo_rokubimini" params="plugin_name file_name ns update_rate body_name topic_name">
+  <xacro:macro name="gazebo_rokubimini" params="plugin_name file_name ns update_rate body_name topic_name tool_joint">
     <xacro:if value="$(arg simulation)">
       <gazebo>
         <plugin name="${plugin_name}" filename="${file_name}">
@@ -100,6 +100,7 @@
           <statePublisherRate>${update_rate}</statePublisherRate>
           <bodyName>${body_name}</bodyName>
           <topicName>${topic_name}</topicName>
+          <toolJoint>${tool_joint}</toolJoint>
         </plugin>
       </gazebo>
     </xacro:if>
