@@ -39,14 +39,14 @@
                  ixy="${roku.ixy_sl}" iyy="${roku.iyy_sl}"
                  ixz="${roku.ixz_sl}" iyz="${roku.iyz_sl}" izz="${roku.izz_sl}"/>
       </inertial>
-      <collision name="collision">
+      <!-- collision name="collision">
         <origin
                 xyz="${roku.collision_x_offset_sl} ${roku.collision_y_offset_sl} ${roku.collision_z_offset_sl}"
                 rpy="0 0 0"/>
         <geometry>
-          <cylinder radius="${roku.collision_r_sl}" length="${roku.collision_r_sl}"/>
+          <cylinder radius="${roku.collision_r_sl}" length="${roku.collision_l_sl}"/>
         </geometry>
-      </collision>
+      </collision -->
     </link>
 
     <!-- Joint: SENSOR_JOINT -->
