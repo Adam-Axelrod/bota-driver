@@ -1,3 +1,6 @@
+#include <math.h>
+#include <ros/ros.h>
+#include <sensor_msgs/JointState.h>
 #include <any_measurements/Wrench.hpp>
 #include <any_measurements_ros/ConversionTraits.hpp>
 #include <any_measurements_ros/ConvertRosMessages.hpp>
@@ -7,10 +10,7 @@
 #include <gazebo/gazebo.hh>
 #include <gazebo/physics/physics.hh>
 #include <gazebo/sensors/sensors.hh>
-#include <robot_utils/filters/filters.hpp>
-#include <ros/ros.h>
-#include <sensor_msgs/JointState.h>
-#include <math.h>
+#include <basic_filters/filters.hpp>
 
 #include "message_logger/log/log_messages.hpp"
 
@@ -44,12 +44,12 @@ class RokubiminiGazeboPlugin : public ModelPlugin {
   std::string tool_name_;
   std::string tool_topic_name_;
 
-  robot_utils::FirstOrderFilterD wrenchFilterFx_;
-  robot_utils::FirstOrderFilterD wrenchFilterFy_;
-  robot_utils::FirstOrderFilterD wrenchFilterFz_;
-  robot_utils::FirstOrderFilterD wrenchFilterMx_;
-  robot_utils::FirstOrderFilterD wrenchFilterMy_;
-  robot_utils::FirstOrderFilterD wrenchFilterMz_;
+  basic_filters::FirstOrderFilterD wrenchFilterFx_;
+  basic_filters::FirstOrderFilterD wrenchFilterFy_;
+  basic_filters::FirstOrderFilterD wrenchFilterFz_;
+  basic_filters::FirstOrderFilterD wrenchFilterMx_;
+  basic_filters::FirstOrderFilterD wrenchFilterMy_;
+  basic_filters::FirstOrderFilterD wrenchFilterMz_;
 
   ros::NodeHandle* nodeHandle_ = nullptr;
   ros::Publisher jointStatePublisher_;

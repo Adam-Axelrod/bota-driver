@@ -7,7 +7,7 @@ set(PACKAGE_DEPENDENCIES
   geometry_msgs
   message_logger
   any_measurements_ros
-  robot_utils
+  basic_filters
   roscpp
   cosmo_ros
 )
