@@ -5,8 +5,8 @@
 #include <any_measurements_ros/ConversionTraits.hpp>
 #include <any_measurements_ros/ConvertRosMessages.hpp>
 #include <cosmo_ros/cosmo_ros.hpp>
-#include <gazebo/common/Plugin.hh>
 #include <gazebo/common/common.hh>
+#include <gazebo/common/Plugin.hh>
 #include <gazebo/gazebo.hh>
 #include <gazebo/physics/physics.hh>
 #include <gazebo/sensors/sensors.hh>
