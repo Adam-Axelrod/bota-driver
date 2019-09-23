@@ -38,6 +38,7 @@ add_library(
   src/${PROJECT_NAME}/Reading.cpp
   src/${PROJECT_NAME}/Rokubimini.cpp
   src/${PROJECT_NAME}/Statusword.cpp
+  src/${PROJECT_NAME}/calibration/ForceTorqueCalibration.cpp
 )
 
 add_dependencies(
