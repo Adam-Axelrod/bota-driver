@@ -9,6 +9,9 @@ set(PACKAGE_DEPENDENCIES
   any_measurements_ros
   basic_filters
   roscpp
+  rokubimini
+  rokubimini_ethercat_msgs
+  rokubimini_ethercat_ros
   cosmo_ros
 )
 

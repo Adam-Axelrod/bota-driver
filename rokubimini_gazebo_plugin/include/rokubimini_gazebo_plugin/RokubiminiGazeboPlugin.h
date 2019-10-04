@@ -11,14 +11,19 @@
 #include <gazebo/physics/physics.hh>
 #include <gazebo/sensors/sensors.hh>
 #include <basic_filters/filters.hpp>
+#include <rokubimini_ethercat_msgs/Reading.h>
+#include <rokubimini/Reading.hpp>
+#include <rokubimini_ethercat_ros/ConversionTraits.hpp>
 
 #include "message_logger/log/log_messages.hpp"
 
 namespace gazebo {
 class RokubiminiGazeboPlugin : public ModelPlugin {
  public:
-  using forceTorqueSensorReadingShm = any_measurements::Wrench;
-  using forceTorqueSensorReadingRos = geometry_msgs::WrenchStamped;
+  using forceTorqueIMUSensorReadingShm = rokubimini::Reading;
+  using forceTorqueIMUSensorReadingRos = rokubimini_ethercat_msgs::Reading;
+  template <typename Msg_, typename MsgRos_>
+  using FTIMUSensorReadingConversionTrait = rokubimini_ethercat_ros::ConversionTraits<Msg_, MsgRos_>;
 
   RokubiminiGazeboPlugin();
 
@@ -58,7 +63,7 @@ class RokubiminiGazeboPlugin : public ModelPlugin {
   double loopUpdateRate_;
 
   // COSMO publisher for simulated F/T sensor
-  cosmo_ros::PublisherRosPtr<forceTorqueSensorReadingShm, forceTorqueSensorReadingRos, any_measurements_ros::ConversionTraits>
+  cosmo_ros::PublisherRosPtr<forceTorqueIMUSensorReadingShm, forceTorqueIMUSensorReadingRos, FTIMUSensorReadingConversionTrait>
       ftSensorPublisher_;
 };
 }  // namespace gazebo

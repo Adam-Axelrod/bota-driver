@@ -86,8 +86,9 @@ void RokubiminiGazeboPlugin::update() {
   wrench.wrench.torque.z = wrenchFilterMz_.advance(ft.body2Torque.z);
 #endif
 
-  forceTorqueSensorReadingShm wrenchShm = any_measurements_ros::fromRos(wrench);
-  ftSensorPublisher_->publishAndSend(wrenchShm, std::chrono::microseconds(200));
+  forceTorqueIMUSensorReadingShm ftIMUReading;
+  ftIMUReading.getWrench() = any_measurements_ros::fromRos(wrench);
+  ftSensorPublisher_->publishAndSend(ftIMUReading, std::chrono::microseconds(200));
 }
 
 // Initialise Filters //
@@ -107,18 +108,12 @@ void RokubiminiGazeboPlugin::initPublishers() {
   jointStatePublisher_ = nodeHandle_->advertise<sensor_msgs::JointState>(pluginTopicName_, 1);
 
   // Advertise sensor wrench rostopic with name according to sensor joint name
-  std::string ftReatingsTopicName;
-/*  for (int j = 0; j < joint_name_.length(); ++j) {
-    ftReatingsTopicName += (char)tolower(joint_name_[j]);
-  }
-*/
-  ftReatingsTopicName = topic_name_;
-  auto ftOptions = std::make_shared<cosmo_ros::PublisherRosOptions>(ftReatingsTopicName, *nodeHandle_);
-  ftOptions->rosQueueSize_ = 10u;
+  auto ftOptions = std::make_shared<cosmo_ros::PublisherRosOptions>(topic_name_, *nodeHandle_);
+  ftOptions->rosQueueSize_ = 1u;
   ftOptions->rosLatch_ = false;
-  ftOptions->autoPublishRos_ = false;
-  ftSensorPublisher_ = cosmo_ros::advertiseShmRos<forceTorqueSensorReadingShm, forceTorqueSensorReadingRos, any_measurements_ros::ConversionTraits>
-      (ftReatingsTopicName, ftOptions);
+  ftOptions->autoPublishRos_ = true;
+  ftSensorPublisher_ = cosmo_ros::advertiseShmRos<forceTorqueIMUSensorReadingShm, forceTorqueIMUSensorReadingRos, FTIMUSensorReadingConversionTrait>
+      (topic_name_, ftOptions);
 }
 
 GZ_REGISTER_MODEL_PLUGIN(RokubiminiGazeboPlugin)
