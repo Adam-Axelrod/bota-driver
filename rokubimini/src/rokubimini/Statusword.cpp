@@ -47,17 +47,6 @@ uint32_t Statusword::getData() const {
   return data_.all_;
 }
 
-bool Statusword::isBusy() const {
-  std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return static_cast<bool>(data_.bits_.warningIsBusy_);
-}
-
-void Statusword::setIsBusy(bool isBusy) {
-  std::lock_guard<std::recursive_mutex> lock(mutex_);
-  stamp_ = std::chrono::system_clock::now();
-  data_.bits_.warningIsBusy_ = static_cast<uint32_t>(isBusy);
-}
-
 // fsm::StateEnum Statusword::getStateEnum() const
 // {
 //   std::lock_guard<std::recursive_mutex> lock(mutex_);
@@ -81,104 +70,64 @@ void Statusword::getMessagesDiff(Statusword& previousStatusword, std::vector<std
                                  std::vector<std::string>& errors, std::vector<std::string>& fatals) const {
   // Warnings.
   if (!previousStatusword.hasWarningOvertemperature() && hasWarningOvertemperature()) {
-    warnings.emplace_back("Warning: High temperature in Rokubimini Sensor");
+    warnings.emplace_back("High temperature in Rokubimini Sensor");
   } else if (previousStatusword.hasWarningOvertemperature() && !hasWarningOvertemperature()) {
-    infos.emplace_back("Warning disappeared: High temperature in Rokubimini Sensor");
-  }
-  if (!previousStatusword.hasWarningIsBusy() && hasWarningIsBusy()) {
-    warnings.emplace_back("Warning: Rokubimini Sensor is busy calibrating");
-  } else if (previousStatusword.hasWarningIsBusy() && !hasWarningIsBusy()) {
-    infos.emplace_back("Warning disappeared: Rokubimini Sensor is not busy anymore");
-  }
-  if (!previousStatusword.hasWarningAdc1OutOfSafeRange() && hasWarningAdc1OutOfSafeRange()) {
-    warnings.emplace_back("Warning: ADC1 is out of safe range");
-  } else if (previousStatusword.hasWarningAdc1OutOfSafeRange() && !hasWarningAdc1OutOfSafeRange()) {
-    infos.emplace_back("Warning disappeared: ADC1 is out of safe range");
-  }
-  if (!previousStatusword.hasWarningAdc2OutOfSafeRange() && hasWarningAdc2OutOfSafeRange()) {
-    warnings.emplace_back("Warning: ADC2 is out of safe range");
-  } else if (previousStatusword.hasWarningAdc2OutOfSafeRange() && !hasWarningAdc2OutOfSafeRange()) {
-    infos.emplace_back("Warning disappeared: ADC2 is out of safe range");
-  }
-  if (!previousStatusword.hasWarningAdc3OutOfSafeRange() && hasWarningAdc3OutOfSafeRange()) {
-    warnings.emplace_back("Warning: ADC3 is out of safe range");
-  } else if (previousStatusword.hasWarningAdc3OutOfSafeRange() && !hasWarningAdc3OutOfSafeRange()) {
-    infos.emplace_back("Warning disappeared: ADC3 is out of safe range");
-  }
-  if (!previousStatusword.hasWarningAdc4OutOfSafeRange() && hasWarningAdc4OutOfSafeRange()) {
-    warnings.emplace_back("Warning: ADC4 is out of safe range");
-  } else if (previousStatusword.hasWarningAdc4OutOfSafeRange() && !hasWarningAdc4OutOfSafeRange()) {
-    infos.emplace_back("Warning disappeared: ADC4 is out of safe range");
-  }
-  if (!previousStatusword.hasWarningAdc5OutOfSafeRange() && hasWarningAdc5OutOfSafeRange()) {
-    warnings.emplace_back("Warning: ADC5 is out of safe range");
-  } else if (previousStatusword.hasWarningAdc5OutOfSafeRange() && !hasWarningAdc5OutOfSafeRange()) {
-    infos.emplace_back("Warning disappeared: ADC5 is out of safe range");
-  }
-  if (!previousStatusword.hasWarningAdc6OutOfSafeRange() && hasWarningAdc6OutOfSafeRange()) {
-    warnings.emplace_back("Warning: ADC6 is out of safe range");
-  } else if (previousStatusword.hasWarningAdc6OutOfSafeRange() && !hasWarningAdc6OutOfSafeRange()) {
-    infos.emplace_back("Warning disappeared: ADC6 is out of safe range");
+    infos.emplace_back("Temperature in Rokubimini Sensor is normal again");
   }
 
   // Errors.
-  if (!previousStatusword.hasErrorOvertemperature() && hasErrorOvertemperature()) {
-    errors.emplace_back("Error: Over temperature.");
-  } else if (previousStatusword.hasErrorOvertemperature() && !hasErrorOvertemperature()) {
-    infos.emplace_back("Error disappeared: Over temperature.");
+  if (!previousStatusword.hasErrorAdcSaturated() && hasErrorAdcSaturated()) {
+    errors.emplace_back("Force/Torque is invalid. ADC saturation");
+  } else if (previousStatusword.hasErrorAdcSaturated() && !hasErrorAdcSaturated()) {
+    infos.emplace_back("Force/Torque is valid again. ADC is not saturated");
   }
-  if (!previousStatusword.hasErrorADCSaturated() && hasErrorADCSaturated()) {
-    errors.emplace_back("Error: ADC has saturated.");
-  } else if (previousStatusword.hasErrorADCSaturated() && !hasErrorADCSaturated()) {
-    infos.emplace_back("Error disappeared: ADC has saturated.");
+  if (!previousStatusword.hasErrorAccSaturated() && hasErrorAccSaturated()) {
+    errors.emplace_back("Acceleration has saturated.");
+  } else if (previousStatusword.hasErrorAccSaturated() && !hasErrorAccSaturated()) {
+    infos.emplace_back("Acceleration is not saturated anymore.");
+  }
+  if (!previousStatusword.hasErrorGyroSaturated() && hasErrorGyroSaturated()) {
+    errors.emplace_back("Angular rates have saturated.");
+  } else if (previousStatusword.hasErrorGyroSaturated() && !hasErrorGyroSaturated()) {
+    infos.emplace_back("Angular rates are not saturated anymore.");
+  }
+  if (!previousStatusword.hasErrorAdcOutOfSync() && hasErrorAdcOutOfSync()) {
+    errors.emplace_back("Force/Torque is invalid. ADCs are not synced");
+  } else if (previousStatusword.hasErrorAdcOutOfSync() && !hasErrorAdcOutOfSync()) {
+    infos.emplace_back("Force/Torque is valid again. ADCs are synced");
   }
   if (!previousStatusword.hasErrorSensingRangeExceeded() && hasErrorSensingRangeExceeded()) {
-    errors.emplace_back("Error: Sensing range exceeded.");
+    errors.emplace_back("Sensing range exceeded.");
   } else if (previousStatusword.hasErrorSensingRangeExceeded() && !hasErrorSensingRangeExceeded()) {
-    infos.emplace_back("Error disappeared: Sensing range exceeded.");
+    infos.emplace_back("Sensing range is not exceeded.");
   }
 
   // Fatals.
-  if (!previousStatusword.hasFatalOvertemperature() && hasFatalOvertemperature()) {
-    fatals.emplace_back("Fatal: Overtemperature.");
-  } else if (previousStatusword.hasFatalOvertemperature() && !hasFatalOvertemperature()) {
-    infos.emplace_back("Fatal disappeared: Overtemperature");
-  }
   if (!previousStatusword.hasFatalSupplyVoltage() && hasFatalSupplyVoltage()) {
-    fatals.emplace_back("Fatal: Supply voltage exceeds limits.");
+    fatals.emplace_back("Supply voltage exceeds limits.");
   } else if (previousStatusword.hasFatalSupplyVoltage() && !hasFatalSupplyVoltage()) {
-    infos.emplace_back("Fatal disappeared: Supply voltage exceeds limits");
+    infos.emplace_back("Supply voltage is normal.");
   }
 }
 
-bool Statusword::hasFatalOvertemperature() const {
+bool Statusword::hasErrorAdcSaturated() const {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return static_cast<bool>(data_.bits_.fatalOverTemperature_);
+  return static_cast<bool>(data_.bits_.errorAdcSaturated_);
 }
 
-bool Statusword::hasWarningOvertemperature() const {
+bool Statusword::hasErrorAccSaturated() const {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return static_cast<bool>(data_.bits_.warningOvertemperature_);
+  return static_cast<bool>(data_.bits_.errorAccSaturated_);
 }
 
-bool Statusword::hasErrorOvertemperature() const {
+bool Statusword::hasErrorGyroSaturated() const {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return static_cast<bool>(data_.bits_.errorOvertemperature_);
+  return static_cast<bool>(data_.bits_.errorGyroSaturated_);
 }
 
-bool Statusword::hasFatalSupplyVoltage() const {
+bool Statusword::hasErrorAdcOutOfSync() const {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return static_cast<bool>(data_.bits_.fatalSupplyVoltage_);
-}
-
-bool Statusword::hasWarningIsBusy() const {
-  std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return static_cast<bool>(data_.bits_.warningIsBusy_);
-}
-
-bool Statusword::hasErrorADCSaturated() const {
-  std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return static_cast<bool>(data_.bits_.errorADCSaturated_);
+  return static_cast<bool>(data_.bits_.errorAdcOutOfSync_);
 }
 
 bool Statusword::hasErrorSensingRangeExceeded() const {
@@ -186,34 +135,14 @@ bool Statusword::hasErrorSensingRangeExceeded() const {
   return static_cast<bool>(data_.bits_.errorSensingRangeExceeded_);
 }
 
-bool Statusword::hasWarningAdc1OutOfSafeRange() const {
+bool Statusword::hasWarningOvertemperature() const {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return static_cast<bool>(data_.bits_.warningAdc1OutOfSafeRange_);
+  return static_cast<bool>(data_.bits_.warningOvertemperature_);
 }
 
-bool Statusword::hasWarningAdc2OutOfSafeRange() const {
+bool Statusword::hasFatalSupplyVoltage() const {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return static_cast<bool>(data_.bits_.warningAdc2OutOfSafeRange_);
-}
-
-bool Statusword::hasWarningAdc3OutOfSafeRange() const {
-  std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return static_cast<bool>(data_.bits_.warningAdc3OutOfSafeRange_);
-}
-
-bool Statusword::hasWarningAdc4OutOfSafeRange() const {
-  std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return static_cast<bool>(data_.bits_.warningAdc4OutOfSafeRange_);
-}
-
-bool Statusword::hasWarningAdc5OutOfSafeRange() const {
-  std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return static_cast<bool>(data_.bits_.warningAdc5OutOfSafeRange_);
-}
-
-bool Statusword::hasWarningAdc6OutOfSafeRange() const {
-  std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return static_cast<bool>(data_.bits_.warningAdc6OutOfSafeRange_);
+  return static_cast<bool>(data_.bits_.fatalSupplyVoltage_);
 }
 
 std::ostream& operator<<(std::ostream& os, const Statusword& statusword) {
