@@ -5,6 +5,12 @@ set_reading_to_nan_on_disconnect:  false
 imu_acceleration_range: 1
 imu_angular_rate_range: 1
 
+force_torque_filter:
+  sinc_filter_size: 512
+  chop_enable:      false
+  fir_disable:      true
+  fast_enable:      false
+
 sensor_configuration:        
   calibration_matrix_active:            true
   temperature_compensation_active:      true

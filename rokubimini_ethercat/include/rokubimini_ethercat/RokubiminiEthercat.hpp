@@ -28,7 +28,7 @@ class RokubiminiEthercat : public Rokubimini {
   }
 
   // Missing: Methods for calling SDO
-
+  bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) override;
   bool setAccelerationRange(const uint8_t range) override;
   bool setAngularRateRange(const uint8_t range) override;
   bool setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) override;

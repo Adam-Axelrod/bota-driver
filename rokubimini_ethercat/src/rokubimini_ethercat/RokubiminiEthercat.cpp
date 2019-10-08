@@ -4,6 +4,7 @@ namespace rokubimini {
 namespace ethercat {
 
 void RokubiminiEthercat::startupWithCommunication() {
+  setForceTorqueFilter(configuration_.getForceTorqueFilter());
   setAccelerationRange(configuration_.getImuAccelerationRange());
   setAngularRateRange(configuration_.getImuAngularRateRange());
   setSensorConfiguration(configuration_.getSensorConfiguration());
@@ -88,6 +89,10 @@ void RokubiminiEthercat::updateSendStagedCommand() {
 void RokubiminiEthercat::shutdownWithCommunication() { slavePtr_->shutdown(); }
 
 bool RokubiminiEthercat::deviceIsMissing() const { return false; }
+
+bool RokubiminiEthercat::setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) {
+  return slavePtr_->setForceTorqueFilter(filter);
+}
 
 bool RokubiminiEthercat::setAccelerationRange(const uint8_t range) {
   return slavePtr_->setAccelerationRange(range);

@@ -24,7 +24,11 @@ void Configuration::fromFile(const std::string& path) {
   if (yamlNode.hasKey("imu_angular_rate_range")) {
     setImuAngularRateRange(yamlNode["imu_angular_rate_range"].as<unsigned int>());
   }
-
+  if (yamlNode.hasKey("force_torque_filter")) {
+    ForceTorqueFilter filter;
+    filter.fromFile(yamlNode);
+    setForceTorqueFilter(filter);
+  }
   if (yamlNode.hasKey("sensor_configuration")) {
     SensorConfiguration configuration;
     configuration.fromFile(yamlNode);
@@ -57,11 +61,22 @@ Configuration& Configuration::operator=(const Configuration& other) {
   autoStageLastCommand_ = other.getAutoStageLastCommand();
   setReadingToNanOnDisconnect_ = other.getSetReadingToNanOnDisconnect();
   sensorConfiguration_ = other.getSensorConfiguration();
+  forceTorqueFilter_ = other.getForceTorqueFilter();
   useCustomCalibration_ = other.getUseCustomCalibration();
   sensorCalibration_ = other.getSensorCalibration();
   imuAccelerationRange_ = other.imuAccelerationRange_;
   imuAngularRateRange_ = other.imuAngularRateRange_;
   return *this;
+}
+
+void Configuration::setForceTorqueFilter(const ForceTorqueFilter& forceTorqueFilter) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  forceTorqueFilter_ = forceTorqueFilter;
+}
+
+const ForceTorqueFilter& Configuration::getForceTorqueFilter() const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return forceTorqueFilter_;
 }
 
 void Configuration::setUseCustomCalibration(const bool useCustomCalibration) {

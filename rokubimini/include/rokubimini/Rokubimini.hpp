@@ -10,6 +10,7 @@
 #include <rokubimini/Statusword.hpp>
 #include <rokubimini/configuration/Configuration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
+#include <rokubimini/configuration/ForceTorqueFilter.hpp>
 #include <rokubimini/setup/Rokubimini.hpp>
 
 namespace rokubimini {
@@ -71,6 +72,7 @@ class Rokubimini {
   virtual bool deviceIsMissing() const = 0;
   Statusword getStatusword() const { return statusword_; }
 
+  virtual bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) = 0;
   virtual bool setAccelerationRange(const uint8_t range) = 0;
   virtual bool setAngularRateRange(const uint8_t range) = 0;
   virtual bool setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) = 0;

@@ -8,6 +8,7 @@
 #include <rokubimini/Reading.hpp>
 #include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
+#include <rokubimini/configuration/ForceTorqueFilter.hpp>
 
 #include <rokubimini_ethercat/PdoTypeEnum.hpp>
 #include <rokubimini_ethercat/RxPdo.hpp>
@@ -37,6 +38,7 @@ class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase {
   PdoTypeEnum getCurrentPdoTypeEnum() const { return currentPdoTypeEnum_; }
 
   // Methods for all the SDOs
+  bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter);
   bool setAccelerationRange(const uint8_t range);
   bool setAngularRateRange(const uint8_t range);
   bool setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset);

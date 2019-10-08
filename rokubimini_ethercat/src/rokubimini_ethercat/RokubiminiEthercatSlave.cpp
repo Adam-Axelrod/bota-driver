@@ -211,6 +211,19 @@ void RokubiminiEthercatSlave::updateRead() {
   }
 }
 
+bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_INFO_STREAM("Setting force/torque filter");
+  bool success = true;
+  /* the following order is mandatory as the sinc filter size range is depending on the other values. 
+   * Thats why has to be the last one to be changed */
+  success &= sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_CHOP_ENABLE, false, filter.getChopEnable());
+  success &= sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_FAST_ENABLE, false, filter.getFastEnable());
+  success &= sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_FIR_DISABLE, false, filter.getSkipEnable());
+  success &= sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_SINC_SIZE, false, filter.getSincFilterSize());
+  return success;
+}
+
 bool RokubiminiEthercatSlave::setAccelerationRange(const uint8_t range) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;

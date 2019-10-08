@@ -8,6 +8,7 @@
 
 #include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
+#include <rokubimini/configuration/ForceTorqueFilter.hpp>
 
 namespace rokubimini {
 namespace configuration {
@@ -30,6 +31,9 @@ class Configuration {
 
   void setAutoStageLastCommand(const bool keepSendingLastCommand);
   bool getAutoStageLastCommand() const;
+
+  void setForceTorqueFilter(const ForceTorqueFilter& forceTorqueFilter);
+  const ForceTorqueFilter& getForceTorqueFilter() const;
 
   void setUseCustomCalibration(const bool useCustomCalibration);
   bool getUseCustomCalibration() const;
@@ -54,6 +58,7 @@ class Configuration {
   bool autoStageLastCommand_{true};
   bool setReadingToNanOnDisconnect_{true};
 
+  ForceTorqueFilter forceTorqueFilter_;
   SensorConfiguration sensorConfiguration_;
   bool useCustomCalibration_{false};
   calibration::SensorCalibration sensorCalibration_;
