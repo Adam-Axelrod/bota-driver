@@ -41,16 +41,25 @@ bool RokubiminiEthercatCosmo::init() {
   options.callback_ = std::bind(&RokubiminiEthercatCosmo::update, this, std::placeholders::_1);
   options.defaultPriority_ = 10; // this has high priority
   options.name_ = "RokubiminiEthercatCosmo::updateWorker";
-  options.timeStep_ = timeStep;
 
-  MELO_WARN_STREAM("STARTING WORKER");
+  int ftSamplingRate;
+  /* the following function has to be after setting the filter in order Sampling rate Object to be updated. 
+   * The filters are set inside the startup function above */
+  rokubimini_->getForceTorqueSamplingRate(ftSamplingRate);
+  /* never compare with equality floats */
+  if (timeStep <= 0.000001) {
+    options.timeStep_ = 1.0/static_cast<float>(ftSamplingRate);
+    MELO_WARN_STREAM("Starting Worker at " << 1/options.timeStep_ << " Hz, based on force/torque sampling rate.");
+  }
+  else {
+    options.timeStep_ = timeStep;
+    MELO_WARN_STREAM("Starting Worker at " << 1/options.timeStep_ << " Hz, based on selected time step.");
+  }
 
   if (!this->addWorker(options)) {
     MELO_ERROR_STREAM("[RokubiminiEthercatCosmo] Worker " << options.name_ << "could not be added!");
     return false;
   }
-
-  MELO_INFO_STREAM("Successfully setup RokubiminiEthercatCosmo");
 
   return true;
 }

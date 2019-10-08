@@ -90,6 +90,10 @@ void RokubiminiEthercat::shutdownWithCommunication() { slavePtr_->shutdown(); }
 
 bool RokubiminiEthercat::deviceIsMissing() const { return false; }
 
+bool RokubiminiEthercat::getForceTorqueSamplingRate(int& samplingRate) {
+  return slavePtr_->getForceTorqueSamplingRate(samplingRate);
+}
+
 bool RokubiminiEthercat::setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) {
   return slavePtr_->setForceTorqueFilter(filter);
 }

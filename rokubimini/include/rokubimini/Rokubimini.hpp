@@ -72,6 +72,7 @@ class Rokubimini {
   virtual bool deviceIsMissing() const = 0;
   Statusword getStatusword() const { return statusword_; }
 
+  virtual bool getForceTorqueSamplingRate(int& samplingRate) = 0;
   virtual bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) = 0;
   virtual bool setAccelerationRange(const uint8_t range) = 0;
   virtual bool setAngularRateRange(const uint8_t range) = 0;

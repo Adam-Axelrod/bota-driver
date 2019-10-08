@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <launch>
   <arg name="standalone"                default="true" />
-  <arg name="time_step"                 default="0.01"/>
+  <!-- setting sampling rate to 0.0 means that the sampling rate is derived from the FT filter configuration of the device -->
+  <arg name="time_step"                 default="0.01"/> 
   <arg name="num_spinners"              default="1" />
   <arg name="launch_prefix"             default="nice -n -10" />
   <arg name="launch_prefix_gdb"         default="gdb -ex run --args" />

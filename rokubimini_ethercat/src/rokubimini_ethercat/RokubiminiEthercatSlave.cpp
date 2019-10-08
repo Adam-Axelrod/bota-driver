@@ -211,6 +211,16 @@ void RokubiminiEthercatSlave::updateRead() {
   }
 }
 
+bool RokubiminiEthercatSlave::getForceTorqueSamplingRate(int& samplingRate) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  bool success = true;
+  int16_t samplingRate_;
+  success &= sendSdoRead(OD_SAMPLING_RATE_ID, 0x00, false, samplingRate_);
+  samplingRate = static_cast<int>(samplingRate_);
+  MELO_INFO_STREAM("Force/Torque sampling rate: " << samplingRate << " Hz");
+  return success;
+}
+
 bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   MELO_INFO_STREAM("Setting force/torque filter");
