@@ -75,8 +75,10 @@ class Rokubimini {
   virtual bool getSerialNumber(unsigned int & serialNumber) = 0;
   virtual bool getForceTorqueSamplingRate(int& samplingRate) = 0;
   virtual bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) = 0;
-  virtual bool setAccelerationRange(const uint8_t range) = 0;
-  virtual bool setAngularRateRange(const uint8_t range) = 0;
+  virtual bool setAccelerationFilter(const unsigned int filter) = 0;
+  virtual bool setAngularRateFilter(const unsigned int filter) = 0;
+  virtual bool setAccelerationRange(const unsigned int range) = 0;
+  virtual bool setAngularRateRange(const unsigned int range) = 0;
   virtual bool setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) = 0;
   virtual bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) = 0;
   virtual bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) = 0;

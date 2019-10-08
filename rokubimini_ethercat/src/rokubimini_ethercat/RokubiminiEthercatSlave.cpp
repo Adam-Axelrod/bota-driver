@@ -244,17 +244,35 @@ bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTor
   return success;
 }
 
-bool RokubiminiEthercatSlave::setAccelerationRange(const uint8_t range) {
+bool RokubiminiEthercatSlave::setAccelerationFilter(const unsigned int filter) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_INFO_STREAM("Setting acceleration filter: " << filter);
   bool success = true;
-  success &= sendSdoWrite(OD_ACCELERATION_RANGE_ID, 0x00, false, range);
+  success &= sendSdoWrite(OD_ACCELERATION_FILTER_ID, 0x00, false, static_cast<uint8_t>(filter));
   return success;
 }
 
-bool RokubiminiEthercatSlave::setAngularRateRange(const uint8_t range) {
+bool RokubiminiEthercatSlave::setAngularRateFilter(const unsigned int filter) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_INFO_STREAM("Setting angular rate filter: " << filter);
   bool success = true;
-  success &= sendSdoWrite(OD_ANGULAR_RATE_RANGE_ID, 0x00, false, range);
+  success &= sendSdoWrite(OD_ANGULAR_RATE_FILTER_ID, 0x00, false, static_cast<uint8_t>(filter));
+  return success;
+}
+
+bool RokubiminiEthercatSlave::setAccelerationRange(const unsigned int range) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_INFO_STREAM("Setting acceleration range: " << range);
+  bool success = true;
+  success &= sendSdoWrite(OD_ACCELERATION_RANGE_ID, 0x00, false, static_cast<uint8_t>(range));
+  return success;
+}
+
+bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_INFO_STREAM("Setting angular rate range: " << range);
+  bool success = true;
+  success &= sendSdoWrite(OD_ANGULAR_RATE_RANGE_ID, 0x00, false, static_cast<uint8_t>(range));
   return success;
 }
 

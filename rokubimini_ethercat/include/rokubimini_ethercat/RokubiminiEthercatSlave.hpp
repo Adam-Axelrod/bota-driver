@@ -41,8 +41,10 @@ class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase {
   bool getSerialNumber(unsigned int & serialNumber);
   bool getForceTorqueSamplingRate(int& samplingRate);
   bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter);
-  bool setAccelerationRange(const uint8_t range);
-  bool setAngularRateRange(const uint8_t range);
+  bool setAccelerationFilter(const unsigned int filter);
+  bool setAngularRateFilter(const unsigned int filter);
+  bool setAccelerationRange(const unsigned int range);
+  bool setAngularRateRange(const unsigned int range);
   bool setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset);
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration);
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration);

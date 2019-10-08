@@ -5,6 +5,9 @@ set_reading_to_nan_on_disconnect:  false
 imu_acceleration_range: 1
 imu_angular_rate_range: 1
 
+imu_acceleration_filter: 1
+imu_angular_rate_filter: 3
+
 force_torque_filter:
   sinc_filter_size: 512
   chop_enable:      false

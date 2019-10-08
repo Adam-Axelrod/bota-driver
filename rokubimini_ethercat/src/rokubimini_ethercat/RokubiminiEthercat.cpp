@@ -5,6 +5,8 @@ namespace ethercat {
 
 void RokubiminiEthercat::startupWithCommunication() {
   setForceTorqueFilter(configuration_.getForceTorqueFilter());
+  setAccelerationFilter(configuration_.getImuAccelerationFilter());
+  setAngularRateFilter(configuration_.getImuAngularRateFilter());
   setAccelerationRange(configuration_.getImuAccelerationRange());
   setAngularRateRange(configuration_.getImuAngularRateRange());
   setSensorConfiguration(configuration_.getSensorConfiguration());
@@ -102,11 +104,19 @@ bool RokubiminiEthercat::setForceTorqueFilter(const configuration::ForceTorqueFi
   return slavePtr_->setForceTorqueFilter(filter);
 }
 
-bool RokubiminiEthercat::setAccelerationRange(const uint8_t range) {
+bool RokubiminiEthercat::setAccelerationFilter(const unsigned int filter) {
+  return slavePtr_->setAccelerationFilter(filter);
+}
+
+bool RokubiminiEthercat::setAngularRateFilter(const unsigned int filter) {
+  return slavePtr_->setAngularRateFilter(filter);
+}
+
+bool RokubiminiEthercat::setAccelerationRange(const unsigned int range) {
   return slavePtr_->setAccelerationRange(range);
 }
 
-bool RokubiminiEthercat::setAngularRateRange(const uint8_t range) {
+bool RokubiminiEthercat::setAngularRateRange(const unsigned int range) {
   return slavePtr_->setAngularRateRange(range);
 }
 

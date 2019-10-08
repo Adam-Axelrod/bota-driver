@@ -29,6 +29,12 @@ void Configuration::fromFile(const std::string& path) {
     filter.fromFile(yamlNode);
     setForceTorqueFilter(filter);
   }
+  if (yamlNode.hasKey("imu_acceleration_filter")) {
+    setImuAccelerationFilter(yamlNode["imu_acceleration_filter"].as<unsigned int>());
+  }
+  if (yamlNode.hasKey("imu_angular_rate_filter")) {
+    setImuAngularRateFilter(yamlNode["imu_angular_rate_filter"].as<unsigned int>());
+  }  
   if (yamlNode.hasKey("sensor_configuration")) {
     SensorConfiguration configuration;
     configuration.fromFile(yamlNode);
@@ -51,8 +57,11 @@ void Configuration::printConfiguration() const {
   MELO_INFO_STREAM("autoStageLastCommand_: " << autoStageLastCommand_);
   MELO_INFO_STREAM("setReadingToNanOnDisconnect_: " << setReadingToNanOnDisconnect_);
   MELO_INFO_STREAM("useCustomCalibration_: " << useCustomCalibration_);
-  MELO_INFO_STREAM("imuAccelerationRange_: " << static_cast<int>(imuAccelerationRange_));
-  MELO_INFO_STREAM("imuAngularRateRange_: " << static_cast<int>(imuAngularRateRange_));
+  MELO_INFO_STREAM("imuAccelerationRange_: " << imuAccelerationRange_);
+  MELO_INFO_STREAM("imuAngularRateRange_: " << imuAngularRateRange_);
+  MELO_INFO_STREAM("imuAccelerationFilter_: " << imuAccelerationFilter_);
+  MELO_INFO_STREAM("imuAngularRateFilter_: " << imuAngularRateFilter_);
+  forceTorqueFilter_.print();
   sensorConfiguration_.print();
 }
 
@@ -66,6 +75,8 @@ Configuration& Configuration::operator=(const Configuration& other) {
   sensorCalibration_ = other.getSensorCalibration();
   imuAccelerationRange_ = other.imuAccelerationRange_;
   imuAngularRateRange_ = other.imuAngularRateRange_;
+  imuAccelerationFilter_ = other.imuAccelerationFilter_;
+  imuAngularRateFilter_ = other.imuAngularRateFilter_;
   return *this;
 }
 
@@ -137,6 +148,26 @@ void Configuration::setSensorCalibration(const calibration::SensorCalibration& s
 const calibration::SensorCalibration& Configuration::getSensorCalibration() const {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   return sensorCalibration_;
+}
+
+void Configuration::setImuAccelerationFilter(const unsigned int imuAccelerationFilter) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  imuAccelerationFilter_ = imuAccelerationFilter;
+}
+
+unsigned int Configuration::getImuAccelerationFilter() const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return imuAccelerationFilter_;
+}
+
+void Configuration::setImuAngularRateFilter(const unsigned int imuAngularRateFilter) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  imuAngularRateFilter_ = imuAngularRateFilter;
+}
+
+unsigned int Configuration::getImuAngularRateFilter() const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return imuAngularRateFilter_;
 }
 
 void Configuration::setImuAccelerationRange(const uint8_t imuAccelerationRange) {

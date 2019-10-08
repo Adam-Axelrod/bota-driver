@@ -44,6 +44,11 @@ class Configuration {
   void setSensorCalibration(const calibration::SensorCalibration& sensorConfiguration);
   const calibration::SensorCalibration& getSensorCalibration() const;
 
+  void setImuAccelerationFilter(const unsigned int imuAccelerationFilter);
+  unsigned int getImuAccelerationFilter() const;
+  void setImuAngularRateFilter(const unsigned int imuAngularRateFilter);
+  unsigned int getImuAngularRateFilter() const;
+
   void setImuAccelerationRange(const uint8_t imuAccelerationRange);
   uint8_t getImuAccelerationRange() const;
   void setImuAngularRateRange(const uint8_t imuAngularRateRange);
@@ -62,8 +67,10 @@ class Configuration {
   SensorConfiguration sensorConfiguration_;
   bool useCustomCalibration_{false};
   calibration::SensorCalibration sensorCalibration_;
-  uint8_t imuAccelerationRange_{1};
-  uint8_t imuAngularRateRange_{1};
+  unsigned int imuAccelerationFilter_{1};
+  unsigned int imuAngularRateFilter_{3};
+  unsigned int imuAccelerationRange_{1};
+  unsigned int imuAngularRateRange_{1};
 
 };
 
