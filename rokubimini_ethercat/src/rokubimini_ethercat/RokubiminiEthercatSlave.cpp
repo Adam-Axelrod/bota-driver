@@ -227,13 +227,17 @@ bool RokubiminiEthercatSlave::getForceTorqueSamplingRate(int& samplingRate) {
   int16_t samplingRate_;
   success &= sendSdoRead(OD_SAMPLING_RATE_ID, 0x00, false, samplingRate_);
   samplingRate = static_cast<int>(samplingRate_);
-  MELO_INFO_STREAM("Force/Torque sampling rate: " << samplingRate << " Hz");
+  MELO_DEBUG_STREAM("Force/Torque sampling rate: " << samplingRate << " Hz");
   return success;
 }
 
 bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_INFO_STREAM("Setting force/torque filter");
+  MELO_DEBUG_STREAM("Setting force/torque filter");
+  MELO_DEBUG_STREAM("\tchop: "<<filter.getChopEnable());
+  MELO_DEBUG_STREAM("\tfast: "<<filter.getFastEnable());
+  MELO_DEBUG_STREAM("\tskip: "<<filter.getSkipEnable());
+  MELO_DEBUG_STREAM("\tsize: "<<filter.getSincFilterSize());
   bool success = true;
   /* the following order is mandatory as the sinc filter size range is depending on the other values. 
    * Thats why has to be the last one to be changed */
@@ -246,7 +250,7 @@ bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTor
 
 bool RokubiminiEthercatSlave::setAccelerationFilter(const unsigned int filter) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_INFO_STREAM("Setting acceleration filter: " << filter);
+  MELO_DEBUG_STREAM("Setting acceleration filter: " << filter);
   bool success = true;
   success &= sendSdoWrite(OD_ACCELERATION_FILTER_ID, 0x00, false, static_cast<uint8_t>(filter));
   return success;
@@ -254,7 +258,7 @@ bool RokubiminiEthercatSlave::setAccelerationFilter(const unsigned int filter) {
 
 bool RokubiminiEthercatSlave::setAngularRateFilter(const unsigned int filter) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_INFO_STREAM("Setting angular rate filter: " << filter);
+  MELO_DEBUG_STREAM("Setting angular rate filter: " << filter);
   bool success = true;
   success &= sendSdoWrite(OD_ANGULAR_RATE_FILTER_ID, 0x00, false, static_cast<uint8_t>(filter));
   return success;
@@ -262,7 +266,7 @@ bool RokubiminiEthercatSlave::setAngularRateFilter(const unsigned int filter) {
 
 bool RokubiminiEthercatSlave::setAccelerationRange(const unsigned int range) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_INFO_STREAM("Setting acceleration range: " << range);
+  MELO_DEBUG_STREAM("Setting acceleration range: " << range);
   bool success = true;
   success &= sendSdoWrite(OD_ACCELERATION_RANGE_ID, 0x00, false, static_cast<uint8_t>(range));
   return success;
@@ -270,7 +274,7 @@ bool RokubiminiEthercatSlave::setAccelerationRange(const unsigned int range) {
 
 bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_INFO_STREAM("Setting angular rate range: " << range);
+  MELO_DEBUG_STREAM("Setting angular rate range: " << range);
   bool success = true;
   success &= sendSdoWrite(OD_ANGULAR_RATE_RANGE_ID, 0x00, false, static_cast<uint8_t>(range));
   return success;
@@ -279,7 +283,7 @@ bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range) {
 
 bool RokubiminiEthercatSlave::setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_INFO_STREAM("Setting load offset");
+  MELO_DEBUG_STREAM("Setting load offset");
   bool success = true;
   success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_1, 
     false, static_cast<float>(loadOffset(0)));
@@ -298,7 +302,7 @@ bool RokubiminiEthercatSlave::setLoadOffset(const Eigen::Matrix<double, 6, 1>& l
 
 bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_INFO_STREAM("Setting sensor configuration");
+  MELO_DEBUG_STREAM("Setting sensor configuration");
   bool success = true;
 
   success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX_ACTIVE,
