@@ -28,6 +28,7 @@ class RokubiminiEthercat : public Rokubimini {
   }
 
   // Missing: Methods for calling SDO
+  bool getSerialNumber(unsigned int & samplingRate);
   bool getForceTorqueSamplingRate(int& samplingRate) override;
   bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) override;
   bool setAccelerationRange(const uint8_t range) override;

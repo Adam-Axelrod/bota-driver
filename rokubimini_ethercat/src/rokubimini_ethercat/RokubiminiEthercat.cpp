@@ -90,6 +90,10 @@ void RokubiminiEthercat::shutdownWithCommunication() { slavePtr_->shutdown(); }
 
 bool RokubiminiEthercat::deviceIsMissing() const { return false; }
 
+bool RokubiminiEthercat::getSerialNumber(unsigned int & serialNumber) {
+  return slavePtr_->getSerialNumber(serialNumber);
+}
+
 bool RokubiminiEthercat::getForceTorqueSamplingRate(int& samplingRate) {
   return slavePtr_->getForceTorqueSamplingRate(samplingRate);
 }

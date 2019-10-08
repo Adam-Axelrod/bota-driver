@@ -38,6 +38,7 @@ class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase {
   PdoTypeEnum getCurrentPdoTypeEnum() const { return currentPdoTypeEnum_; }
 
   // Methods for all the SDOs
+  bool getSerialNumber(unsigned int & serialNumber);
   bool getForceTorqueSamplingRate(int& samplingRate);
   bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter);
   bool setAccelerationRange(const uint8_t range);

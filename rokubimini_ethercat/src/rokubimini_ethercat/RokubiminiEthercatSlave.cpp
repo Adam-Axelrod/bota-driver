@@ -211,6 +211,16 @@ void RokubiminiEthercatSlave::updateRead() {
   }
 }
 
+bool RokubiminiEthercatSlave::getSerialNumber(unsigned int & serialNumber) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  bool success = true;
+  uint32_t serialNumber_;
+  success &= sendSdoRead(OD_IDENTITY_ID, OD_IDENTITY_SID_SERIAL_NUMBER, false, serialNumber_);
+  serialNumber = static_cast<unsigned int>(serialNumber_);
+  MELO_DEBUG_STREAM("Reading serial number: " << serialNumber);
+  return success;
+}
+
 bool RokubiminiEthercatSlave::getForceTorqueSamplingRate(int& samplingRate) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;

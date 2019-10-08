@@ -24,11 +24,15 @@ bool RokubiminiEthercatCosmo::init() {
     MELO_ERROR_STREAM("Could not load setup file");
   }
 
-  rokubimini_ = rokubiminiManager_->getRokubimini("ROKUB");
+  std::string sensorConfigName = "ROKUB";
+  rokubimini_ = rokubiminiManager_->getRokubimini(sensorConfigName);
   if(!rokubiminiManager_->startup()) {
     MELO_WARN_STREAM("Manager could not startup");
     return false;
   }
+  unsigned int serialNumber;
+  rokubimini_->getSerialNumber(serialNumber);
+  MELO_INFO_STREAM("Sensor with config name: '" << sensorConfigName << "' has S/N: " << serialNumber);
 
   auto pubOptions = std::make_shared<cosmo_ros::PublisherRosOptions>("forcetorque_readings", getNodeHandle());
   pubOptions->rosQueueSize_ = 10;
