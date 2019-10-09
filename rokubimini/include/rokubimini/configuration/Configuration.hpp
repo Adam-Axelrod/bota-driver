@@ -9,6 +9,7 @@
 #include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
+#include <Eigen/Core>
 
 namespace rokubimini {
 namespace configuration {
@@ -34,6 +35,9 @@ class Configuration {
 
   void setForceTorqueFilter(const ForceTorqueFilter& forceTorqueFilter);
   const ForceTorqueFilter& getForceTorqueFilter() const;
+
+  void setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset);
+  const Eigen::Matrix<double, 6, 1>& getForceTorqueOffset() const;
 
   void setUseCustomCalibration(const bool useCustomCalibration);
   bool getUseCustomCalibration() const;
@@ -71,6 +75,7 @@ class Configuration {
   unsigned int imuAngularRateFilter_{3};
   unsigned int imuAccelerationRange_{1};
   unsigned int imuAngularRateRange_{1};
+  Eigen::Matrix<double, 6, 1> forceTorqueOffset_{Eigen::Matrix<double, 6, 1>::Zero()};
 
 };
 

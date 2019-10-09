@@ -79,7 +79,7 @@ class Rokubimini {
   virtual bool setAngularRateFilter(const unsigned int filter) = 0;
   virtual bool setAccelerationRange(const unsigned int range) = 0;
   virtual bool setAngularRateRange(const unsigned int range) = 0;
-  virtual bool setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) = 0;
+  virtual bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) = 0;
   virtual bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) = 0;
   virtual bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) = 0;
 

@@ -280,23 +280,22 @@ bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range) {
   return success;
 }
 
-
-bool RokubiminiEthercatSlave::setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) {
+bool RokubiminiEthercatSlave::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG_STREAM("Setting load offset");
+  MELO_DEBUG_STREAM("Setting force/Torque offset: \n" << forceTorqueOffset);
   bool success = true;
-  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_1, 
-    false, static_cast<float>(loadOffset(0)));
-  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_2, 
-    false, static_cast<float>(loadOffset(1)));
-  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_3, 
-    false, static_cast<float>(loadOffset(2)));
-  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_4, 
-    false, static_cast<float>(loadOffset(3)));
-  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_5, 
-    false, static_cast<float>(loadOffset(4)));
-  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_6, 
-    false, static_cast<float>(loadOffset(5)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_1, 
+    false, static_cast<float>(forceTorqueOffset(0,0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_2, 
+    false, static_cast<float>(forceTorqueOffset(1,0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_3, 
+    false, static_cast<float>(forceTorqueOffset(2,0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_4, 
+    false, static_cast<float>(forceTorqueOffset(3,0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_5, 
+    false, static_cast<float>(forceTorqueOffset(4,0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_6, 
+    false, static_cast<float>(forceTorqueOffset(5,0)));
   return success;
 }
 

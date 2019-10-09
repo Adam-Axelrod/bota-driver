@@ -35,7 +35,7 @@ class RokubiminiEthercat : public Rokubimini {
   bool setAngularRateFilter(const unsigned int filter) override;
   bool setAccelerationRange(const unsigned int range) override;
   bool setAngularRateRange(const unsigned int range) override;
-  bool setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) override;
+  bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) override;
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) override;
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) override;
 

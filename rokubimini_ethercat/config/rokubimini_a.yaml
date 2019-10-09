@@ -14,6 +14,14 @@ force_torque_filter:
   fir_disable:      true
   fast_enable:      false
 
+force_torque_offset:
+  Fx: 0.0
+  Fy: 0.0
+  Fz: 0.0
+  Tx: 0.0
+  Ty: 0.0
+  Tz: 0.0
+
 sensor_configuration:        
   calibration_matrix_active:            true
   temperature_compensation_active:      true

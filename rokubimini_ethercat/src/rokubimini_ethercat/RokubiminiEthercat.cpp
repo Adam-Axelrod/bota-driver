@@ -10,6 +10,7 @@ void RokubiminiEthercat::startupWithCommunication() {
   setAccelerationRange(configuration_.getImuAccelerationRange());
   setAngularRateRange(configuration_.getImuAngularRateRange());
   setSensorConfiguration(configuration_.getSensorConfiguration());
+  setForceTorqueOffset(configuration_.getForceTorqueOffset());
   if(configuration_.getUseCustomCalibration()) {
     setSensorCalibration(configuration_.getSensorCalibration());
   }
@@ -120,8 +121,8 @@ bool RokubiminiEthercat::setAngularRateRange(const unsigned int range) {
   return slavePtr_->setAngularRateRange(range);
 }
 
-bool RokubiminiEthercat::setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) {
-  return slavePtr_->setLoadOffset(loadOffset);
+bool RokubiminiEthercat::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) {
+  return slavePtr_->setForceTorqueOffset(forceTorqueOffset);
 }
 
 bool RokubiminiEthercat::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {

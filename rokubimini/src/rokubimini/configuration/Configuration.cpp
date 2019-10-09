@@ -35,6 +35,16 @@ void Configuration::fromFile(const std::string& path) {
   if (yamlNode.hasKey("imu_angular_rate_filter")) {
     setImuAngularRateFilter(yamlNode["imu_angular_rate_filter"].as<unsigned int>());
   }  
+  if (yamlNode.hasKey("force_torque_offset")) {
+    Eigen::Matrix<double, 6, 1> offset;
+    offset(0,0) = yamlNode["force_torque_offset"]["Fx"].as<double>();
+    offset(1,0) = yamlNode["force_torque_offset"]["Fy"].as<double>();
+    offset(2,0) = yamlNode["force_torque_offset"]["Fz"].as<double>();
+    offset(3,0) = yamlNode["force_torque_offset"]["Tx"].as<double>();
+    offset(4,0) = yamlNode["force_torque_offset"]["Ty"].as<double>();
+    offset(5,0) = yamlNode["force_torque_offset"]["Tz"].as<double>();
+    setForceTorqueOffset(offset);
+  }  
   if (yamlNode.hasKey("sensor_configuration")) {
     SensorConfiguration configuration;
     configuration.fromFile(yamlNode);
@@ -61,6 +71,7 @@ void Configuration::printConfiguration() const {
   MELO_INFO_STREAM("imuAngularRateRange_: " << imuAngularRateRange_);
   MELO_INFO_STREAM("imuAccelerationFilter_: " << imuAccelerationFilter_);
   MELO_INFO_STREAM("imuAngularRateFilter_: " << imuAngularRateFilter_);
+  MELO_INFO_STREAM("forceTorqueOffset_:\n" << forceTorqueOffset_);
   forceTorqueFilter_.print();
   sensorConfiguration_.print();
 }
@@ -71,6 +82,7 @@ Configuration& Configuration::operator=(const Configuration& other) {
   setReadingToNanOnDisconnect_ = other.getSetReadingToNanOnDisconnect();
   sensorConfiguration_ = other.getSensorConfiguration();
   forceTorqueFilter_ = other.getForceTorqueFilter();
+  forceTorqueOffset_ = other.getForceTorqueOffset();
   useCustomCalibration_ = other.getUseCustomCalibration();
   sensorCalibration_ = other.getSensorCalibration();
   imuAccelerationRange_ = other.imuAccelerationRange_;
@@ -88,6 +100,16 @@ void Configuration::setForceTorqueFilter(const ForceTorqueFilter& forceTorqueFil
 const ForceTorqueFilter& Configuration::getForceTorqueFilter() const {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   return forceTorqueFilter_;
+}
+
+void Configuration::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  forceTorqueOffset_ = forceTorqueOffset;
+}
+
+const Eigen::Matrix<double, 6, 1>& Configuration::getForceTorqueOffset() const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return forceTorqueOffset_;
 }
 
 void Configuration::setUseCustomCalibration(const bool useCustomCalibration) {
