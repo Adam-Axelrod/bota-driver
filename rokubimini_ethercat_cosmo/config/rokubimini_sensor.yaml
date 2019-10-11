@@ -2,8 +2,25 @@ max_command_age:                   .inf
 auto_stage_last_command:           true
 set_reading_to_nan_on_disconnect:  false
 
-imu_acceleration_range: 1
-imu_angular_rate_range: 1
+imu_acceleration_range: 3
+imu_angular_rate_range: 3
+
+imu_acceleration_filter: 1
+imu_angular_rate_filter: 3
+
+force_torque_filter:
+  sinc_filter_size: 512
+  chop_enable:      false
+  fir_disable:      true
+  fast_enable:      false
+
+force_torque_offset:
+  Fx: 0.0
+  Fy: 0.0
+  Fz: 0.0
+  Tx: 0.0
+  Ty: 0.0
+  Tz: 0.0
 
 sensor_configuration:        
   calibration_matrix_active:            true
@@ -12,42 +29,42 @@ sensor_configuration:
   coordinate_system_active:             false
   inertia_compensation_active:          0
   orientation_estimation_active:        0
-use_custom_calibration:                 true
+use_custom_calibration:                 false
 sensor_calibration:    
   calibration_matrix:
-    1_1:  0.014678370
-    1_2:  0.013468751
-    1_3: -0.029308419
-    1_4: -0.026724067
-    1_5:  0.025008847
-    1_6:  0.002298854
-    2_1:  0.022621806
-    2_2: -0.024747610
-    2_3:  0.001762855
-    2_4:  0.015212878
-    2_5:  0.014507081
-    2_6: -0.031055753
-    3_1: -0.001951040
-    3_2:  0.003878806
-    3_3: -0.001288162
-    3_4: -0.021538822
-    3_5: -0.016999724
-    3_6: -0.021692474
-    4_1:  0.000143371
-    4_2: -0.000184229
-    4_3:  0.000015865
-    4_4:  0.000355133
-    4_5:  0.000328656
-    4_6: -0.000732566
-    5_1: -0.000122653
-    5_2: -0.000094180
-    5_3:  0.000250830
-    5_4:  0.000538720
-    5_5: -0.000553053
-    5_6: -0.000016636
-    6_1:  0.000189587
-    6_2:  0.000209407
-    6_3:  0.000192146
-    6_4: -0.000012561
-    6_5:  0.000006376
-    6_6: -0.000025097
+    1_1:  0.0
+    1_2:  0.0
+    1_3:  0.0
+    1_4:  0.0
+    1_5:  0.0
+    1_6:  0.0
+    2_1:  0.0
+    2_2:  0.0
+    2_3:  0.0
+    2_4:  0.0
+    2_5:  0.0
+    2_6:  0.0
+    3_1:  0.0
+    3_2:  0.0
+    3_3:  0.0
+    3_4:  0.0
+    3_5:  0.0
+    3_6:  0.0
+    4_1:  0.0
+    4_2:  0.0
+    4_3:  0.0
+    4_4:  0.0
+    4_5:  0.0
+    4_6:  0.0
+    5_1:  0.0
+    5_2:  0.0
+    5_3:  0.0
+    5_4:  0.0
+    5_5:  0.0
+    5_6:  0.0
+    6_1:  0.0
+    6_2:  0.0
+    6_3:  0.0
+    6_4:  0.0
+    6_5:  0.0
+    6_6:  0.0
