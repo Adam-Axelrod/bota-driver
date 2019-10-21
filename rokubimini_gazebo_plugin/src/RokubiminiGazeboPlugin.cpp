@@ -16,27 +16,23 @@ void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf) 
   updateConnection_ = event::Events::ConnectWorldUpdateBegin(boost::bind(&RokubiminiGazeboPlugin::update, this));
   nodeHandle_ = new ros::NodeHandle("~");
 
-  if (sdf->HasElement("bodyName"))
-  {
+  if (sdf->HasElement("bodyName")) {
     jointName_ = sdf->GetElement("bodyName")->GetValue()->GetAsString();
     sensorJoint_ = model_->GetJoint(jointName_);
-    if(!sensorJoint_)
-      MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot load joint " << jointName_)
-  }
-  else
-  {
+    if (!sensorJoint_) MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot load joint " << jointName_)
+  } else {
     MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find F/T sensor joint")
   }
 
   if (sdf->HasElement("topicName"))
-      readingTopicName_ = sdf->GetElement("topicName")->GetValue()->GetAsString();
+    readingTopicName_ = sdf->GetElement("topicName")->GetValue()->GetAsString();
   else
-      MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find topic name")
+    MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find topic name")
 
-  if(sdf->HasElement("statePublisherRate"))
-      loopUpdateRate_ = 1.0/sdf->GetElement("statePublisherRate")->Get<double>();
+  if (sdf->HasElement("statePublisherRate"))
+    loopUpdateRate_ = 1.0 / sdf->GetElement("statePublisherRate")->Get<double>();
   else
-      MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find update rate")
+    MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find update rate")
 
   initFilters();
   initPublishers();
@@ -55,13 +51,12 @@ void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf) 
 void RokubiminiGazeboPlugin::update() {
 #if GAZEBO_MAJOR_VERSION > 7
   double step = model_->GetWorld()->Physics()->GetMaxStepSize();
-  double fraction = fmod(model_->GetWorld()->SimTime().Double() + (step /2.0), loopUpdateRate_);
+  double fraction = fmod(model_->GetWorld()->SimTime().Double() + (step / 2.0), loopUpdateRate_);
 #else
   double step = model_->GetWorld()->GetPhysicsEngine()->GetMaxStepSize();
-  double fraction = fmod(model_->GetWorld()->GetSimTime().Double() + (step /2.0), loopUpdateRate_);
+  double fraction = fmod(model_->GetWorld()->GetSimTime().Double() + (step / 2.0), loopUpdateRate_);
 #endif
-  if ( !(fraction >= 0.0 && fraction < step) )
-    return;
+  if (!(fraction >= 0.0 && fraction < step)) return;
 
   ros::Time currentTime = ros::Time::now();
   jointStateRos_.header.stamp = currentTime;
@@ -112,8 +107,9 @@ void RokubiminiGazeboPlugin::initPublishers() {
   ftOptions->rosQueueSize_ = 1u;
   ftOptions->rosLatch_ = false;
   ftOptions->autoPublishRos_ = true;
-  ftSensorPublisher_ = cosmo_ros::advertiseShmRos<forceTorqueIMUSensorReadingShm, forceTorqueIMUSensorReadingRos, FTIMUSensorReadingConversionTrait>
-      (readingTopicName_, ftOptions);
+  ftSensorPublisher_ =
+      cosmo_ros::advertiseShmRos<forceTorqueIMUSensorReadingShm, forceTorqueIMUSensorReadingRos, FTIMUSensorReadingConversionTrait>(
+          readingTopicName_, ftOptions);
 }
 
 GZ_REGISTER_MODEL_PLUGIN(RokubiminiGazeboPlugin)
