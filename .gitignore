@@ -6,3 +6,5 @@ CATKIN_IGNORE
 .cproject
 .settings
 
+.vscode/c_cpp_properties.json
+.vscode/settings.json

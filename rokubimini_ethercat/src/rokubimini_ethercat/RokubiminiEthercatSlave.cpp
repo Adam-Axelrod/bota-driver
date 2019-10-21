@@ -211,43 +211,97 @@ void RokubiminiEthercatSlave::updateRead() {
   }
 }
 
-bool RokubiminiEthercatSlave::setAccelerationRange(const uint8_t range) {
+bool RokubiminiEthercatSlave::getSerialNumber(unsigned int & serialNumber) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;
-  success &= sendSdoWrite(OD_ACCELERATION_RANGE_ID, 0x00, false, range);
+  uint32_t serialNumber_;
+  success &= sendSdoRead(OD_IDENTITY_ID, OD_IDENTITY_SID_SERIAL_NUMBER, false, serialNumber_);
+  serialNumber = static_cast<unsigned int>(serialNumber_);
+  MELO_DEBUG_STREAM("Reading serial number: " << serialNumber);
   return success;
 }
 
-bool RokubiminiEthercatSlave::setAngularRateRange(const uint8_t range) {
+bool RokubiminiEthercatSlave::getForceTorqueSamplingRate(int& samplingRate) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;
-  success &= sendSdoWrite(OD_ANGULAR_RATE_RANGE_ID, 0x00, false, range);
+  int16_t samplingRate_;
+  success &= sendSdoRead(OD_SAMPLING_RATE_ID, 0x00, false, samplingRate_);
+  samplingRate = static_cast<int>(samplingRate_);
+  MELO_DEBUG_STREAM("Force/Torque sampling rate: " << samplingRate << " Hz");
   return success;
 }
 
-
-bool RokubiminiEthercatSlave::setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) {
+bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_INFO_STREAM("Setting load offset");
+  MELO_DEBUG_STREAM("Setting force/torque filter");
+  MELO_DEBUG_STREAM("\tchop: "<<filter.getChopEnable());
+  MELO_DEBUG_STREAM("\tfast: "<<filter.getFastEnable());
+  MELO_DEBUG_STREAM("\tskip: "<<filter.getSkipEnable());
+  MELO_DEBUG_STREAM("\tsize: "<<filter.getSincFilterSize());
   bool success = true;
-  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_1, 
-    false, static_cast<float>(loadOffset(0)));
-  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_2, 
-    false, static_cast<float>(loadOffset(1)));
-  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_3, 
-    false, static_cast<float>(loadOffset(2)));
-  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_4, 
-    false, static_cast<float>(loadOffset(3)));
-  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_5, 
-    false, static_cast<float>(loadOffset(4)));
-  success &= sendSdoWrite(OD_SENSOR_LOAD_OFFSET_ID, OD_SENSOR_LOAD_OFFSET_SID_6, 
-    false, static_cast<float>(loadOffset(5)));
+  /* the following order is mandatory as the sinc filter size range is depending on the other values. 
+   * Thats why has to be the last one to be changed */
+  success &= sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_CHOP_ENABLE, false, filter.getChopEnable());
+  success &= sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_FAST_ENABLE, false, filter.getFastEnable());
+  success &= sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_FIR_DISABLE, false, filter.getSkipEnable());
+  success &= sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_SINC_SIZE, false, filter.getSincFilterSize());
+  return success;
+}
+
+bool RokubiminiEthercatSlave::setAccelerationFilter(const unsigned int filter) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_DEBUG_STREAM("Setting acceleration filter: " << filter);
+  bool success = true;
+  success &= sendSdoWrite(OD_ACCELERATION_FILTER_ID, 0x00, false, static_cast<uint8_t>(filter));
+  return success;
+}
+
+bool RokubiminiEthercatSlave::setAngularRateFilter(const unsigned int filter) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_DEBUG_STREAM("Setting angular rate filter: " << filter);
+  bool success = true;
+  success &= sendSdoWrite(OD_ANGULAR_RATE_FILTER_ID, 0x00, false, static_cast<uint8_t>(filter));
+  return success;
+}
+
+bool RokubiminiEthercatSlave::setAccelerationRange(const unsigned int range) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_DEBUG_STREAM("Setting acceleration range: " << range);
+  bool success = true;
+  success &= sendSdoWrite(OD_ACCELERATION_RANGE_ID, 0x00, false, static_cast<uint8_t>(range));
+  return success;
+}
+
+bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_DEBUG_STREAM("Setting angular rate range: " << range);
+  bool success = true;
+  success &= sendSdoWrite(OD_ANGULAR_RATE_RANGE_ID, 0x00, false, static_cast<uint8_t>(range));
+  return success;
+}
+
+bool RokubiminiEthercatSlave::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_DEBUG_STREAM("Setting force/Torque offset: \n" << forceTorqueOffset);
+  bool success = true;
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_1, 
+    false, static_cast<float>(forceTorqueOffset(0,0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_2, 
+    false, static_cast<float>(forceTorqueOffset(1,0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_3, 
+    false, static_cast<float>(forceTorqueOffset(2,0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_4, 
+    false, static_cast<float>(forceTorqueOffset(3,0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_5, 
+    false, static_cast<float>(forceTorqueOffset(4,0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_6, 
+    false, static_cast<float>(forceTorqueOffset(5,0)));
   return success;
 }
 
 bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_INFO_STREAM("Setting sensor configuration");
+  MELO_DEBUG_STREAM("Setting sensor configuration");
   bool success = true;
 
   success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX_ACTIVE,

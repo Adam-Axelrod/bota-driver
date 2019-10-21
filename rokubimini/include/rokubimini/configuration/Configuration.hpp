@@ -8,6 +8,8 @@
 
 #include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
+#include <rokubimini/configuration/ForceTorqueFilter.hpp>
+#include <Eigen/Core>
 
 namespace rokubimini {
 namespace configuration {
@@ -31,6 +33,12 @@ class Configuration {
   void setAutoStageLastCommand(const bool keepSendingLastCommand);
   bool getAutoStageLastCommand() const;
 
+  void setForceTorqueFilter(const ForceTorqueFilter& forceTorqueFilter);
+  const ForceTorqueFilter& getForceTorqueFilter() const;
+
+  void setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset);
+  const Eigen::Matrix<double, 6, 1>& getForceTorqueOffset() const;
+
   void setUseCustomCalibration(const bool useCustomCalibration);
   bool getUseCustomCalibration() const;
 
@@ -39,6 +47,11 @@ class Configuration {
 
   void setSensorCalibration(const calibration::SensorCalibration& sensorConfiguration);
   const calibration::SensorCalibration& getSensorCalibration() const;
+
+  void setImuAccelerationFilter(const unsigned int imuAccelerationFilter);
+  unsigned int getImuAccelerationFilter() const;
+  void setImuAngularRateFilter(const unsigned int imuAngularRateFilter);
+  unsigned int getImuAngularRateFilter() const;
 
   void setImuAccelerationRange(const uint8_t imuAccelerationRange);
   uint8_t getImuAccelerationRange() const;
@@ -54,11 +67,15 @@ class Configuration {
   bool autoStageLastCommand_{true};
   bool setReadingToNanOnDisconnect_{true};
 
+  ForceTorqueFilter forceTorqueFilter_;
   SensorConfiguration sensorConfiguration_;
   bool useCustomCalibration_{false};
   calibration::SensorCalibration sensorCalibration_;
-  uint8_t imuAccelerationRange_{1};
-  uint8_t imuAngularRateRange_{1};
+  unsigned int imuAccelerationFilter_{1};
+  unsigned int imuAngularRateFilter_{3};
+  unsigned int imuAccelerationRange_{1};
+  unsigned int imuAngularRateRange_{1};
+  Eigen::Matrix<double, 6, 1> forceTorqueOffset_{Eigen::Matrix<double, 6, 1>::Zero()};
 
 };
 

@@ -4,9 +4,13 @@ namespace rokubimini {
 namespace ethercat {
 
 void RokubiminiEthercat::startupWithCommunication() {
+  setForceTorqueFilter(configuration_.getForceTorqueFilter());
+  setAccelerationFilter(configuration_.getImuAccelerationFilter());
+  setAngularRateFilter(configuration_.getImuAngularRateFilter());
   setAccelerationRange(configuration_.getImuAccelerationRange());
   setAngularRateRange(configuration_.getImuAngularRateRange());
   setSensorConfiguration(configuration_.getSensorConfiguration());
+  setForceTorqueOffset(configuration_.getForceTorqueOffset());
   if(configuration_.getUseCustomCalibration()) {
     setSensorCalibration(configuration_.getSensorCalibration());
   }
@@ -89,16 +93,36 @@ void RokubiminiEthercat::shutdownWithCommunication() { slavePtr_->shutdown(); }
 
 bool RokubiminiEthercat::deviceIsMissing() const { return false; }
 
-bool RokubiminiEthercat::setAccelerationRange(const uint8_t range) {
+bool RokubiminiEthercat::getSerialNumber(unsigned int & serialNumber) {
+  return slavePtr_->getSerialNumber(serialNumber);
+}
+
+bool RokubiminiEthercat::getForceTorqueSamplingRate(int& samplingRate) {
+  return slavePtr_->getForceTorqueSamplingRate(samplingRate);
+}
+
+bool RokubiminiEthercat::setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) {
+  return slavePtr_->setForceTorqueFilter(filter);
+}
+
+bool RokubiminiEthercat::setAccelerationFilter(const unsigned int filter) {
+  return slavePtr_->setAccelerationFilter(filter);
+}
+
+bool RokubiminiEthercat::setAngularRateFilter(const unsigned int filter) {
+  return slavePtr_->setAngularRateFilter(filter);
+}
+
+bool RokubiminiEthercat::setAccelerationRange(const unsigned int range) {
   return slavePtr_->setAccelerationRange(range);
 }
 
-bool RokubiminiEthercat::setAngularRateRange(const uint8_t range) {
+bool RokubiminiEthercat::setAngularRateRange(const unsigned int range) {
   return slavePtr_->setAngularRateRange(range);
 }
 
-bool RokubiminiEthercat::setLoadOffset(const Eigen::Matrix<double, 6, 1>& loadOffset) {
-  return slavePtr_->setLoadOffset(loadOffset);
+bool RokubiminiEthercat::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) {
+  return slavePtr_->setForceTorqueOffset(forceTorqueOffset);
 }
 
 bool RokubiminiEthercat::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {

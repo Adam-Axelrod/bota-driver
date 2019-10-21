@@ -3,6 +3,7 @@
   <arg name="output"                    default="screen"/>
   <arg name="launch_prefix"             default="'nice -n -10'" />
   <arg name="standalone"                default="true" />
+  <!-- setting sampling rate to 0.0 means that the sampling rate is derived from the FT filter configuration of the device -->
   <arg name="time_step"                 default="0.0025"/>
   <arg name="num_spinners"              default="1" />
   <arg name="rokubimini_setup_file"     default="$(find rokubimini_ethercat_cosmo)/config/setup.yaml" />

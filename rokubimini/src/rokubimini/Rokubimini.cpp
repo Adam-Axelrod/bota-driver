@@ -129,7 +129,7 @@ void Rokubimini::setStatusword(Statusword& statusword) {
 
   // Check if statusword contains new data.
   if (statusword_.isEmpty() || statusword.getData() != statusword_.getData()) {
-    MELO_INFO_STREAM("Received new statusword (" << statusword << ").");
+    MELO_DEBUG_STREAM("Received new statusword (" << statusword << ").");
     std::vector<std::string> infos;
     std::vector<std::string> warnings;
     std::vector<std::string> errors;
