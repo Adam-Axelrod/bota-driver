@@ -18,10 +18,10 @@ void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf) 
 
   if (sdf->HasElement("bodyName"))
   {
-    joint_name_ = sdf->GetElement("bodyName")->GetValue()->GetAsString();
-    sensorJoint_ = model_->GetJoint(joint_name_);
+    jointName_ = sdf->GetElement("bodyName")->GetValue()->GetAsString();
+    sensorJoint_ = model_->GetJoint(jointName_);
     if(!sensorJoint_)
-      MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot load joint " << joint_name_)
+      MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot load joint " << jointName_)
   }
   else
   {
@@ -29,7 +29,7 @@ void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf) 
   }
 
   if (sdf->HasElement("topicName"))
-      topic_name_ = sdf->GetElement("topicName")->GetValue()->GetAsString();
+      readingTopicName_ = sdf->GetElement("topicName")->GetValue()->GetAsString();
   else
       MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find topic name")
 
@@ -45,7 +45,7 @@ void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf) 
   jointStateRos_.position.resize(1);
   jointStateRos_.velocity.resize(1);
   jointStateRos_.effort.resize(1);
-  jointStateRos_.name[0] = joint_name_;
+  jointStateRos_.name[0] = jointName_;
 
   jointStateRos_.position[0] = 0.0;
   jointStateRos_.velocity[0] = 0.0;
@@ -108,12 +108,12 @@ void RokubiminiGazeboPlugin::initPublishers() {
   jointStatePublisher_ = nodeHandle_->advertise<sensor_msgs::JointState>(pluginTopicName_, 1);
 
   // Advertise sensor wrench rostopic with name according to sensor joint name
-  auto ftOptions = std::make_shared<cosmo_ros::PublisherRosOptions>(topic_name_, *nodeHandle_);
+  auto ftOptions = std::make_shared<cosmo_ros::PublisherRosOptions>(readingTopicName_, *nodeHandle_);
   ftOptions->rosQueueSize_ = 1u;
   ftOptions->rosLatch_ = false;
   ftOptions->autoPublishRos_ = true;
   ftSensorPublisher_ = cosmo_ros::advertiseShmRos<forceTorqueIMUSensorReadingShm, forceTorqueIMUSensorReadingRos, FTIMUSensorReadingConversionTrait>
-      (topic_name_, ftOptions);
+      (readingTopicName_, ftOptions);
 }
 
 GZ_REGISTER_MODEL_PLUGIN(RokubiminiGazeboPlugin)

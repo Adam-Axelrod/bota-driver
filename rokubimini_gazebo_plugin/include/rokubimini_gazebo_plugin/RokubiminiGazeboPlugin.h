@@ -43,8 +43,8 @@ class RokubiminiGazeboPlugin : public ModelPlugin {
   event::ConnectionPtr updateConnection_;
 
   gazebo::physics::JointPtr sensorJoint_;
-  std::string joint_name_;
-  std::string topic_name_;
+  std::string jointName_;
+  std::string readingTopicName_;
 
   basic_filters::FirstOrderFilterD wrenchFilterFx_;
   basic_filters::FirstOrderFilterD wrenchFilterFy_;
