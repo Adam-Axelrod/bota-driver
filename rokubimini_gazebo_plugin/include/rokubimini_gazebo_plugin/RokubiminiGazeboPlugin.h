@@ -1,6 +1,7 @@
 #include <math.h>
 #include <rokubimini_ethercat_msgs/Reading.h>
 #include <ros/ros.h>
+#include <sensor_msgs/Imu.h>
 #include <sensor_msgs/JointState.h>
 #include <any_measurements/Wrench.hpp>
 #include <any_measurements_ros/ConversionTraits.hpp>

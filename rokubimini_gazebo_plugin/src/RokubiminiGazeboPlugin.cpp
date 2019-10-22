@@ -83,6 +83,10 @@ void RokubiminiGazeboPlugin::update() {
 
   forceTorqueIMUSensorReadingShm ftIMUReading;
   ftIMUReading.getWrench() = any_measurements_ros::fromRos(wrench);
+  // Set IMU readings to zero.
+  sensor_msgs::Imu imu;
+  imu.header.stamp = currentTime;
+  ftIMUReading.getImu() = any_measurements_ros::fromRos(imu);
   ftSensorPublisher_->publishAndSend(ftIMUReading, std::chrono::microseconds(200));
 }
 
@@ -106,7 +110,7 @@ void RokubiminiGazeboPlugin::initPublishers() {
   auto ftOptions = std::make_shared<cosmo_ros::PublisherRosOptions>(readingTopicName_, *nodeHandle_);
   ftOptions->rosQueueSize_ = 1u;
   ftOptions->rosLatch_ = false;
-  ftOptions->autoPublishRos_ = true;
+  ftOptions->autoPublishRos_ = false;
   ftSensorPublisher_ =
       cosmo_ros::advertiseShmRos<forceTorqueIMUSensorReadingShm, forceTorqueIMUSensorReadingRos, FTIMUSensorReadingConversionTrait>(
           readingTopicName_, ftOptions);
