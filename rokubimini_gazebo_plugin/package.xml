@@ -18,5 +18,8 @@
   <depend>std_msgs</depend>
   <depend>basic_filters</depend>
   <depend>cosmo_ros</depend>
+  <depend>rokubimini</depend>
+  <depend>rokubimini_ethercat_msgs</depend>
+  <depend>rokubimini_ethercat_ros</depend>
 
 </package>

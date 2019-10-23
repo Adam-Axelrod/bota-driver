@@ -1,24 +1,30 @@
 #include <math.h>
+#include <rokubimini_ethercat_msgs/Reading.h>
 #include <ros/ros.h>
+#include <sensor_msgs/Imu.h>
 #include <sensor_msgs/JointState.h>
 #include <any_measurements/Wrench.hpp>
 #include <any_measurements_ros/ConversionTraits.hpp>
 #include <any_measurements_ros/ConvertRosMessages.hpp>
+#include <basic_filters/filters.hpp>
 #include <cosmo_ros/cosmo_ros.hpp>
-#include <gazebo/common/common.hh>
 #include <gazebo/common/Plugin.hh>
+#include <gazebo/common/common.hh>
 #include <gazebo/gazebo.hh>
 #include <gazebo/physics/physics.hh>
 #include <gazebo/sensors/sensors.hh>
-#include <basic_filters/filters.hpp>
+#include <rokubimini/Reading.hpp>
+#include <rokubimini_ethercat_ros/ConversionTraits.hpp>
 
 #include "message_logger/log/log_messages.hpp"
 
 namespace gazebo {
 class RokubiminiGazeboPlugin : public ModelPlugin {
  public:
-  using forceTorqueSensorReadingShm = any_measurements::Wrench;
-  using forceTorqueSensorReadingRos = geometry_msgs::WrenchStamped;
+  using forceTorqueIMUSensorReadingShm = rokubimini::Reading;
+  using forceTorqueIMUSensorReadingRos = rokubimini_ethercat_msgs::Reading;
+  template <typename Msg_, typename MsgRos_>
+  using FTIMUSensorReadingConversionTrait = rokubimini_ethercat_ros::ConversionTraits<Msg_, MsgRos_>;
 
   RokubiminiGazeboPlugin();
 
@@ -38,8 +44,8 @@ class RokubiminiGazeboPlugin : public ModelPlugin {
   event::ConnectionPtr updateConnection_;
 
   gazebo::physics::JointPtr sensorJoint_;
-  std::string joint_name_;
-  std::string topic_name_;
+  std::string jointName_;
+  std::string readingTopicName_;
 
   basic_filters::FirstOrderFilterD wrenchFilterFx_;
   basic_filters::FirstOrderFilterD wrenchFilterFy_;
@@ -58,7 +64,7 @@ class RokubiminiGazeboPlugin : public ModelPlugin {
   double loopUpdateRate_;
 
   // COSMO publisher for simulated F/T sensor
-  cosmo_ros::PublisherRosPtr<forceTorqueSensorReadingShm, forceTorqueSensorReadingRos, any_measurements_ros::ConversionTraits>
+  cosmo_ros::PublisherRosPtr<forceTorqueIMUSensorReadingShm, forceTorqueIMUSensorReadingRos, FTIMUSensorReadingConversionTrait>
       ftSensorPublisher_;
 };
 }  // namespace gazebo
