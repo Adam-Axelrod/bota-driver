@@ -96,7 +96,7 @@ The following parameters can be set in setup.yaml:
 - sinc_filter_size: (cut-off Freq high/low@sampling Freq) 51 = 1674/252Hz@1000Hz, 64 = 1255/189Hz@800Hz, 128 = 628/94.5hz@400Hz, 205 = 393/59.5Hz@250Hz 256 = 314/47.5Hz@200Hz, 512 = 157/23.5@100Hz
 - fir_disable: false = low cut-off frequency, true = high cut-off frequency from the above result e.g. for sinc filter_size: 48 and fir_disable: 1 you get cut-off freq 1674Hz@1000Hz sample rate
 - chop_enable: should be always false
-- fast_enable: true = if (fir_disable: false) will result in low cut-off frequency but would be still able to catch step impulses of high cut-off frequncy
+- fast_enable: (only applies if fir_disable is false) True = will result in low cut-off frequency but would be still able to catch step impulses of high cut-off frequncy
 - calibration_matrix_active: Use the calibration matrix to compute sensor output
 - temperature_compensation_active: Compensate drift due to temperature !not supported yet!
 - imu_active: Chooses which IMU type is active: 0 = no imu active, 1 = internal IMU active, 2 = external IMU active (if available), 3 = both IMUs active
