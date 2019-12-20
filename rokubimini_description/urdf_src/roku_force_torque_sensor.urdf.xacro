@@ -49,8 +49,12 @@
       </collision>
     </link>
 
+    <xacro:arg name="fix_sensor" default="false"/>
+    <xacro:property name="fix_sensor" value="$(arg fix_sensor)"/>
+    <xacro:arg name="simulation" default="false"/>
+    <xacro:property name="simulation" value="$(arg simulation)"/>
     <!-- Joint: SENSOR_JOINT -->
-    <xacro:if value="$(arg simulation)">
+    <xacro:if value="${simulation and not fix_sensor}">
         <joint name="${joint_name}" type="revolute">
             <parent link="${link_name}"/>
             <child link="${child_name}"/>
@@ -58,7 +62,7 @@
             <limit effort="0" lower="0" upper="0" velocity="0"/>
         </joint>
     </xacro:if>
-    <xacro:unless value="$(arg simulation)">
+    <xacro:unless value="${simulation and not fix_sensor}">
         <joint name="${joint_name}" type="fixed">
             <parent link="${link_name}"/>
             <child link="${child_name}"/>
