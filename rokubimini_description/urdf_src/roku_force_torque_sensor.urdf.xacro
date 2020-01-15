@@ -49,7 +49,7 @@
       </collision>
     </link>
 
-    <xacro:arg name="fix_sensor" default="false"/>
+    <xacro:arg name="fix_sensor" default="true"/>
     <xacro:property name="fix_sensor" value="$(arg fix_sensor)"/>
     <!-- Joint: SENSOR_JOINT -->
     <xacro:if value="${fix_sensor}">
