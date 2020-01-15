@@ -51,19 +51,17 @@
 
     <xacro:arg name="fix_sensor" default="false"/>
     <xacro:property name="fix_sensor" value="$(arg fix_sensor)"/>
-    <xacro:arg name="simulation" default="false"/>
-    <xacro:property name="simulation" value="$(arg simulation)"/>
     <!-- Joint: SENSOR_JOINT -->
-    <xacro:if value="${simulation and not fix_sensor}">
-        <joint name="${joint_name}" type="revolute">
-            <parent link="${link_name}"/>
-            <child link="${child_name}"/>
-            <origin xyz="0 0 0" rpy="0 0 0"/>
-            <limit effort="0" lower="0" upper="0" velocity="0"/>
-        </joint>
+    <xacro:if value="${fix_sensor}">
+      <joint name="${joint_name}" type="fixed">
+        <parent link="${link_name}"/>
+        <child link="${child_name}"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <limit effort="0" lower="0" upper="0" velocity="0"/>
+      </joint>
     </xacro:if>
-    <xacro:unless value="${simulation and not fix_sensor}">
-        <joint name="${joint_name}" type="fixed">
+    <xacro:unless value="${fix_sensor}">
+        <joint name="${joint_name}" type="revolute">
             <parent link="${link_name}"/>
             <child link="${child_name}"/>
             <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -83,6 +81,9 @@
       <provideFeedback>1</provideFeedback>
     </gazebo>
   </xacro:macro>
+
+  <xacro:arg name="simulation" default="false"/>
+  <xacro:property name="simulation" value="$(arg simulation)"/>
 
   <xacro:macro name="gazebo_rokubimini" params="plugin_name file_name ns update_rate body_name topic_name">
     <xacro:if value="$(arg simulation)">
