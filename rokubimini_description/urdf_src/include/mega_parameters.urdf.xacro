@@ -14,9 +14,9 @@
   <xacro:property name="mu" value="1.2"/>
 
   <!-- Sensor frame -->
-  <xacro:property name="x_sf" value="0.3165"/>
+  <xacro:property name="x_sf" value="0.28875"/> <!-- 0.148 + 0.14075 -->
   <xacro:property name="y_sf" value="0.0"/> 
-  <xacro:property name="z_sf" value="0.04925"/>
+  <xacro:property name="z_sf" value="0.026"/> <!-- -0.149 + 0.175 -->
   <!--roll, pitch, yaw TODO-->
   <xacro:property name="r_sf" value="0.0"/>
   <xacro:property name="p_sf" value="0.0"/>
