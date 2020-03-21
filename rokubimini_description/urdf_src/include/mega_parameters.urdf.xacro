@@ -14,7 +14,7 @@
   <xacro:property name="mu" value="1.2"/>
 
   <!-- Sensor frame -->
-  <xacro:property name="x_sf" value="0.28875"/> <!-- 0.148 + 0.14075 -->
+  <xacro:property name="x_sf" value="0.3145"/> <!-- 0.148 + 0.14075 + 0.02575-->
   <xacro:property name="y_sf" value="0.0"/> 
   <xacro:property name="z_sf" value="0.026"/> <!-- -0.149 + 0.175 -->
   <!--roll, pitch, yaw TODO-->
@@ -23,13 +23,13 @@
   <xacro:property name="yaw_sf" value="0"/>
 
   <!-- Sensor link TODO-->
-  <xacro:property name="x_sl" value="0.0" /> <!--0.16600; -0.1185-->
-  <xacro:property name="y_sl" value="0.0" /> <!--0.14075-->
-  <xacro:property name="z_sl" value="0.0" /> <!--0.17500; 0.175675-->
+  <xacro:property name="x_sl" value="0.0" /> 
+  <xacro:property name="y_sl" value="0.0" /> 
+  <xacro:property name="z_sl" value="0.0" /> 
   <!--roll, pitch, yaw--> 
-  <xacro:property name="r_sl" value="1.570796327" /> <!--left previous values until I know the real ones-->
+  <xacro:property name="r_sl" value="0" /> 
   <xacro:property name="p_sl" value="0.0" />
-  <xacro:property name="yaw_sl" value="1.57079327" /> <!--left previous values until I know the real ones-->
+  <xacro:property name="yaw_sl" value="0" /> 
 
   <xacro:property name="m_sl" value="260"/> <!-- [kg]  estimated value -->
 
