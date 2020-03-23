@@ -4,7 +4,7 @@
 
   <!-- Useful definitions -->
   <xacro:property name="meshes_path"
-    value="package://rokubimini_description/meshes"/> 
+    value="package://rokubimini_description/meshes"/>
   <xacro:property name="meshes_scale"
     value="0.001 0.001 0.001"/>
 
@@ -74,7 +74,7 @@
       <kp>${roku.kp}</kp>
       <kd>${roku.kd}</kd>
       <mu1>1000000000</mu1>
-      <mu2>1000000000</mu2> 
+      <mu2>1000000000</mu2>
       <self_collide>1</self_collide>
     </gazebo>
     <gazebo reference="${joint_name}">
@@ -87,14 +87,16 @@
 
   <xacro:macro name="gazebo_rokubimini" params="plugin_name file_name ns update_rate body_name topic_name">
     <xacro:if value="$(arg simulation)">
-      <gazebo>
-        <plugin name="${plugin_name}" filename="${file_name}">
-          <robotNamespace>${ns}</robotNamespace>
-          <statePublisherRate>${update_rate}</statePublisherRate>
-          <bodyName>${body_name}</bodyName>
-          <topicName>${topic_name}</topicName>
-        </plugin>
-      </gazebo>
+      <xacro:unless value="$(arg fix_sensor)">
+        <gazebo>
+          <plugin name="${plugin_name}" filename="${file_name}">
+            <robotNamespace>${ns}</robotNamespace>
+            <statePublisherRate>${update_rate}</statePublisherRate>
+            <bodyName>${body_name}</bodyName>
+            <topicName>${topic_name}</topicName>
+          </plugin>
+        </gazebo>
+      </xacro:unless>
     </xacro:if>
   </xacro:macro>
 
