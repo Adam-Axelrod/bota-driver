@@ -14,13 +14,13 @@
   <xacro:property name="mu" value="1.2"/>
 
   <!-- Sensor frame -->
-  <xacro:property name="x_sf" value="0.3145"/> <!-- 0.148 + 0.14075 + 0.02575-->
+  <xacro:property name="x_sf" value="0.3145"/> <!-- [m] 0.148 + 0.14075 + 0.02575-->
   <xacro:property name="y_sf" value="0.0"/> 
-  <xacro:property name="z_sf" value="0.026"/> <!-- -0.149 + 0.175 -->
+  <xacro:property name="z_sf" value="0.026"/> <!-- [m] -0.149 + 0.175 -->
   <!--roll, pitch, yaw -->
   <xacro:property name="r_sf" value="0.0"/>
   <xacro:property name="p_sf" value="0.0"/>
-  <xacro:property name="yaw_sf" value="0"/>
+  <xacro:property name="yaw_sf" value="0.0"/>
 
   <!-- Sensor link TODO-->
   <xacro:property name="x_sl" value="0.0" /> 
