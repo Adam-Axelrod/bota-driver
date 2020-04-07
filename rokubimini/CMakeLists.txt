@@ -5,12 +5,14 @@ add_definitions(-std=c++11 -Wall -Werror)
 
 set(PACKAGE_DEPENDENCIES
     any_measurements
+    any_worker  
     yaml_tools
+    signal_handler
 )
 
 find_package(catkin REQUIRED
   COMPONENTS
-    ${PACKAGE_DEPENDENCIES}
+    ${PACKAGE_DEPENDENCIES} 
 )
 
 catkin_package(

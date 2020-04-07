@@ -1,6 +1,0 @@
-rokubiminis:
-- name:                     ROKUB
-  configuration_file:       rokubimini_sensor.yaml
-  ethercat_bus:             eth0
-  ethercat_address:         1
-  ethercat_pdo_type:        A #EXTIMU

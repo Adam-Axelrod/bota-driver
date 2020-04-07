@@ -13,9 +13,9 @@ namespace rokubimini {
 namespace ethercat {
 namespace setup {
 
+using Rokubimini = rokubimini::setup::Rokubimini;
 class RokubiminiEthercat : public rokubimini::setup::Rokubimini {
  public:
-  using Base = rokubimini::setup::Rokubimini;
 
   RokubiminiEthercat() = default;
   ~RokubiminiEthercat() override = default;

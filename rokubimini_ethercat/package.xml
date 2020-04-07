@@ -16,5 +16,5 @@
   <depend>rokubimini</depend>
   <depend>signal_handler</depend>
   <depend>soem_interface</depend>
-  
+  <depend>rokubimini_bus_manager</depend>
 </package>

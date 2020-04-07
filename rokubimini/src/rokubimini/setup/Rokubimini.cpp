@@ -9,6 +9,9 @@ void Rokubimini::fromFile(const yaml_tools::YamlNode& yamlNode, const std::strin
   if (yamlNode.hasKey("name")) {
     name_ = yamlNode["name"].as<std::string>();
   }
+  if (yamlNode.hasKey("product_code")) {
+    productCode_ = yamlNode["product_code"].as<std::uint32_t>();
+  }
   if (yamlNode.hasKey("configuration_file")) {
     std::string configurationFile = yamlNode["configuration_file"].as<std::string>();
     if (configurationFile.empty()) {

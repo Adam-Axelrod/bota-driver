@@ -1,6 +1,0 @@
-rokubiminis:
-- name:                     ROKUBIMINI_LF
-  configuration_file:       rokubimini_a.yaml
-  ethercat_bus:             enxd8eb97bf8390
-  ethercat_address:         1
-  ethercat_pdo_type:        Z

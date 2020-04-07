@@ -36,7 +36,7 @@ class Rokubimini {
   configuration::Configuration& getConfiguration() { return configuration_; }
   const configuration::Configuration& getConfiguration() const { return configuration_; }
 
-  bool loadSetup(const setup::Rokubimini* setup);
+  bool loadRokubiminiSetup(const setup::Rokubimini* setup);
   void addReadingCb(const ReadingCb& readingCb, const int priority = 0) { readingCbs_.insert({priority, readingCb}); }
   void addErrorCb(const ErrorCb& errorCb, const int priority = 0) { errorCbs_.insert({priority, errorCb}); }
   void addErrorRecoveredCb(const ErrorRecoveredCb& errorRecoveredCb, const int priority = 0) {

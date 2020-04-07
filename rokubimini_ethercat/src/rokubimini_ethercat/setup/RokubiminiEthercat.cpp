@@ -8,7 +8,7 @@ namespace ethercat {
 namespace setup {
 
 void RokubiminiEthercat::fromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile) {
-  Base::fromFile(yamlNode, setupFile);
+  Rokubimini::fromFile(yamlNode, setupFile);
   if (yamlNode.hasKey("ethercat_bus")) {
     ethercatBus_ = yamlNode["ethercat_bus"].as<std::string>();
   }

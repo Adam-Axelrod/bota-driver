@@ -21,6 +21,7 @@ class Rokubimini {
 
  public:
   std::string name_{"rokubimini"};
+  std::uint32_t productCode_{0};
   configuration::Configuration configuration_;
 };
 

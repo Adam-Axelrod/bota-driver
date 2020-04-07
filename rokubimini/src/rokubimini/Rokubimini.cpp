@@ -8,7 +8,7 @@
 
 namespace rokubimini {
 
-bool Rokubimini::loadSetup(const setup::Rokubimini* setup) {
+bool Rokubimini::loadRokubiminiSetup(const setup::Rokubimini* setup) {
   name_ = setup->name_;
   configuration_ = setup->configuration_;
   return true;
