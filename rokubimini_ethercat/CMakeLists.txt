@@ -7,7 +7,6 @@ set(PACKAGE_DEPENDENCIES
   any_worker  
   rokubimini
   signal_handler
-  soem
   soem_interface
 )
 
