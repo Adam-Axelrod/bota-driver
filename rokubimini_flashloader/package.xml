@@ -12,6 +12,6 @@
   
   <buildtool_depend>catkin</buildtool_depend>
 
-  <depend>soem</depend>
+  <depend>soem_rsl</depend>
   
 </package>
