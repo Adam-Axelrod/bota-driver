@@ -10,16 +10,17 @@
   <license>TODO</license>
 
   <buildtool_depend>catkin</buildtool_depend>
-  <depend>message_logger</depend>
   <depend>any_measurements_ros</depend>
-  <depend>roscpp</depend>
-  <depend>geometry_msgs</depend>
-  <depend>sensor_msgs</depend>
-  <depend>std_msgs</depend>
   <depend>basic_filters</depend>
   <depend>cosmo_ros</depend>
+  <depend>gazebo</depend>
+  <depend>geometry_msgs</depend>
+  <depend>message_logger</depend>
   <depend>rokubimini</depend>
   <depend>rokubimini_ethercat_msgs</depend>
   <depend>rokubimini_ethercat_ros</depend>
+  <depend>roscpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
 
 </package>
