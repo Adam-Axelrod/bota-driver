@@ -26,9 +26,7 @@ public:
     rosMsg.header.stamp = any_measurements_ros::toRos(msg.getWrench().time_);
     rosMsg.imu = any_measurements_ros::toRos(msg.getImu());
     rosMsg.wrench = any_measurements_ros::toRos(msg.getWrench());
-    kindr_ros::convertToRosGeometryMsg(msg.getOrientation(), rosMsg.orientation);
     rosMsg.externalImu = any_measurements_ros::toRos(msg.getExternalImu());
-    kindr_ros::convertToRosGeometryMsg(msg.getExternalOrientation(), rosMsg.relativeOrientationExternalImu);
     rosMsg.isForceTorqueSaturated = msg.isForceTorqueSaturated();
     rosMsg.statusword = msg.getStatusword().getData();
   }
@@ -38,9 +36,7 @@ public:
     msg.getWrench().time_ = any_measurements_ros::fromRos(rosMsg.header.stamp);
     msg.getImu() = any_measurements_ros::fromRos(rosMsg.imu);
     msg.getWrench() = any_measurements_ros::fromRos(rosMsg.wrench);
-    kindr_ros::convertFromRosGeometryMsg(rosMsg.orientation, msg.getOrientation());
     msg.getExternalImu() = any_measurements_ros::fromRos(rosMsg.externalImu);
-    kindr_ros::convertFromRosGeometryMsg(rosMsg.relativeOrientationExternalImu, msg.getExternalOrientation());
     msg.setForceTorqueSaturated(rosMsg.isForceTorqueSaturated);
     msg.setStatusword(rokubimini::Statusword(rosMsg.statusword));
   }
