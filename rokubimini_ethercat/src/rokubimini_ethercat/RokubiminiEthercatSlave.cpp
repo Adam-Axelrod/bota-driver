@@ -84,7 +84,10 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getImu().linearAcceleration_.x() = txPdoA.accelerationX_;
         reading_.getImu().linearAcceleration_.y() = txPdoA.accelerationY_;
         reading_.getImu().linearAcceleration_.z() = txPdoA.accelerationZ_;
-
+        reading_.getImu().orientation_.x() = txPdoA.estimatedOrientationX_;
+        reading_.getImu().orientation_.y() = txPdoA.estimatedOrientationY_;
+        reading_.getImu().orientation_.z() = txPdoA.estimatedOrientationZ_;
+        reading_.getImu().orientation_.w() = txPdoA.estimatedOrientationW_;
         reading_.setStatusword(Statusword(txPdoA.warningsErrorsFatals_));
       }
       break;
@@ -107,6 +110,10 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getImu().linearAcceleration_.x() = txPdoB.accelerationX_;
         reading_.getImu().linearAcceleration_.y() = txPdoB.accelerationY_;
         reading_.getImu().linearAcceleration_.z() = txPdoB.accelerationZ_;
+        reading_.getImu().orientation_.x() = txPdoB.estimatedOrientationX_;
+        reading_.getImu().orientation_.y() = txPdoB.estimatedOrientationY_;
+        reading_.getImu().orientation_.z() = txPdoB.estimatedOrientationZ_;
+        reading_.getImu().orientation_.w() = txPdoB.estimatedOrientationW_;
 
         reading_.setStatusword(Statusword(txPdoB.warningsErrorsFatals_));
       }
@@ -131,6 +138,10 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getImu().linearAcceleration_.x() = txPdoC.accelerationX_;
         reading_.getImu().linearAcceleration_.y() = txPdoC.accelerationY_;
         reading_.getImu().linearAcceleration_.z() = txPdoC.accelerationZ_;
+        reading_.getImu().orientation_.x() = txPdoC.estimatedOrientationX_;
+        reading_.getImu().orientation_.y() = txPdoC.estimatedOrientationY_;
+        reading_.getImu().orientation_.z() = txPdoC.estimatedOrientationZ_;
+        reading_.getImu().orientation_.w() = txPdoC.estimatedOrientationW_;
 
         reading_.getExternalImu().time_ = updateStamp;
         reading_.getExternalImu().angularVelocity_.x() = txPdoC.externalAngularRateX_;
@@ -139,12 +150,18 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getExternalImu().linearAcceleration_.x() = txPdoC.externalAccelerationX_;
         reading_.getExternalImu().linearAcceleration_.y() = txPdoC.externalAccelerationY_;
         reading_.getExternalImu().linearAcceleration_.z() = txPdoC.externalAccelerationZ_;
+        reading_.getExternalImu().orientation_.x() = txPdoC.externalEstimatedOrientationX_;
+        reading_.getExternalImu().orientation_.y() = txPdoC.externalEstimatedOrientationY_;
+        reading_.getExternalImu().orientation_.z() = txPdoC.externalEstimatedOrientationZ_;
+        reading_.getExternalImu().orientation_.w() = txPdoC.externalEstimatedOrientationW_;
 
         reading_.setStatusword(Statusword(txPdoC.warningsErrorsFatals_));
       }
 
       break;
     case PdoTypeEnum::Z:
+    /* dont use break to go to case EXTIMU as it is the same */
+    case PdoTypeEnum::EXTIMU:
       TxPdoZ txPdoZ;
       bus_->readTxPdo(address_, txPdoZ);
       {
@@ -163,6 +180,10 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getImu().linearAcceleration_.x() = txPdoZ.accelerationX_;
         reading_.getImu().linearAcceleration_.y() = txPdoZ.accelerationY_;
         reading_.getImu().linearAcceleration_.z() = txPdoZ.accelerationZ_;
+        reading_.getImu().orientation_.x() = txPdoZ.estimatedOrientationX_;
+        reading_.getImu().orientation_.y() = txPdoZ.estimatedOrientationY_;
+        reading_.getImu().orientation_.z() = txPdoZ.estimatedOrientationZ_;
+        reading_.getImu().orientation_.w() = txPdoZ.estimatedOrientationW_;
 
         reading_.getExternalImu().time_ = updateStamp;
         reading_.getExternalImu().angularVelocity_.x() = txPdoZ.externalAngularRateX_;
@@ -171,39 +192,12 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getExternalImu().linearAcceleration_.x() = txPdoZ.externalAccelerationX_;
         reading_.getExternalImu().linearAcceleration_.y() = txPdoZ.externalAccelerationY_;
         reading_.getExternalImu().linearAcceleration_.z() = txPdoZ.externalAccelerationZ_;
+        reading_.getExternalImu().orientation_.x() = txPdoZ.externalEstimatedOrientationX_;
+        reading_.getExternalImu().orientation_.y() = txPdoZ.externalEstimatedOrientationY_;
+        reading_.getExternalImu().orientation_.z() = txPdoZ.externalEstimatedOrientationZ_;
+        reading_.getExternalImu().orientation_.w() = txPdoZ.externalEstimatedOrientationW_;
 
         reading_.setStatusword(Statusword(txPdoZ.warningsErrorsFatals_));
-      }
-      break;
-    case PdoTypeEnum::EXTIMU:
-      TxPdoZ txPdoExtImu;
-      bus_->readTxPdo(address_, txPdoExtImu);
-      {
-        reading_.getWrench().time_ = updateStamp;
-        reading_.getWrench().wrench_.getForce().x() = txPdoExtImu.forceXC_;
-        reading_.getWrench().wrench_.getForce().y() = txPdoExtImu.forceYC_;
-        reading_.getWrench().wrench_.getForce().z() = txPdoExtImu.forceZC_;
-        reading_.getWrench().wrench_.getTorque().x() = txPdoExtImu.torqueXC_;
-        reading_.getWrench().wrench_.getTorque().y() = txPdoExtImu.torqueYC_;
-        reading_.getWrench().wrench_.getTorque().z() = txPdoExtImu.torqueZC_;
-
-        reading_.getImu().time_ = updateStamp;
-        reading_.getImu().angularVelocity_.x() = txPdoExtImu.angularRateXC_;
-        reading_.getImu().angularVelocity_.y() = txPdoExtImu.angularRateYC_;
-        reading_.getImu().angularVelocity_.z() = txPdoExtImu.angularRateZC_;
-        reading_.getImu().linearAcceleration_.x() = txPdoExtImu.accelerationXC_;
-        reading_.getImu().linearAcceleration_.y() = txPdoExtImu.accelerationYC_;
-        reading_.getImu().linearAcceleration_.z() = txPdoExtImu.accelerationZC_;
-
-        reading_.getExternalImu().time_ = updateStamp;
-        reading_.getExternalImu().angularVelocity_.x() = txPdoExtImu.externalAngularRateX_;
-        reading_.getExternalImu().angularVelocity_.y() = txPdoExtImu.externalAngularRateY_;
-        reading_.getExternalImu().angularVelocity_.z() = txPdoExtImu.externalAngularRateZ_;
-        reading_.getExternalImu().linearAcceleration_.x() = txPdoExtImu.externalAccelerationX_;
-        reading_.getExternalImu().linearAcceleration_.y() = txPdoExtImu.externalAccelerationY_;
-        reading_.getExternalImu().linearAcceleration_.z() = txPdoExtImu.externalAccelerationZ_;
-
-        reading_.setStatusword(Statusword(txPdoExtImu.warningsErrorsFatalsC_));
       }
       break;
     default:
