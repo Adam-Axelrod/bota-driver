@@ -34,12 +34,26 @@ bool RokubiminiEthercatCosmo::init() {
   rokubimini_->getSerialNumber(serialNumber);
   MELO_INFO_STREAM("Sensor with config name: '" << sensorConfigName << "' has S/N: " << serialNumber);
 
-  auto pubOptions = std::make_shared<cosmo_ros::PublisherRosOptions>("forcetorque_readings", getNodeHandle());
+  auto pubOptions = std::make_shared<cosmo_ros::PublisherRosOptions>("ft_sensor_readings", getNodeHandle());
   pubOptions->rosQueueSize_ = 10;
   pubOptions->rosLatch_ = false;
   pubOptions->autoPublishRos_ = true;
   readingPublisher_ = cosmo_ros::advertiseShmRos<RokubiminiReadingShm, RokubiminiReadingRos, 
-                      rokubimini_ethercat_ros::ConversionTraits>("forcetorque_readings", pubOptions);
+                      rokubimini_ethercat_ros::ConversionTraits>("ft_sensor_readings", pubOptions);
+
+  auto wrenchPubOptions = std::make_shared<cosmo_ros::PublisherRosOptions>("ft_sensor_readings/wrench", getNodeHandle());
+  wrenchPubOptions->rosQueueSize_ = 10;
+  wrenchPubOptions->rosLatch_ = false;
+  wrenchPubOptions->autoPublishRos_ = true;
+  wrenchPublisher_ = cosmo_ros::advertiseShmRos<RokubiminiWrenchShm, RokubiminiWrenchRos, 
+    WrenchImuConversionTraits>("ft_sensor_wrench", wrenchPubOptions);
+
+  auto imuPubOptions = std::make_shared<cosmo_ros::PublisherRosOptions>("ft_sensor_readings/imu", getNodeHandle());
+  imuPubOptions->rosQueueSize_ = 10;
+  imuPubOptions->rosLatch_ = false;
+  imuPubOptions->autoPublishRos_ = true;
+  imuPublisher_ = cosmo_ros::advertiseShmRos<RokubiminiImuShm, RokubiminiImuRos, 
+    WrenchImuConversionTraits>("ft_sensor_imu", imuPubOptions);
 
   any_worker::WorkerOptions options;
   options.callback_ = std::bind(&RokubiminiEthercatCosmo::update, this, std::placeholders::_1);
@@ -77,6 +91,8 @@ bool RokubiminiEthercatCosmo::update(const any_worker::WorkerEvent& event) {
   rokubimini_->getReading(reading_);
 
   readingPublisher_->publish(reading_); 
+  wrenchPublisher_->publish(reading_.getWrench());
+  imuPublisher_->publish(reading_.getImu());
   return true;
 }
 

@@ -1,6 +1,14 @@
 publishers:
-  forcetorque_readings:
-    topic: /rokubimini_cosmo/forcetorque_readings
+  ft_sensor_readings:
+    topic: /rokubimini_cosmo/ft_sensor/readings
+    queue_size: 10
+    latch: false 
+  ft_sensor_imu:
+    topic: /rokubimini_cosmo/ft_sensor/imu
+    queue_size: 10
+    latch: false 
+  ft_sensor_wrench:
+    topic: /rokubimini_cosmo/ft_sensor/wrench
     queue_size: 10
     latch: false 
 
