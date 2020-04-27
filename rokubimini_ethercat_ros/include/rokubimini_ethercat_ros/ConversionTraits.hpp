@@ -29,6 +29,7 @@ public:
     rosMsg.externalImu = any_measurements_ros::toRos(msg.getExternalImu());
     rosMsg.isForceTorqueSaturated = msg.isForceTorqueSaturated();
     rosMsg.statusword = msg.getStatusword().getData();
+    rosMsg.temperature = msg.getTemperature();
   }
 
 
@@ -39,6 +40,7 @@ public:
     msg.getExternalImu() = any_measurements_ros::fromRos(rosMsg.externalImu);
     msg.setForceTorqueSaturated(rosMsg.isForceTorqueSaturated);
     msg.setStatusword(rokubimini::Statusword(rosMsg.statusword));
+    msg.setTemperature(rosMsg.temperature);
   }
 
   inline static MsgRos convert(const Msg& msg) {

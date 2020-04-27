@@ -53,6 +53,7 @@ class RokubiminiGazeboPlugin : public ModelPlugin {
   basic_filters::FirstOrderFilterD wrenchFilterMx_;
   basic_filters::FirstOrderFilterD wrenchFilterMy_;
   basic_filters::FirstOrderFilterD wrenchFilterMz_;
+  float temperature_;
 
   ros::NodeHandle* nodeHandle_ = nullptr;
   ros::Publisher jointStatePublisher_;
