@@ -31,11 +31,15 @@ class Reading {
   bool isForceTorqueSaturated() const { return isForceTorqueSaturated_; }
   void setForceTorqueSaturated(const bool isForceTorqueSaturated) { isForceTorqueSaturated_ = isForceTorqueSaturated; }
 
+  float getTemperature() const { return temperature_; }
+  void setTemperature(const float temperature) { temperature_ = temperature; }
+
  protected:
   ImuType imu_;
   WrenchType wrench_;
   ImuType externalImu_;
   bool isForceTorqueSaturated_{false};
+  float temperature_;
   Statusword statusword_;
 };
 

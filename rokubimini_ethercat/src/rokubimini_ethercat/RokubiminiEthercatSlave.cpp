@@ -88,7 +88,9 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getImu().orientation_.y() = txPdoA.estimatedOrientationY_;
         reading_.getImu().orientation_.z() = txPdoA.estimatedOrientationZ_;
         reading_.getImu().orientation_.w() = txPdoA.estimatedOrientationW_;
+
         reading_.setStatusword(Statusword(txPdoA.warningsErrorsFatals_));
+        reading_.setTemperature(txPdoA.temperature_);
       }
       break;
     case PdoTypeEnum::B:
@@ -116,6 +118,7 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getImu().orientation_.w() = txPdoB.estimatedOrientationW_;
 
         reading_.setStatusword(Statusword(txPdoB.warningsErrorsFatals_));
+        reading_.setTemperature(txPdoB.temperature_);
       }
 
       break;
@@ -156,6 +159,7 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getExternalImu().orientation_.w() = txPdoC.externalEstimatedOrientationW_;
 
         reading_.setStatusword(Statusword(txPdoC.warningsErrorsFatals_));
+        reading_.setTemperature(txPdoC.temperature_);
       }
 
       break;
@@ -198,6 +202,7 @@ void RokubiminiEthercatSlave::updateRead() {
         reading_.getExternalImu().orientation_.w() = txPdoZ.externalEstimatedOrientationW_;
 
         reading_.setStatusword(Statusword(txPdoZ.warningsErrorsFatals_));
+        reading_.setTemperature(txPdoZ.temperature_);
       }
       break;
     default:

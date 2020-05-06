@@ -35,6 +35,7 @@ void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf) 
     MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find update rate")
 
   initFilters();
+  temperature_ = 45.0;
   initPublishers();
 
   jointStateRos_.name.resize(1);
@@ -87,6 +88,7 @@ void RokubiminiGazeboPlugin::update() {
   sensor_msgs::Imu imu;
   imu.header.stamp = currentTime;
   ftIMUReading.getImu() = any_measurements_ros::fromRos(imu);
+  ftIMUReading.setTemperature(temperature_);
   ftSensorPublisher_->publishAndSend(ftIMUReading, std::chrono::microseconds(200));
 }
 
