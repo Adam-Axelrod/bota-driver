@@ -5,7 +5,7 @@
 #include <mutex>
 
 // rokubimini
-#include <soem_interface/EthercatBusBase.hpp>
+#include <rokubimini_ethercat/soem_interface/EthercatBusBase.hpp>
 
 #include <rokubimini/setup/Rokubimini.hpp>
 #include <rokubimini/setup/Setup.hpp>

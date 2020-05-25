@@ -1,8 +1,8 @@
 #pragma once
 
 // soem_interface
-#include <soem_interface/EthercatBusBase.hpp>
-#include <soem_interface/EthercatSlaveBase.hpp>
+#include <rokubimini_ethercat/soem_interface/EthercatBusBase.hpp>
+#include <rokubimini_ethercat/soem_interface/EthercatSlaveBase.hpp>
 
 #include <rokubimini/Command.hpp>
 #include <rokubimini/Reading.hpp>

@@ -13,8 +13,8 @@
   <buildtool_depend>catkin</buildtool_depend>
 
   <depend>any_worker</depend>
-  <depend>rokubimini</depend>
   <depend>signal_handler</depend>
-  <depend>soem_interface</depend>
+  <depend>rokubimini</depend>
   <depend>rokubimini_bus_manager</depend>
+  <depend>soem</depend>
 </package>

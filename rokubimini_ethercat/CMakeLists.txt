@@ -8,7 +8,7 @@ set(PACKAGE_DEPENDENCIES
   rokubimini
   rokubimini_bus_manager
   signal_handler
-  soem_interface
+  soem
 )
 
 find_package(catkin REQUIRED
@@ -36,21 +36,49 @@ add_library(
   src/${PROJECT_NAME}/RokubiminiEthercat.cpp
   src/${PROJECT_NAME}/RokubiminiEthercatBusManager.cpp
   src/${PROJECT_NAME}/RokubiminiEthercatSlave.cpp
+  src/${PROJECT_NAME}/soem_interface/EthercatBusBase.cpp
+  src/${PROJECT_NAME}/soem_interface/EthercatSlaveBase.cpp
+  src/${PROJECT_NAME}/soem_interface/common/Macros.cpp
+  src/${PROJECT_NAME}/soem_interface/common/ThreadSleep.cpp
+  src/${PROJECT_NAME}/soem_interface/examples/ExampleSlave.cpp
 )
+
 add_dependencies(
   ${PROJECT_NAME}
   ${catkin_EXPORTED_TARGETS}
 )
+
+
 target_link_libraries(
   ${PROJECT_NAME}
   ${catkin_LIBRARIES}
 )
+  
+add_executable(
+  ${PROJECT_NAME}_soem_interface_example
+  src/${PROJECT_NAME}/soem_interface/examples/example_slave.cpp
+)
+add_dependencies(
+  ${PROJECT_NAME}_soem_interface_example
+  ${PROJECT_NAME}
+  ${catkin_EXPORTED_TARGETS}
+)
+target_link_libraries(
+  ${PROJECT_NAME}_soem_interface_example
+  ${PROJECT_NAME}
+  ${catkin_LIBRARIES}
+)
+
+install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_soem_interface_example
+  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)
 
 install(DIRECTORY include/${PROJECT_NAME}/
-  DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
+DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
 )
-
+  
 install(DIRECTORY config
-  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
 )
-

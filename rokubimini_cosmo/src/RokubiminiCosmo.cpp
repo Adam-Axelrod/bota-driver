@@ -41,7 +41,7 @@ bool RokubiminiCosmo::init()
   pubOptions->rosLatch_ = false;
   pubOptions->autoPublishRos_ = true;
   readingPublisher_ = cosmo_ros::advertiseShmRos<RokubiminiReadingShm, RokubiminiReadingRos, 
-                      rokubimini_ethercat_ros::ConversionTraits>("ft_sensor_readings", pubOptions);
+                      rokubimini_ros::ConversionTraits>("ft_sensor_readings", pubOptions);
 
   auto wrenchPubOptions = std::make_shared<cosmo_ros::PublisherRosOptions>("ft_sensor_readings/wrench", getNodeHandle());
   wrenchPubOptions->rosQueueSize_ = 10;

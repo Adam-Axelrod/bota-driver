@@ -26,7 +26,6 @@ This is at the moment just a skeleton to connect to an ethercat slave and suppor
 - [kindr](https://github.com/ANYbotics/kindr)
 - [kindr_ros](https://github.com/ANYbotics/kindr_ros)
 - [openethercat_soem](https://github.com/ANYbotics/SOEM)
-- [soem_interface](https://bitbucket.org/leggedrobotics/soem_interface)
 
 #### Building
 

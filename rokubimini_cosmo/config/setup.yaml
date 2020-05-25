@@ -1,11 +1,11 @@
 rokubiminis:
 
-- name:                     ROKUB_ETHERCAT_1
-  configuration_file:       rokubimini_sensor.yaml
-  product_code:             2
-  ethercat_bus:             eth0
-  ethercat_address:         1
-  ethercat_pdo_type:        A #EXTIMU
+# - name:                     ROKUB_ETHERCAT_1
+#   configuration_file:       rokubimini_sensor.yaml
+#   product_code:             2
+#   ethercat_bus:             eth0
+#   ethercat_address:         1
+#   ethercat_pdo_type:        A #EXTIMU
 
 - name:                     ROKUB
   configuration_file:       rokubimini_sensor.yaml
@@ -13,15 +13,15 @@ rokubiminis:
   port:                     /dev/ttyUSB0
   baud_rate:                500000
 
-- name:                     ROKUB_ETHERCAT_2
-  configuration_file:       rokubimini_sensor.yaml
-  product_code:             2
-  ethercat_bus:             eth0
-  ethercat_address:         1
-  ethercat_pdo_type:        A #EXTIMU
+# - name:                     ROKUB_ETHERCAT_2
+#   configuration_file:       rokubimini_sensor.yaml
+#   product_code:             2
+#   ethercat_bus:             eth0
+#   ethercat_address:         1
+#   ethercat_pdo_type:        A #EXTIMU
 
-- name:                     ROKUB_SERIAL_2
+- name:                     ROKUB_SERIAL_ACM0
   configuration_file:       rokubimini_sensor.yaml
   product_code:             1
-  port:                     /dev/ttyUSB0
+  port:                     /dev/ttyACM0
   baud_rate:                500000
