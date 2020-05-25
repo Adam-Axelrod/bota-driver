@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 2.8.3)
 project(rokubimini_manager)
 
-add_definitions(-std=c++11 -Wall -Werror)
+add_definitions(-std=c++14 -Wall -Werror)
 
 set(PACKAGE_DEPENDENCIES
     any_measurements

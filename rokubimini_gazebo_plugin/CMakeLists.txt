@@ -10,8 +10,8 @@ set(PACKAGE_DEPENDENCIES
   basic_filters
   roscpp
   rokubimini
-  rokubimini_ethercat_msgs
-  rokubimini_ethercat_ros
+  rokubimini_msgs
+  rokubimini_ros
   cosmo_ros
 )
 

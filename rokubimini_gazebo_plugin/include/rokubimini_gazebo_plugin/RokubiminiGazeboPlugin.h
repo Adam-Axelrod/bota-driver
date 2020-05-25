@@ -1,5 +1,5 @@
 #include <math.h>
-#include <rokubimini_ethercat_msgs/Reading.h>
+#include <rokubimini_msgs/Reading.h>
 #include <ros/ros.h>
 #include <sensor_msgs/Imu.h>
 #include <sensor_msgs/JointState.h>
@@ -14,7 +14,7 @@
 #include <gazebo/physics/physics.hh>
 #include <gazebo/sensors/sensors.hh>
 #include <rokubimini/Reading.hpp>
-#include <rokubimini_ethercat_ros/ConversionTraits.hpp>
+#include <rokubimini_ros/ConversionTraits.hpp>
 
 #include "message_logger/log/log_messages.hpp"
 
@@ -22,9 +22,9 @@ namespace gazebo {
 class RokubiminiGazeboPlugin : public ModelPlugin {
  public:
   using forceTorqueIMUSensorReadingShm = rokubimini::Reading;
-  using forceTorqueIMUSensorReadingRos = rokubimini_ethercat_msgs::Reading;
+  using forceTorqueIMUSensorReadingRos = rokubimini_msgs::Reading;
   template <typename Msg_, typename MsgRos_>
-  using FTIMUSensorReadingConversionTrait = rokubimini_ethercat_ros::ConversionTraits<Msg_, MsgRos_>;
+  using FTIMUSensorReadingConversionTrait = rokubimini_ros::ConversionTraits<Msg_, MsgRos_>;
 
   RokubiminiGazeboPlugin();
 

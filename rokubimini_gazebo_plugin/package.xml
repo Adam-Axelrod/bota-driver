@@ -17,8 +17,8 @@
   <depend>geometry_msgs</depend>
   <depend>message_logger</depend>
   <depend>rokubimini</depend>
-  <depend>rokubimini_ethercat_msgs</depend>
-  <depend>rokubimini_ethercat_ros</depend>
+  <depend>rokubimini_msgs</depend>
+  <depend>rokubimini_ros</depend>
   <depend>roscpp</depend>
   <depend>sensor_msgs</depend>
   <depend>std_msgs</depend>
