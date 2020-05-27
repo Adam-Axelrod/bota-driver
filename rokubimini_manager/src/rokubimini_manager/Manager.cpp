@@ -26,7 +26,7 @@ namespace rokubimini
                 return static_cast<Rokubimini *>(rokubimini.get());
             }
         }
-        MELO_ERROR("Could not find Rokubimini with the given name");
+        MELO_ERROR_STREAM("Could not find Rokubimini with the name: " << name);
         return nullptr;
     }
     std::vector<Rokubimini *> RokubiminiManager::getRokubiminis() const
@@ -44,7 +44,7 @@ namespace rokubimini
         auto setup = rokubimini::loadBusSetup(configurationFile, busManagers_);
         if (setup == nullptr)
         {
-            MELO_ERROR("Could not load Bus Setup from file!");
+            MELO_ERROR_STREAM("Could not load Bus Setup from file: " << configurationFile);
             return false;
         }
         return createRokubiminisFromSetup(setup);
