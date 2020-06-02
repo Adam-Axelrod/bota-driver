@@ -5,8 +5,10 @@
 #include <iostream>
 #include <string>
 
-namespace rokubimini {
-namespace fsm {
+namespace rokubimini
+{
+  namespace fsm
+  {
 
 // FSM state IDs.
 // NOTE: This mapping must be equal to the mapping in the firmware.
@@ -28,24 +30,66 @@ namespace fsm {
 #define ROKUBIMINI_STATE_NAME_NA ("N/A")
 #define ROKUBIMINI_STATE_NAME_STANDBY ("Standby")
 
-// FSM state enumerators.
-enum class StateEnum {
-  Calibrate,
-  DeviceMissing,
-  Error,
-  Fatal,
-  Operational,
-  NA,
-  Standby,
-};
+    /**
+     * @enum class StateEnum
+     * @brief  FSM state enumerators.
+    */
+    enum class StateEnum
+    {
+      Calibrate,
+      DeviceMissing,
+      Error,
+      Fatal,
+      Operational,
+      NA,
+      Standby,
+    };
 
-uint16_t stateEnumToId(const StateEnum stateEnum);
-StateEnum stateIdToEnum(uint16_t stateId);
+    /** 
+     * @fn uint16_t stateEnumToId(const StateEnum stateEnum)
+     * @brief Gets an ID matching the state enumeration.
+     * 
+     * @param stateEnum The state enumeration.
+     * @return The ID matching the state enumeration.
+    */
+    uint16_t stateEnumToId(const StateEnum stateEnum);
 
-std::string stateEnumToName(const StateEnum stateEnum);
-StateEnum stateNameToEnum(const std::string& string);
+    /** 
+     * @fn StateEnum stateIdToEnum(uint16_t stateId)
+     * @brief Gets a state enumeration matching the state ID.
+     * 
+     * @param stateId The state ID.
+     * @return The state enumeration matching the state ID.
+    */
+    StateEnum stateIdToEnum(uint16_t stateId);
 
-std::ostream& operator<<(std::ostream& out, const StateEnum stateEnum);
+    /** 
+     * @fn std::string stateEnumToName(const StateEnum stateEnum)
+     * @brief Gets a name matching the state enumeration.
+     * 
+     * @param stateEnum The state enumeration.
+     * @return The name matching the state enumeration.
+    */
+    std::string stateEnumToName(const StateEnum stateEnum);
 
-}  // namespace fsm
-}  // namespace rokubimini
+    /** 
+     * @fn StateEnum stateNameToEnum(const std::string &string)
+     * @brief Gets a state enumeration matching the state name.
+     * 
+     * @param string The state name.
+     * @return The state enumeration matching the state name.
+    */
+    StateEnum stateNameToEnum(const std::string &string);
+
+    /** 
+     * @fn std::ostream &operator<<(std::ostream &out, const StateEnum stateEnum)
+     * @brief Outputs the name of the state enumeration to an output stream.
+     * 
+     * @param out The output stream.
+     * @param stateEnum The state enumeration.
+     * @return The output stream with the state enumeration streamed to it.
+    */
+    std::ostream &operator<<(std::ostream &out, const StateEnum stateEnum);
+
+  } // namespace fsm
+} // namespace rokubimini

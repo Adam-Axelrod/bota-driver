@@ -1,0 +1,4 @@
+<map id="rokubimini::setup::Setup::createRokubimini" name="rokubimini::setup::Setup::createRokubimini">
+<area shape="rect" id="node2" href="$classrokubimini_1_1setup_1_1_setup.html#ac662ec3cf448e2f4c6c387f98ac88296" title="Default constructor. Initializes the list by adding one Rokubimini Setup. " alt="" coords="219,5,348,47"/>
+<area shape="rect" id="node3" href="$classrokubimini_1_1setup_1_1_setup.html#a3a2bcf5c86f6e6a44d85ce1f7f194ac3" title="Loads the Setup found in the setup file. " alt="" coords="219,71,348,112"/>
+</map>

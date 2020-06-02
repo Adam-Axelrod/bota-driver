@@ -1,0 +1,8 @@
+<map id="soem_interface::EthercatBusBase::getName" name="soem_interface::EthercatBusBase::getName">
+<area shape="rect" id="node2" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_bus_manager.html#a9c8bb543e41210444a25fb6de0f741aa" title="Adds an ethercat bus to the manager. The manager takes ownership of the bus pointer. " alt="" coords="221,5,439,61"/>
+<area shape="rect" id="node3" href="$classsoem__interface_1_1_ethercat_bus_base.html#aa7b1f351675172e35f69db2c9296cd16" title="soem_interface::Ethercat\lBusBase::addSlave" alt="" coords="246,151,414,193"/>
+<area shape="rect" id="node7" href="$classsoem__interface_1_1_ethercat_bus_base.html#a04761e7ee4362bf5792a7e7f9907cd43" title="soem_interface::Ethercat\lBusBase::startup" alt="" coords="246,86,414,127"/>
+<area shape="rect" id="node4" href="$classsoem__interface_1_1_ethercat_bus_base.html#a401c06412dcf15c2db109e46f0c54b2c" title="soem_interface::Ethercat\lBusBase::getUpdateWriteStamp" alt="" coords="489,86,701,127"/>
+<area shape="rect" id="node5" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_bus_manager.html#a0cd314047674777689ff49d6c87c43f6" title="Adds a Rokubimini to Bus. " alt="" coords="487,152,704,208"/>
+<area shape="rect" id="node6" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_bus_manager.html#acb5aa225097c0bfa020a5c39105cf36c" title="Loads the Rokubimini Setups. " alt="" coords="752,152,969,208"/>
+</map>

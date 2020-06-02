@@ -1,0 +1,4 @@
+<map id="rokubimini::configuration::Configuration::getImuAngularRateRange" name="rokubimini::configuration::Configuration::getImuAngularRateRange">
+<area shape="rect" id="node2" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a367b55c0046cf39e0a6c28a29b827362" title="Starts up a Rokubimini Ethercat device after communication has been established. " alt="" coords="252,5,440,61"/>
+<area shape="rect" id="node3" href="$classrokubimini_1_1serial_1_1_rokubimini_serial.html#a59374cfcc7bff967aec55f65a1e64806" title="Starts up a Rokubimini Serial device after communication has been established. " alt="" coords="256,85,436,141"/>
+</map>

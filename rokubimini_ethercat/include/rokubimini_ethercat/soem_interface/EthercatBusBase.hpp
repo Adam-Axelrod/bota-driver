@@ -24,7 +24,7 @@
 namespace soem_interface {
 
 /**
- * @brief      Class for managing an ethercat bus containing one or multpile
+ * @brief      Class for managing an ethercat bus containing one or multiple
  *             slaves
  */
 class EthercatBusBase {

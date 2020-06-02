@@ -1,0 +1,6 @@
+<map id="rokubimini::BaseManager::BaseManager" name="rokubimini::BaseManager::BaseManager">
+<area shape="rect" id="node2" href="$classrokubimini_1_1_base_manager.html#ad2ddce7af4791e7b58b11f05d981c80f" title="Loads the Setup from the setup file given. " alt="" coords="223,5,392,47"/>
+<area shape="rect" id="node3" href="$classrokubimini_1_1_base_manager.html#a1d3203ed0e1cb14ef5d555e71252b00d" title="Starts up the communication with the devices. " alt="" coords="223,71,392,112"/>
+<area shape="rect" id="node4" href="$classrokubimini_1_1_base_manager.html#a83377dbc4bae03f09a522b38cabbca57" title="Updates (Readings and Commands) the communication with the devices. " alt="" coords="223,136,392,177"/>
+<area shape="rect" id="node5" href="$classrokubimini_1_1_base_manager.html#a503358a28c196ce8aa9c019ed0162de7" title="Shuts down the communication with the devices. " alt="" coords="223,201,392,243"/>
+</map>

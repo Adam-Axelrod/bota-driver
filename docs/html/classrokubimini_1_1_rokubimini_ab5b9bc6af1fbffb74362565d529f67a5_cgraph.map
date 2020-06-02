@@ -1,0 +1,22 @@
+<map id="rokubimini::Rokubimini::addDeviceReconnectedCb" name="rokubimini::Rokubimini::addDeviceReconnectedCb">
+<area shape="rect" id="node2" href="$classrokubimini_1_1_rokubimini.html#ada18d66cc994178ef5135e418a9d3bff" title="Starts up a Rokubimini device before communication has been established by the BusManager. " alt="" coords="240,267,447,308"/>
+<area shape="rect" id="node18" href="$classrokubimini_1_1_rokubimini.html#ae43e4a3504022020adee5b813d58d068" title="Starts up a Rokubimini device after communication has been established. " alt="" coords="249,332,437,373"/>
+<area shape="rect" id="node19" href="$classrokubimini_1_1_rokubimini.html#ae17e4aa34961fa61e8aef08225a5f92f" title="Updates the Rokubimini object with new measurements. " alt="" coords="261,397,426,439"/>
+<area shape="rect" id="node20" href="$classrokubimini_1_1_rokubimini.html#ab9a761702878e5eaa78a4c58f218ab69" title="Sends a staged Command to the device. " alt="" coords="243,463,443,504"/>
+<area shape="rect" id="node21" href="$classrokubimini_1_1_rokubimini.html#ae249cddd4158b3eb02613ac58dbd4faa" title="Shuts down a Rokubimini device before communication has been closed. " alt="" coords="241,528,445,569"/>
+<area shape="rect" id="node3" href="$classrokubimini_1_1_rokubimini.html#a354f149c7757e48ea9492fd18ea441cc" title="Clears the goal state enumeration. " alt="" coords="495,267,649,308"/>
+<area shape="rect" id="node4" href="$classrokubimini_1_1_rokubimini.html#a43a947801b72fb392b660d4845c0c86d" title="Calls the callbacks in the error callbacks list. " alt="" coords="703,5,857,47"/>
+<area shape="rect" id="node6" href="$classrokubimini_1_1_rokubimini.html#afef419f67e0d2959ddf4f14ead334265" title="Calls the callbacks in the error recovered callbacks list. " alt="" coords="703,71,857,112"/>
+<area shape="rect" id="node7" href="$classrokubimini_1_1_rokubimini.html#a85005bf736c5b693f6795b9a3b488e26" title="Checks if the device is in error state. " alt="" coords="703,136,857,177"/>
+<area shape="rect" id="node8" href="$classrokubimini_1_1_rokubimini.html#a67710518d8ee12e2db86e43005bd5cba" title="Calls the callbacks in the fatal callbacks list. " alt="" coords="703,201,857,243"/>
+<area shape="rect" id="node9" href="$classrokubimini_1_1_rokubimini.html#af6f412e14e3c30a76d6effce2f49be2d" title="Calls the callbacks in the fatal recovered callbacks list. " alt="" coords="703,267,857,308"/>
+<area shape="rect" id="node10" href="$classrokubimini_1_1_rokubimini.html#a089e53c715d58ce2147c4761597beadd" title="Checks if the device is in fatal state. " alt="" coords="703,332,857,373"/>
+<area shape="rect" id="node11" href="$classrokubimini_1_1_rokubimini.html#a9bb114806dfdc910970537fa6a7c3797" title="Calls the callbacks in the device disconnected callbacks list. " alt="" coords="697,463,863,504"/>
+<area shape="rect" id="node16" href="$classrokubimini_1_1_rokubimini.html#a16f2efcfd6e7094f8afa2a9f84866483" title="Calls the callbacks in the device reconnected callbacks list. " alt="" coords="699,397,861,439"/>
+<area shape="rect" id="node17" href="$classrokubimini_1_1_rokubimini.html#a044a671fbd4d7c86421ae910d81345a7" title="Checks if the device is missing. " alt="" coords="703,528,857,569"/>
+<area shape="rect" id="node5" href="$classrokubimini_1_1_rokubimini.html#aacfe24f57d5b697f0eb2034a75dae5fb" title="Gets the name of the device. " alt="" coords="911,251,1065,292"/>
+<area shape="rect" id="node12" href="$classrokubimini_1_1_reading.html#a823dbe6f4cc4c605add607d9f899122c" title="Gets the wrench variable. " alt="" coords="919,348,1057,389"/>
+<area shape="rect" id="node13" href="$classrokubimini_1_1_reading.html#a3e65591940755bb2ea2c3ff2cef8661d" title="Gets the imu variable. " alt="" coords="919,413,1057,455"/>
+<area shape="rect" id="node14" href="$classrokubimini_1_1_reading.html#adc3833ff9c1dc2fc8f775a4c0bfa2a18" title="Sets the statusword variable. " alt="" coords="919,479,1057,520"/>
+<area shape="rect" id="node15" href="$classrokubimini_1_1_rokubimini.html#ad43ed2461357a7908a7b2e2254ab6e28" title="Non&#45;const version of getConfiguration() const. Gets the Configuration of the device. " alt="" coords="911,544,1065,585"/>
+</map>

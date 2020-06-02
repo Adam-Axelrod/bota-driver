@@ -1,0 +1,10 @@
+<map id="rokubimini::Statusword::getMessages" name="rokubimini::Statusword::getMessages">
+<area shape="rect" id="node2" href="$classrokubimini_1_1_statusword.html#a9b3165ce49621271e89db1045144834f" title="Gets the different messages form the previous statusword. " alt="" coords="208,201,363,243"/>
+<area shape="rect" id="node3" href="$classrokubimini_1_1_statusword.html#a5e73102624c5eb20c44f8be2f3b0a76e" title="Checks if the statusword has warning over temperature. " alt="" coords="424,5,620,47"/>
+<area shape="rect" id="node4" href="$classrokubimini_1_1_statusword.html#aa4470cba8f3eb1f8342100ff5c78ab09" title="Checks if the statusword has error ADC saturated. " alt="" coords="443,71,601,112"/>
+<area shape="rect" id="node5" href="$classrokubimini_1_1_statusword.html#a4a8c39dd199cc38018f8693eb1abd50b" title="Checks if the statusword has error ACC saturated. " alt="" coords="443,136,601,177"/>
+<area shape="rect" id="node6" href="$classrokubimini_1_1_statusword.html#ab5353120f32ed6f4069cc30fe2c8e92a" title="Checks if the statusword has error gyro saturated. " alt="" coords="441,201,603,243"/>
+<area shape="rect" id="node7" href="$classrokubimini_1_1_statusword.html#aa108d19f1ec59f0b5158d3dd29b6705b" title="Checks if the statusword has error ADC out&#45;of&#45;sync. " alt="" coords="439,267,605,308"/>
+<area shape="rect" id="node8" href="$classrokubimini_1_1_statusword.html#ab42d60293e425ba394704370be8229d4" title="Checks if the statusword has error sensing range exceeded. " alt="" coords="411,332,633,373"/>
+<area shape="rect" id="node9" href="$classrokubimini_1_1_statusword.html#ac55ada85a50c16ccd3836b6c4819660e" title="Checks if the statusword has fatal supply voltage. " alt="" coords="440,397,604,439"/>
+</map>

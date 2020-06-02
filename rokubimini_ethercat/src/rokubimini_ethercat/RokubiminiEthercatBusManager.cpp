@@ -1,8 +1,3 @@
-
-// #include <rokubimini_ethercat/setup/SetupEthercat.hpp>
-// #include <rokubimini_ethercat/RokubiminiManagerEthercat.hpp>
-// #include <rokubimini_manager/Manager.hpp>
-
 #include <rokubimini_ethercat/RokubiminiEthercatBusManager.hpp>
 
 namespace rokubimini
@@ -12,7 +7,6 @@ namespace rokubimini
 
     bool RokubiminiEthercatBusManager::loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>> &rokubiminis) 
     {
-      // assert(std::dynamic_pointer_cast<setup::SetupEthercat>(setup));
 
       // Loop through all Rokubiminis and create their buses.
       for (unsigned int i = 0; i < attachedRokubiminiSetups_.size(); i++)
@@ -40,8 +34,7 @@ namespace rokubimini
           // Take existing bus.
           bus = it->second.get();
         }
-
-        // add only the rokubiminis of type RokubiminiEthercat in the Bus 
+        
         for (const auto &rokubimini : rokubiminis)
         {
           if (rokubimini->getName() == rokubiminiEthercatSetup->name_)

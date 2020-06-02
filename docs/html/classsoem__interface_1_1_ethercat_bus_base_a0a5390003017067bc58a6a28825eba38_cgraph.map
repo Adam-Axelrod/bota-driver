@@ -1,0 +1,4 @@
+<map id="soem_interface::EthercatBusBase::workingCounterIsOk" name="soem_interface::EthercatBusBase::workingCounterIsOk">
+<area shape="rect" id="node2" href="$classsoem__interface_1_1_ethercat_bus_base.html#a714d4dd271a895052df38aba25dcf7c1" title="soem_interface::Ethercat\lBusBase::getExpectedWorkingCounter" alt="" coords="256,5,507,47"/>
+<area shape="rect" id="node3" href="$classsoem__interface_1_1_ethercat_bus_base.html#a1c0faaa6cc97b6a46fa418e6215c53e6" title="soem_interface::Ethercat\lBusBase::getNumberOfSlaves" alt="" coords="555,5,756,47"/>
+</map>

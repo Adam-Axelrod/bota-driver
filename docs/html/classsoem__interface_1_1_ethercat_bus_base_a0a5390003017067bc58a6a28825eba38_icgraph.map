@@ -1,0 +1,5 @@
+<map id="soem_interface::EthercatBusBase::workingCounterIsOk" name="soem_interface::EthercatBusBase::workingCounterIsOk">
+<area shape="rect" id="node2" href="$classsoem__interface_1_1_ethercat_bus_base.html#a9796b0ff38c5815da4475e323b69bcb9" title="soem_interface::Ethercat\lBusBase::sendSdoRead" alt="" coords="256,5,424,47"/>
+<area shape="rect" id="node3" href="$classsoem__interface_1_1_ethercat_bus_base.html#affa3dabf35a2c79877c9af60182abc4d" title="soem_interface::Ethercat\lBusBase::updateRead" alt="" coords="256,71,424,112"/>
+<area shape="rect" id="node4" href="$classsoem__interface_1_1_ethercat_bus_base.html#a401c06412dcf15c2db109e46f0c54b2c" title="soem_interface::Ethercat\lBusBase::getUpdateWriteStamp" alt="" coords="472,71,684,112"/>
+</map>

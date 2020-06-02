@@ -1,0 +1,6 @@
+<map id="rokubimini::RokubiminiManager::updateProcessReadings" name="rokubimini::RokubiminiManager::updateProcessReadings">
+<area shape="rect" id="node2" href="$classrokubimini_1_1_rokubimini_manager.html#a0a46067203f62b762676033400b97081" title="Updates with new values from/to the Rokubiminis. " alt="" coords="257,39,461,80"/>
+<area shape="rect" id="node3" href="$classrokubimini_1_1_rokubimini_manager.html#a5ebc82ae4a838522b2a62a4553302f24" title="Callback method which when triggered calls the update() method. " alt="" coords="509,39,713,80"/>
+<area shape="rect" id="node4" href="$classrokubimini_1_1_rokubimini_manager.html#aad9be3e3a9bca06b336ddb0942633be3" title="Starts the communication with all the Rokubimini devices. " alt="" coords="761,5,965,47"/>
+<area shape="rect" id="node5" href="$classrokubimini_1_1_rokubimini_manager.html#a2220895e42c78858c349d1d5ca349076" title="Shuts down everything. " alt="" coords="761,71,965,112"/>
+</map>

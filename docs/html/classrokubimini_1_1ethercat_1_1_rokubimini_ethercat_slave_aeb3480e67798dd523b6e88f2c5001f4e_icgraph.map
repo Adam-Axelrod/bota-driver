@@ -1,0 +1,4 @@
+<map id="rokubimini::ethercat::RokubiminiEthercatSlave::getSerialNumber" name="rokubimini::ethercat::RokubiminiEthercatSlave::getSerialNumber">
+<area shape="rect" id="node2" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#a6751ceb55d3744bcc019f281a016897d" title="Accessor for the current PDO type. " alt="" coords="231,5,408,61"/>
+<area shape="rect" id="node3" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#a76a879534c21b42e67b15074a50f8d81" title="This method is called by the EthercatBusManager. Each device attached to this bus reads its data from..." alt="" coords="456,5,633,61"/>
+</map>

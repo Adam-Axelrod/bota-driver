@@ -1,0 +1,21 @@
+<map id="rokubimini::ethercat::RokubiminiEthercat::startupWithCommunication" name="rokubimini::ethercat::RokubiminiEthercat::startupWithCommunication">
+<area shape="rect" id="node2" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#ab34898f431a38177c4bdfc5546dba3b5" title="Sets a force torque filter to the device. " alt="" coords="299,5,449,61"/>
+<area shape="rect" id="node3" href="$classrokubimini_1_1configuration_1_1_configuration.html#a62a64ced426c43c5fe8b7c039f3d22fd" title="Gets the forceTorqueFilter variable. " alt="" coords="271,85,477,141"/>
+<area shape="rect" id="node4" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a4cd12b964bbe8d2c6429511ecad0a15d" title="Sets an acceleration filter to the device. " alt="" coords="299,165,449,221"/>
+<area shape="rect" id="node5" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a52f4f45a57f7f7e893bb92d759a3acc1" title="Sets an angular rate filter to the device. " alt="" coords="299,245,449,301"/>
+<area shape="rect" id="node6" href="$classrokubimini_1_1configuration_1_1_configuration.html#ae17d2f43e9487e665fbed2284339da32" title="Gets the imuAccelerationFilter variable. " alt="" coords="275,325,473,381"/>
+<area shape="rect" id="node7" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a11cc905fa08088c04ba05189d101b127" title="Sets an acceleration range to the device. " alt="" coords="295,405,453,461"/>
+<area shape="rect" id="node8" href="$classrokubimini_1_1configuration_1_1_configuration.html#a13781f1689ef559c9f8f1b4e236756a6" title="Gets the imuAccelerationRange variable. " alt="" coords="241,486,507,527"/>
+<area shape="rect" id="node9" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a04309244b57fe85082ad123d75a7d39b" title="Sets an angular rate range to the device. " alt="" coords="295,552,453,608"/>
+<area shape="rect" id="node10" href="$classrokubimini_1_1configuration_1_1_configuration.html#ab9431ddf46192c6f0f3edc8048de295e" title="Gets the imuAngularRateRange variable. " alt="" coords="275,632,473,688"/>
+<area shape="rect" id="node11" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#aa954e28f78acd95bfd1d07c04fab5be6" title="Sets a sensor configuration to the device. " alt="" coords="291,712,457,768"/>
+<area shape="rect" id="node14" href="$classrokubimini_1_1configuration_1_1_configuration.html#a83f407b4bd561a7c6bebac7121ad65a1" title="Gets the sensorConfiguration variable. " alt="" coords="249,793,499,834"/>
+<area shape="rect" id="node15" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#ab6e04b1259b46dc99f602a4264d2e17e" title="Sets a force torque offset to the device. " alt="" coords="295,859,453,915"/>
+<area shape="rect" id="node16" href="$classrokubimini_1_1configuration_1_1_configuration.html#aaddf399cce56250a1e09ad2d902b24d1" title="Gets the forceTorqueOffset variable. " alt="" coords="271,939,477,995"/>
+<area shape="rect" id="node17" href="$classrokubimini_1_1configuration_1_1_configuration.html#ab8587aeb0ead81babb33e6d1cb2b6051" title="Gets the useCustomCalibration variable. " alt="" coords="241,1019,507,1061"/>
+<area shape="rect" id="node18" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a0e4da652a974c4bf71d3cacc3280f97b" title="Sets a sensor calibration to the device. " alt="" coords="299,1085,449,1141"/>
+<area shape="rect" id="node20" href="$classrokubimini_1_1configuration_1_1_configuration.html#a861d5a7e03b01abc6481bf2332fc540d" title="Gets the sensorCalibration variable. " alt="" coords="256,1166,492,1207"/>
+<area shape="rect" id="node12" href="$classrokubimini_1_1_rokubimini.html#ad43ed2461357a7908a7b2e2254ab6e28" title="Non&#45;const version of getConfiguration() const. Gets the Configuration of the device. " alt="" coords="603,906,757,947"/>
+<area shape="rect" id="node13" href="$classrokubimini_1_1configuration_1_1_configuration.html#ae301a94c0abf10e290c633a7b2e269c4" title="Sets the sensorConfiguration variable. " alt="" coords="555,719,805,761"/>
+<area shape="rect" id="node19" href="$classrokubimini_1_1configuration_1_1_configuration.html#a8775c794b951ce54bcee44da67ca6735" title="Sets the sensorCalibration variable. " alt="" coords="562,1093,798,1134"/>
+</map>

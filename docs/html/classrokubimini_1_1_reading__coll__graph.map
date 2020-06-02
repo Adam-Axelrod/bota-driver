@@ -1,0 +1,5 @@
+<map id="rokubimini::Reading" name="rokubimini::Reading">
+<area shape="rect" id="node2" href="$classrokubimini_1_1_statusword.html" title="Class representing the different states the communication or the sensors can be in. " alt="" coords="5,213,160,240"/>
+<area shape="rect" id="node3" href="$unionrokubimini_1_1_statusword_1_1_data.html" title="Data associated with a Status Word. " alt="" coords="5,109,160,151"/>
+<area shape="rect" id="node4" href="$structrokubimini_1_1_statusword_1_1_data_bits.html" title="Bits representing errors. " alt="" coords="5,5,160,47"/>
+</map>

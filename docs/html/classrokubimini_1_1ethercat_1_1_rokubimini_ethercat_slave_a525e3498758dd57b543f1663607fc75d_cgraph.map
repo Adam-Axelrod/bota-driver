@@ -1,0 +1,9 @@
+<map id="rokubimini::ethercat::RokubiminiEthercatSlave::setSensorConfiguration" name="rokubimini::ethercat::RokubiminiEthercatSlave::setSensorConfiguration">
+<area shape="rect" id="node2" href="$classsoem__interface_1_1_ethercat_slave_base.html#a0b4b943a1c16848294a0b3549480c5e8" title="soem_interface::Ethercat\lSlaveBase::sendSdoWrite" alt="" coords="261,5,435,47"/>
+<area shape="rect" id="node3" href="$classrokubimini_1_1configuration_1_1_sensor_configuration.html#aefd4fe82a25975af399fc02f4825781b" title="Gets the calibrationMatrixActive variable. " alt="" coords="261,71,435,127"/>
+<area shape="rect" id="node4" href="$classrokubimini_1_1configuration_1_1_sensor_configuration.html#aaf25eff04a2e5155c4ae3fcb0c5bfd27" title="Gets the temperatureCompensationActive variable. " alt="" coords="231,151,465,207"/>
+<area shape="rect" id="node5" href="$classrokubimini_1_1configuration_1_1_sensor_configuration.html#ad57dbeec208316aa3ae9608531fff42c" title="Gets the imuActive variable. " alt="" coords="267,231,429,287"/>
+<area shape="rect" id="node6" href="$classrokubimini_1_1configuration_1_1_sensor_configuration.html#abe59c0a4ec053c813f3606170e3a368e" title="Gets the coordinateSystemConfigurationActive variable. " alt="" coords="235,312,461,383"/>
+<area shape="rect" id="node7" href="$classrokubimini_1_1configuration_1_1_sensor_configuration.html#a17de7b0f6c717be7d10f8f9c1aa2d5a7" title="Gets the inertiaCompensationActive variable. " alt="" coords="249,407,447,463"/>
+<area shape="rect" id="node8" href="$classrokubimini_1_1configuration_1_1_sensor_configuration.html#afc1eb6db2b6ec42c9da32a76d37f4aa7" title="Gets the orientationEstimationActive variable. " alt="" coords="247,487,449,543"/>
+</map>

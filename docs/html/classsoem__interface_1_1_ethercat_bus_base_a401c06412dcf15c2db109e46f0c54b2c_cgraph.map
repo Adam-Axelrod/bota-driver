@@ -1,0 +1,20 @@
+<map id="soem_interface::EthercatBusBase::getUpdateWriteStamp" name="soem_interface::EthercatBusBase::getUpdateWriteStamp">
+<area shape="rect" id="node2" href="$classsoem__interface_1_1_ethercat_bus_base.html#a9988ad7416d31b43e4ef274fb8d64f7b" title="soem_interface::Ethercat\lBusBase::busIsAvailable" alt="" coords="547,5,715,47"/>
+<area shape="rect" id="node3" href="$classsoem__interface_1_1_ethercat_bus_base.html#a5937762a6e002f93157b18e495f41860" title="soem_interface::Ethercat\lBusBase::printAvailableBusses" alt="" coords="528,71,733,112"/>
+<area shape="rect" id="node4" href="$classsoem__interface_1_1_ethercat_bus_base.html#a1c0faaa6cc97b6a46fa418e6215c53e6" title="soem_interface::Ethercat\lBusBase::getNumberOfSlaves" alt="" coords="1080,421,1281,463"/>
+<area shape="rect" id="node5" href="$classsoem__interface_1_1_ethercat_bus_base.html#aa7b1f351675172e35f69db2c9296cd16" title="soem_interface::Ethercat\lBusBase::addSlave" alt="" coords="289,191,457,232"/>
+<area shape="rect" id="node7" href="$classsoem__interface_1_1_ethercat_bus_base.html#a04761e7ee4362bf5792a7e7f9907cd43" title="soem_interface::Ethercat\lBusBase::startup" alt="" coords="289,125,457,167"/>
+<area shape="rect" id="node8" href="$classsoem__interface_1_1_ethercat_bus_base.html#affa3dabf35a2c79877c9af60182abc4d" title="soem_interface::Ethercat\lBusBase::updateRead" alt="" coords="289,356,457,397"/>
+<area shape="rect" id="node11" href="$classsoem__interface_1_1_ethercat_bus_base.html#acb0caa69f87957636c2755f0e0050ee7" title="soem_interface::Ethercat\lBusBase::updateWrite" alt="" coords="289,648,457,689"/>
+<area shape="rect" id="node12" href="$classsoem__interface_1_1_ethercat_bus_base.html#a66e7644f2ef18f0fa402efa3a821c802" title="soem_interface::Ethercat\lBusBase::shutdown" alt="" coords="289,480,457,521"/>
+<area shape="rect" id="node13" href="$classsoem__interface_1_1_ethercat_bus_base.html#a63a8233e9426c487f8dafb91f42dacad" title="soem_interface::Ethercat\lBusBase::setState" alt="" coords="547,421,715,463"/>
+<area shape="rect" id="node14" href="$classsoem__interface_1_1_ethercat_bus_base.html#a00f29593fc5ff56f377244939c099a6d" title="soem_interface::Ethercat\lBusBase::waitForState" alt="" coords="547,539,715,580"/>
+<area shape="rect" id="node15" href="$classsoem__interface_1_1_ethercat_bus_base.html#a664987cfd5bdcf31777a8f90c37fb37c" title="soem_interface::Ethercat\lBusBase::getErrorString" alt="" coords="547,743,715,784"/>
+<area shape="rect" id="node16" href="$classsoem__interface_1_1_ethercat_bus_base.html#a49d3ad1bb483c975cd37dc48ba4fd2fb" title="Prints application layer status. " alt="" coords="823,595,991,636"/>
+<area shape="rect" id="node17" href="$classsoem__interface_1_1_ethercat_bus_base.html#a1f5628cd7e9e12652831705405e40bc6" title="soem_interface::Ethercat\lBusBase::checkForSdoErrors" alt="" coords="275,713,470,755"/>
+<area shape="rect" id="node18" href="$classsoem__interface_1_1_ethercat_bus_base.html#a9c2e76a05900ec3b39fd669723af9593" title="soem_interface::Ethercat\lBusBase::syncDistributedClock0" alt="" coords="265,831,480,872"/>
+<area shape="rect" id="node19" href="$classsoem__interface_1_1_ethercat_bus_base.html#a78441cb5323ae3fad8d189086e68c6b4" title="soem_interface::Ethercat\lBusBase::getHardwarePdoSizes" alt="" coords="266,896,479,937"/>
+<area shape="rect" id="node6" href="$classsoem__interface_1_1_ethercat_bus_base.html#a46531101b693fed311e3583783153fa0" title="soem_interface::Ethercat\lBusBase::getName" alt="" coords="547,188,715,229"/>
+<area shape="rect" id="node9" href="$classsoem__interface_1_1_ethercat_bus_base.html#a0a5390003017067bc58a6a28825eba38" title="soem_interface::Ethercat\lBusBase::workingCounterIsOk" alt="" coords="529,356,732,397"/>
+<area shape="rect" id="node10" href="$classsoem__interface_1_1_ethercat_bus_base.html#a714d4dd271a895052df38aba25dcf7c1" title="soem_interface::Ethercat\lBusBase::getExpectedWorkingCounter" alt="" coords="781,356,1032,397"/>
+</map>

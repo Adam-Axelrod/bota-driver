@@ -1,0 +1,5 @@
+<map id="rokubimini::ethercat::RokubiminiEthercatSlave::setSensorCalibration" name="rokubimini::ethercat::RokubiminiEthercatSlave::setSensorCalibration">
+<area shape="rect" id="node2" href="$classrokubimini_1_1calibration_1_1_sensor_calibration.html#a3ee36645fc634ca0626cb8b181c1aca4" title="Gets the calibration matrix. " alt="" coords="231,5,452,61"/>
+<area shape="rect" id="node3" href="$classsoem__interface_1_1_ethercat_slave_base.html#a0b4b943a1c16848294a0b3549480c5e8" title="soem_interface::Ethercat\lSlaveBase::sendSdoWrite" alt="" coords="254,86,429,127"/>
+<area shape="rect" id="node4" href="$classrokubimini_1_1calibration_1_1_sensor_calibration.html#a036954dca0a189a7a42b029db1eb5182" title="Gets the passphrase. " alt="" coords="247,152,436,208"/>
+</map>

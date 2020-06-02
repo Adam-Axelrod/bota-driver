@@ -26,15 +26,7 @@ namespace rokubimini
             {
                 auto ethercatSetup = make_shared<rokubimini::ethercat::setup::RokubiminiEthercat>();
                 ethercatSetup->fromFile(yamlNode, setupFile);
-                // we need to check if a unique_ptr to 
-                // RokubiminiEthercatBusManager already exists. Otherwise
-                // make_unique will create a new unique_ptr to a
-                // RokubiminiEthercatBusManager (by transferring
-                // ownership from a previously created unique_ptr). 
-                // This probably will lead to memory leaks. I checked 
-                // it without the following process (only with make_unique) 
-                // with 4 Rokubimis (2 Serial and 2 Ethercat) and there 
-                // were 4 BusManagers created (which is wrong).
+                // check TODO in doxygen.
                 bool busManagerFound = false;
                 for (auto &busManager : busManagers)
                 {
@@ -61,15 +53,8 @@ namespace rokubimini
             {
                 auto serialSetup = make_shared<rokubimini::serial::setup::RokubiminiSerial>();
                 serialSetup->fromFile(yamlNode, setupFile);
-                // we need to check if a unique_ptr to 
-                // RokubiminiSerialBusManager already exists. Otherwise
-                // make_unique will create a new unique_ptr to a
-                // RokubiminiSerialBusManager (by transferring
-                // ownership from a previously created unique_ptr). 
-                // This probably will lead to memory leaks. I checked 
-                // it without the following process (only with make_unique) 
-                // with 4 Rokubimis (2 Serial and 2 Ethercat) and there 
-                // were 4 BusManagers created (which is wrong).
+                
+                // check TODO in doxygen.
                 bool busManagerFound = false;
                 for (auto &busManager : busManagers)
                 {

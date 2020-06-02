@@ -1,0 +1,9 @@
+<map id="rokubimini::RokubiminiManager::startup" name="rokubimini::RokubiminiManager::startup">
+<area shape="rect" id="node2" href="$classrokubimini_1_1_rokubimini_manager.html#a604b0dd57a813b8f70c9cc1890b5d2c5" title="Returns the Rokubimini instance with name name. " alt="" coords="257,54,461,95"/>
+<area shape="rect" id="node3" href="$classrokubimini_1_1_rokubimini_manager.html#a5ebc82ae4a838522b2a62a4553302f24" title="Callback method which when triggered calls the update() method. " alt="" coords="257,119,461,161"/>
+<area shape="rect" id="node4" href="$classrokubimini_1_1_rokubimini_manager.html#a0a46067203f62b762676033400b97081" title="Updates with new values from/to the Rokubiminis. " alt="" coords="509,119,713,161"/>
+<area shape="rect" id="node5" href="$classrokubimini_1_1_rokubimini_manager.html#a64eb867136fdf4216f4f6430f5fac5ec" title="Instructs each BusManager to read the messages. " alt="" coords="761,5,1003,61"/>
+<area shape="rect" id="node6" href="$classrokubimini_1_1_rokubimini_manager.html#a5cff9b23a380690f20dbe53753a863b7" title="Gets the Readings from each Rokubimini device. " alt="" coords="780,86,984,127"/>
+<area shape="rect" id="node7" href="$classrokubimini_1_1_rokubimini_manager.html#ac70223516fbab0cf66cb61686bd5ca0d" title="Sends Staged Commands to each Rokubimini device. " alt="" coords="779,151,985,193"/>
+<area shape="rect" id="node8" href="$classrokubimini_1_1_rokubimini_manager.html#a85012a9c0b8bd5cdd7be6a74bbc6f160" title="Instructs each BusManager to write the messages. " alt="" coords="761,217,1003,273"/>
+</map>

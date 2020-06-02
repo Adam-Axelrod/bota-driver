@@ -1,0 +1,17 @@
+<map id="rokubimini::Rokubimini::getName" name="rokubimini::Rokubimini::getName">
+<area shape="rect" id="node2" href="$classrokubimini_1_1_rokubimini.html#a43a947801b72fb392b660d4845c0c86d" title="Calls the callbacks in the error callbacks list. " alt="" coords="233,198,387,240"/>
+<area shape="rect" id="node6" href="$classrokubimini_1_1_rokubimini.html#afef419f67e0d2959ddf4f14ead334265" title="Calls the callbacks in the error recovered callbacks list. " alt="" coords="738,90,893,132"/>
+<area shape="rect" id="node7" href="$classrokubimini_1_1_rokubimini.html#af6f412e14e3c30a76d6effce2f49be2d" title="Calls the callbacks in the fatal recovered callbacks list. " alt="" coords="738,221,893,262"/>
+<area shape="rect" id="node8" href="$classrokubimini_1_1_rokubimini.html#a9bb114806dfdc910970537fa6a7c3797" title="Calls the callbacks in the device disconnected callbacks list. " alt="" coords="733,286,898,328"/>
+<area shape="rect" id="node9" href="$classrokubimini_1_1_rokubimini.html#a67710518d8ee12e2db86e43005bd5cba" title="Calls the callbacks in the fatal callbacks list. " alt="" coords="233,68,387,109"/>
+<area shape="rect" id="node10" href="$classrokubimini_1_1_rokubimini.html#a16f2efcfd6e7094f8afa2a9f84866483" title="Calls the callbacks in the device reconnected callbacks list. " alt="" coords="229,133,391,174"/>
+<area shape="rect" id="node11" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a8a083405ec657949f058f499898022e1" title="Updates the RokubiminiEthercat object with new measurements. " alt="" coords="227,366,393,422"/>
+<area shape="rect" id="node12" href="$classrokubimini_1_1_rokubimini_manager.html#ac46ce47568ba0f588397817cad9bf238" title="Adds a Rokubimini instance to the list. " alt="" coords="208,446,412,488"/>
+<area shape="rect" id="node16" href="$classrokubimini_1_1serial_1_1_rokubimini_serial.html#a70e2947c3a146fe98eb7080b11a83ffa" title="Updates the RokubiminiSerial object with new measurements. " alt="" coords="231,512,389,568"/>
+<area shape="rect" id="node3" href="$classrokubimini_1_1_rokubimini.html#a354f149c7757e48ea9492fd18ea441cc" title="Clears the goal state enumeration. " alt="" coords="485,177,639,218"/>
+<area shape="rect" id="node4" href="$classrokubimini_1_1_rokubimini.html#ada18d66cc994178ef5135e418a9d3bff" title="Starts up a Rokubimini device before communication has been established by the BusManager. " alt="" coords="712,156,919,197"/>
+<area shape="rect" id="node5" href="$classrokubimini_1_1_rokubimini.html#ab5b9bc6af1fbffb74362565d529f67a5" title="Adds a device reconnected callback to a list. " alt="" coords="975,156,1162,197"/>
+<area shape="rect" id="node13" href="$classrokubimini_1_1_rokubimini_manager.html#a01649c270d4047567eaac281fdbd105f" title="Calls the loadSetup() of each Bus Manager. " alt="" coords="460,446,664,488"/>
+<area shape="rect" id="node14" href="$classrokubimini_1_1_rokubimini_manager.html#adfcf5da248441f1312528109245d945b" title="Creates the Rokubimini instances from a Setup. " alt="" coords="713,446,917,488"/>
+<area shape="rect" id="node15" href="$classrokubimini_1_1_rokubimini_manager.html#aec9bae31f30c4c909c3e404d6ec8e852" title="Loads the Setup located in the setupFile. " alt="" coords="967,446,1171,488"/>
+</map>

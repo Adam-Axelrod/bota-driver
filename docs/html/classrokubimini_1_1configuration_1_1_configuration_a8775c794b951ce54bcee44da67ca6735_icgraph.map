@@ -1,0 +1,12 @@
+<map id="rokubimini::configuration::Configuration::setSensorCalibration" name="rokubimini::configuration::Configuration::setSensorCalibration">
+<area shape="rect" id="node2" href="$classrokubimini_1_1configuration_1_1_configuration.html#a69f0023eefa7d50e8df9b2228876b61b" title="Fetches the Configuration from file. " alt="" coords="289,73,452,114"/>
+<area shape="rect" id="node6" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a0e4da652a974c4bf71d3cacc3280f97b" title="Sets a sensor calibration to the device. " alt="" coords="295,159,446,215"/>
+<area shape="rect" id="node9" href="$classrokubimini_1_1serial_1_1_rokubimini_serial.html#a3b119641684075aa2c051419e7e453e8" title="Sets a sensor calibration to the device. " alt="" coords="299,279,442,335"/>
+<area shape="rect" id="node3" href="$classrokubimini_1_1setup_1_1_rokubimini.html#a8157b2c6f718ad25ea1011bd4a29f9b6" title="Loads the Rokubimini Setup found in the setup file. " alt="" coords="523,53,665,94"/>
+<area shape="rect" id="node4" href="$classrokubimini_1_1ethercat_1_1setup_1_1_rokubimini_ethercat.html#a7353733f96a583d98039360587a69819" title="Parses the. " alt="" coords="736,5,920,61"/>
+<area shape="rect" id="node5" href="$classrokubimini_1_1serial_1_1setup_1_1_rokubimini_serial.html#af201f24bb870924060a3218159f4f434" title="Parses the. " alt="" coords="744,85,912,141"/>
+<area shape="rect" id="node7" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a931f85d351a0021f774d8d67332310d0" title="Wait for an EtherCAT state machine state to be reached. " alt="" coords="522,119,666,175"/>
+<area shape="rect" id="node8" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a367b55c0046cf39e0a6c28a29b827362" title="Starts up a Rokubimini Ethercat device after communication has been established. " alt="" coords="500,199,688,255"/>
+<area shape="rect" id="node10" href="$classrokubimini_1_1serial_1_1_rokubimini_serial.html#af90c617e5d2027589d2ead2e379f50a8" title="Wait for a state to be reached (unused). " alt="" coords="526,279,662,335"/>
+<area shape="rect" id="node11" href="$classrokubimini_1_1serial_1_1_rokubimini_serial.html#a59374cfcc7bff967aec55f65a1e64806" title="Starts up a Rokubimini Serial device after communication has been established. " alt="" coords="504,359,684,415"/>
+</map>

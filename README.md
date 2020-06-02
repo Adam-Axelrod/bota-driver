@@ -1,4 +1,4 @@
-# Rokubi mini 2.0 - Force-Torque Sensor
+# Rokubi mini 2.0 - Force-Torque Sensor - README
 
 ## Overview
 

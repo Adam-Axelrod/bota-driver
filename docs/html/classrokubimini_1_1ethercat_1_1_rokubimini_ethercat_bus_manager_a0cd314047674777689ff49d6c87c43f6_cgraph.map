@@ -1,0 +1,5 @@
+<map id="rokubimini::ethercat::RokubiminiEthercatBusManager::addRokubiminiToBus" name="rokubimini::ethercat::RokubiminiEthercatBusManager::addRokubiminiToBus">
+<area shape="rect" id="node2" href="$classsoem__interface_1_1_ethercat_bus_base.html#aa7b1f351675172e35f69db2c9296cd16" title="soem_interface::Ethercat\lBusBase::addSlave" alt="" coords="271,5,439,47"/>
+<area shape="rect" id="node4" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a1775d31c138b5ebe5fd0e8433edcc3eb" title="Sets a pointer to the implementation. " alt="" coords="283,71,427,127"/>
+<area shape="rect" id="node3" href="$classsoem__interface_1_1_ethercat_bus_base.html#a46531101b693fed311e3583783153fa0" title="soem_interface::Ethercat\lBusBase::getName" alt="" coords="487,5,655,47"/>
+</map>

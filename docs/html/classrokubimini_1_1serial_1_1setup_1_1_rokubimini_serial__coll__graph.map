@@ -1,0 +1,7 @@
+<map id="rokubimini::serial::setup::RokubiminiSerial" name="rokubimini::serial::setup::RokubiminiSerial">
+<area shape="rect" id="node2" href="$classrokubimini_1_1setup_1_1_rokubimini.html" title="Class represting an abstract Rokubimini Setup. It&#39;s used for holding all the setup info relevant to a..." alt="" coords="640,78,727,105"/>
+<area shape="rect" id="node3" href="$classrokubimini_1_1configuration_1_1_configuration.html" title="Class holding the configuration of the sensor. " alt="" coords="344,71,507,112"/>
+<area shape="rect" id="node4" href="$classrokubimini_1_1configuration_1_1_force_torque_filter.html" title="Class holding the force&#45;torque filter settings. " alt="" coords="5,5,168,47"/>
+<area shape="rect" id="node5" href="$classrokubimini_1_1configuration_1_1_sensor_configuration.html" title="Class holding the sensor configuration settings. " alt="" coords="5,71,168,112"/>
+<area shape="rect" id="node6" href="$classrokubimini_1_1calibration_1_1_sensor_calibration.html" title="The SensorCalibration class is used for holding the calibration information of each rokubi mini senso..." alt="" coords="13,136,161,177"/>
+</map>

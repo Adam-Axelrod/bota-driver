@@ -1,0 +1,6 @@
+<map id="rokubimini::loadBusSetupFromFile" name="rokubimini::loadBusSetupFromFile">
+<area shape="rect" id="node2" href="$namespacerokubimini.html#a5d794ef3e98dcc983f788df78934eeab" title="Creates an implementation&#45;specific Rokubimini instance. " alt="" coords="224,29,415,71"/>
+<area shape="rect" id="node3" href="$classrokubimini_1_1_rokubimini_manager.html#a01649c270d4047567eaac281fdbd105f" title="Calls the loadSetup() of each Bus Manager. " alt="" coords="463,29,667,71"/>
+<area shape="rect" id="node4" href="$classrokubimini_1_1_rokubimini_manager.html#adfcf5da248441f1312528109245d945b" title="Creates the Rokubimini instances from a Setup. " alt="" coords="715,29,919,71"/>
+<area shape="rect" id="node5" href="$classrokubimini_1_1_rokubimini_manager.html#aec9bae31f30c4c909c3e404d6ec8e852" title="Loads the Setup located in the setupFile. " alt="" coords="967,29,1171,71"/>
+</map>

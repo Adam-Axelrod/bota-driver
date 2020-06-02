@@ -1,0 +1,4 @@
+<map id="soem_interface::EthercatBusBase::writeRxPdo" name="soem_interface::EthercatBusBase::writeRxPdo">
+<area shape="rect" id="node2" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#a0300ad5bb10d77ed3d70a2793e304135" title="This method is called by the EthercatBusManager. Each device attached to the bus writes its data to t..." alt="" coords="229,5,406,61"/>
+<area shape="rect" id="node3" href="$classsoem__interface__examples_1_1_example_slave.html#a78f1effa5a3aaa52b74c987fe891dad8" title="Called during writing to the ethercat bus. Use this method to stage a command for the slave..." alt="" coords="221,86,413,127"/>
+</map>

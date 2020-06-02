@@ -6,10 +6,8 @@ namespace rokubimini
   namespace serial
   {
 
-    bool RokubiminiSerialBusManager::loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>> & rokubiminis) 
+    bool RokubiminiSerialBusManager::loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>> &rokubiminis)
     {
-      // assert(std::dynamic_pointer_cast<setup::SetupSerial>(setup));
-
       // Loop through all Rokubiminis and create their buses.
       for (unsigned int i = 0; i < attachedRokubiminiSetups_.size(); i++)
       {
@@ -23,7 +21,7 @@ namespace rokubimini
           MELO_ERROR_STREAM("Rokubimini '" << rokubiminiSetup->name_ << "': The name of the port is empty.");
           return false;
         }
-        // const auto rokubimini = rokubiminiManager->getRokubimini(rokubiminiSerialSetup->name_);
+
         for (const auto &rokubimini : rokubiminis)
         {
           if (rokubimini->getName() == rokubiminiSerialSetup->name_)
@@ -35,12 +33,6 @@ namespace rokubimini
             }
           }
         }
-        // const auto rokubimini = dynamic_cast<RokubiminiSerial *>(rokubiminis[i].get());
-
-        // if (!addRokubiminiToBus(rokubimini, rokubiminiSerialSetup))
-        // {
-        //   return false;
-        // }
       }
 
       return true;
