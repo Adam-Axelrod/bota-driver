@@ -1,7 +1,0 @@
-<map id="soem_interface::EthercatSlaveBase::sendSdoRead" name="soem_interface::EthercatSlaveBase::sendSdoRead">
-<area shape="rect" id="node2" href="$classsoem__interface_1_1_ethercat_slave_base.html#aabe2bd4ecfb5ee458f2fd72284b661e5" title="Returns the bus address of the slave. " alt="" coords="245,5,413,47"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#aeb3480e67798dd523b6e88f2c5001f4e" title="Accessor for device serial number. " alt="" coords="241,71,418,127"/>
-<area shape="rect" id="node6" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#a6e56370b048aac3a6b5dbe55c0dcb136" title="Gets the force torque sampling rate of the device. " alt="" coords="228,151,431,207"/>
-<area shape="rect" id="node4" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#a6751ceb55d3744bcc019f281a016897d" title="Accessor for the current PDO type. " alt="" coords="479,111,656,167"/>
-<area shape="rect" id="node5" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#a76a879534c21b42e67b15074a50f8d81" title="This method is called by the EthercatBusManager. Each device attached to this bus reads its data from..." alt="" coords="704,111,881,167"/>
-</map>

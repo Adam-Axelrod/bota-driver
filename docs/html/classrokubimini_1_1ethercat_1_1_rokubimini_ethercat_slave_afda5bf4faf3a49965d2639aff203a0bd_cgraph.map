@@ -1,4 +1,0 @@
-<map id="rokubimini::ethercat::RokubiminiEthercatSlave::setState" name="rokubimini::ethercat::RokubiminiEthercatSlave::setState">
-<area shape="rect" id="node2" href="$classsoem__interface_1_1_ethercat_bus_base.html#a63a8233e9426c487f8dafb91f42dacad" title="soem_interface::Ethercat\lBusBase::setState" alt="" coords="231,13,399,54"/>
-<area shape="rect" id="node3" href="$classsoem__interface_1_1_ethercat_bus_base.html#a1c0faaa6cc97b6a46fa418e6215c53e6" title="soem_interface::Ethercat\lBusBase::getNumberOfSlaves" alt="" coords="447,13,648,54"/>
-</map>

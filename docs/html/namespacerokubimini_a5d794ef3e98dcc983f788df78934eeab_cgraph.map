@@ -1,5 +1,0 @@
-<map id="rokubimini::createRokubiminiFactory" name="rokubimini::createRokubiminiFactory">
-<area shape="rect" id="node2" href="$namespacerokubimini.html#ad7d2e1571d4d9b17430c8d2e1807e9e0" title="Parses the Yaml file setupFile and creates all the Rokubimini Setups along with the corresponding Bus..." alt="" coords="254,5,425,47"/>
-<area shape="rect" id="node3" href="$namespacerokubimini.html#a19aada6a89dccfac4371e166de1c46f1" title="Creates a Rokubimini Setup and Bus Managers. " alt="" coords="244,71,435,112"/>
-<area shape="rect" id="node4" href="$namespacerokubimini.html#a003cadd525304836a59548980ca308d5" title="Checks and loads the Bus Setup from the setupFile file. " alt="" coords="252,136,427,177"/>
-</map>

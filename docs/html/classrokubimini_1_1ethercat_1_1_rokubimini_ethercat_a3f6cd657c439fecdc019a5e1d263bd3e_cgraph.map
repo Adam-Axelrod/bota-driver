@@ -1,7 +1,0 @@
-<map id="rokubimini::ethercat::RokubiminiEthercat::updateSendStagedCommand" name="rokubimini::ethercat::RokubiminiEthercat::updateSendStagedCommand">
-<area shape="rect" id="node2" href="$classrokubimini_1_1_command.html#a5f05f349f0c6c0f6a7b4725da8062b31" title="Gets the stamp variable. " alt="" coords="299,5,449,47"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1_rokubimini.html#ad43ed2461357a7908a7b2e2254ab6e28" title="Non&#45;const version of getConfiguration() const. Gets the Configuration of the device. " alt="" coords="297,71,451,112"/>
-<area shape="rect" id="node4" href="$classrokubimini_1_1configuration_1_1_configuration.html#a0092b21bbf8650697d9f1565f34634f4" title="Gets the maxCommandAge variable. " alt="" coords="253,136,495,177"/>
-<area shape="rect" id="node5" href="$classrokubimini_1_1_command.html#a91aacfd4e9085445ffeed1c513d45cae" title="Sets the stamp variable. " alt="" coords="299,201,449,243"/>
-<area shape="rect" id="node6" href="$classrokubimini_1_1_rokubimini.html#ae7014c282e2f95b9ac881aecd7e16b21" title="Stages a command for the Rokubimini device. " alt="" coords="297,267,451,308"/>
-</map>

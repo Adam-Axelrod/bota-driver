@@ -1,6 +1,0 @@
-<map id="soem_interface::EthercatBusBase::getExpectedWorkingCounter" name="soem_interface::EthercatBusBase::getExpectedWorkingCounter">
-<area shape="rect" id="node2" href="$classsoem__interface_1_1_ethercat_bus_base.html#a9796b0ff38c5815da4475e323b69bcb9" title="soem_interface::Ethercat\lBusBase::sendSdoRead" alt="" coords="555,5,723,47"/>
-<area shape="rect" id="node3" href="$classsoem__interface_1_1_ethercat_bus_base.html#affa3dabf35a2c79877c9af60182abc4d" title="soem_interface::Ethercat\lBusBase::updateRead" alt="" coords="555,84,723,125"/>
-<area shape="rect" id="node5" href="$classsoem__interface_1_1_ethercat_bus_base.html#a0a5390003017067bc58a6a28825eba38" title="soem_interface::Ethercat\lBusBase::workingCounterIsOk" alt="" coords="304,51,507,92"/>
-<area shape="rect" id="node4" href="$classsoem__interface_1_1_ethercat_bus_base.html#a401c06412dcf15c2db109e46f0c54b2c" title="soem_interface::Ethercat\lBusBase::getUpdateWriteStamp" alt="" coords="771,84,983,125"/>
-</map>

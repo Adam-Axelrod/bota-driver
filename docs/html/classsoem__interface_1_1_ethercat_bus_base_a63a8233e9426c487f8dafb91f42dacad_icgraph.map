@@ -1,5 +1,0 @@
-<map id="soem_interface::EthercatBusBase::setState" name="soem_interface::EthercatBusBase::setState">
-<area shape="rect" id="node2" href="$classsoem__interface_1_1_ethercat_bus_base.html#a401c06412dcf15c2db109e46f0c54b2c" title="soem_interface::Ethercat\lBusBase::getUpdateWriteStamp" alt="" coords="447,37,659,79"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#afda5bf4faf3a49965d2639aff203a0bd" title="Sets the desired EtherCAT state machine state of the device in the bus. " alt="" coords="221,26,399,82"/>
-<area shape="rect" id="node4" href="$classsoem__interface_1_1_ethercat_bus_base.html#a66e7644f2ef18f0fa402efa3a821c802" title="soem_interface::Ethercat\lBusBase::shutdown" alt="" coords="226,107,394,148"/>
-</map>

@@ -1,4 +1,0 @@
-<map id="rokubimini::ethercat::RokubiminiEthercatBusManager::doPostStartupActions" name="rokubimini::ethercat::RokubiminiEthercatBusManager::doPostStartupActions">
-<area shape="rect" id="node2" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_bus_manager.html#ae2866ae2138aebf2aa252ed263f0a44e" title="Sets all busses to safe operational state. " alt="" coords="271,5,488,61"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_bus_manager.html#a084664196fbe2f1b3c093b348631ed1c" title="Sets all busses to operational state. " alt="" coords="271,85,488,141"/>
-</map>

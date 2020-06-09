@@ -1,5 +1,0 @@
-<map id="rokubimini::Rokubimini::setStatusword" name="rokubimini::Rokubimini::setStatusword">
-<area shape="rect" id="node2" href="$classrokubimini_1_1_rokubimini.html#a9f9d842647572c254b2236dfbd8498ee" title="Checks if the Command is staged. " alt="" coords="213,5,368,47"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a8a083405ec657949f058f499898022e1" title="Updates the RokubiminiEthercat object with new measurements. " alt="" coords="208,71,373,127"/>
-<area shape="rect" id="node4" href="$classrokubimini_1_1serial_1_1_rokubimini_serial.html#a70e2947c3a146fe98eb7080b11a83ffa" title="Updates the RokubiminiSerial object with new measurements. " alt="" coords="212,151,369,207"/>
-</map>

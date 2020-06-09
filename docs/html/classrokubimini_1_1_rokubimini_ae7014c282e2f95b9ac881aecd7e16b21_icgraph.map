@@ -1,4 +1,0 @@
-<map id="rokubimini::Rokubimini::stageCommand" name="rokubimini::Rokubimini::stageCommand">
-<area shape="rect" id="node2" href="$classrokubimini_1_1_rokubimini.html#a703a2250a17a438c5de861a7e43c01d2" title="Gets the statusword of the device. " alt="" coords="231,5,385,47"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a3f6cd657c439fecdc019a5e1d263bd3e" title="Sends a staged Command to the device. " alt="" coords="208,71,408,127"/>
-</map>

@@ -1,4 +1,0 @@
-<map id="rokubimini::serial::RokubiminiSerial::setSensorCalibration" name="rokubimini::serial::RokubiminiSerial::setSensorCalibration">
-<area shape="rect" id="node2" href="$classrokubimini_1_1_rokubimini.html#ad43ed2461357a7908a7b2e2254ab6e28" title="Non&#45;const version of getConfiguration() const. Gets the Configuration of the device. " alt="" coords="237,5,391,47"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1configuration_1_1_configuration.html#a8775c794b951ce54bcee44da67ca6735" title="Sets the sensorCalibration variable. " alt="" coords="196,71,432,112"/>
-</map>

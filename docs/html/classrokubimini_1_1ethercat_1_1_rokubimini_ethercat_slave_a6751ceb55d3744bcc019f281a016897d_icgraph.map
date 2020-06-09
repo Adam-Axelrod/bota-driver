@@ -1,3 +1,0 @@
-<map id="rokubimini::ethercat::RokubiminiEthercatSlave::getCurrentPdoTypeEnum" name="rokubimini::ethercat::RokubiminiEthercatSlave::getCurrentPdoTypeEnum">
-<area shape="rect" id="node2" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#a76a879534c21b42e67b15074a50f8d81" title="This method is called by the EthercatBusManager. Each device attached to this bus reads its data from..." alt="" coords="231,5,408,61"/>
-</map>

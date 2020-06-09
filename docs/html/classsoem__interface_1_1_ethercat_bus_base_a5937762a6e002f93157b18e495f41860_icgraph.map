@@ -1,4 +1,0 @@
-<map id="soem_interface::EthercatBusBase::printAvailableBusses" name="soem_interface::EthercatBusBase::printAvailableBusses">
-<area shape="rect" id="node2" href="$classsoem__interface_1_1_ethercat_bus_base.html#a401c06412dcf15c2db109e46f0c54b2c" title="soem_interface::Ethercat\lBusBase::getUpdateWriteStamp" alt="" coords="475,5,687,47"/>
-<area shape="rect" id="node3" href="$classsoem__interface_1_1_ethercat_bus_base.html#a04761e7ee4362bf5792a7e7f9907cd43" title="soem_interface::Ethercat\lBusBase::startup" alt="" coords="259,35,427,76"/>
-</map>

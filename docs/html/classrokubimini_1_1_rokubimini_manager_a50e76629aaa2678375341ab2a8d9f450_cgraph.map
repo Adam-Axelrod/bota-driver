@@ -1,4 +1,0 @@
-<map id="rokubimini::RokubiminiManager::RokubiminiManager" name="rokubimini::RokubiminiManager::RokubiminiManager">
-<area shape="rect" id="node2" href="$classrokubimini_1_1_rokubimini_manager.html#aa4b952be5aa4b298c93ad33a201fce03" title="Handles the signal received. Specifically requests shuts down if the signum is SIGSEGV. " alt="" coords="257,5,461,47"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1_rokubimini_manager.html#a71e8a48da47145f380c9d0b7e6f5db7c" title="Sets a flag that represents that shutdown has been requested. " alt="" coords="509,5,713,47"/>
-</map>

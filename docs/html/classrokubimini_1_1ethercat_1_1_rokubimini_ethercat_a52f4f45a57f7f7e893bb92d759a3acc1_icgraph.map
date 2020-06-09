@@ -1,4 +1,0 @@
-<map id="rokubimini::ethercat::RokubiminiEthercat::setAngularRateFilter" name="rokubimini::ethercat::RokubiminiEthercat::setAngularRateFilter">
-<area shape="rect" id="node2" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a931f85d351a0021f774d8d67332310d0" title="Wait for an EtherCAT state machine state to be reached. " alt="" coords="225,5,369,61"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a367b55c0046cf39e0a6c28a29b827362" title="Starts up a Rokubimini Ethercat device after communication has been established. " alt="" coords="203,85,391,141"/>
-</map>

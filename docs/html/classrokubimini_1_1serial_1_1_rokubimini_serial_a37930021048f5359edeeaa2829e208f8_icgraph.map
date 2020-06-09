@@ -1,4 +1,0 @@
-<map id="rokubimini::serial::RokubiminiSerial::setImplPointer" name="rokubimini::serial::RokubiminiSerial::setImplPointer">
-<area shape="rect" id="node2" href="$classrokubimini_1_1serial_1_1_rokubimini_serial_bus_manager.html#a5b623876133f300889ac4ef2269641a1" title="Creates a RokubiminiSerial Implementation object for the. " alt="" coords="189,5,391,61"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1serial_1_1_rokubimini_serial_bus_manager.html#a2734fc7b837b9db586034f370eb0dbf0" title="Checks for non&#45;empty serial port names and calls the addRokubiminiToBus() method. ..." alt="" coords="439,5,640,61"/>
-</map>

@@ -1,8 +1,0 @@
-<map id="rokubimini::Statusword::hasErrorAdcOutOfSync" name="rokubimini::Statusword::hasErrorAdcOutOfSync">
-<area shape="rect" id="node2" href="$classrokubimini_1_1_statusword.html#a9b3165ce49621271e89db1045144834f" title="Gets the different messages form the previous statusword. " alt="" coords="220,112,375,153"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1_rokubimini.html#a88fe9506f5d11bafefcfb503b6f36a75" title="Sets the statusword of the device. " alt="" coords="423,79,577,120"/>
-<area shape="rect" id="node7" href="$classrokubimini_1_1_statusword.html#a0bc67b824965b91e1752f87897b7ebf6" title="Gets all the messages relevant to statuswords. " alt="" coords="423,144,577,185"/>
-<area shape="rect" id="node4" href="$classrokubimini_1_1_rokubimini.html#a9f9d842647572c254b2236dfbd8498ee" title="Checks if the Command is staged. " alt="" coords="631,5,785,47"/>
-<area shape="rect" id="node5" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat.html#a8a083405ec657949f058f499898022e1" title="Updates the RokubiminiEthercat object with new measurements. " alt="" coords="625,71,791,127"/>
-<area shape="rect" id="node6" href="$classrokubimini_1_1serial_1_1_rokubimini_serial.html#a70e2947c3a146fe98eb7080b11a83ffa" title="Updates the RokubiminiSerial object with new measurements. " alt="" coords="629,151,787,207"/>
-</map>

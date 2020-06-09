@@ -1,7 +1,0 @@
-<map id="rokubimini::ethercat::RokubiminiEthercatSlave::setForceTorqueFilter" name="rokubimini::ethercat::RokubiminiEthercatSlave::setForceTorqueFilter">
-<area shape="rect" id="node2" href="$classrokubimini_1_1configuration_1_1_force_torque_filter.html#a1be56866ee922fc7b2a3fdaf4d7b8900" title="Gets the chopEnable variable. " alt="" coords="235,5,465,47"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1configuration_1_1_force_torque_filter.html#a895b64e23c51155af13214e5c695b143" title="Gets the fastEnable variable. " alt="" coords="238,71,462,112"/>
-<area shape="rect" id="node4" href="$classrokubimini_1_1configuration_1_1_force_torque_filter.html#a92099354faef05fa2487eb283d352cce" title="Gets the skipEnable variable. " alt="" coords="238,136,462,177"/>
-<area shape="rect" id="node5" href="$classrokubimini_1_1configuration_1_1_force_torque_filter.html#ad4637920549423be6c0781c19755dfdc" title="Gets the sincFilterSize variable. " alt="" coords="231,201,469,243"/>
-<area shape="rect" id="node6" href="$classsoem__interface_1_1_ethercat_slave_base.html#a0b4b943a1c16848294a0b3549480c5e8" title="soem_interface::Ethercat\lSlaveBase::sendSdoWrite" alt="" coords="263,267,437,308"/>
-</map>

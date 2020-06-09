@@ -1,6 +1,0 @@
-<map id="rokubimini::calibration::SensorCalibration::getCalibrationMatrix" name="rokubimini::calibration::SensorCalibration::getCalibrationMatrix">
-<area shape="rect" id="node2" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#aafe2a2cedc129afc8e0eae7fb37ad8c9" title="Sets a sensor calibration to the device. " alt="" coords="276,5,453,61"/>
-<area shape="rect" id="node5" href="$classrokubimini_1_1serial_1_1_rokubimini_serial.html#a59374cfcc7bff967aec55f65a1e64806" title="Starts up a Rokubimini Serial device after communication has been established. " alt="" coords="275,85,455,141"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#a6751ceb55d3744bcc019f281a016897d" title="Accessor for the current PDO type. " alt="" coords="503,5,680,61"/>
-<area shape="rect" id="node4" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#a76a879534c21b42e67b15074a50f8d81" title="This method is called by the EthercatBusManager. Each device attached to this bus reads its data from..." alt="" coords="728,5,905,61"/>
-</map>

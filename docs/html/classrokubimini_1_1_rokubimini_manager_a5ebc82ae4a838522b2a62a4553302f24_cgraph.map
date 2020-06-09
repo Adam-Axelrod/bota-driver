@@ -1,7 +1,0 @@
-<map id="rokubimini::RokubiminiManager::updateWorkerCb" name="rokubimini::RokubiminiManager::updateWorkerCb">
-<area shape="rect" id="node2" href="$classrokubimini_1_1_rokubimini_manager.html#a0a46067203f62b762676033400b97081" title="Updates with new values from/to the Rokubiminis. " alt="" coords="257,119,461,161"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1_rokubimini_manager.html#a64eb867136fdf4216f4f6430f5fac5ec" title="Instructs each BusManager to read the messages. " alt="" coords="509,5,751,61"/>
-<area shape="rect" id="node4" href="$classrokubimini_1_1_rokubimini_manager.html#a5cff9b23a380690f20dbe53753a863b7" title="Gets the Readings from each Rokubimini device. " alt="" coords="528,86,732,127"/>
-<area shape="rect" id="node5" href="$classrokubimini_1_1_rokubimini_manager.html#ac70223516fbab0cf66cb61686bd5ca0d" title="Sends Staged Commands to each Rokubimini device. " alt="" coords="527,151,733,193"/>
-<area shape="rect" id="node6" href="$classrokubimini_1_1_rokubimini_manager.html#a85012a9c0b8bd5cdd7be6a74bbc6f160" title="Instructs each BusManager to write the messages. " alt="" coords="509,217,751,273"/>
-</map>

@@ -1,6 +1,0 @@
-<map id="rokubimini::configuration::Configuration::setImuAccelerationFilter" name="rokubimini::configuration::Configuration::setImuAccelerationFilter">
-<area shape="rect" id="node2" href="$classrokubimini_1_1configuration_1_1_configuration.html#a69f0023eefa7d50e8df9b2228876b61b" title="Fetches the Configuration from file. " alt="" coords="280,53,443,94"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1setup_1_1_rokubimini.html#a8157b2c6f718ad25ea1011bd4a29f9b6" title="Loads the Rokubimini Setup found in the setup file. " alt="" coords="491,53,633,94"/>
-<area shape="rect" id="node4" href="$classrokubimini_1_1ethercat_1_1setup_1_1_rokubimini_ethercat.html#a7353733f96a583d98039360587a69819" title="Parses the. " alt="" coords="681,5,865,61"/>
-<area shape="rect" id="node5" href="$classrokubimini_1_1serial_1_1setup_1_1_rokubimini_serial.html#af201f24bb870924060a3218159f4f434" title="Parses the. " alt="" coords="689,85,857,141"/>
-</map>

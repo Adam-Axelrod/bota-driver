@@ -1,3 +1,0 @@
-<map id="soem_interface::EthercatBusManagerBase::extractBuses" name="soem_interface::EthercatBusManagerBase::extractBuses">
-<area shape="rect" id="node2" href="$classsoem__interface_1_1_ethercat_bus_manager_base.html#a177c15c9ea51af591b1f539b3413618f" title="Returns a non owning bus pointer. The manager still manages all the buses. " alt="" coords="264,5,489,47"/>
-</map>

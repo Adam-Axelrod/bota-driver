@@ -1,4 +1,0 @@
-<map id="rokubimini::RokubiminiBusManager::addRokubiminiToBus" name="rokubimini::RokubiminiBusManager::addRokubiminiToBus">
-<area shape="rect" id="node2" href="$classrokubimini_1_1_rokubimini_bus_manager.html#af818d75b856dab01fcb9feba4dcf76f9" title="Default constructor. " alt="" coords="257,5,476,47"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_bus_manager.html#a4f344055e76c07bfb8985d706cfe23dc" title="Returns a non owning bus pointer. The manager still manages all the buses. " alt="" coords="258,71,475,127"/>
-</map>

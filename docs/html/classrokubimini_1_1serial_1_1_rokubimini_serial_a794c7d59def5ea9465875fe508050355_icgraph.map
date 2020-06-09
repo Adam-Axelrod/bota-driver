@@ -1,4 +1,0 @@
-<map id="rokubimini::serial::RokubiminiSerial::setAccelerationRange" name="rokubimini::serial::RokubiminiSerial::setAccelerationRange">
-<area shape="rect" id="node2" href="$classrokubimini_1_1serial_1_1_rokubimini_serial.html#af90c617e5d2027589d2ead2e379f50a8" title="Wait for a state to be reached (unused). " alt="" coords="226,5,362,61"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1serial_1_1_rokubimini_serial.html#a59374cfcc7bff967aec55f65a1e64806" title="Starts up a Rokubimini Serial device after communication has been established. " alt="" coords="204,85,384,141"/>
-</map>

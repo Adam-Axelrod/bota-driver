@@ -1,5 +1,0 @@
-<map id="rokubimini::configuration::ForceTorqueFilter::getSkipEnable" name="rokubimini::configuration::ForceTorqueFilter::getSkipEnable">
-<area shape="rect" id="node2" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#a76d167c68b1294ea7e73c11820daa20a" title="Sets a force torque filter to the device. " alt="" coords="277,5,455,61"/>
-<area shape="rect" id="node3" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#a6751ceb55d3744bcc019f281a016897d" title="Accessor for the current PDO type. " alt="" coords="503,5,680,61"/>
-<area shape="rect" id="node4" href="$classrokubimini_1_1ethercat_1_1_rokubimini_ethercat_slave.html#a76a879534c21b42e67b15074a50f8d81" title="This method is called by the EthercatBusManager. Each device attached to this bus reads its data from..." alt="" coords="728,5,905,61"/>
-</map>

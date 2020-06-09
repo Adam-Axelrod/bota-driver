@@ -1,3 +1,0 @@
-<map id="soem_interface::EthercatBusBase::readTxPdo" name="soem_interface::EthercatBusBase::readTxPdo">
-<area shape="rect" id="node2" href="$classsoem__interface__examples_1_1_example_slave.html#a3e2d9d292a004edb7d4db4e97b00b428" title="Called during reading the ethercat bus. Use this method to extract readings from the ethercat bus buf..." alt="" coords="221,5,413,47"/>
-</map>
