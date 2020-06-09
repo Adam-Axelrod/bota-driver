@@ -1,0 +1,17 @@
+stages:
+  - docs
+
+pages:
+  stage: docs
+  image: alpine
+  before_script:
+    - apk update
+    - apk add doxygen
+    ## Uncomment the following line if you use graphviz dot graphs
+    - apk add ttf-freefont graphviz
+  script:
+    - doxygen docs/Doxyfile
+    - mv docs/html/ public/
+  artifacts:
+    paths:
+      - public
