@@ -561,6 +561,18 @@ private:
   bool initSensorCommunication(bool keepConnecting);
 
   /**
+   * @fn std::uint32_t getBaudRateDefinition(const uint32_t& baudRate)
+   *
+   * @brief Returns the system definition for the given @a baudRate.
+   *
+   * @param baudRate The baudRate to find the definition for.
+   * @return The system definition.
+   *
+  */
+
+  std::uint32_t getBaudRateDefinition(const uint32_t& baudRate);
+
+  /**
    * @fn bool initSerialPort(const std::string &port)
    *
    * @brief Sets up and initializes the serial port for
