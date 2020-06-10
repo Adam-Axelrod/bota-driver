@@ -27,13 +27,17 @@ bool RokubiminiCosmo::init()
 
   std::string sensorConfigName;
   unsigned int serialNumber;
-  int ftSamplingRate;
+  int ftSamplingRate, maxFtSamplingRate = 0;
 
   for (const auto& rokubimini : rokubiminiManager_->getRokubiminis())
   {
     rokubimini->getSerialNumber(serialNumber);
     sensorConfigName = rokubimini->getName();
     rokubimini->getForceTorqueSamplingRate(ftSamplingRate);
+    if (ftSamplingRate > maxFtSamplingRate)
+    {
+      maxFtSamplingRate = ftSamplingRate;
+    }
     MELO_INFO_STREAM("Sensor with: \nconfig name: " << sensorConfigName << "\nS/N: " << serialNumber
                                                     << "\nsampling rate: " << ftSamplingRate);
   }
@@ -76,7 +80,7 @@ bool RokubiminiCosmo::init()
   options.name_ = "RokubiminiCosmo::updateWorker";
 
   // Mike's addition
-  ftSamplingRate = 10000;
+  int tempFtSamplingRate = 10000;
   /* the following function has to be after setting the filter in order Sampling rate Object to be updated.
    * The filters are set inside the startup function above */
   // rokubimini_->getForceTorqueSamplingRate(ftSamplingRate);
@@ -84,7 +88,11 @@ bool RokubiminiCosmo::init()
   /* never compare with equality floats */
   if (timeStep <= 0.000001)
   {
-    options.timeStep_ = 1.0 / static_cast<float>(ftSamplingRate);
+    if (maxFtSamplingRate == 0)
+    {
+      maxFtSamplingRate = tempFtSamplingRate;
+    }
+    options.timeStep_ = 1.0 / static_cast<float>(maxFtSamplingRate);
     MELO_WARN_STREAM("Starting Worker at " << 1 / options.timeStep_ << " Hz, based on force/torque sampling rate.");
   }
   else
