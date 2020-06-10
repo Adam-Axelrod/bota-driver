@@ -3,52 +3,48 @@
 
 namespace rokubimini
 {
-  namespace serial
+namespace serial
+{
+bool RokubiminiSerialBusManager::loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>>& rokubiminis)
+{
+  // Loop through all Rokubiminis and create their buses.
+  for (unsigned int i = 0; i < attachedRokubiminiSetups_.size(); i++)
   {
+    const auto rokubiminiSetup = attachedRokubiminiSetups_[i];
+    const auto rokubiminiSerialSetup = std::dynamic_pointer_cast<setup::RokubiminiSerial>(rokubiminiSetup);
 
-    bool RokubiminiSerialBusManager::loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>> &rokubiminis)
+    const std::string port = rokubiminiSerialSetup->serialPort_;
+    if (port.empty())
     {
-      // Loop through all Rokubiminis and create their buses.
-      for (unsigned int i = 0; i < attachedRokubiminiSetups_.size(); i++)
-      {
-        const auto rokubiminiSetup = attachedRokubiminiSetups_[i];
-        const auto rokubiminiSerialSetup =
-            std::dynamic_pointer_cast<setup::RokubiminiSerial>(rokubiminiSetup);
+      MELO_ERROR_STREAM("Rokubimini '" << rokubiminiSetup->name_ << "': The name of the port is empty.");
+      return false;
+    }
 
-        const std::string port = rokubiminiSerialSetup->serialPort_;
-        if (port.empty())
+    for (const auto& rokubimini : rokubiminis)
+    {
+      if (rokubimini->getName() == rokubiminiSerialSetup->name_)
+      {
+        auto rokubimini_ = (RokubiminiSerial*)(rokubimini.get());
+        if (!addRokubiminiToBus(rokubimini_, rokubiminiSerialSetup))
         {
-          MELO_ERROR_STREAM("Rokubimini '" << rokubiminiSetup->name_ << "': The name of the port is empty.");
           return false;
         }
-
-        for (const auto &rokubimini : rokubiminis)
-        {
-          if (rokubimini->getName() == rokubiminiSerialSetup->name_)
-          {
-            auto rokubimini_ = (RokubiminiSerial *)(rokubimini.get());
-            if (!addRokubiminiToBus(rokubimini_, rokubiminiSerialSetup))
-            {
-              return false;
-            }
-          }
-        }
       }
-
-      return true;
     }
+  }
 
-    bool RokubiminiSerialBusManager::addRokubiminiToBus(
-        RokubiminiSerial *rokubimini,
-        const std::shared_ptr<setup::RokubiminiSerial> rokubiminiSerialSetup) const
-    {
+  return true;
+}
 
-      auto implPtr = std::make_shared<RokubiminiSerialImpl>(
-          rokubiminiSerialSetup->name_, rokubiminiSerialSetup->serialPort_, rokubiminiSerialSetup->baudRate_);
+bool RokubiminiSerialBusManager::addRokubiminiToBus(
+    RokubiminiSerial* rokubimini, const std::shared_ptr<setup::RokubiminiSerial> rokubiminiSerialSetup) const
+{
+  auto implPtr = std::make_shared<RokubiminiSerialImpl>(
+      rokubiminiSerialSetup->name_, rokubiminiSerialSetup->serialPort_, rokubiminiSerialSetup->baudRate_);
 
-      rokubimini->setImplPointer(implPtr);
-      return true;
-    }
+  rokubimini->setImplPointer(implPtr);
+  return true;
+}
 
-  } // namespace serial
-} // namespace rokubimini
+}  // namespace serial
+}  // namespace rokubimini

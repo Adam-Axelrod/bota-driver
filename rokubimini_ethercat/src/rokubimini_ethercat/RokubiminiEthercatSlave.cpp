@@ -7,12 +7,17 @@
 #include <rokubimini_ethercat/TxPdoZ.hpp>
 #include <rokubimini_ethercat/sdo/RxSdoCalibration.hpp>
 
-namespace rokubimini {
-namespace ethercat {
-
-RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address,
-                                                 const PdoTypeEnum pdoTypeEnum)
-    : soem_interface::EthercatSlaveBase(bus, address), name_(name), pdoTypeEnum_(pdoTypeEnum), currentPdoTypeEnum_(PdoTypeEnum::NA) {
+namespace rokubimini
+{
+namespace ethercat
+{
+RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, soem_interface::EthercatBusBase* bus,
+                                                 const uint32_t address, const PdoTypeEnum pdoTypeEnum)
+  : soem_interface::EthercatSlaveBase(bus, address)
+  , name_(name)
+  , pdoTypeEnum_(pdoTypeEnum)
+  , currentPdoTypeEnum_(PdoTypeEnum::NA)
+{
   PdoInfo pdoInfo;
 
   pdoInfo.rxPdoId_ = OD_RX_PDO_ID_VAL_A;
@@ -20,51 +25,55 @@ RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, soem_i
   pdoInfo.rxPdoSize_ = sizeof(RxPdo);
   pdoInfo.txPdoSize_ = sizeof(TxPdoA);
   pdoInfo.moduleId_ = 0x00119800;
-  pdoInfos_.insert({PdoTypeEnum::A, pdoInfo});
+  pdoInfos_.insert({ PdoTypeEnum::A, pdoInfo });
 
   pdoInfo.rxPdoId_ = OD_RX_PDO_ID_VAL_B;
   pdoInfo.txPdoId_ = OD_TX_PDO_ID_VAL_B;
   pdoInfo.rxPdoSize_ = sizeof(RxPdo);
   pdoInfo.txPdoSize_ = sizeof(TxPdoB);
   pdoInfo.moduleId_ = 0x00219800;
-  pdoInfos_.insert({PdoTypeEnum::B, pdoInfo});
+  pdoInfos_.insert({ PdoTypeEnum::B, pdoInfo });
 
   pdoInfo.rxPdoId_ = OD_RX_PDO_ID_VAL_C;
   pdoInfo.txPdoId_ = OD_TX_PDO_ID_VAL_C;
   pdoInfo.rxPdoSize_ = sizeof(RxPdo);
   pdoInfo.txPdoSize_ = sizeof(TxPdoC);
   pdoInfo.moduleId_ = 0x00319800;
-  pdoInfos_.insert({PdoTypeEnum::C, pdoInfo});
+  pdoInfos_.insert({ PdoTypeEnum::C, pdoInfo });
 
   pdoInfo.rxPdoId_ = OD_RX_PDO_ID_VAL_A;
   pdoInfo.txPdoId_ = OD_TX_PDO_ID_VAL_A;
   pdoInfo.rxPdoSize_ = sizeof(RxPdo);
   pdoInfo.txPdoSize_ = sizeof(TxPdoZ);
   pdoInfo.moduleId_ = 0x00419800;
-  pdoInfos_.insert({PdoTypeEnum::Z, pdoInfo});
+  pdoInfos_.insert({ PdoTypeEnum::Z, pdoInfo });
 
   pdoInfo.rxPdoId_ = OD_RX_PDO_ID_VAL_A;
   pdoInfo.txPdoId_ = OD_TX_PDO_ID_VAL_A;
   pdoInfo.rxPdoSize_ = sizeof(RxPdo);
   pdoInfo.txPdoSize_ = sizeof(TxPdoZ);
   pdoInfo.moduleId_ = 0x00519800;
-  pdoInfos_.insert({PdoTypeEnum::EXTIMU, pdoInfo});  
+  pdoInfos_.insert({ PdoTypeEnum::EXTIMU, pdoInfo });
 }
 
-bool RokubiminiEthercatSlave::startup() {
+bool RokubiminiEthercatSlave::startup()
+{
   // Configure PDO setup
-  if (!configurePdo(pdoTypeEnum_)) {
+  if (!configurePdo(pdoTypeEnum_))
+  {
     return false;
   }
 
   return true;
 }
 
-void RokubiminiEthercatSlave::updateRead() {
+void RokubiminiEthercatSlave::updateRead()
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   const auto& updateStamp = bus_->getUpdateReadStamp();
 
-  switch (getCurrentPdoTypeEnum()) {
+  switch (getCurrentPdoTypeEnum())
+  {
     case PdoTypeEnum::A:
       TxPdoA txPdoA;
       bus_->readTxPdo(address_, txPdoA);
@@ -210,7 +219,8 @@ void RokubiminiEthercatSlave::updateRead() {
   }
 }
 
-bool RokubiminiEthercatSlave::getSerialNumber(unsigned int & serialNumber) {
+bool RokubiminiEthercatSlave::getSerialNumber(unsigned int& serialNumber)
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;
   uint32_t serialNumber_;
@@ -220,7 +230,8 @@ bool RokubiminiEthercatSlave::getSerialNumber(unsigned int & serialNumber) {
   return success;
 }
 
-bool RokubiminiEthercatSlave::getForceTorqueSamplingRate(int& samplingRate) {
+bool RokubiminiEthercatSlave::getForceTorqueSamplingRate(int& samplingRate)
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;
   int16_t samplingRate_;
@@ -230,24 +241,30 @@ bool RokubiminiEthercatSlave::getForceTorqueSamplingRate(int& samplingRate) {
   return success;
 }
 
-bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) {
+bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTorqueFilter& filter)
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   MELO_DEBUG_STREAM("Setting force/torque filter");
-  MELO_DEBUG_STREAM("\tchop: "<<filter.getChopEnable());
-  MELO_DEBUG_STREAM("\tfast: "<<filter.getFastEnable());
-  MELO_DEBUG_STREAM("\tskip: "<<filter.getSkipEnable());
-  MELO_DEBUG_STREAM("\tsize: "<<filter.getSincFilterSize());
+  MELO_DEBUG_STREAM("\tchop: " << filter.getChopEnable());
+  MELO_DEBUG_STREAM("\tfast: " << filter.getFastEnable());
+  MELO_DEBUG_STREAM("\tskip: " << filter.getSkipEnable());
+  MELO_DEBUG_STREAM("\tsize: " << filter.getSincFilterSize());
   bool success = true;
-  /* the following order is mandatory as the sinc filter size range is depending on the other values. 
+  /* the following order is mandatory as the sinc filter size range is depending on the other values.
    * Thats why has to be the last one to be changed */
-  success &= sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_CHOP_ENABLE, false, filter.getChopEnable());
-  success &= sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_FAST_ENABLE, false, filter.getFastEnable());
-  success &= sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_FIR_DISABLE, false, filter.getSkipEnable());
-  success &= sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_SINC_SIZE, false, filter.getSincFilterSize());
+  success &=
+      sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_CHOP_ENABLE, false, filter.getChopEnable());
+  success &=
+      sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_FAST_ENABLE, false, filter.getFastEnable());
+  success &=
+      sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_FIR_DISABLE, false, filter.getSkipEnable());
+  success &=
+      sendSdoWrite(OD_FORCE_TORQUE_FILTER_ID, OD_FORCE_TORQUE_FILTER_SID_SINC_SIZE, false, filter.getSincFilterSize());
   return success;
 }
 
-bool RokubiminiEthercatSlave::setAccelerationFilter(const unsigned int filter) {
+bool RokubiminiEthercatSlave::setAccelerationFilter(const unsigned int filter)
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   MELO_DEBUG_STREAM("Setting acceleration filter: " << filter);
   bool success = true;
@@ -255,7 +272,8 @@ bool RokubiminiEthercatSlave::setAccelerationFilter(const unsigned int filter) {
   return success;
 }
 
-bool RokubiminiEthercatSlave::setAngularRateFilter(const unsigned int filter) {
+bool RokubiminiEthercatSlave::setAngularRateFilter(const unsigned int filter)
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   MELO_DEBUG_STREAM("Setting angular rate filter: " << filter);
   bool success = true;
@@ -263,7 +281,8 @@ bool RokubiminiEthercatSlave::setAngularRateFilter(const unsigned int filter) {
   return success;
 }
 
-bool RokubiminiEthercatSlave::setAccelerationRange(const unsigned int range) {
+bool RokubiminiEthercatSlave::setAccelerationRange(const unsigned int range)
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   MELO_DEBUG_STREAM("Setting acceleration range: " << range);
   bool success = true;
@@ -271,7 +290,8 @@ bool RokubiminiEthercatSlave::setAccelerationRange(const unsigned int range) {
   return success;
 }
 
-bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range) {
+bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range)
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   MELO_DEBUG_STREAM("Setting angular rate range: " << range);
   bool success = true;
@@ -279,140 +299,155 @@ bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range) {
   return success;
 }
 
-bool RokubiminiEthercatSlave::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) {
+bool RokubiminiEthercatSlave::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset)
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   MELO_DEBUG_STREAM("Setting force/Torque offset: \n" << forceTorqueOffset);
   bool success = true;
-  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_1, 
-    false, static_cast<float>(forceTorqueOffset(0,0)));
-  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_2, 
-    false, static_cast<float>(forceTorqueOffset(1,0)));
-  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_3, 
-    false, static_cast<float>(forceTorqueOffset(2,0)));
-  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_4, 
-    false, static_cast<float>(forceTorqueOffset(3,0)));
-  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_5, 
-    false, static_cast<float>(forceTorqueOffset(4,0)));
-  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_6, 
-    false, static_cast<float>(forceTorqueOffset(5,0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_1, false,
+                          static_cast<float>(forceTorqueOffset(0, 0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_2, false,
+                          static_cast<float>(forceTorqueOffset(1, 0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_3, false,
+                          static_cast<float>(forceTorqueOffset(2, 0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_4, false,
+                          static_cast<float>(forceTorqueOffset(3, 0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_5, false,
+                          static_cast<float>(forceTorqueOffset(4, 0)));
+  success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_6, false,
+                          static_cast<float>(forceTorqueOffset(5, 0)));
   return success;
 }
 
-bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) {
+bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration)
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   MELO_DEBUG_STREAM("Setting sensor configuration");
   bool success = true;
 
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX_ACTIVE,
-    false, sensorConfiguration.getCalibrationMatrixActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION,
-    false, sensorConfiguration.getTemperatureCompensationActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_IMU_ACTIVE, 
-    false, sensorConfiguration.getImuActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION,
-    false, sensorConfiguration.getCoordinateSystemConfigurationActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION,
-    false, sensorConfiguration.getInertiaCompensationActive());
-  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION,
-    false, sensorConfiguration.getOrientationEstimationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX_ACTIVE, false,
+                          sensorConfiguration.getCalibrationMatrixActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_TEMPERATURE_COMPENSATION, false,
+                          sensorConfiguration.getTemperatureCompensationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_IMU_ACTIVE, false,
+                          sensorConfiguration.getImuActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_COORD_SYSTEM_CONFIGURATION, false,
+                          sensorConfiguration.getCoordinateSystemConfigurationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_INERTIA_COMPENSATION, false,
+                          sensorConfiguration.getInertiaCompensationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION, false,
+                          sensorConfiguration.getOrientationEstimationActive());
 
   return success;
 }
 
-bool RokubiminiEthercatSlave::sendCalibrationMatrixEntry(const uint8_t subId, const double entry) {
+bool RokubiminiEthercatSlave::sendCalibrationMatrixEntry(const uint8_t subId, const double entry)
+{
   return sendSdoWrite(OD_SENSOR_CALIBRATION_ID, subId, false, static_cast<float>(entry));
 }
 
-bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) {
+bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCalibration& sensorCalibration)
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bool success = true;
 
-  success &= sendCalibrationMatrixEntry(0x02, sensorCalibration.getCalibrationMatrix()(0,0));
-  success &= sendCalibrationMatrixEntry(0x03, sensorCalibration.getCalibrationMatrix()(0,1));
-  success &= sendCalibrationMatrixEntry(0x04, sensorCalibration.getCalibrationMatrix()(0,2));
-  success &= sendCalibrationMatrixEntry(0x05, sensorCalibration.getCalibrationMatrix()(0,3));
-  success &= sendCalibrationMatrixEntry(0x06, sensorCalibration.getCalibrationMatrix()(0,4));
-  success &= sendCalibrationMatrixEntry(0x07, sensorCalibration.getCalibrationMatrix()(0,5));
-  success &= sendCalibrationMatrixEntry(0x08, sensorCalibration.getCalibrationMatrix()(1,0));
-  success &= sendCalibrationMatrixEntry(0x09, sensorCalibration.getCalibrationMatrix()(1,1));
-  success &= sendCalibrationMatrixEntry(0x0A, sensorCalibration.getCalibrationMatrix()(1,2));
-  success &= sendCalibrationMatrixEntry(0x0B, sensorCalibration.getCalibrationMatrix()(1,3));
-  success &= sendCalibrationMatrixEntry(0x0C, sensorCalibration.getCalibrationMatrix()(1,4));
-  success &= sendCalibrationMatrixEntry(0x0D, sensorCalibration.getCalibrationMatrix()(1,5));
-  success &= sendCalibrationMatrixEntry(0x0E, sensorCalibration.getCalibrationMatrix()(2,0));
-  success &= sendCalibrationMatrixEntry(0x0F, sensorCalibration.getCalibrationMatrix()(2,1));
-  success &= sendCalibrationMatrixEntry(0x10, sensorCalibration.getCalibrationMatrix()(2,2));
-  success &= sendCalibrationMatrixEntry(0x11, sensorCalibration.getCalibrationMatrix()(2,3));
-  success &= sendCalibrationMatrixEntry(0x12, sensorCalibration.getCalibrationMatrix()(2,4));
-  success &= sendCalibrationMatrixEntry(0x13, sensorCalibration.getCalibrationMatrix()(2,5));
-  success &= sendCalibrationMatrixEntry(0x14, sensorCalibration.getCalibrationMatrix()(3,0));
-  success &= sendCalibrationMatrixEntry(0x15, sensorCalibration.getCalibrationMatrix()(3,1));
-  success &= sendCalibrationMatrixEntry(0x16, sensorCalibration.getCalibrationMatrix()(3,2));
-  success &= sendCalibrationMatrixEntry(0x17, sensorCalibration.getCalibrationMatrix()(3,3));
-  success &= sendCalibrationMatrixEntry(0x18, sensorCalibration.getCalibrationMatrix()(3,4));
-  success &= sendCalibrationMatrixEntry(0x19, sensorCalibration.getCalibrationMatrix()(3,5));
-  success &= sendCalibrationMatrixEntry(0x1A, sensorCalibration.getCalibrationMatrix()(4,0));
-  success &= sendCalibrationMatrixEntry(0x1B, sensorCalibration.getCalibrationMatrix()(4,1));
-  success &= sendCalibrationMatrixEntry(0x1C, sensorCalibration.getCalibrationMatrix()(4,2));
-  success &= sendCalibrationMatrixEntry(0x1D, sensorCalibration.getCalibrationMatrix()(4,3));
-  success &= sendCalibrationMatrixEntry(0x1E, sensorCalibration.getCalibrationMatrix()(4,4));
-  success &= sendCalibrationMatrixEntry(0x1F, sensorCalibration.getCalibrationMatrix()(4,5));
-  success &= sendCalibrationMatrixEntry(0x20, sensorCalibration.getCalibrationMatrix()(5,0));
-  success &= sendCalibrationMatrixEntry(0x21, sensorCalibration.getCalibrationMatrix()(5,1));
-  success &= sendCalibrationMatrixEntry(0x22, sensorCalibration.getCalibrationMatrix()(5,2));
-  success &= sendCalibrationMatrixEntry(0x23, sensorCalibration.getCalibrationMatrix()(5,3));
-  success &= sendCalibrationMatrixEntry(0x24, sensorCalibration.getCalibrationMatrix()(5,4));
-  success &= sendCalibrationMatrixEntry(0x25, sensorCalibration.getCalibrationMatrix()(5,5));
+  success &= sendCalibrationMatrixEntry(0x02, sensorCalibration.getCalibrationMatrix()(0, 0));
+  success &= sendCalibrationMatrixEntry(0x03, sensorCalibration.getCalibrationMatrix()(0, 1));
+  success &= sendCalibrationMatrixEntry(0x04, sensorCalibration.getCalibrationMatrix()(0, 2));
+  success &= sendCalibrationMatrixEntry(0x05, sensorCalibration.getCalibrationMatrix()(0, 3));
+  success &= sendCalibrationMatrixEntry(0x06, sensorCalibration.getCalibrationMatrix()(0, 4));
+  success &= sendCalibrationMatrixEntry(0x07, sensorCalibration.getCalibrationMatrix()(0, 5));
+  success &= sendCalibrationMatrixEntry(0x08, sensorCalibration.getCalibrationMatrix()(1, 0));
+  success &= sendCalibrationMatrixEntry(0x09, sensorCalibration.getCalibrationMatrix()(1, 1));
+  success &= sendCalibrationMatrixEntry(0x0A, sensorCalibration.getCalibrationMatrix()(1, 2));
+  success &= sendCalibrationMatrixEntry(0x0B, sensorCalibration.getCalibrationMatrix()(1, 3));
+  success &= sendCalibrationMatrixEntry(0x0C, sensorCalibration.getCalibrationMatrix()(1, 4));
+  success &= sendCalibrationMatrixEntry(0x0D, sensorCalibration.getCalibrationMatrix()(1, 5));
+  success &= sendCalibrationMatrixEntry(0x0E, sensorCalibration.getCalibrationMatrix()(2, 0));
+  success &= sendCalibrationMatrixEntry(0x0F, sensorCalibration.getCalibrationMatrix()(2, 1));
+  success &= sendCalibrationMatrixEntry(0x10, sensorCalibration.getCalibrationMatrix()(2, 2));
+  success &= sendCalibrationMatrixEntry(0x11, sensorCalibration.getCalibrationMatrix()(2, 3));
+  success &= sendCalibrationMatrixEntry(0x12, sensorCalibration.getCalibrationMatrix()(2, 4));
+  success &= sendCalibrationMatrixEntry(0x13, sensorCalibration.getCalibrationMatrix()(2, 5));
+  success &= sendCalibrationMatrixEntry(0x14, sensorCalibration.getCalibrationMatrix()(3, 0));
+  success &= sendCalibrationMatrixEntry(0x15, sensorCalibration.getCalibrationMatrix()(3, 1));
+  success &= sendCalibrationMatrixEntry(0x16, sensorCalibration.getCalibrationMatrix()(3, 2));
+  success &= sendCalibrationMatrixEntry(0x17, sensorCalibration.getCalibrationMatrix()(3, 3));
+  success &= sendCalibrationMatrixEntry(0x18, sensorCalibration.getCalibrationMatrix()(3, 4));
+  success &= sendCalibrationMatrixEntry(0x19, sensorCalibration.getCalibrationMatrix()(3, 5));
+  success &= sendCalibrationMatrixEntry(0x1A, sensorCalibration.getCalibrationMatrix()(4, 0));
+  success &= sendCalibrationMatrixEntry(0x1B, sensorCalibration.getCalibrationMatrix()(4, 1));
+  success &= sendCalibrationMatrixEntry(0x1C, sensorCalibration.getCalibrationMatrix()(4, 2));
+  success &= sendCalibrationMatrixEntry(0x1D, sensorCalibration.getCalibrationMatrix()(4, 3));
+  success &= sendCalibrationMatrixEntry(0x1E, sensorCalibration.getCalibrationMatrix()(4, 4));
+  success &= sendCalibrationMatrixEntry(0x1F, sensorCalibration.getCalibrationMatrix()(4, 5));
+  success &= sendCalibrationMatrixEntry(0x20, sensorCalibration.getCalibrationMatrix()(5, 0));
+  success &= sendCalibrationMatrixEntry(0x21, sensorCalibration.getCalibrationMatrix()(5, 1));
+  success &= sendCalibrationMatrixEntry(0x22, sensorCalibration.getCalibrationMatrix()(5, 2));
+  success &= sendCalibrationMatrixEntry(0x23, sensorCalibration.getCalibrationMatrix()(5, 3));
+  success &= sendCalibrationMatrixEntry(0x24, sensorCalibration.getCalibrationMatrix()(5, 4));
+  success &= sendCalibrationMatrixEntry(0x25, sensorCalibration.getCalibrationMatrix()(5, 5));
   success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, 0x01, false, sensorCalibration.getPassPhrase());
 
   return success;
 }
 
-void RokubiminiEthercatSlave::setCommand(const Command& command) {
+void RokubiminiEthercatSlave::setCommand(const Command& command)
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   command_ = command;
 }
 
-void RokubiminiEthercatSlave::getReading(rokubimini::Reading& reading) const {
+void RokubiminiEthercatSlave::getReading(rokubimini::Reading& reading) const
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   reading = reading_;
 }
 
-void RokubiminiEthercatSlave::updateWrite() {
+void RokubiminiEthercatSlave::updateWrite()
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  
+
   RxPdo rxPdo;
   rxPdo.digitalOutput_ = static_cast<uint8_t>(0);
   bus_->writeRxPdo(address_, rxPdo);
 }
 
-void RokubiminiEthercatSlave::shutdown() {}
+void RokubiminiEthercatSlave::shutdown()
+{
+}
 
-void RokubiminiEthercatSlave::setState(const uint16_t state) {
+void RokubiminiEthercatSlave::setState(const uint16_t state)
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   bus_->setState(state, address_);
 }
 
-bool RokubiminiEthercatSlave::waitForState(const uint16_t state) {
+bool RokubiminiEthercatSlave::waitForState(const uint16_t state)
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   return bus_->waitForState(state, address_);
 }
 
-RokubiminiEthercatSlave::PdoInfo RokubiminiEthercatSlave::getCurrentPdoInfo() const {
+RokubiminiEthercatSlave::PdoInfo RokubiminiEthercatSlave::getCurrentPdoInfo() const
+{
   // const auto a = pdoInfos_[PdoTypeEnum::A];
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   return pdoInfos_.at(currentPdoTypeEnum_);
 }
 
-bool RokubiminiEthercatSlave::configurePdo(const PdoTypeEnum pdoTypeEnum) {
+bool RokubiminiEthercatSlave::configurePdo(const PdoTypeEnum pdoTypeEnum)
+{
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  if (pdoTypeEnum == PdoTypeEnum::NA) {
+  if (pdoTypeEnum == PdoTypeEnum::NA)
+  {
     MELO_ERROR_STREAM("Invalid EtherCAT PDO Type.");
     return false;
   }
 
   // If PDO setup is already active, return.
-  if (pdoTypeEnum == getCurrentPdoTypeEnum()) {
+  if (pdoTypeEnum == getCurrentPdoTypeEnum())
+  {
     return true;
   }
 

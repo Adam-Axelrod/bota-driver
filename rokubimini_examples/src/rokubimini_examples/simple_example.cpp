@@ -11,30 +11,35 @@
 
 using namespace rokubimini;
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv)
+{
   constexpr static unsigned int waitMicroSeconds = 5000;
   const bool isStandalone = false;
   const bool installSignalHandler = false;
 
   std::string setupFile;
-  if (argc == 2) {
+  if (argc == 2)
+  {
     setupFile = argv[1];
   }
-  else {
+  else
+  {
     MELO_WARN_STREAM("No config file specified");
-    MELO_ERROR_STREAM("Correct usage 'rosrun rokubimini_ethercat rokubimini_ethercat_ethercat_example path_to_setup_file'");
+    MELO_ERROR_STREAM(
+        "Correct usage 'rosrun rokubimini_ethercat rokubimini_ethercat_ethercat_example path_to_setup_file'");
   }
 
   RokubiminiManager rokubiminiManager(isStandalone, installSignalHandler);
   rokubiminiManager.loadSetup(setupFile);
   rokubiminiManager.startup();
-  
+
   auto rokubiminis = rokubiminiManager.getRokubiminis();
 
   const rokubimini::Command command;
   rokubimini::Reading reading;
 
-  while (true) {
+  while (true)
+  {
     rokubiminiManager.update();
     usleep(waitMicroSeconds);
   }

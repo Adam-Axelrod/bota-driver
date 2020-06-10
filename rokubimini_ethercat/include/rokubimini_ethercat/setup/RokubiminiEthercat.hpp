@@ -11,75 +11,74 @@
 
 namespace rokubimini
 {
-  namespace ethercat
-  {
-    namespace setup
-    {
+namespace ethercat
+{
+namespace setup
+{
+using Rokubimini = rokubimini::setup::Rokubimini;
 
-      using Rokubimini = rokubimini::setup::Rokubimini;
+/**
+ * @class RokubiminiEthercat
+ *
+ * @brief The Rokubimini RokubiminiEthercat Setup class.
+ *
+ * Inherits from the Rokubimini Setup class. It's used for
+ * parsing a setup file and creating a Rokubimini Ethercat Setup
+ * from it, by parsing specific ethercat attributes from the file
+ * (ethercat bus, ethercat address, etc.).
+*/
 
-      /** 
-       * @class RokubiminiEthercat
-       * 
-       * @brief The Rokubimini RokubiminiEthercat Setup class. 
-       * 
-       * Inherits from the Rokubimini Setup class. It's used for 
-       * parsing a setup file and creating a Rokubimini Ethercat Setup 
-       * from it, by parsing specific ethercat attributes from the file 
-       * (ethercat bus, ethercat address, etc.).
-      */
+class RokubiminiEthercat : public rokubimini::setup::Rokubimini
+{
+public:
+  /**
+   * @fn RokubiminiEthercat()
+   *
+   * @brief Default constructor of a Rokubimini Ethercat Setup.
+   *
+  */
 
-      class RokubiminiEthercat : public rokubimini::setup::Rokubimini
-      {
-      public:
+  RokubiminiEthercat() = default;
+  ~RokubiminiEthercat() override = default;
 
-        /** 
-         * @fn RokubiminiEthercat()
-         * 
-         * @brief Default constructor of a Rokubimini Ethercat Setup.
-         * 
-        */
+  /**
+   * @fn void fromFile(const yaml_tools::YamlNode &yamlNode, const std::string &setupFile)
+   *
+   * @brief Parses the @param setupFile and gets the ethercat-specific information (ethercat bus, ethercat address,
+   * etc.) from it.
+   *
+   * @param yamlNode The specific yaml node to parse for ethercat
+   * specifics.
+   * @param setupFile The setup file.
+  */
 
-        RokubiminiEthercat() = default;
-        ~RokubiminiEthercat() override = default;
+  void fromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile) override;
 
-        /** 
-         * @fn void fromFile(const yaml_tools::YamlNode &yamlNode, const std::string &setupFile)
-         * 
-         * @brief Parses the @param setupFile and gets the ethercat-specific information (ethercat bus, ethercat address, etc.) from it.
-         * 
-         * @param yamlNode The specific yaml node to parse for ethercat 
-         * specifics.
-         * @param setupFile The setup file.
-        */
+  /**
+   * @var std::string ethercatBus_
+   *
+   * @brief The ethercat bus name.
+  */
 
-        void fromFile(const yaml_tools::YamlNode &yamlNode, const std::string &setupFile) override;
+  std::string ethercatBus_{ "eth0" };
 
-        /** 
-         * @var std::string ethercatBus_
-         * 
-         * @brief The ethercat bus name.
-        */
+  /**
+   * @var uint32_t ethercatAddress_
+   *
+   * @brief The ethercat address.
+  */
 
-        std::string ethercatBus_{"eth0"};
+  uint32_t ethercatAddress_{ 1 };
 
-        /** 
-         * @var uint32_t ethercatAddress_
-         * 
-         * @brief The ethercat address.
-        */
+  /**
+   * @var PdoTypeEnum ethercatPdoTypeEnum_
+   *
+   * @brief The PDO type.
+  */
 
-        uint32_t ethercatAddress_{1};
+  PdoTypeEnum ethercatPdoTypeEnum_{ PdoTypeEnum::A };
+};
 
-        /** 
-         * @var PdoTypeEnum ethercatPdoTypeEnum_
-         * 
-         * @brief The PDO type.
-        */
-
-        PdoTypeEnum ethercatPdoTypeEnum_{PdoTypeEnum::A};
-      };
-
-    } // namespace setup
-  }   // namespace ethercat
-} // namespace rokubimini
+}  // namespace setup
+}  // namespace ethercat
+}  // namespace rokubimini

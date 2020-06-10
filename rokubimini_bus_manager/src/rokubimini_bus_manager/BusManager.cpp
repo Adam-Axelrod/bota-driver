@@ -5,13 +5,14 @@
 
 namespace rokubimini
 {
-
-bool RokubiminiBusManager::addRokubiminiToBus(
-    Rokubimini *rokubimini,
-    const std::shared_ptr<setup::Rokubimini> rokubiminiSetup) const { return true; };
+bool RokubiminiBusManager::addRokubiminiToBus(Rokubimini* rokubimini,
+                                              const std::shared_ptr<setup::Rokubimini> rokubiminiSetup) const
+{
+  return true;
+};
 void RokubiminiBusManager::addRokubiminiSetupToList(std::shared_ptr<setup::Rokubimini> rokubiminiSetup)
 {
-    attachedRokubiminiSetups_.push_back(rokubiminiSetup);
+  attachedRokubiminiSetups_.push_back(rokubiminiSetup);
 };
 
-} // namespace rokubimini
+}  // namespace rokubimini

@@ -8,13 +8,14 @@
 
 #include <soem/soem/ethercat.h>
 
-#define MAX_FILE_SIZE            (0xF00000)
+#define MAX_FILE_SIZE (0xF00000)
 #define MAX_FILE_SIZE_BOOTLOADER (0x07F000)
-#define MAX_FILE_SIZE_FIRMWARE   (0x100000)
+#define MAX_FILE_SIZE_FIRMWARE (0x100000)
 
-namespace rokubimini_flashloader {
-
-struct firmwareInfo_t {
+namespace rokubimini_flashloader
+{
+struct firmwareInfo_t
+{
   bool hasInfo = false;
   uint8_t infoVersion = 0;
   std::string version = "";
@@ -25,9 +26,9 @@ struct firmwareInfo_t {
   std::string keyId = "";
 };
 
-class Flashloader {
+class Flashloader
+{
 public:
-
   /* ======================================================================== */
   /* Constructor/Destructor                                                   */
   /* ======================================================================== */
@@ -42,29 +43,29 @@ public:
 
   bool isConnected();
 
-  void setInterface(const std::string &interface);
+  void setInterface(const std::string& interface);
 
-  void setSlave(const uint16_t &slave);
+  void setSlave(const uint16_t& slave);
 
-  void setFilePath(const std::string &filePath);
+  void setFilePath(const std::string& filePath);
 
-  void setBinaryName(const std::string &binaryName);
+  void setBinaryName(const std::string& binaryName);
 
-  bool connect(std::string &message);
+  bool connect(std::string& message);
 
   bool switchToBootState();
 
   bool readFileToBuffer();
 
-  bool flash(std::string &message);
+  bool flash(std::string& message);
 
   bool closeInterface();
 
   int getSlaveCount();
 
-  void getVersion(std::string &firmware, std::string &bootloader);
+  void getVersion(std::string& firmware, std::string& bootloader);
 
-  void getSerialNumber(uint16_t slaveId, std::string &serialNumber);
+  void getSerialNumber(uint16_t slaveId, std::string& serialNumber);
 
   bool getFirmwareInfo(uint16_t slaveId);
 
@@ -73,7 +74,6 @@ public:
   void enablePrint(bool enable);
 
 private:
-
   /* ======================================================================== */
   /* Variables                                                                */
   /* ======================================================================== */
@@ -122,31 +122,29 @@ private:
   ec_eepromFMMUt ecatFmmu_;
 
   // EtherCAT context data.
-  ecx_contextt ecatContext_ = {
-      &ecatPort_,
-      &ecatSlavelist_[0],
-      &ecatSlavecount_,
-      EC_MAXSLAVE,
-      &ecatGrouplist_[0],
-      EC_MAXGROUP,
-      &ecatEsiBuf_[0],
-      &ecatEsiMap_[0],
-      0,
-      &ecatEList_,
-      &ecatIdxStack_,
-      &ecatError_,
-      0,
-      0,
-      &ecatDcTime_,
-      &ecatSmCommtype_[0],
-      &ecatPdoAssign_[0],
-      &ecatPdoDesc_[0],
-      &ecatSm_,
-      &ecatFmmu_,
-      nullptr
-  };
+  ecx_contextt ecatContext_ = { &ecatPort_,
+                                &ecatSlavelist_[0],
+                                &ecatSlavecount_,
+                                EC_MAXSLAVE,
+                                &ecatGrouplist_[0],
+                                EC_MAXGROUP,
+                                &ecatEsiBuf_[0],
+                                &ecatEsiMap_[0],
+                                0,
+                                &ecatEList_,
+                                &ecatIdxStack_,
+                                &ecatError_,
+                                0,
+                                0,
+                                &ecatDcTime_,
+                                &ecatSmCommtype_[0],
+                                &ecatPdoAssign_[0],
+                                &ecatPdoDesc_[0],
+                                &ecatSm_,
+                                &ecatFmmu_,
+                                nullptr };
 
-  char *fileBuffer_ = nullptr;
+  char* fileBuffer_ = nullptr;
   int fileSize_ = 0;
 
   bool isConnected_ = false;
@@ -155,22 +153,22 @@ private:
   /* Methods                                                                  */
   /* ======================================================================== */
 
-  bool readFile(const std::string &filepath, char *filebuffer, int &filesize);
+  bool readFile(const std::string& filepath, char* filebuffer, int& filesize);
 
   void printEcatErrors();
 
-  bool openInterface(std::string &message);
+  bool openInterface(std::string& message);
 
-  bool connectSlave(std::string &message);
+  bool connectSlave(std::string& message);
 
   std::string getString(uint16_t slaveId, uint16_t index);
 
-  bool containsString(std::string str, std::string subStr) {
+  bool containsString(std::string str, std::string subStr)
+  {
     return str.find(subStr) != std::string::npos;
   }
 
   bool getFirmwareInfo(uint16_t slaveId, uint16_t index);
-
 };
 
-} // namespace
+}  // namespace

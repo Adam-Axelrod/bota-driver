@@ -11,18 +11,20 @@
 
 #include <kindr_ros/kindr_ros.hpp>
 
-namespace rokubimini_ros {
-
-template<typename Msg_, typename MsgRos_>
+namespace rokubimini_ros
+{
+template <typename Msg_, typename MsgRos_>
 class ConversionTraits;
 
-template<>
-class ConversionTraits<rokubimini::Reading, rokubimini_msgs::Reading> {
+template <>
+class ConversionTraits<rokubimini::Reading, rokubimini_msgs::Reading>
+{
 public:
   using Msg = rokubimini::Reading;
   using MsgRos = rokubimini_msgs::Reading;
 
-  inline static void convert(const Msg& msg, MsgRos& rosMsg) {
+  inline static void convert(const Msg& msg, MsgRos& rosMsg)
+  {
     rosMsg.header.stamp = any_measurements_ros::toRos(msg.getWrench().time_);
     rosMsg.imu = any_measurements_ros::toRos(msg.getImu());
     rosMsg.wrench = any_measurements_ros::toRos(msg.getWrench());
@@ -32,8 +34,8 @@ public:
     rosMsg.temperature = msg.getTemperature();
   }
 
-
-  inline static void convert(const MsgRos& rosMsg, Msg& msg) {
+  inline static void convert(const MsgRos& rosMsg, Msg& msg)
+  {
     msg.getWrench().time_ = any_measurements_ros::fromRos(rosMsg.header.stamp);
     msg.getImu() = any_measurements_ros::fromRos(rosMsg.imu);
     msg.getWrench() = any_measurements_ros::fromRos(rosMsg.wrench);
@@ -43,52 +45,57 @@ public:
     msg.setTemperature(rosMsg.temperature);
   }
 
-  inline static MsgRos convert(const Msg& msg) {
+  inline static MsgRos convert(const Msg& msg)
+  {
     MsgRos rosMsg;
     convert(msg, rosMsg);
     return rosMsg;
   }
 
-  inline static Msg convert(const MsgRos& rosMsg) {
+  inline static Msg convert(const MsgRos& rosMsg)
+  {
     Msg msg;
     convert(rosMsg, msg);
     return msg;
   }
 };
 
-
-template<>
-class ConversionTraits<rokubimini::Command, rokubimini_msgs::Command> {
+template <>
+class ConversionTraits<rokubimini::Command, rokubimini_msgs::Command>
+{
 public:
   using Msg = rokubimini::Command;
   using MsgRos = rokubimini_msgs::Command;
 
-  inline static void convert(const Msg& msg, MsgRos& rosMsg) {
+  inline static void convert(const Msg& msg, MsgRos& rosMsg)
+  {
     rosMsg.header.stamp = any_measurements_ros::toRos(msg.getStamp());
     rosMsg.setAsZeroTare = msg.isSetAsZeroTare();
     rosMsg.resetTareLoad = msg.isResetTareLoad();
     rosMsg.zeroTare = any_measurements_ros::toRos(msg.getZeroTare());
   }
 
-  inline static void convert(const MsgRos& rosMsg, Msg& msg) {
+  inline static void convert(const MsgRos& rosMsg, Msg& msg)
+  {
     msg.setStamp(any_measurements_ros::fromRos(rosMsg.header.stamp));
     msg.setAsZeroTare(rosMsg.setAsZeroTare);
     msg.setResetTareLoad(rosMsg.resetTareLoad);
     msg.getZeroTare() = any_measurements_ros::fromRos(rosMsg.zeroTare);
   }
 
-  inline static MsgRos convert(const Msg& msg) {
+  inline static MsgRos convert(const Msg& msg)
+  {
     MsgRos rosMsg;
     convert(msg, rosMsg);
     return rosMsg;
   }
 
-  inline static Msg convert(const MsgRos& rosMsg) {
+  inline static Msg convert(const MsgRos& rosMsg)
+  {
     Msg msg;
     convert(rosMsg, msg);
     return msg;
   }
 };
 
-
-} // namespace rokubimini_ros
+}  // namespace rokubimini_ros

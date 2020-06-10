@@ -11,7 +11,6 @@
  *   VAL = pre-defined values
  */
 
-
 #define OD_TX_PDO_ID_VAL_A (uint16_t(0x6000))
 #define OD_TX_PDO_ID_VAL_B (uint16_t(0x6001))
 #define OD_TX_PDO_ID_VAL_C (uint16_t(0x6002))
@@ -20,11 +19,11 @@
 #define OD_RX_PDO_ID_VAL_B (uint16_t(0x7001))
 #define OD_RX_PDO_ID_VAL_C (uint16_t(0x7002))
 
-#define OD_IDENTITY_ID                  (uint16_t(0x1018))
-#define OD_IDENTITY_SID_VENDOR_ID       (uint16_t(0x01))
-#define OD_IDENTITY_SID_PRODUCT_CODE    (uint16_t(0x02))
+#define OD_IDENTITY_ID (uint16_t(0x1018))
+#define OD_IDENTITY_SID_VENDOR_ID (uint16_t(0x01))
+#define OD_IDENTITY_SID_PRODUCT_CODE (uint16_t(0x02))
 #define OD_IDENTITY_SID_REVISION_NUMBER (uint16_t(0x03))
-#define OD_IDENTITY_SID_SERIAL_NUMBER   (uint16_t(0x04))
+#define OD_IDENTITY_SID_SERIAL_NUMBER (uint16_t(0x04))
 
 #define OD_FORCE_TORQUE_OFFSET_ID (uint16_t(0x8001))
 #define OD_ACCELERATION_OFFSET_ID (uint16_t(0x8002))

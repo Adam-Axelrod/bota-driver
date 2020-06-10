@@ -18,11 +18,12 @@
 
 #include <any_msgs/Toggle.h>
 
-namespace rokubimini_cosmo {
-
+namespace rokubimini_cosmo
+{
 using namespace rokubimini;
 
-class RokubiminiCosmo : public any_node::Node {
+class RokubiminiCosmo : public any_node::Node
+{
 public:
   using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
   using RokubiminiReadingShm = Reading;
@@ -43,22 +44,21 @@ public:
   bool update(const any_worker::WorkerEvent& event);
 
 private:
-  Rokubimini* rokubimini_;
+  // Rokubimini* rokubimini_;
   std::unique_ptr<RokubiminiManager> rokubiminiManager_;
 
-  cosmo_ros::PublisherRosPtr<RokubiminiReadingShm, RokubiminiReadingRos, 
-    rokubimini_ros::ConversionTraits> readingPublisher_;
+  std::vector<cosmo_ros::PublisherRosPtr<RokubiminiReadingShm, RokubiminiReadingRos, rokubimini_ros::ConversionTraits>>
+      readingPublishers_;
 
-  cosmo_ros::PublisherRosPtr<RokubiminiWrenchShm, RokubiminiWrenchRos, 
-    WrenchImuConversionTraits> wrenchPublisher_;
+  std::vector<cosmo_ros::PublisherRosPtr<RokubiminiWrenchShm, RokubiminiWrenchRos, WrenchImuConversionTraits>>
+      wrenchPublishers_;
 
-  cosmo_ros::PublisherRosPtr<RokubiminiImuShm, RokubiminiImuRos, 
-    WrenchImuConversionTraits> imuPublisher_;
+  std::vector<cosmo_ros::PublisherRosPtr<RokubiminiImuShm, RokubiminiImuRos, WrenchImuConversionTraits>> imuPublishers_;
 
-  rokubimini_ros::ConversionTraits<rokubimini::Reading, rokubimini_msgs::Reading> reading_converter_;
+  // rokubimini_ros::ConversionTraits<rokubimini::Reading, rokubimini_msgs::Reading> reading_converter_;
 
-  rokubimini::Command command_;
-  rokubimini::Reading reading_;
+  std::vector<rokubimini::Command> commands_;
+  std::vector<rokubimini::Reading> readings_;
 };
 
-} // namespace rokubimini_cosmo
+}  // namespace rokubimini_cosmo

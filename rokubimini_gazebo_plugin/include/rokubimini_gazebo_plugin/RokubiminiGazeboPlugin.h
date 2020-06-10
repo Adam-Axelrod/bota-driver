@@ -18,9 +18,11 @@
 
 #include "message_logger/log/log_messages.hpp"
 
-namespace gazebo {
-class RokubiminiGazeboPlugin : public ModelPlugin {
- public:
+namespace gazebo
+{
+class RokubiminiGazeboPlugin : public ModelPlugin
+{
+public:
   using forceTorqueIMUSensorReadingShm = rokubimini::Reading;
   using forceTorqueIMUSensorReadingRos = rokubimini_msgs::Reading;
   template <typename Msg_, typename MsgRos_>
@@ -34,7 +36,7 @@ class RokubiminiGazeboPlugin : public ModelPlugin {
 
   void update();
 
- private:
+private:
   /// Init joint structures
   void initFilters();
   /// Inits the ROS publishers
@@ -65,7 +67,8 @@ class RokubiminiGazeboPlugin : public ModelPlugin {
   double loopUpdateRate_;
 
   // COSMO publisher for simulated F/T sensor
-  cosmo_ros::PublisherRosPtr<forceTorqueIMUSensorReadingShm, forceTorqueIMUSensorReadingRos, FTIMUSensorReadingConversionTrait>
+  cosmo_ros::PublisherRosPtr<forceTorqueIMUSensorReadingShm, forceTorqueIMUSensorReadingRos,
+                             FTIMUSensorReadingConversionTrait>
       ftSensorPublisher_;
 };
 }  // namespace gazebo

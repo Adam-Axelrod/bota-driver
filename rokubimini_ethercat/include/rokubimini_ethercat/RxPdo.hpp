@@ -3,11 +3,13 @@
 // std
 #include <cstdint>
 
-namespace rokubimini {
-namespace ethercat {
-
+namespace rokubimini
+{
+namespace ethercat
+{
 // Not sure if needed
-struct RxPdo {
+struct RxPdo
+{
   uint8_t digitalOutput_ = 0;
 } __attribute__((packed));
 

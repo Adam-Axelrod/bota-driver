@@ -9,8 +9,7 @@ namespace serial
 {
 namespace setup
 {
-
-void RokubiminiSerial::fromFile(const yaml_tools::YamlNode &yamlNode, const std::string &setupFile)
+void RokubiminiSerial::fromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile)
 {
   Rokubimini::fromFile(yamlNode, setupFile);
   if (yamlNode.hasKey("port"))
@@ -31,6 +30,6 @@ void RokubiminiSerial::fromFile(const yaml_tools::YamlNode &yamlNode, const std:
   // }
 }
 
-} // namespace setup
-} // namespace serial
-} // namespace rokubimini
+}  // namespace setup
+}  // namespace serial
+}  // namespace rokubimini

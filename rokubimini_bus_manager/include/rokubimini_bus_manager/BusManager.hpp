@@ -10,179 +10,184 @@
 
 namespace rokubimini
 {
-    /** 
-     * @class RokubiminiBusManager
-     * 
-     * @brief The Rokubimini Bus Manager class. 
-     * 
-     * Base class which provides an extendable API. It's useful 
-     * for creating a bus manager with an existing 
-     * communication protocol. 
-     * 
-    */
-    class RokubiminiBusManager
-    {
-    public:
-        /** 
-         * @fn RokubiminiBusManager()
-         * 
-         * @brief Default constructor.
-         * 
-         * This method constructs a \a RokubiminiBusManager and clears
-         * the contents of the protected vector \a attachedRokubiminiSetups_.
-         * 
-        */
+/**
+ * @class RokubiminiBusManager
+ *
+ * @brief The Rokubimini Bus Manager class.
+ *
+ * Base class which provides an extendable API. It's useful
+ * for creating a bus manager with an existing
+ * communication protocol.
+ *
+*/
+class RokubiminiBusManager
+{
+public:
+  /**
+   * @fn RokubiminiBusManager()
+   *
+   * @brief Default constructor.
+   *
+   * This method constructs a \a RokubiminiBusManager and clears
+   * the contents of the protected vector \a attachedRokubiminiSetups_.
+   *
+  */
 
-        RokubiminiBusManager()
-        {
-            attachedRokubiminiSetups_.clear();
-        };
-        ~RokubiminiBusManager() = default;
+  RokubiminiBusManager()
+  {
+    attachedRokubiminiSetups_.clear();
+  };
+  ~RokubiminiBusManager() = default;
 
-        /** 
-         * @fn virtual bool loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>> & rokubiminis)
-         * @brief Loads the Rokubimini Setups.
-         * 
-         * This method is used for loading the Rokubimini Setups assigned to the Bus Manager
-         * and then attaching them to the existing bus. This method is implementation-specific,
-         * therefore it's pure virtual in the \a RokubiminiBusManager class.
-         * It's given as input the vector with pointers to every rokubimini, from which
-         * the implementation should grub the ones which are relevenant to it and attach
-         * them to the bus. This is done by calling \a addRokubiminiToBus.
-         * 
-         * @param rokubiminis The vector holding all the pointers to the existing Rokubiminis.
-        */
+  /**
+   * @fn virtual bool loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>> & rokubiminis)
+   * @brief Loads the Rokubimini Setups.
+   *
+   * This method is used for loading the Rokubimini Setups assigned to the Bus Manager
+   * and then attaching them to the existing bus. This method is implementation-specific,
+   * therefore it's pure virtual in the \a RokubiminiBusManager class.
+   * It's given as input the vector with pointers to every rokubimini, from which
+   * the implementation should grub the ones which are relevenant to it and attach
+   * them to the bus. This is done by calling \a addRokubiminiToBus.
+   *
+   * @param rokubiminis The vector holding all the pointers to the existing Rokubiminis.
+  */
 
-        virtual bool loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>> &rokubiminis) = 0;
+  virtual bool loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>>& rokubiminis) = 0;
 
-        /** 
-         * @fn virtual bool addRokubiminiToBus(Rokubimini *rokubimini, 
-         * const std::shared_ptr<setup::Rokubimini> rokubiminiSetup) const
-         * 
-         * @brief Adds a Rokubimini to Bus.
-         * 
-         * This method is used for adding a Rokubimini (implementation-specific) to
-         * the Bus (implementation-specific). This method is bound to each implementation
-         * and the reason that it's here, is because of runtime polymorphism through 
-         * inheritance. It should be pointed that the methods in the children of this class,
-         * add the implementation pointer to the Rokubimini implementation 
-         * (e.g. RokubiminiSerialImplPtr to the RokubiminiSerial instance).
-         * 
-         * @param rokubimini The Rokubimini instance.
-         * @param rokubiminiSetup The corresponding Rokubimini Setup instance.
-        */
+  /**
+   * @fn virtual bool addRokubiminiToBus(Rokubimini *rokubimini,
+   * const std::shared_ptr<setup::Rokubimini> rokubiminiSetup) const
+   *
+   * @brief Adds a Rokubimini to Bus.
+   *
+   * This method is used for adding a Rokubimini (implementation-specific) to
+   * the Bus (implementation-specific). This method is bound to each implementation
+   * and the reason that it's here, is because of runtime polymorphism through
+   * inheritance. It should be pointed that the methods in the children of this class,
+   * add the implementation pointer to the Rokubimini implementation
+   * (e.g. RokubiminiSerialImplPtr to the RokubiminiSerial instance).
+   *
+   * @param rokubimini The Rokubimini instance.
+   * @param rokubiminiSetup The corresponding Rokubimini Setup instance.
+  */
 
-        virtual bool addRokubiminiToBus(
-            Rokubimini *rokubimini,
-            const std::shared_ptr<setup::Rokubimini> rokubiminiSetup) const;
+  virtual bool addRokubiminiToBus(Rokubimini* rokubimini,
+                                  const std::shared_ptr<setup::Rokubimini> rokubiminiSetup) const;
 
-        /** 
-         * @fn virtual void addRokubiminiSetupToList(std::shared_ptr<setup::Rokubimini> rokubiminiSetup)
-         * 
-         * @brief Adds a RokubiminiSetup to the internal list.
-         * 
-         * This setter method is used for adding a Rokubimini Setup (implementation-specific) to
-         * the internal list.
-         * 
-         * @param rokubiminiSetup The RokubiminiSetup instance.
-        */
+  /**
+   * @fn virtual void addRokubiminiSetupToList(std::shared_ptr<setup::Rokubimini> rokubiminiSetup)
+   *
+   * @brief Adds a RokubiminiSetup to the internal list.
+   *
+   * This setter method is used for adding a Rokubimini Setup (implementation-specific) to
+   * the internal list.
+   *
+   * @param rokubiminiSetup The RokubiminiSetup instance.
+  */
 
-        virtual void addRokubiminiSetupToList(std::shared_ptr<setup::Rokubimini> rokubiminiSetup);
+  virtual void addRokubiminiSetupToList(std::shared_ptr<setup::Rokubimini> rokubiminiSetup);
 
-        /** 
-         * @fn virtual bool startupCommunication()
-         * 
-         * @brief Starts the communication through the bus.
-         * 
-         * This method starts the communication with each attached Rokubimini
-         * through the bus.
-         * 
-        */
+  /**
+   * @fn virtual bool startupCommunication()
+   *
+   * @brief Starts the communication through the bus.
+   *
+   * This method starts the communication with each attached Rokubimini
+   * through the bus.
+   *
+  */
 
-        virtual bool startupCommunication() { return true; };
+  virtual bool startupCommunication()
+  {
+    return true;
+  };
 
-        /** 
-         * @fn virtual void shutdownAllBuses()
-         * 
-         * @brief Shuts down all the buses.
-         * 
-         * This method shuts down all the buses
-         * which have been created by the BusManager.
-         * 
-        */
+  /**
+   * @fn virtual void shutdownAllBuses()
+   *
+   * @brief Shuts down all the buses.
+   *
+   * This method shuts down all the buses
+   * which have been created by the BusManager.
+   *
+  */
 
-        virtual void shutdownAllBuses(){};
+  virtual void shutdownAllBuses(){};
 
-        /** 
-         * @fn virtual void writeToAllBuses()
-         * 
-         * @brief Writes to all the buses.
-         * 
-         * This method writes to all the buses
-         * which have been created by the BusManager.
-         * 
-        */
+  /**
+   * @fn virtual void writeToAllBuses()
+   *
+   * @brief Writes to all the buses.
+   *
+   * This method writes to all the buses
+   * which have been created by the BusManager.
+   *
+  */
 
-        virtual void writeToAllBuses(){};
+  virtual void writeToAllBuses(){};
 
-        /** 
-         * @fn virtual void readAllBuses()
-         * 
-         * @brief Reads all the buses.
-         * 
-         * This method reads all the buses
-         * which have been created by the BusManager.
-        */
+  /**
+   * @fn virtual void readAllBuses()
+   *
+   * @brief Reads all the buses.
+   *
+   * This method reads all the buses
+   * which have been created by the BusManager.
+  */
 
-        virtual void readAllBuses(){};
+  virtual void readAllBuses(){};
 
-        /** 
-         * @fn virtual void doPreStartupActions()
-         * 
-         * @brief Allows for Pre-Startup Actions from the BusManager.
-         * 
-         * This method allows the BusManager to do some startup
-         * actions before the \a startup() method is called for 
-         * every Rokubimini instance. 
-         * 
-        */
+  /**
+   * @fn virtual void doPreStartupActions()
+   *
+   * @brief Allows for Pre-Startup Actions from the BusManager.
+   *
+   * This method allows the BusManager to do some startup
+   * actions before the \a startup() method is called for
+   * every Rokubimini instance.
+   *
+  */
 
-        virtual void doPreStartupActions(){};
+  virtual void doPreStartupActions(){};
 
-        /** 
-         * @fn virtual void doPostStartupActions()
-         * 
-         * @brief Allows for Post-Startup Actions from the BusManager.
-         * 
-         * This method allows the BusManager to do some startup
-         * actions after the \a startup() method is called for 
-         * every Rokubimini instance. 
-         * 
-        */
+  /**
+   * @fn virtual void doPostStartupActions()
+   *
+   * @brief Allows for Post-Startup Actions from the BusManager.
+   *
+   * This method allows the BusManager to do some startup
+   * actions after the \a startup() method is called for
+   * every Rokubimini instance.
+   *
+  */
 
-        virtual void doPostStartupActions(){};
+  virtual void doPostStartupActions(){};
 
-        /** 
-         * @fn virtual void getRokubiminiSetups()
-         * 
-         * @brief Gets all the Rokubimini Setup instances from the BusManager.
-         * 
-         * This getter method returns all the Rokubimini Setups attached
-         * to the BusManager.
-         * 
-        */
+  /**
+   * @fn virtual void getRokubiminiSetups()
+   *
+   * @brief Gets all the Rokubimini Setup instances from the BusManager.
+   *
+   * This getter method returns all the Rokubimini Setups attached
+   * to the BusManager.
+   *
+  */
 
-        std::vector<std::shared_ptr<setup::Rokubimini>> getRokubiminiSetups() { return attachedRokubiminiSetups_; };
+  std::vector<std::shared_ptr<setup::Rokubimini>> getRokubiminiSetups()
+  {
+    return attachedRokubiminiSetups_;
+  };
 
-    protected:
-        /** 
-         * @var std::vector<std::shared_ptr<setup::Rokubimini>> attachedRokubiminiSetups_
-         * 
-         * @brief List of attached Rokubimini Setups.
-         * 
-         * 
-        */
-        std::vector<std::shared_ptr<setup::Rokubimini>> attachedRokubiminiSetups_;
-    };
+protected:
+  /**
+   * @var std::vector<std::shared_ptr<setup::Rokubimini>> attachedRokubiminiSetups_
+   *
+   * @brief List of attached Rokubimini Setups.
+   *
+   *
+  */
+  std::vector<std::shared_ptr<setup::Rokubimini>> attachedRokubiminiSetups_;
+};
 
-} // namespace rokubimini
+}  // namespace rokubimini

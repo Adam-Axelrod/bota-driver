@@ -5,174 +5,187 @@
 
 namespace rokubimini
 {
-  namespace calibration
+namespace calibration
+{
+/**
+ * @class SensorCalibration
+ *
+ * @brief The SensorCalibration class is used for holding the calibration information of each rokubi mini sensor.
+ *
+*/
+class SensorCalibration
+{
+public:
+  /**
+   * @fn SensorCalibration()
+   *
+   * @brief Default constructor.
+   *
+   * This method constructs a \a SensorCalibration.
+   *
+  */
+  SensorCalibration() = default;
+  ~SensorCalibration() = default;
+
+  /**
+   * @fn void fromFile(const yaml_tools::YamlNode &yamlNode)
+   * @brief Loads the calibrations from the yaml node given.
+   *
+   * @param yamlNode The yaml node to load the calibrations from.
+  */
+  void fromFile(const yaml_tools::YamlNode& yamlNode);
+
+  /**
+   * @fn const uint32_t getPassPhrase() const
+   * @brief Gets the passphrase.
+   *
+   * @return The passphrase.
+  */
+
+  const uint32_t getPassPhrase() const
   {
-    /** 
-     * @class SensorCalibration
-     * 
-     * @brief The SensorCalibration class is used for holding the calibration information of each rokubi mini sensor.
-     * 
-    */
-    class SensorCalibration
-    {
-    public:
+    return passphrase_;
+  }
 
-      /** 
-       * @fn SensorCalibration()
-       * 
-       * @brief Default constructor.
-       * 
-       * This method constructs a \a SensorCalibration.
-       * 
-      */
-      SensorCalibration() = default;
-      ~SensorCalibration() = default;
+  /**
+   * @fn void setPassPhrase(const uint32_t passphrase)
+   * @brief Sets the passphrase.
+   *
+   * @param passphrase The passphrase to be set.
+  */
 
-      /** 
-       * @fn void fromFile(const yaml_tools::YamlNode &yamlNode)
-       * @brief Loads the calibrations from the yaml node given.
-       * 
-       * @param yamlNode The yaml node to load the calibrations from. 
-      */
-      void fromFile(const yaml_tools::YamlNode &yamlNode);
+  void setPassPhrase(const uint32_t passphrase)
+  {
+    passphrase_ = passphrase;
+  }
 
-      /** 
-       * @fn const uint32_t getPassPhrase() const
-       * @brief Gets the passphrase.
-       * 
-       * @return The passphrase.
-      */
+  /**
+   * @fn const Eigen::Matrix<double, 6, 6> &getCalibrationMatrix() const
+   * @brief Gets the calibration matrix.
+   *
+   * @return The calibration matrix.
+  */
 
-      const uint32_t getPassPhrase() const { return passphrase_; }
+  const Eigen::Matrix<double, 6, 6>& getCalibrationMatrix() const
+  {
+    return calibrationMatrix_;
+  }
 
-      /** 
-       * @fn void setPassPhrase(const uint32_t passphrase)
-       * @brief Sets the passphrase.
-       * 
-       * @param passphrase The passphrase to be set.
-      */
+  /**
+   * @fn Eigen::Matrix<double, 6, 6> &getCalibrationMatrix()
+   * @brief Non-const version of getCalibrationMatrix() const. Gets the calibration matrix.
+   *
+   * @return The calibration matrix.
+  */
 
-      void setPassPhrase(const uint32_t passphrase) { passphrase_ = passphrase; }
+  Eigen::Matrix<double, 6, 6>& getCalibrationMatrix()
+  {
+    return calibrationMatrix_;
+  }
 
-      /** 
-       * @fn const Eigen::Matrix<double, 6, 6> &getCalibrationMatrix() const
-       * @brief Gets the calibration matrix.
-       * 
-       * @return The calibration matrix.
-      */
+  /**
+   * @fn void setCalibrationMatrix(const Eigen::Matrix<double, 6, 6> &calibrationMatrix)
+   * @brief Non-const version of getCalibrationMatrix() const. Gets the calibration matrix.
+   *
+   * @param calibrationMatrix The calibration matrix.
+  */
 
-      const Eigen::Matrix<double, 6, 6> &getCalibrationMatrix() const { return calibrationMatrix_; }
+  void setCalibrationMatrix(const Eigen::Matrix<double, 6, 6>& calibrationMatrix)
+  {
+    calibrationMatrix_ = calibrationMatrix;
+  }
 
-      /** 
-       * @fn Eigen::Matrix<double, 6, 6> &getCalibrationMatrix()
-       * @brief Non-const version of getCalibrationMatrix() const. Gets the calibration matrix.
-       * 
-       * @return The calibration matrix.
-      */
+private:
+  /**
+   * @var uint32_t passphrase_
+   * @brief The passphrase.
+  */
+  uint32_t passphrase_{ 0x87654321 };
 
-      Eigen::Matrix<double, 6, 6> &getCalibrationMatrix() { return calibrationMatrix_; }
+  /**
+   * @var Eigen::Matrix<double, 6, 6> calibrationMatrix_
+   * @brief The calibration matrix.
+  */
+  Eigen::Matrix<double, 6, 6> calibrationMatrix_{ Eigen::Matrix<double, 6, 6>::Zero() };
 
-      /** 
-       * @fn void setCalibrationMatrix(const Eigen::Matrix<double, 6, 6> &calibrationMatrix)
-       * @brief Non-const version of getCalibrationMatrix() const. Gets the calibration matrix.
-       * 
-       * @param calibrationMatrix The calibration matrix.
-      */
+  /**
+   * @var double calibrationTemperature_
+   * @brief The calibration temperature.
+  */
+  double calibrationTemperature_{ 0.0 };
 
-      void setCalibrationMatrix(const Eigen::Matrix<double, 6, 6> &calibrationMatrix) { calibrationMatrix_ = calibrationMatrix; }
+  /**
+   * @var Eigen::Matrix<double, 6, 1> calibrationOffset_
+   * @brief The calibration offset matrix.
+  */
+  Eigen::Matrix<double, 6, 1> calibrationOffset_{ Eigen::Matrix<double, 6, 1>::Zero() };
 
-    private:
+  /**
+   * @var uint8_t adcRange_
+   * @brief The ADC range.
+  */
+  uint8_t adcRange_{ 0 };
 
-      /**
-       * @var uint32_t passphrase_
-       * @brief The passphrase.
-      */
-      uint32_t passphrase_{0x87654321};
+  /**
+   * @var Eigen::Matrix<double, 2, 1> thermistorCalibration_
+   * @brief The thermistor calibration matrix.
+  */
+  Eigen::Matrix<double, 2, 1> thermistorCalibration_{ Eigen::Matrix<double, 2, 1>::Zero() };
 
-      /**
-       * @var Eigen::Matrix<double, 6, 6> calibrationMatrix_
-       * @brief The calibration matrix.
-      */
-      Eigen::Matrix<double, 6, 6> calibrationMatrix_{Eigen::Matrix<double, 6, 6>::Zero()};
+  /**
+   * @var Eigen::Matrix<double, 6, 1> temperatureGain_
+   * @brief The temperature gain matrix.
+  */
 
-      /**
-       * @var double calibrationTemperature_
-       * @brief The calibration temperature.
-      */
-      double calibrationTemperature_{0.0};
+  Eigen::Matrix<double, 6, 1> temperatureGain_{ Eigen::Matrix<double, 6, 1>::Zero() };
 
-      /**
-       * @var Eigen::Matrix<double, 6, 1> calibrationOffset_
-       * @brief The calibration offset matrix.
-      */
-      Eigen::Matrix<double, 6, 1> calibrationOffset_{Eigen::Matrix<double, 6, 1>::Zero()};
+  /**
+   * @var Eigen::Matrix<double, 6, 1> accelerationOffset_
+   * @brief The matrix for the acceleration.
+   *
+  */
 
-      /**
-       * @var uint8_t adcRange_
-       * @brief The ADC range.
-      */
-      uint8_t adcRange_{0};
+  Eigen::Matrix<double, 6, 1> accelerationOffset_{ Eigen::Matrix<double, 6, 1>::Zero() };
 
-      /**
-       * @var Eigen::Matrix<double, 2, 1> thermistorCalibration_
-       * @brief The thermistor calibration matrix.
-      */
-      Eigen::Matrix<double, 2, 1> thermistorCalibration_{Eigen::Matrix<double, 2, 1>::Zero()};
+  /**
+   * @var Eigen::Matrix<double, 6, 1> angularRateOffset_
+   * @brief The offset matrix for the angular rate.
+   *
+  */
 
-      /**
-       * @var Eigen::Matrix<double, 6, 1> temperatureGain_
-       * @brief The temperature gain matrix.
-      */
+  Eigen::Matrix<double, 6, 1> angularRateOffset_{ Eigen::Matrix<double, 6, 1>::Zero() };
 
-      Eigen::Matrix<double, 6, 1> temperatureGain_{Eigen::Matrix<double, 6, 1>::Zero()};
+  /**
+   * @var Eigen::Matrix<double, 10, 1> inertia_
+   * @brief The inertia matrix.
+   *
+  */
 
-      /** 
-       * @var Eigen::Matrix<double, 6, 1> accelerationOffset_
-       * @brief The matrix for the acceleration.
-       * 
-      */
+  Eigen::Matrix<double, 10, 1> inertia_{ Eigen::Matrix<double, 10, 1>::Zero() };
 
-      Eigen::Matrix<double, 6, 1> accelerationOffset_{Eigen::Matrix<double, 6, 1>::Zero()};
+  /**
+   * @var uint32_t calibrationDate_
+   * @brief Last date of calibration.
+   *
+  */
 
-      /** 
-       * @var Eigen::Matrix<double, 6, 1> angularRateOffset_
-       * @brief The offset matrix for the angular rate.
-       * 
-      */
+  uint32_t calibrationDate_{ 0 };
 
-      Eigen::Matrix<double, 6, 1> angularRateOffset_{Eigen::Matrix<double, 6, 1>::Zero()};
+  /**
+   * @var uint8_t serialNumber_
+   * @brief The serial number of the sensor.
+   *
+  */
 
-      /** 
-       * @var Eigen::Matrix<double, 10, 1> inertia_
-       * @brief The inertia matrix.
-       * 
-      */
+  uint8_t serialNumber_{ 0 };
 
-      Eigen::Matrix<double, 10, 1> inertia_{Eigen::Matrix<double, 10, 1>::Zero()};
+  /**
+   * @var uint8_t firmwareVersion_
+   * @brief The version of the firmware of the sensor.
+   *
+  */
+  uint8_t firmwareVersion_{ 0 };
+};
 
-      /** 
-       * @var uint32_t calibrationDate_
-       * @brief Last date of calibration.
-       * 
-      */
-
-      uint32_t calibrationDate_{0};
-
-      /** 
-       * @var uint8_t serialNumber_
-       * @brief The serial number of the sensor.
-       * 
-      */
-
-      uint8_t serialNumber_{0};
-
-      /** 
-       * @var uint8_t firmwareVersion_
-       * @brief The version of the firmware of the sensor.
-       * 
-      */
-      uint8_t firmwareVersion_{0};
-    };
-
-  } // namespace calibration
-} // namespace rokubimini
+}  // namespace calibration
+}  // namespace rokubimini

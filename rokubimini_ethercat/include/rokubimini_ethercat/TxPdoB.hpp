@@ -3,10 +3,12 @@
 // std
 #include <cstdint>
 
-namespace rokubimini {
-namespace ethercat {
-
-struct TxPdoB {
+namespace rokubimini
+{
+namespace ethercat
+{
+struct TxPdoB
+{
   // TxPdoA
   uint8_t status_;
   uint32_t warningsErrorsFatals_;

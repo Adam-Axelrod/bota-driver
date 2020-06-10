@@ -1,24 +1,34 @@
 #include <rokubimini/calibration/ForceTorqueCalibration.hpp>
 
-namespace rokubimini {
-namespace calibration {
+namespace rokubimini
+{
+namespace calibration
+{
+ForceTorqueCalibration::ForceTorqueCalibration()
+{
+  MELO_INFO("[rokubimini][ForceTorqueCalibration][constructor]")
+}
 
-ForceTorqueCalibration::ForceTorqueCalibration(){MELO_INFO("[rokubimini][ForceTorqueCalibration][constructor]")}
+ForceTorqueCalibration::~ForceTorqueCalibration()
+{
+}
 
-ForceTorqueCalibration::~ForceTorqueCalibration() {}
-
-void ForceTorqueCalibration::addMeasurement(Eigen::Vector3d acc, Eigen::Vector3d gravity, Eigen::Vector3d angVel, Eigen::Vector3d angAcc,
-                                            Eigen::VectorXd ftRaw) {
+void ForceTorqueCalibration::addMeasurement(Eigen::Vector3d acc, Eigen::Vector3d gravity, Eigen::Vector3d angVel,
+                                            Eigen::Vector3d angAcc, Eigen::VectorXd ftRaw)
+{
   numMeasurements_++;
 
   // From measurements, create measurement matrix as data point for LS
   Eigen::MatrixXd H = createMeasurementMat(acc, gravity, angVel, angAcc);
 
   // Add data point
-  if (numMeasurements_ == 1) {
+  if (numMeasurements_ == 1)
+  {
     measurementMat_ = H;
     ftReadings_ = ftRaw;
-  } else {
+  }
+  else
+  {
     Eigen::MatrixXd H_temp = measurementMat_;
     Eigen::VectorXd Z_temp = ftReadings_;
 
@@ -33,8 +43,9 @@ void ForceTorqueCalibration::addMeasurement(Eigen::Vector3d acc, Eigen::Vector3d
   }
 }
 
-Eigen::MatrixXd ForceTorqueCalibration::createMeasurementMat(Eigen::Vector3d acc, Eigen::Vector3d gravity, Eigen::Vector3d angVel,
-                                                             Eigen::Vector3d angAcc) {
+Eigen::MatrixXd ForceTorqueCalibration::createMeasurementMat(Eigen::Vector3d acc, Eigen::Vector3d gravity,
+                                                             Eigen::Vector3d angVel, Eigen::Vector3d angAcc)
+{
   Eigen::MatrixXd H = Eigen::Matrix<double, 6, 10>::Zero();
 
   // Initialize skew symmetric matrices
@@ -44,13 +55,16 @@ Eigen::MatrixXd ForceTorqueCalibration::createMeasurementMat(Eigen::Vector3d acc
   Eigen::Matrix3d angPow2 = angVelSkew * angVelSkew;
 
   // Create identity matrix for the offsets
-  for (int i = 0; i < 6; i++) H(i, i + 4) = 1.0;
+  for (int i = 0; i < 6; i++)
+    H(i, i + 4) = 1.0;
 
   // Look at paper "RIGID BODY LOAD IDENTIFICATION FOR MANIPULATORS" for an explanation
   H.col(0).head(3) << (acc - gravity);
 
-  for (int i = 0; i < 3; i++) {
-    for (int j = 0; j < 3; j++) {
+  for (int i = 0; i < 3; i++)
+  {
+    for (int j = 0; j < 3; j++)
+    {
       H(i, j + 1) = angPow2(i, j) + angAccSkew(i, j);
       H(i + 3, j + 1) = accSkew(i, j);
     }
@@ -59,7 +73,8 @@ Eigen::MatrixXd ForceTorqueCalibration::createMeasurementMat(Eigen::Vector3d acc
   return H;
 }
 
-Eigen::Matrix3d ForceTorqueCalibration::skewMatrix(Eigen::Vector3d inVec) {
+Eigen::Matrix3d ForceTorqueCalibration::skewMatrix(Eigen::Vector3d inVec)
+{
   Eigen::Matrix3d skewMat = Eigen::Matrix<double, 3, 3>::Zero();
 
   skewMat(0, 1) = -inVec[2];
@@ -73,7 +88,8 @@ Eigen::Matrix3d ForceTorqueCalibration::skewMatrix(Eigen::Vector3d inVec) {
   return skewMat;
 }
 
-Eigen::VectorXd ForceTorqueCalibration::getCalibParams() {
+Eigen::VectorXd ForceTorqueCalibration::getCalibParams()
+{
   MELO_INFO("[rokubimini::ForceTorqueCalibration][getCalibParams] solve LS problem")
   Eigen::VectorXd calibParams = Eigen::VectorXd::Zero(6);
 
@@ -82,7 +98,8 @@ Eigen::VectorXd ForceTorqueCalibration::getCalibParams() {
   return calibParams;
 }
 
-void ForceTorqueCalibration::resetCalibration() {
+void ForceTorqueCalibration::resetCalibration()
+{
   MELO_INFO("[rokubimini::ForceTorqueCalibration][resetCalibration]")
   numMeasurements_ = 0;
 }

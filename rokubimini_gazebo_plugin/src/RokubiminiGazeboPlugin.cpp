@@ -1,26 +1,34 @@
 #include "rokubimini_gazebo_plugin/RokubiminiGazeboPlugin.h"
 
-namespace gazebo {
+namespace gazebo
+{
+RokubiminiGazeboPlugin::RokubiminiGazeboPlugin()
+{
+}
 
-RokubiminiGazeboPlugin::RokubiminiGazeboPlugin() {}
-
-RokubiminiGazeboPlugin::~RokubiminiGazeboPlugin() {
+RokubiminiGazeboPlugin::~RokubiminiGazeboPlugin()
+{
   nodeHandle_->shutdown();
   delete nodeHandle_;
 }
 
-void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf) {
+void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf)
+{
   model_ = model;
   robotNameSpace_ = sdf->GetElement("robotNamespace")->Get<std::string>();
   pluginTopicName_ = robotNameSpace_ + "/joint_states";
   updateConnection_ = event::Events::ConnectWorldUpdateBegin(boost::bind(&RokubiminiGazeboPlugin::update, this));
   nodeHandle_ = new ros::NodeHandle("~");
 
-  if (sdf->HasElement("bodyName")) {
+  if (sdf->HasElement("bodyName"))
+  {
     jointName_ = sdf->GetElement("bodyName")->GetValue()->GetAsString();
     sensorJoint_ = model_->GetJoint(jointName_);
-    if (!sensorJoint_) MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot load joint " << jointName_)
-  } else {
+    if (!sensorJoint_)
+      MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot load joint " << jointName_)
+  }
+  else
+  {
     MELO_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find F/T sensor joint")
   }
 
@@ -49,7 +57,8 @@ void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf) 
   jointStateRos_.effort[0] = 0.0;
 }
 
-void RokubiminiGazeboPlugin::update() {
+void RokubiminiGazeboPlugin::update()
+{
 #if GAZEBO_MAJOR_VERSION > 7
   double step = model_->GetWorld()->Physics()->GetMaxStepSize();
   double fraction = fmod(model_->GetWorld()->SimTime().Double() + (step / 2.0), loopUpdateRate_);
@@ -57,7 +66,8 @@ void RokubiminiGazeboPlugin::update() {
   double step = model_->GetWorld()->GetPhysicsEngine()->GetMaxStepSize();
   double fraction = fmod(model_->GetWorld()->GetSimTime().Double() + (step / 2.0), loopUpdateRate_);
 #endif
-  if (!(fraction >= 0.0 && fraction < step)) return;
+  if (!(fraction >= 0.0 && fraction < step))
+    return;
 
   ros::Time currentTime = ros::Time::now();
   jointStateRos_.header.stamp = currentTime;
@@ -93,7 +103,8 @@ void RokubiminiGazeboPlugin::update() {
 }
 
 // Initialise Filters //
-void RokubiminiGazeboPlugin::initFilters() {
+void RokubiminiGazeboPlugin::initFilters()
+{
   MELO_INFO("[RokubiminiGazeboPlugin::initFilters] Initializing force/torque filters")
   wrenchFilterFx_ = basic_filters::FirstOrderFilterD(loopUpdateRate_, 0.005, 1.0);
   wrenchFilterFy_ = basic_filters::FirstOrderFilterD(loopUpdateRate_, 0.005, 1.0);
@@ -104,7 +115,8 @@ void RokubiminiGazeboPlugin::initFilters() {
 }
 
 // Inits the ROS publishers //
-void RokubiminiGazeboPlugin::initPublishers() {
+void RokubiminiGazeboPlugin::initPublishers()
+{
   // Advertise
   jointStatePublisher_ = nodeHandle_->advertise<sensor_msgs::JointState>(pluginTopicName_, 1);
 
@@ -113,9 +125,8 @@ void RokubiminiGazeboPlugin::initPublishers() {
   ftOptions->rosQueueSize_ = 1u;
   ftOptions->rosLatch_ = false;
   ftOptions->autoPublishRos_ = false;
-  ftSensorPublisher_ =
-      cosmo_ros::advertiseShmRos<forceTorqueIMUSensorReadingShm, forceTorqueIMUSensorReadingRos, FTIMUSensorReadingConversionTrait>(
-          readingTopicName_, ftOptions);
+  ftSensorPublisher_ = cosmo_ros::advertiseShmRos<forceTorqueIMUSensorReadingShm, forceTorqueIMUSensorReadingRos,
+                                                  FTIMUSensorReadingConversionTrait>(readingTopicName_, ftOptions);
 }
 
 GZ_REGISTER_MODEL_PLUGIN(RokubiminiGazeboPlugin)

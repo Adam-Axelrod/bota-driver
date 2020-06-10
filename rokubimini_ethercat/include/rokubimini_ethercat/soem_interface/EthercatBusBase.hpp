@@ -21,14 +21,15 @@
 #include <rokubimini_ethercat/soem_interface/common/Macros.hpp>
 #include <rokubimini_ethercat/soem_interface/common/ThreadSleep.hpp>
 
-namespace soem_interface {
-
+namespace soem_interface
+{
 /**
  * @brief      Class for managing an ethercat bus containing one or multiple
  *             slaves
  */
-class EthercatBusBase {
- public:
+class EthercatBusBase
+{
+public:
   using PdoSizePair = std::pair<uint16_t, uint16_t>;
   using PdoSizeMap = std::unordered_map<std::string, PdoSizePair>;
 
@@ -48,19 +49,28 @@ class EthercatBusBase {
    * Get the name of the bus.
    * @return Name of the bus.
    */
-  const std::string& getName() const { return name_; }
+  const std::string& getName() const
+  {
+    return name_;
+  }
 
   /*!
    * Get the time of the last successful PDO reading.
    * @return Stamp.
    */
-  const any_measurements::Time& getUpdateReadStamp() const { return updateReadStamp_; }
+  const any_measurements::Time& getUpdateReadStamp() const
+  {
+    return updateReadStamp_;
+  }
 
   /*!
    * Get the time of the last successful PDO writing.
    * @return Stamp.
    */
-  const any_measurements::Time& getUpdateWriteStamp() const { return updateWriteStamp_; }
+  const any_measurements::Time& getUpdateWriteStamp() const
+  {
+    return updateWriteStamp_;
+  }
 
   /*!
    * Check if a bus is available.
@@ -130,7 +140,8 @@ class EthercatBusBase {
    * @param retrySleep Duration to sleep between the retries.
    * @return True if the state has been reached within the timeout.
    */
-  bool waitForState(const uint16_t state, const uint16_t slave = 0, const unsigned int maxRetries = 40, const double retrySleep = 0.001);
+  bool waitForState(const uint16_t state, const uint16_t slave = 0, const unsigned int maxRetries = 40,
+                    const double retrySleep = 0.001);
 
   /*!
    * Generate and return the error string.
@@ -140,7 +151,7 @@ class EthercatBusBase {
   std::string getErrorString(ec_errort error);
 
   /**
-   * @brief      Prints application layer status 
+   * @brief      Prints application layer status
    *
    * @param[in]  slave  Address of the slave, 0 for all slaves.
    */
@@ -162,7 +173,8 @@ class EthercatBusBase {
    *                       deactivate.
    * @param[in]  timeStep  The time step
    */
-  void syncDistributedClock0(const uint16_t slave, const bool activate, const double cycleTime, const double cycleShift);
+  void syncDistributedClock0(const uint16_t slave, const bool activate, const double cycleTime,
+                             const double cycleShift);
 
   /*!
    * Returns a map of the actually requested PDO sizes (Rx & Tx) This is useful
@@ -194,19 +206,24 @@ class EthercatBusBase {
    * @return True if successful.
    */
   template <typename Value>
-  bool sendSdoWrite(const uint16_t slave, const uint16_t index, const uint8_t subindex, const bool completeAccess, const Value value) {
+  bool sendSdoWrite(const uint16_t slave, const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                    const Value value)
+  {
     assert(static_cast<int>(slave) <= getNumberOfSlaves());
     const int size = sizeof(Value);
     Value valueCopy = value;  // copy value to make it modifiable
     int wkc = 0;
     {
       std::lock_guard<std::recursive_mutex> guard(contextMutex_);
-      wkc = ecx_SDOwrite(&ecatContext_, slave, index, subindex, static_cast<boolean>(completeAccess), size, &valueCopy, EC_TIMEOUTRXM);
+      wkc = ecx_SDOwrite(&ecatContext_, slave, index, subindex, static_cast<boolean>(completeAccess), size, &valueCopy,
+                         EC_TIMEOUTRXM);
     }
-    if (wkc <= 0) {
-      MELO_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for writing SDO (ID: 0x" << std::setfill('0')
-                                 << std::setw(4) << std::hex << index << ", SID 0x" << std::setfill('0') << std::setw(2) << std::hex
-                                 << static_cast<uint16_t>(subindex) << ").");
+    if (wkc <= 0)
+    {
+      MELO_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for writing SDO (ID: 0x"
+                                 << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
+                                 << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
+                                 << ").");
       return false;
     }
     return true;
@@ -222,24 +239,31 @@ class EthercatBusBase {
    * @return True if successful.
    */
   template <typename Value>
-  bool sendSdoRead(const uint16_t slave, const uint16_t index, const uint8_t subindex, const bool completeAccess, Value& value) {
+  bool sendSdoRead(const uint16_t slave, const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                   Value& value)
+  {
     assert(static_cast<int>(slave) <= getNumberOfSlaves());
     int size = sizeof(Value);
     int wkc = 0;
     {
       std::lock_guard<std::recursive_mutex> guard(contextMutex_);
-      wkc = ecx_SDOread(&ecatContext_, slave, index, subindex, static_cast<boolean>(completeAccess), &size, &value, EC_TIMEOUTRXM);
+      wkc = ecx_SDOread(&ecatContext_, slave, index, subindex, static_cast<boolean>(completeAccess), &size, &value,
+                        EC_TIMEOUTRXM);
     }
-    if (wkc <= 0) {
-      MELO_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for reading SDO (ID: 0x" << std::setfill('0')
-                                 << std::setw(4) << std::hex << index << ", SID 0x" << std::setfill('0') << std::setw(2) << std::hex
-                                 << static_cast<uint16_t>(subindex) << ").");
+    if (wkc <= 0)
+    {
+      MELO_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for reading SDO (ID: 0x"
+                                 << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
+                                 << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
+                                 << ").");
       return false;
     }
-    if (size != sizeof(Value)) {
+    if (size != sizeof(Value))
+    {
       MELO_ERROR_STREAM("Slave " << slave << ": Size mismatch (expected " << sizeof(Value) << " bytes, read " << size
-                                 << " bytes) for reading SDO (ID: 0x" << std::setfill('0') << std::setw(4) << std::hex << index
-                                 << ", SID 0x" << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex) << ").");
+                                 << " bytes) for reading SDO (ID: 0x" << std::setfill('0') << std::setw(4) << std::hex
+                                 << index << ", SID 0x" << std::setfill('0') << std::setw(2) << std::hex
+                                 << static_cast<uint16_t>(subindex) << ").");
       return false;
     }
     return true;
@@ -264,7 +288,8 @@ class EthercatBusBase {
    * @param txPdo Return argument, TxPDO container.
    */
   template <typename TxPdo>
-  void readTxPdo(const uint16_t slave, TxPdo& txPdo) const {
+  void readTxPdo(const uint16_t slave, TxPdo& txPdo) const
+  {
     assert(static_cast<int>(slave) <= getNumberOfSlaves());
     std::lock_guard<std::recursive_mutex> guard(contextMutex_);
     assert(sizeof(TxPdo) == ecatContext_.slavelist[slave].Ibytes);
@@ -277,14 +302,15 @@ class EthercatBusBase {
    * @param rxPdo RxPDO container.
    */
   template <typename RxPdo>
-  void writeRxPdo(const uint16_t slave, const RxPdo& rxPdo) {
+  void writeRxPdo(const uint16_t slave, const RxPdo& rxPdo)
+  {
     assert(static_cast<int>(slave) <= getNumberOfSlaves());
     std::lock_guard<std::recursive_mutex> guard(contextMutex_);
     assert(sizeof(RxPdo) == ecatContext_.slavelist[slave].Obytes);
     memcpy(ecatContext_.slavelist[slave].outputs, &rxPdo, sizeof(RxPdo));
   }
 
- protected:
+protected:
   //! Name of the bus.
   std::string name_;
 
@@ -292,7 +318,7 @@ class EthercatBusBase {
   std::vector<EthercatSlaveBasePtr> slaves_;
 
   //! Bool indicating whether PDO data has been sent and not read yet.
-  bool sentProcessData_{false};
+  bool sentProcessData_{ false };
 
   //! Working counter of the most recent PDO.
   std::atomic<int> wkc_;
@@ -303,9 +329,9 @@ class EthercatBusBase {
   any_measurements::Time updateWriteStamp_;
 
   //! Maximal number of retries to configure the EtherCAT bus.
-  const unsigned int ecatConfigMaxRetries_{5};
+  const unsigned int ecatConfigMaxRetries_{ 5 };
   //! Time to sleep between the retries.
-  const double ecatConfigRetrySleep_{1.0};
+  const double ecatConfigRetrySleep_{ 1.0 };
 
   // EtherCAT input/output mapping of the slaves within the datagrams.
   char ioMap_[4096];
@@ -317,7 +343,7 @@ class EthercatBusBase {
   // List of slave data. Index 0 is reserved for the master, higher indices for the slaves.
   ec_slavet ecatSlavelist_[EC_MAXSLAVE];
   // Number of slaves found in the network.
-  int ecatSlavecount_{0};
+  int ecatSlavecount_{ 0 };
   // Slave group structure.
   ec_groupt ecatGrouplist_[EC_MAXGROUP];
   // Internal, reference to EEPROM cache buffer.
@@ -329,9 +355,9 @@ class EthercatBusBase {
   // Internal, reference to processdata stack buffer info.
   ec_idxstackT ecatIdxStack_;
   // Boolean indicating if an error is available in error stack.
-  boolean ecatError_{FALSE};
+  boolean ecatError_{ FALSE };
   // Reference to last DC time from slaves.
-  int64 ecatDcTime_{0};
+  int64 ecatDcTime_{ 0 };
   // Internal, SM buffer.
   ec_SMcommtypet ecatSmCommtype_[EC_MAX_MAPT];
   // Internal, PDO assign list.
@@ -347,27 +373,27 @@ class EthercatBusBase {
   // EtherCAT context data.
   // Note: SOEM does not use dynamic memory allocation (new/delete). Therefore
   // all context pointers must be null or point to an existing member.
-  ecx_contextt ecatContext_ = {&ecatPort_,
-                               &ecatSlavelist_[0],
-                               &ecatSlavecount_,
-                               EC_MAXSLAVE,
-                               &ecatGrouplist_[0],
-                               EC_MAXGROUP,
-                               &ecatEsiBuf_[0],
-                               &ecatEsiMap_[0],
-                               0,
-                               &ecatEList_,
-                               &ecatIdxStack_,
-                               &ecatError_,
-                               0,
-                               0,
-                               &ecatDcTime_,
-                               &ecatSmCommtype_[0],
-                               &ecatPdoAssign_[0],
-                               &ecatPdoDesc_[0],
-                               &ecatSm_,
-                               &ecatFmmu_,
-                               nullptr};
+  ecx_contextt ecatContext_ = { &ecatPort_,
+                                &ecatSlavelist_[0],
+                                &ecatSlavecount_,
+                                EC_MAXSLAVE,
+                                &ecatGrouplist_[0],
+                                EC_MAXGROUP,
+                                &ecatEsiBuf_[0],
+                                &ecatEsiMap_[0],
+                                0,
+                                &ecatEList_,
+                                &ecatIdxStack_,
+                                &ecatError_,
+                                0,
+                                0,
+                                &ecatDcTime_,
+                                &ecatSmCommtype_[0],
+                                &ecatPdoAssign_[0],
+                                &ecatPdoDesc_[0],
+                                &ecatSm_,
+                                &ecatFmmu_,
+                                nullptr };
 };
 
 using EthercatBusBasePtr = std::shared_ptr<EthercatBusBase>;

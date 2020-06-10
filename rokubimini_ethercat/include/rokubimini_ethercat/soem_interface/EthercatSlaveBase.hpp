@@ -8,19 +8,21 @@
 // message_logger
 #include <message_logger/message_logger.hpp>
 
-namespace soem_interface {
-
+namespace soem_interface
+{
 class EthercatBusBase;
 
 /**
  * @brief      Base class for generic ethercat slaves using soem
  */
-class EthercatSlaveBase {
- public:
+class EthercatSlaveBase
+{
+public:
   /**
    * @brief      Struct defining the Pdo characteristic
    */
-  struct PdoInfo {
+  struct PdoInfo
+  {
     // The id of the rx pdo
     uint16_t rxPdoId_ = 0;
     // The id of the tx pdo
@@ -79,7 +81,10 @@ class EthercatSlaveBase {
    *
    * @return     Bus address.
    */
-  uint32_t getAddress() const { return address_; }
+  uint32_t getAddress() const
+  {
+    return address_;
+  }
 
   /*!
    * Send a writing SDO.
@@ -104,103 +109,139 @@ class EthercatSlaveBase {
   bool sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, Value& value);
 
   // Send SDOs.
-  virtual bool sendSdoReadInt8(const uint16_t index, const uint8_t subindex, const bool completeAccess, int8_t& value) {
+  virtual bool sendSdoReadInt8(const uint16_t index, const uint8_t subindex, const bool completeAccess, int8_t& value)
+  {
     return sendSdoRead(index, subindex, completeAccess, value);
   }
 
-  virtual bool sendSdoReadInt16(const uint16_t index, const uint8_t subindex, const bool completeAccess, int16_t& value) {
+  virtual bool sendSdoReadInt16(const uint16_t index, const uint8_t subindex, const bool completeAccess, int16_t& value)
+  {
     return sendSdoRead(index, subindex, completeAccess, value);
   }
 
-  virtual bool sendSdoReadInt32(const uint16_t index, const uint8_t subindex, const bool completeAccess, int32_t& value) {
+  virtual bool sendSdoReadInt32(const uint16_t index, const uint8_t subindex, const bool completeAccess, int32_t& value)
+  {
     return sendSdoRead(index, subindex, completeAccess, value);
   }
 
-  virtual bool sendSdoReadInt64(const uint16_t index, const uint8_t subindex, const bool completeAccess, int64_t& value) {
+  virtual bool sendSdoReadInt64(const uint16_t index, const uint8_t subindex, const bool completeAccess, int64_t& value)
+  {
     return sendSdoRead(index, subindex, completeAccess, value);
   }
 
-  virtual bool sendSdoReadUInt8(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint8_t& value) {
+  virtual bool sendSdoReadUInt8(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint8_t& value)
+  {
     return sendSdoRead(index, subindex, completeAccess, value);
   }
 
-  virtual bool sendSdoReadUInt16(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint16_t& value) {
+  virtual bool sendSdoReadUInt16(const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                                 uint16_t& value)
+  {
     return sendSdoRead(index, subindex, completeAccess, value);
   }
 
-  virtual bool sendSdoReadUInt32(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint32_t& value) {
+  virtual bool sendSdoReadUInt32(const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                                 uint32_t& value)
+  {
     return sendSdoRead(index, subindex, completeAccess, value);
   }
 
-  virtual bool sendSdoReadUInt64(const uint16_t index, const uint8_t subindex, const bool completeAccess, uint64_t& value) {
+  virtual bool sendSdoReadUInt64(const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                                 uint64_t& value)
+  {
     return sendSdoRead(index, subindex, completeAccess, value);
   }
 
-  virtual bool sendSdoReadFloat(const uint16_t index, const uint8_t subindex, const bool completeAccess, float& value) {
+  virtual bool sendSdoReadFloat(const uint16_t index, const uint8_t subindex, const bool completeAccess, float& value)
+  {
     return sendSdoRead(index, subindex, completeAccess, value);
   }
 
-  virtual bool sendSdoReadDouble(const uint16_t index, const uint8_t subindex, const bool completeAccess, double& value) {
+  virtual bool sendSdoReadDouble(const uint16_t index, const uint8_t subindex, const bool completeAccess, double& value)
+  {
     return sendSdoRead(index, subindex, completeAccess, value);
   }
 
-  virtual bool sendSdoWriteInt8(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int8_t value) {
+  virtual bool sendSdoWriteInt8(const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                                const int8_t value)
+  {
     return sendSdoWrite(index, subindex, false, value);
   }
 
-  virtual bool sendSdoWriteInt16(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int16_t value) {
+  virtual bool sendSdoWriteInt16(const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                                 const int16_t value)
+  {
     return sendSdoWrite(index, subindex, false, value);
   }
 
-  virtual bool sendSdoWriteInt32(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int32_t value) {
+  virtual bool sendSdoWriteInt32(const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                                 const int32_t value)
+  {
     return sendSdoWrite(index, subindex, false, value);
   }
 
-  virtual bool sendSdoWriteInt64(const uint16_t index, const uint8_t subindex, const bool completeAccess, const int64_t value) {
+  virtual bool sendSdoWriteInt64(const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                                 const int64_t value)
+  {
     return sendSdoWrite(index, subindex, false, value);
   }
 
-  virtual bool sendSdoWriteUInt8(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint8_t value) {
+  virtual bool sendSdoWriteUInt8(const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                                 const uint8_t value)
+  {
     return sendSdoWrite(index, subindex, false, value);
   }
 
-  virtual bool sendSdoWriteUInt16(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint16_t value) {
+  virtual bool sendSdoWriteUInt16(const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                                  const uint16_t value)
+  {
     return sendSdoWrite(index, subindex, false, value);
   }
 
-  virtual bool sendSdoWriteUInt32(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint32_t value) {
+  virtual bool sendSdoWriteUInt32(const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                                  const uint32_t value)
+  {
     return sendSdoWrite(index, subindex, false, value);
   }
 
-  virtual bool sendSdoWriteUInt64(const uint16_t index, const uint8_t subindex, const bool completeAccess, const uint64_t value) {
+  virtual bool sendSdoWriteUInt64(const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                                  const uint64_t value)
+  {
     return sendSdoWrite(index, subindex, false, value);
   }
 
-  virtual bool sendSdoWriteFloat(const uint16_t index, const uint8_t subindex, const bool completeAccess, const float value) {
+  virtual bool sendSdoWriteFloat(const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                                 const float value)
+  {
     return sendSdoWrite(index, subindex, false, value);
   }
 
-  virtual bool sendSdoWriteDouble(const uint16_t index, const uint8_t subindex, const bool completeAccess, const double value) {
+  virtual bool sendSdoWriteDouble(const uint16_t index, const uint8_t subindex, const bool completeAccess,
+                                  const double value)
+  {
     return sendSdoWrite(index, subindex, false, value);
   }
 
-  virtual bool sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString, const std::string& valueTypeString,
-                                  std::string& valueString);
-  virtual bool sendSdoWriteGeneric(const std::string& indexString, const std::string& subindexString, const std::string& valueTypeString,
-                                   const std::string& valueString);
+  virtual bool sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString,
+                                  const std::string& valueTypeString, std::string& valueString);
+  virtual bool sendSdoWriteGeneric(const std::string& indexString, const std::string& subindexString,
+                                   const std::string& valueTypeString, const std::string& valueString);
 
- protected:
+protected:
   /**
    * @brief      Prints a warning. Use this method to suppress compiler warnings
    */
-  void printWarnNotImplemented() { MELO_WARN_STREAM("Functionality is not implemented."); }
+  void printWarnNotImplemented()
+  {
+    MELO_WARN_STREAM("Functionality is not implemented.");
+  }
 
   // Mutex prohibiting simultaneous access to EtherCAT slave.
   mutable std::recursive_mutex mutex_;
   // Non owning pointer to the ethercat bus
   EthercatBusBase* bus_;
   // The bus address
-  const uint32_t address_{0};
+  const uint32_t address_{ 0 };
 };
 
 using EthercatSlaveBasePtr = std::shared_ptr<EthercatSlaveBase>;

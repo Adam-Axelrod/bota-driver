@@ -5,281 +5,279 @@
 
 namespace rokubimini
 {
-  namespace serial
-  {
+namespace serial
+{
+/**
+*@class RokubiminiSerial
+*
+*@brief The Rokubimini Serial class.
+*
+*Inherits from the Rokubimini class. It's the interface
+*in the BRIDGE pattern used. It provides the API to be called by
+*client code and is used for interfacing with the implementation
+*class called RokubiminiSerialImpl.
+*
+*/
 
-    /** 
-   * @class RokubiminiSerial
-   * 
-   * @brief The Rokubimini Serial class. 
-   * 
-   * Inherits from the Rokubimini class. It's the interface
-   * in the BRIDGE pattern used. It provides the API to be called by 
-   * client code and is used for interfacing with the implementation 
-   * class called RokubiminiSerialImpl.
-   * 
+class RokubiminiSerial : public Rokubimini
+{
+public:
+  /**
+   * @fn RokubiminiSerial()
+   *
+   * @brief Default constructor.
+   *
+   * The default constructor of the RokubiminiSerial class.
+  */
+  RokubiminiSerial() = default;
+  ~RokubiminiSerial() override = default;
+
+  /**
+   * @fn void startupWithCommunication()
+   *
+   * @brief Starts up a Rokubimini Serial device after communication has been established.
+   *
+   * This method starts up a Rokubimini Serial device after the
+   * SerialBusManager has established communication with the device.
+   *
+  */
+  void startupWithCommunication() override;
+
+  /**
+   * @fn void updateProcessReading()
+   *
+   * @brief Updates the \a RokubiminiSerial object with new measurements.
+   *
+   * This method updates the internal \a Reading variable of \a
+   * RokubiminiSerial, by getting the new values from its
+   * implementation \a RokubiminiSerialImpl.
+  */
+  void updateProcessReading() override;
+
+  /**
+   * @fn void updateSendStagedCommand()
+   *
+   * @brief Sends a staged Command to the device.
+   *
+   * This method sends a staged (from the BusManager) Command to
+   * the device.
+   *
+  */
+  void updateSendStagedCommand() override;
+
+  /**
+   * @fn bool deviceIsMissing()
+   *
+   * @brief Checks if the device is missing.
+   *
   */
 
-    class RokubiminiSerial : public Rokubimini
-    {
-    public:
-      /** 
-       * @fn RokubiminiSerial()
-       * 
-       * @brief Default constructor.
-       * 
-       * The default constructor of the RokubiminiSerial class.
-      */
-      RokubiminiSerial() = default;
-      ~RokubiminiSerial() override = default;
+  bool deviceIsMissing() const override;
 
-      /** 
-       * @fn void startupWithCommunication()
-       * 
-       * @brief Starts up a Rokubimini Serial device after communication has been established.
-       * 
-       * This method starts up a Rokubimini Serial device after the 
-       * SerialBusManager has established communication with the device.
-       * 
-      */
-      void startupWithCommunication() override;
+  /**
+   * @fn void shutdownWithCommunication()
+   *
+   * @brief Shuts down a Rokubimini Serial device before
+   * communication has been closed.
+   *
+   * This method shuts down a Rokubimini Serial device before the
+   * SerialBusManager has terminated communication with the device.
+   *
+  */
 
-      /** 
-       * @fn void updateProcessReading()
-       * 
-       * @brief Updates the \a RokubiminiSerial object with new measurements.
-       * 
-       * This method updates the internal \a Reading variable of \a 
-       * RokubiminiSerial, by getting the new values from its 
-       * implementation \a RokubiminiSerialImpl.
-      */
-      void updateProcessReading() override;
+  void shutdownWithCommunication() override;
 
-      /** 
-       * @fn void updateSendStagedCommand()
-       * 
-       * @brief Sends a staged Command to the device.
-       * 
-       * This method sends a staged (from the BusManager) Command to 
-       * the device.
-       * 
-      */
-      void updateSendStagedCommand() override;
+  /**
+   * @fn void setImplPointer(const RokubiminiSerialImplPtr &implPtr)
+   *
+   * @brief Sets a pointer to the implementation.
+   *
+   * This method realizes the pimpl paradigm. Through it,
+   * the RokubiminiSerial object holds a pointer to its
+   * implementation, a RokubiminiSerialImpl object.
+   *
+   * @param implPtr The pointer to the RokubiminiSerialImpl
+   * implementation.
+   *
+  */
 
-      /** 
-       * @fn bool deviceIsMissing()
-       * 
-       * @brief Checks if the device is missing.
-       * 
-      */
+  void setImplPointer(const RokubiminiSerialImplPtr& implPtr)
+  {
+    implPtr_ = implPtr;
+  }
 
-      bool deviceIsMissing() const override;
+  /**
+   * @fn void setState(const uint16_t state)
+   *
+   * @brief Sets the state of the device in the bus (unused).
+   *
+   *
+   * @param state Desired state.
+   *
+  */
+  void setState(const uint16_t state)
+  {
+    implPtr_->setState(state);
+  }
 
-      /** 
-       * @fn void shutdownWithCommunication()
-       * 
-       * @brief Shuts down a Rokubimini Serial device before 
-       * communication has been closed. 
-       * 
-       * This method shuts down a Rokubimini Serial device before the 
-       * SerialBusManager has terminated communication with the device.
-       * 
-      */
+  /**
+   * @fn bool waitForState(const uint16_t state)
+   *
+   * @brief Wait for a state to be reached (unused).
+   *
+   *
+   * @param state Desired state.
+   * @return True if the state has been reached within the timeout.
+  */
 
-      void shutdownWithCommunication() override;
+  bool waitForState(const uint16_t state)
+  {
+    return implPtr_->waitForState(state);
+  }
 
-      /** 
-       * @fn void setImplPointer(const RokubiminiSerialImplPtr &implPtr)
-       * 
-       * @brief Sets a pointer to the implementation.
-       * 
-       * This method realizes the pimpl paradigm. Through it,
-       * the RokubiminiSerial object holds a pointer to its 
-       * implementation, a RokubiminiSerialImpl object.
-       * 
-       * @param implPtr The pointer to the RokubiminiSerialImpl 
-       * implementation. 
-       * 
-      */
+  /**
+   * @fn bool getSerialNumber(unsigned int &serialNumber)
+   *
+   * @brief Gets the serial number of the device.
+   *
+   *
+   * @param serialNumber The serial number to be fetched.
+   * @return True if the serial number was successfully fetched.
+   *
+  */
 
-      void setImplPointer(const RokubiminiSerialImplPtr &implPtr) 
-      { 
-        implPtr_ = implPtr; 
-      }
+  // Missing: Methods for calling SDO
+  bool getSerialNumber(unsigned int& serialNumber);
 
-      /** 
-       * @fn void setState(const uint16_t state)
-       * 
-       * @brief Sets the state of the device in the bus (unused).
-       * 
-       * 
-       * @param state Desired state.
-       * 
-      */
-      void setState(const uint16_t state)
-      {
-        implPtr_->setState(state);
-      }
+  /**
+   * @fn bool getForceTorqueSamplingRate(int &samplingRate)
+   *
+   * @brief Gets the force torque sampling rate of the device.
+   *
+   * @param samplingRate The force torque sampling rate to be
+   * fetched.
+   * @return True if the force torque sampling rate was
+   * successfully fetched.
+   *
+  */
 
-      /** 
-       * @fn bool waitForState(const uint16_t state)
-       * 
-       * @brief Wait for a state to be reached (unused).
-       * 
-       * 
-       * @param state Desired state.
-       * @return True if the state has been reached within the timeout.
-      */
+  bool getForceTorqueSamplingRate(int& samplingRate) override;
 
-      bool waitForState(const uint16_t state)
-      {
-        return implPtr_->waitForState(state);
-      }
+  /**
+   * @fn bool setForceTorqueFilter(const
+   * configuration::ForceTorqueFilter &filter)
+   *
+   * @brief Sets a force torque filter to the device.
+   *
+   * @param filter The filter to be set.
+   * @return True if the force torque filter was
+   * successfully set.
+   *
+  */
 
-      /** 
-       * @fn bool getSerialNumber(unsigned int &serialNumber)
-       * 
-       * @brief Gets the serial number of the device.
-       *
-       * 
-       * @param serialNumber The serial number to be fetched.
-       * @return True if the serial number was successfully fetched.
-       * 
-      */
+  bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) override;
 
-      // Missing: Methods for calling SDO
-      bool getSerialNumber(unsigned int &serialNumber);
+  /**
+   * @fn bool setAccelerationFilter(const unsigned int filter)
+   *
+   * @brief Sets an acceleration filter to the device.
+   *
+   * @param filter The filter to be set.
+   * @return True if the acceleration torque filter was
+   * successfully set.
+   *
+  */
 
-      /** 
-       * @fn bool getForceTorqueSamplingRate(int &samplingRate) 
-       * 
-       * @brief Gets the force torque sampling rate of the device.
-       * 
-       * @param samplingRate The force torque sampling rate to be 
-       * fetched.
-       * @return True if the force torque sampling rate was 
-       * successfully fetched.
-       * 
-      */
+  bool setAccelerationFilter(const unsigned int filter) override;
 
-      bool getForceTorqueSamplingRate(int &samplingRate) override;
+  /**
+   * @fn bool setAngularRateFilter (const unsigned int filter)
+   *
+   * @brief Sets an angular rate filter to the device.
+   *
+   * @param filter The filter to be set.
+   * @return True if the angular rate filter was
+   * successfully set.
+   *
+  */
 
-      /** 
-       * @fn bool setForceTorqueFilter(const 
-       * configuration::ForceTorqueFilter &filter)
-       * 
-       * @brief Sets a force torque filter to the device.
-       * 
-       * @param filter The filter to be set.
-       * @return True if the force torque filter was 
-       * successfully set.
-       * 
-      */
+  bool setAngularRateFilter(const unsigned int filter) override;
 
-      bool setForceTorqueFilter(const configuration::ForceTorqueFilter &filter) override;
+  /**
+   * @fn bool setAccelerationRange(const unsigned int range)
+   *
+   * @brief Sets an acceleration range to the device.
+   *
+   * @param range The range to be set.
+   * @return True if the acceleration range was
+   * successfully set.
+   *
+  */
 
-      /** 
-       * @fn bool setAccelerationFilter(const unsigned int filter)
-       * 
-       * @brief Sets an acceleration filter to the device.
-       * 
-       * @param filter The filter to be set.
-       * @return True if the acceleration torque filter was 
-       * successfully set.
-       * 
-      */
+  bool setAccelerationRange(const unsigned int range) override;
 
-      bool setAccelerationFilter(const unsigned int filter) override;
+  /**
+   * @fn bool setAngularRateRange(const unsigned int range)
+   *
+   * @brief Sets an angular rate range to the device.
+   *
+   * @param range The range to be set.
+   * @return True if the angular rate range was
+   * successfully set.
+   *
+  */
 
-      /** 
-       * @fn bool setAngularRateFilter (const unsigned int filter)
-       * 
-       * @brief Sets an angular rate filter to the device.
-       * 
-       * @param filter The filter to be set.
-       * @return True if the angular rate filter was 
-       * successfully set.
-       * 
-      */
+  bool setAngularRateRange(const unsigned int range) override;
 
-      bool setAngularRateFilter(const unsigned int filter) override;
+  /**
+   * @fn bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1> &forceTorqueOffset)
+   *
+   * @brief Sets a force torque offset to the device.
+   *
+   * @param forceTorqueOffset The offset to be set.
+   * @return True if the offset was
+   * successfully set.
+   *
+  */
 
-      /** 
-       * @fn bool setAccelerationRange(const unsigned int range)
-       * 
-       * @brief Sets an acceleration range to the device.
-       * 
-       * @param range The range to be set.
-       * @return True if the acceleration range was 
-       * successfully set.
-       * 
-      */
+  bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) override;
 
-      bool setAccelerationRange(const unsigned int range) override;
+  /**
+   * @fn bool setSensorConfiguration(const configuration::SensorConfiguration &sensorConfiguration)
+   *
+   * @brief Sets a sensor configuration to the device.
+   *
+   * @param sensorConfiguration The configuration to be set.
+   * @return True if the configuration was
+   * successfully set.
+   *
+  */
 
-      /** 
-       * @fn bool setAngularRateRange(const unsigned int range)
-       * 
-       * @brief Sets an angular rate range to the device.
-       * 
-       * @param range The range to be set.
-       * @return True if the angular rate range was 
-       * successfully set.
-       * 
-      */
+  bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) override;
 
-      bool setAngularRateRange(const unsigned int range) override;
+  /**
+   * @fn bool setSensorCalibration(const calibration::SensorCalibration &sensorCalibration)
+   *
+   * @brief Sets a sensor calibration to the device.
+   *
+   * @param sensorCalibration The calibration to be set.
+   * @return True if the calibration was
+   * successfully set.
+   *
+  */
 
-      /** 
-       * @fn bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1> &forceTorqueOffset)
-       * 
-       * @brief Sets a force torque offset to the device.
-       * 
-       * @param forceTorqueOffset The offset to be set.
-       * @return True if the offset was 
-       * successfully set.
-       * 
-      */
+  bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) override;
 
-      bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1> &forceTorqueOffset) override;
+protected:
+  /**
+   * @var RokubiminiSerialImplPtr implPtr_
+   *
+   * @brief The pointer to implementation.
+   *
+  */
 
-      /** 
-       * @fn bool setSensorConfiguration(const configuration::SensorConfiguration &sensorConfiguration)
-       * 
-       * @brief Sets a sensor configuration to the device.
-       * 
-       * @param sensorConfiguration The configuration to be set.
-       * @return True if the configuration was 
-       * successfully set.
-       * 
-      */
+  RokubiminiSerialImplPtr implPtr_{ nullptr };
+};
 
-      bool setSensorConfiguration(const configuration::SensorConfiguration &sensorConfiguration) override;
-
-      /** 
-       * @fn bool setSensorCalibration(const calibration::SensorCalibration &sensorCalibration)
-       * 
-       * @brief Sets a sensor calibration to the device.
-       * 
-       * @param sensorCalibration The calibration to be set.
-       * @return True if the calibration was 
-       * successfully set.
-       * 
-      */
-
-      bool setSensorCalibration(const calibration::SensorCalibration &sensorCalibration) override;
-
-    protected:
-
-      /** 
-       * @var RokubiminiSerialImplPtr implPtr_
-       * 
-       * @brief The pointer to implementation.
-       * 
-      */
-
-      RokubiminiSerialImplPtr implPtr_{nullptr};
-    };
-
-  } // namespace serial
-} // namespace rokubimini
+}  // namespace serial
+}  // namespace rokubimini

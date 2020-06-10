@@ -1,11 +1,9 @@
 #include <rokubimini_ethercat/soem_interface/examples/ExampleSlave.hpp>
 
-
-namespace soem_interface_examples {
-
-ExampleSlave::ExampleSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address) :
-soem_interface::EthercatSlaveBase(bus, address), 
-name_(name)
+namespace soem_interface_examples
+{
+ExampleSlave::ExampleSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address)
+  : soem_interface::EthercatSlaveBase(bus, address), name_(name)
 {
   pdoInfo_.rxPdoId_ = RX_PDO_ID;
   pdoInfo_.txPdoId_ = TX_PDO_ID;
@@ -14,21 +12,24 @@ name_(name)
   pdoInfo_.moduleId_ = 0x00123456;
 }
 
-bool ExampleSlave::startup() {
+bool ExampleSlave::startup()
+{
   // Do nothing else
   return true;
 }
 
-void ExampleSlave::updateRead() {
+void ExampleSlave::updateRead()
+{
   bus_->readTxPdo(address_, reading_);
 }
 
-void ExampleSlave::updateWrite() {
+void ExampleSlave::updateWrite()
+{
   bus_->writeRxPdo(address_, command_);
 }
 
-void ExampleSlave::shutdown() {
+void ExampleSlave::shutdown()
+{
   // Do nothing
 }
-
 }

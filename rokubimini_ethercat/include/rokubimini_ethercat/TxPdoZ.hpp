@@ -3,11 +3,13 @@
 // std
 #include <cstdint>
 
-namespace rokubimini {
-namespace ethercat {
-
+namespace rokubimini
+{
+namespace ethercat
+{
 // This PDO should only be used as long as the firmware doesn't provide the single PDO
-struct TxPdoZ {
+struct TxPdoZ
+{
   // PDO A, 0x6000
   uint8_t status_;
   uint32_t warningsErrorsFatals_;

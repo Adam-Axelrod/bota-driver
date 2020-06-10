@@ -1,5 +1,14 @@
 stages:
+  - format-test
   - docs
+
+clang_format_test:
+  stage: format-test
+  image: ubuntu:bionic
+  before_script:
+    - apt update && apt install -y git clang-format-3.9
+  script:
+    - tests/check_clang_format.sh
 
 pages:
   stage: docs

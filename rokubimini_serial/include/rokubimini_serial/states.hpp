@@ -13,19 +13,19 @@ namespace serial
 {
 enum class ConnectionState : unsigned int
 {
-    DISCONNECTED = 0,
-    ISCONNECTING,
-    CONNECTED
+  DISCONNECTED = 0,
+  ISCONNECTING,
+  CONNECTED
 };
 
 enum class ErrorState : unsigned int
 {
-    NO_ERROR = 0,
-    OFFSET_ERROR,
-    CALIBRATION_ERROR,
-    PACKET_READING_ERROR,
-    SYNC_ERROR
+  NO_ERROR = 0,
+  OFFSET_ERROR,
+  CALIBRATION_ERROR,
+  PACKET_READING_ERROR,
+  SYNC_ERROR
 };
 
-} // namespace serial
-} // namespace rokubimini
+}  // namespace serial
+}  // namespace rokubimini

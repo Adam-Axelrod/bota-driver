@@ -7,13 +7,14 @@
 
 #include <rokubimini_ethercat/soem_interface/EthercatBusBase.hpp>
 
-namespace soem_interface {
-
+namespace soem_interface
+{
 /**
  * @brief      Class for managing multiple ethercat busses
  */
-class EthercatBusManagerBase {
- public:
+class EthercatBusManagerBase
+{
+public:
   using BusMap = std::unordered_map<std::string, std::unique_ptr<EthercatBusBase>>;
 
   EthercatBusManagerBase() = default;
@@ -77,12 +78,8 @@ class EthercatBusManagerBase {
    * @param[in]  maxRetries  The maximum retries
    * @param[in]  retrySleep  The retry sleep
    */
-  void waitForState(
-    const uint16_t state,
-    const uint16_t slave = 0,
-    const std::string busName = "",
-    const unsigned int maxRetries = 40,
-    const double retrySleep = 0.001);
+  void waitForState(const uint16_t state, const uint16_t slave = 0, const std::string busName = "",
+                    const unsigned int maxRetries = 40, const double retrySleep = 0.001);
 
   /**
    * @brief      Calls update read on all busses
@@ -107,7 +104,10 @@ class EthercatBusManagerBase {
    *
    * @return     A shared_ptr to the bus.
    */
-  EthercatBusBase* getBusByName(const std::string& name) const { return buses_.at(name).get(); }
+  EthercatBusBase* getBusByName(const std::string& name) const
+  {
+    return buses_.at(name).get();
+  }
 
   /**
    * @brief      Returns an owning bus pointer. The manager is now not managing
@@ -127,7 +127,7 @@ class EthercatBusManagerBase {
    */
   BusMap extractBuses();
 
- protected:
+protected:
   // Mutex prohibiting simultaneous access to EtherCAT bus manager.
   std::recursive_mutex busMutex_;
   BusMap buses_;
