@@ -27,12 +27,15 @@ bool RokubiminiCosmo::init()
 
   std::string sensorConfigName;
   unsigned int serialNumber;
+  int ftSamplingRate;
 
   for (const auto& rokubimini : rokubiminiManager_->getRokubiminis())
   {
     rokubimini->getSerialNumber(serialNumber);
     sensorConfigName = rokubimini->getName();
-    MELO_INFO_STREAM("Sensor with config name: '" << sensorConfigName << "' has S/N: " << serialNumber);
+    rokubimini->getForceTorqueSamplingRate(ftSamplingRate);
+    MELO_INFO_STREAM("Sensor with: \nconfig name: " << sensorConfigName << "\nS/N: " << serialNumber
+                                                    << "\nsampling rate: " << ftSamplingRate);
   }
   if (!rokubiminiManager_->startup())
   {
@@ -71,8 +74,6 @@ bool RokubiminiCosmo::init()
   options.callback_ = std::bind(&RokubiminiCosmo::update, this, std::placeholders::_1);
   options.defaultPriority_ = 10;  // this has high priority
   options.name_ = "RokubiminiCosmo::updateWorker";
-
-  int ftSamplingRate;
 
   // Mike's addition
   ftSamplingRate = 10000;
