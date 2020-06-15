@@ -47,18 +47,21 @@ private:
   // Rokubimini* rokubimini_;
   std::unique_ptr<RokubiminiManager> rokubiminiManager_;
 
-  std::vector<cosmo_ros::PublisherRosPtr<RokubiminiReadingShm, RokubiminiReadingRos, rokubimini_ros::ConversionTraits>>
-      readingPublishers_;
+  using RokubiminiPublisherData = struct RokubiminiPublisherData
+  {
+    Rokubimini* rokubimini_;
+    cosmo_ros::PublisherRosPtr<RokubiminiReadingShm, RokubiminiReadingRos, rokubimini_ros::ConversionTraits>
+        readingPublisher_;
 
-  std::vector<cosmo_ros::PublisherRosPtr<RokubiminiWrenchShm, RokubiminiWrenchRos, WrenchImuConversionTraits>>
-      wrenchPublishers_;
+    cosmo_ros::PublisherRosPtr<RokubiminiWrenchShm, RokubiminiWrenchRos, WrenchImuConversionTraits> wrenchPublisher_;
 
-  std::vector<cosmo_ros::PublisherRosPtr<RokubiminiImuShm, RokubiminiImuRos, WrenchImuConversionTraits>> imuPublishers_;
+    cosmo_ros::PublisherRosPtr<RokubiminiImuShm, RokubiminiImuRos, WrenchImuConversionTraits> imuPublisher_;
+    rokubimini::Command command_;
+    rokubimini::Reading reading_;
+  };
+  std::vector<RokubiminiPublisherData> rokubiminiPublishers_;
 
-  // rokubimini_ros::ConversionTraits<rokubimini::Reading, rokubimini_msgs::Reading> reading_converter_;
-
-  std::vector<rokubimini::Command> commands_;
-  std::vector<rokubimini::Reading> readings_;
+  RokubiminiPublisherData initRokubiminiPublisher(Rokubimini* rokubimini);
 };
 
 }  // namespace rokubimini_cosmo
