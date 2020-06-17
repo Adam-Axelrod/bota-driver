@@ -1,5 +1,3 @@
-CATKIN_IGNORE
-
 # Eclipse
 .autotools
 .project
@@ -7,3 +5,9 @@ CATKIN_IGNORE
 .settings
 
 .vscode/
+
+packages/
+
+**/debian/
+**/obj-x86_64-linux-gnu/
+**/rosdep.yaml
