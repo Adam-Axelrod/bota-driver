@@ -3,7 +3,7 @@
   <name>rokubimini_sdk</name>
   <version>0.0.0</version>
   <description>Meta package that contains all essential packages of Rokubimini SDK.</description>
-  <maintainer email="mike@todo.todo">mike</maintainer>
+  <maintainer email="info@botasys.com">BOTA SYS</maintainer>
   <license>MIT</license>
   <buildtool_depend>catkin</buildtool_depend>
   <exec_depend>rokubimini</exec_depend>
