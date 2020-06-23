@@ -1,5 +1,6 @@
 stages:
   - format-test
+  - deploy
   - docs
 
 clang_format_test:
@@ -9,6 +10,17 @@ clang_format_test:
     - apt update && apt install -y git clang-format-3.9
   script:
     - tests/check_clang_format.sh
+
+build_image_deploy:
+  stage: deploy
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+  script:
+    - docker build --no-cache --force-rm -t $CI_REGISTRY_IMAGE:latest .
+    - docker push $CI_REGISTRY_IMAGE:latest
 
 pages:
   stage: docs
