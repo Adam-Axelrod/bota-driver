@@ -19,7 +19,7 @@ public:
   using Log = std::deque<std::pair<message_logger::log::levels::Level, std::string>>;
 
 protected:
-  static constexpr size_t maxLogSize_ = 20;
+  static constexpr size_t MAX_LOG_SIZE = 20;
 
   static std::mutex logMutex_;
   static Log log_;

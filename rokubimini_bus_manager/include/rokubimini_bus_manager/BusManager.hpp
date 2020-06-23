@@ -37,7 +37,7 @@ public:
   {
     attachedRokubiminiSetups_.clear();
   };
-  ~RokubiminiBusManager() = default;
+  virtual ~RokubiminiBusManager() = default;
 
   /**
    * @fn virtual bool loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>> & rokubiminis)
@@ -73,7 +73,7 @@ public:
   */
 
   virtual bool addRokubiminiToBus(Rokubimini* rokubimini,
-                                  const std::shared_ptr<setup::Rokubimini> rokubiminiSetup) const;
+                                  const std::shared_ptr<setup::Rokubimini>& rokubiminiSetup) const;
 
   /**
    * @fn virtual void addRokubiminiSetupToList(std::shared_ptr<setup::Rokubimini> rokubiminiSetup)
@@ -86,7 +86,7 @@ public:
    * @param rokubiminiSetup The RokubiminiSetup instance.
   */
 
-  virtual void addRokubiminiSetupToList(std::shared_ptr<setup::Rokubimini> rokubiminiSetup);
+  virtual void addRokubiminiSetupToList(const std::shared_ptr<setup::Rokubimini>& rokubiminiSetup);
 
   /**
    * @fn virtual bool startupCommunication()

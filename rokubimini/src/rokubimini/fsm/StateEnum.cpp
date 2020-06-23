@@ -15,27 +15,27 @@ namespace fsm
 
 uint16_t stateEnumToId(const StateEnum stateEnum)
 {
-  if (stateEnum == StateEnum::Calibrate)
+  if (stateEnum == StateEnum::CALIBRATE)
   {
     return ROKUBIMINI_STATE_ID_CALIBRATE;
   }
-  if (stateEnum == StateEnum::DeviceMissing)
+  if (stateEnum == StateEnum::DEVICE_MISSING)
   {
     return ROKUBIMINI_STATE_ID_DEVICE_MISSING;
   }
-  if (stateEnum == StateEnum::Error)
+  if (stateEnum == StateEnum::ERROR)
   {
     return ROKUBIMINI_STATE_ID_ERROR;
   }
-  if (stateEnum == StateEnum::Fatal)
+  if (stateEnum == StateEnum::FATAL)
   {
     return ROKUBIMINI_STATE_ID_FATAL;
   }
-  if (stateEnum == StateEnum::Operational)
+  if (stateEnum == StateEnum::OPERATIONAL)
   {
     return ROKUBIMINI_STATE_ID_OPERATIONAL;
   }
-  if (stateEnum == StateEnum::Standby)
+  if (stateEnum == StateEnum::STANDBY)
   {
     return ROKUBIMINI_STATE_ID_STANDBY;
   }
@@ -46,54 +46,54 @@ StateEnum stateIdToEnum(uint16_t stateId)
 {
   if (stateId == ROKUBIMINI_STATE_ID_CALIBRATE)
   {
-    return StateEnum::Calibrate;
+    return StateEnum::CALIBRATE;
   }
   if (stateId == ROKUBIMINI_STATE_ID_DEVICE_MISSING)
   {
-    return StateEnum::DeviceMissing;
+    return StateEnum::DEVICE_MISSING;
   }
   if (stateId == ROKUBIMINI_STATE_ID_ERROR)
   {
-    return StateEnum::Error;
+    return StateEnum::ERROR;
   }
   if (stateId == ROKUBIMINI_STATE_ID_FATAL)
   {
-    return StateEnum::Fatal;
+    return StateEnum::FATAL;
   }
   if (stateId == ROKUBIMINI_STATE_ID_OPERATIONAL)
   {
-    return StateEnum::Operational;
+    return StateEnum::OPERATIONAL;
   }
   if (stateId == ROKUBIMINI_STATE_ID_STANDBY)
   {
-    return StateEnum::Standby;
+    return StateEnum::STANDBY;
   }
   return StateEnum::NA;
 }
 
 std::string stateEnumToName(const StateEnum stateEnum)
 {
-  if (stateEnum == StateEnum::Calibrate)
+  if (stateEnum == StateEnum::CALIBRATE)
   {
     return ROKUBIMINI_STATE_NAME_CALIBRATE;
   }
-  if (stateEnum == StateEnum::DeviceMissing)
+  if (stateEnum == StateEnum::DEVICE_MISSING)
   {
     return ROKUBIMINI_STATE_NAME_DEVICE_MISSING;
   }
-  if (stateEnum == StateEnum::Error)
+  if (stateEnum == StateEnum::ERROR)
   {
     return ROKUBIMINI_STATE_NAME_ERROR;
   }
-  if (stateEnum == StateEnum::Fatal)
+  if (stateEnum == StateEnum::FATAL)
   {
     return ROKUBIMINI_STATE_NAME_FATAL;
   }
-  if (stateEnum == StateEnum::Operational)
+  if (stateEnum == StateEnum::OPERATIONAL)
   {
     return ROKUBIMINI_STATE_NAME_OPERATIONAL;
   }
-  if (stateEnum == StateEnum::Standby)
+  if (stateEnum == StateEnum::STANDBY)
   {
     return ROKUBIMINI_STATE_NAME_STANDBY;
   }
@@ -104,27 +104,27 @@ StateEnum stateNameToEnum(const std::string& string)
 {
   if (string == ROKUBIMINI_STATE_NAME_CALIBRATE)
   {
-    return StateEnum::Calibrate;
+    return StateEnum::CALIBRATE;
   }
   if (string == ROKUBIMINI_STATE_NAME_DEVICE_MISSING)
   {
-    return StateEnum::DeviceMissing;
+    return StateEnum::DEVICE_MISSING;
   }
   if (string == ROKUBIMINI_STATE_NAME_ERROR)
   {
-    return StateEnum::Error;
+    return StateEnum::ERROR;
   }
   if (string == ROKUBIMINI_STATE_NAME_FATAL)
   {
-    return StateEnum::Fatal;
+    return StateEnum::FATAL;
   }
   if (string == ROKUBIMINI_STATE_NAME_OPERATIONAL)
   {
-    return StateEnum::Operational;
+    return StateEnum::OPERATIONAL;
   }
   if (string == ROKUBIMINI_STATE_NAME_STANDBY)
   {
-    return StateEnum::Standby;
+    return StateEnum::STANDBY;
   }
   return StateEnum::NA;
 }

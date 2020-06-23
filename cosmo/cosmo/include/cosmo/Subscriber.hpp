@@ -29,7 +29,7 @@ namespace cosmo
  * @tparam     Alignment_    Alignment of the memory allocation, has to be a multiple of size of a SIMD memory read
  * instruction (128bits)
  */
-template <typename MessageType_, unsigned int Alignment_ = DefaultAlignment>
+template <typename MessageType_, unsigned int Alignment_ = DEFAULT_ALIGNMENT>
 class Subscriber : public Communicator<MessageType_, false, Alignment_>
 {
 public:
@@ -60,7 +60,7 @@ public:
     }
   }
 
-  Subscriber(Subscriber&& other)
+  Subscriber(Subscriber&& other) noexcept
     : BaseType(std::move(other))
     , options_{ std::move(other.options_) }
     , active_{ other.active_.load() }
@@ -143,7 +143,7 @@ public:
     const boost::posix_time::ptime abs_time =
         boost::get_system_time() + boost::posix_time::microseconds(maxLockTime.count());
     smLock_.lock();
-    bool hasNewMessage = this->smCnd_->timed_wait(
+    bool has_new_message = this->smCnd_->timed_wait(
         smLock_, abs_time, [=]() { return (*(this->smCounter_) > localCounter_ || !this->active_); });
     if (!this->active_)
     {
@@ -151,7 +151,7 @@ public:
       return false;  // Stop immediately.
     }
 
-    if (hasNewMessage)
+    if (has_new_message)
     {
 #ifdef COSMO_DEBUG_LEVEL2
       MELO_INFO("\e[1;32m==> Received message over shm: Idx: %ld, Topic: %s \e[0m", *(this->smCounter_),
@@ -164,7 +164,7 @@ public:
 
     unlockMutex();
 
-    return hasNewMessage;
+    return has_new_message;
   }
 
   /**
@@ -209,7 +209,7 @@ protected:
   mutable boost::interprocess::sharable_lock<boost::interprocess::interprocess_sharable_mutex> smLock_;
 };
 
-template <typename MessageType_, unsigned int Alignment_ = DefaultAlignment>
+template <typename MessageType_, unsigned int Alignment_ = DEFAULT_ALIGNMENT>
 using SubscriberPtr = std::shared_ptr<Subscriber<MessageType_, Alignment_>>;
 
-}  // namespace
+}  // namespace cosmo

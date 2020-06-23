@@ -147,7 +147,7 @@ public:
   */
 
   // Missing: Methods for calling SDO
-  bool getSerialNumber(unsigned int& serialNumber);
+  bool getSerialNumber(unsigned int& serialNumber) override;
 
   /**
    * @fn bool getForceTorqueSamplingRate(int &samplingRate)

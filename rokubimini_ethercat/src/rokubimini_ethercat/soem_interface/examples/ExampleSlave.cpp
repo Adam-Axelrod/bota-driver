@@ -32,4 +32,4 @@ void ExampleSlave::shutdown()
 {
   // Do nothing
 }
-}
+}  // namespace soem_interface_examples

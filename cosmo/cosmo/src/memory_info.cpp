@@ -16,7 +16,7 @@
 void printUsage()
 {
   std::cout << "Arguments: " << std::endl
-            << "  poolName:  Name of the memory pool to inspect. Default is " << cosmo::defaultMemoryPoolName
+            << "  poolName:  Name of the memory pool to inspect. Default is " << cosmo::DEFAULT_MEMORY_POOL_NAME
             << std::endl;
 }
 
@@ -41,7 +41,7 @@ int main(int argc, char** argv)
   }
   else
   {
-    memoryPoolName = cosmo::defaultMemoryPoolName;
+    memoryPoolName = cosmo::DEFAULT_MEMORY_POOL_NAME;
   }
 
   cosmo::MemoryInfo info;

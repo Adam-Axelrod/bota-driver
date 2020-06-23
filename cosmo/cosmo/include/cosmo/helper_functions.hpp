@@ -79,4 +79,4 @@ inline SubscriberPtr<Msg_> subscribeShm(const SubscriberOptionsPtr<Msg_>& option
   return sub;
 }
 
-}  // namespace
+}  // namespace cosmo

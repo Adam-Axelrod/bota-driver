@@ -36,9 +36,9 @@ inline void addNamespaceToTopicName(ros::NodeHandle& nh, std::string& topicName)
 inline std::string getNamespacedTopicName(ros::NodeHandle& nh, const std::string& paramName,
                                           const std::string& defaultTopic)
 {
-  std::string topicName = param_io::param<std::string>(nh, paramName, defaultTopic);
-  addNamespaceToTopicName(nh, topicName);
-  return topicName;
+  std::string topic_name = param_io::param<std::string>(nh, paramName, defaultTopic);
+  addNamespaceToTopicName(nh, topic_name);
+  return topic_name;
 }
 
 /*!
@@ -216,4 +216,4 @@ inline SubscriberRosPtr<Msg_, MsgRos_, Converter_> subscribeShmRos(const Subscri
   return sub;
 }
 
-}  // namespace
+}  // namespace cosmo_ros

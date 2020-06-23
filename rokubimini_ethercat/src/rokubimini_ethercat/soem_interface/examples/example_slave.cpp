@@ -6,20 +6,20 @@
 
 int main(int argc, char** argv)
 {
-  const std::string busName = "eth1";
-  const std::string slaveName = "ExampleSlave";
-  const uint32_t slaveAddress = 0;
+  const std::string bus_name = "eth1";
+  const std::string slave_name = "ExampleSlave";
+  const uint32_t slave_address = 0;
 
-  std::unique_ptr<soem_interface::EthercatBusBase> bus = std::make_unique<soem_interface::EthercatBusBase>(busName);
+  std::unique_ptr<soem_interface::EthercatBusBase> bus = std::make_unique<soem_interface::EthercatBusBase>(bus_name);
 
   std::shared_ptr<soem_interface_examples::ExampleSlave> slave =
-      std::make_shared<soem_interface_examples::ExampleSlave>(slaveName, bus.get(), slaveAddress);
+      std::make_shared<soem_interface_examples::ExampleSlave>(slave_name, bus.get(), slave_address);
 
   bus->addSlave(slave);
   bus->startup();
   bus->setState(EC_STATE_OPERATIONAL);
 
-  if (!bus->waitForState(EC_STATE_OPERATIONAL, slaveAddress))
+  if (!bus->waitForState(EC_STATE_OPERATIONAL, slave_address))
   {
     // Something is wrong
     return 1;

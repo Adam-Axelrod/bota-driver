@@ -26,18 +26,18 @@ void Rokubimini::clearGoalStateEnum()
 
 void Rokubimini::errorCb()
 {
-  for (const auto& errorCb : errorCbs_)
+  for (const auto& error_cb : errorCbs_)
   {
-    errorCb.second(getName());
+    error_cb.second(getName());
   }
 }
 
 void Rokubimini::errorRecoveredCb()
 {
   clearGoalStateEnum();
-  for (const auto& errorRecoveredCb : errorRecoveredCbs_)
+  for (const auto& error_recovered_cb : errorRecoveredCbs_)
   {
-    errorRecoveredCb.second(getName());
+    error_recovered_cb.second(getName());
   }
 }
 
@@ -49,18 +49,18 @@ bool Rokubimini::deviceIsInErrorState()
 
 void Rokubimini::fatalCb()
 {
-  for (const auto& fatalCb : fatalCbs_)
+  for (const auto& fatal_cb : fatalCbs_)
   {
-    fatalCb.second(getName());
+    fatal_cb.second(getName());
   }
 }
 
 void Rokubimini::fatalRecoveredCb()
 {
   clearGoalStateEnum();
-  for (const auto& fatalRecoveredCb : fatalRecoveredCbs_)
+  for (const auto& fatal_recovered_cb : fatalRecoveredCbs_)
   {
-    fatalRecoveredCb.second(getName());
+    fatal_recovered_cb.second(getName());
   }
 }
 
@@ -74,15 +74,15 @@ void Rokubimini::deviceDisconnectedCb()
 {
   statuswordRequested_ = false;
   clearGoalStateEnum();
-  for (const auto& deviceDisconnectedCb : deviceDisconnectedCbs_)
+  for (const auto& device_disconnected_cb : deviceDisconnectedCbs_)
   {
-    deviceDisconnectedCb.second(getName());
+    device_disconnected_cb.second(getName());
   }
 
   // Set statusword and reading accordingly.
   //  statusword_.resetData();
   Reading reading;
-  const auto& stamp = any_measurements::Time::NowWallClock();
+  const auto& stamp = any_measurements::Time::nowWallClock();
   {
     std::lock_guard<std::recursive_mutex> lock(readingMutex_);
     reading_.getWrench().time_ = stamp;
@@ -90,36 +90,36 @@ void Rokubimini::deviceDisconnectedCb()
     reading_.setStatusword(statusword_);
     if (getConfiguration().getSetReadingToNanOnDisconnect())
     {
-      reading_.getWrench().wrench_.getForce().x() = nan_;
-      reading_.getWrench().wrench_.getForce().y() = nan_;
-      reading_.getWrench().wrench_.getForce().z() = nan_;
-      reading_.getWrench().wrench_.getTorque().x() = nan_;
-      reading_.getWrench().wrench_.getTorque().y() = nan_;
-      reading_.getWrench().wrench_.getTorque().z() = nan_;
+      reading_.getWrench().wrench_.getForce().x() = NAN_VALUE;
+      reading_.getWrench().wrench_.getForce().y() = NAN_VALUE;
+      reading_.getWrench().wrench_.getForce().z() = NAN_VALUE;
+      reading_.getWrench().wrench_.getTorque().x() = NAN_VALUE;
+      reading_.getWrench().wrench_.getTorque().y() = NAN_VALUE;
+      reading_.getWrench().wrench_.getTorque().z() = NAN_VALUE;
 
-      reading_.getImu().angularVelocity_.x() = nan_;
-      reading_.getImu().angularVelocity_.y() = nan_;
-      reading_.getImu().angularVelocity_.z() = nan_;
-      reading_.getImu().linearAcceleration_.x() = nan_;
-      reading_.getImu().linearAcceleration_.y() = nan_;
-      reading_.getImu().linearAcceleration_.z() = nan_;
+      reading_.getImu().angularVelocity_.x() = NAN_VALUE;
+      reading_.getImu().angularVelocity_.y() = NAN_VALUE;
+      reading_.getImu().angularVelocity_.z() = NAN_VALUE;
+      reading_.getImu().linearAcceleration_.x() = NAN_VALUE;
+      reading_.getImu().linearAcceleration_.y() = NAN_VALUE;
+      reading_.getImu().linearAcceleration_.z() = NAN_VALUE;
     }
     reading = reading_;
   }
 
   // External reading callbacks.
-  for (const auto& readingCb : readingCbs_)
+  for (const auto& reading_cb : readingCbs_)
   {
-    readingCb.second(getName(), reading);
+    reading_cb.second(getName(), reading);
   }
 }
 
 void Rokubimini::deviceReconnectedCb()
 {
   // setGoalStateEnum(getConfiguration().getGoalStateEnumStartup());
-  for (const auto& deviceReconnectedCb : deviceReconnectedCbs_)
+  for (const auto& device_reconnected_cb : deviceReconnectedCbs_)
   {
-    deviceReconnectedCb.second(getName());
+    device_reconnected_cb.second(getName());
   }
 }
 

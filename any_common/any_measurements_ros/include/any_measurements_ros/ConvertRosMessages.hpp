@@ -152,4 +152,4 @@ inline any_measurements::TwistWithCovariance fromRos(const geometry_msgs::TwistW
       msg);
 }
 
-} /* namespace any_measurements */
+}  // namespace any_measurements_ros

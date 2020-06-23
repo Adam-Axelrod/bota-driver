@@ -12,7 +12,7 @@ void MessageLog::insertMessage(message_logger::log::levels::Level level, const s
 {
   std::lock_guard<std::mutex> lock(logMutex_);
   log_.push_back({ level, message });
-  if (log_.size() > maxLogSize_)
+  if (log_.size() > MAX_LOG_SIZE)
   {
     log_.pop_front();
   }

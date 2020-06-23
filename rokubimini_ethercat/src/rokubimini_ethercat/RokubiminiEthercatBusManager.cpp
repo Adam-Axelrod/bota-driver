@@ -7,24 +7,23 @@ namespace ethercat
 bool RokubiminiEthercatBusManager::loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>>& rokubiminis)
 {
   // Loop through all Rokubiminis and create their buses.
-  for (unsigned int i = 0; i < attachedRokubiminiSetups_.size(); i++)
+  for (const auto& rokubimini_setup : attachedRokubiminiSetups_)
   {
-    const auto rokubiminiSetup = attachedRokubiminiSetups_[i];
-    const auto rokubiminiEthercatSetup = std::dynamic_pointer_cast<setup::RokubiminiEthercat>(rokubiminiSetup);
+    const auto rokubimini_ethercat_setup = std::dynamic_pointer_cast<setup::RokubiminiEthercat>(rokubimini_setup);
 
-    const std::string busName = rokubiminiEthercatSetup->ethercatBus_;
-    if (busName.empty())
+    const std::string bus_name = rokubimini_ethercat_setup->ethercatBus_;
+    if (bus_name.empty())
     {
-      MELO_ERROR_STREAM("Rokubimini '" << rokubiminiSetup->name_ << "': The name of the bus is empty.");
+      MELO_ERROR_STREAM("Rokubimini '" << rokubimini_setup->name_ << "': The name of the bus is empty.");
       return false;
     }
     soem_interface::EthercatBusBase* bus;
-    const auto& it = buses_.find(busName);
+    const auto& it = buses_.find(bus_name);
     if (it == buses_.end())
     {
       // Create a new bus.
-      bus = new soem_interface::EthercatBusBase(busName);
-      buses_.insert(std::make_pair(busName, std::unique_ptr<soem_interface::EthercatBusBase>(bus)));
+      bus = new soem_interface::EthercatBusBase(bus_name);
+      buses_.insert(std::make_pair(bus_name, std::unique_ptr<soem_interface::EthercatBusBase>(bus)));
     }
     else
     {
@@ -34,10 +33,10 @@ bool RokubiminiEthercatBusManager::loadSetup(std::vector<std::shared_ptr<rokubim
 
     for (const auto& rokubimini : rokubiminis)
     {
-      if (rokubimini->getName() == rokubiminiEthercatSetup->name_)
+      if (rokubimini->getName() == rokubimini_ethercat_setup->name_)
       {
-        auto rokubimini_ = (RokubiminiEthercat*)(rokubimini.get());
-        if (!addRokubiminiToBus(rokubimini_, bus, rokubiminiEthercatSetup))
+        auto rokubimini_ethercat = (RokubiminiEthercat*)(rokubimini.get());
+        if (!addRokubiminiToBus(rokubimini_ethercat, bus, rokubimini_ethercat_setup))
         {
           return false;
         }
@@ -52,7 +51,7 @@ bool RokubiminiEthercatBusManager::loadSetup(std::vector<std::shared_ptr<rokubim
 
 bool RokubiminiEthercatBusManager::addRokubiminiToBus(
     RokubiminiEthercat* rokubimini, soem_interface::EthercatBusBase* bus,
-    const std::shared_ptr<setup::RokubiminiEthercat> rokubiminiEthercatSetup) const
+    const std::shared_ptr<setup::RokubiminiEthercat>& rokubiminiEthercatSetup) const
 {
   auto slave = std::make_shared<RokubiminiEthercatSlave>(rokubiminiEthercatSetup->name_, bus,
                                                          rokubiminiEthercatSetup->ethercatAddress_,
@@ -157,7 +156,7 @@ void RokubiminiEthercatBusManager::setBussesSafeOperational()
   }
 }
 
-void RokubiminiEthercatBusManager::waitForState(const uint16_t state, const uint16_t slave, const std::string busName,
+void RokubiminiEthercatBusManager::waitForState(const uint16_t state, const uint16_t slave, const std::string& busName,
                                                 const unsigned int maxRetries, const double retrySleep)
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
@@ -217,22 +216,22 @@ void RokubiminiEthercatBusManager::shutdownAllBuses()
 
 std::unique_ptr<EthercatBusBase> RokubiminiEthercatBusManager::extractBusByName(const std::string& name)
 {
-  std::unique_ptr<EthercatBusBase> busOut = std::move(buses_.at(name));
+  std::unique_ptr<EthercatBusBase> bus_out = std::move(buses_.at(name));
   buses_.erase(name);
-  return busOut;
+  return bus_out;
 }
 
 RokubiminiEthercatBusManager::BusMap RokubiminiEthercatBusManager::extractBuses()
 {
-  BusMap busMapOut;
+  BusMap bus_map_out;
 
   for (auto& bus : buses_)
   {
-    busMapOut.insert(std::make_pair(bus.first, std::move(bus.second)));
+    bus_map_out.insert(std::make_pair(bus.first, std::move(bus.second)));
   }
 
   buses_.clear();
-  return busMapOut;
+  return bus_map_out;
 }
 
 }  // namespace ethercat

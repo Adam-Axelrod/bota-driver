@@ -38,9 +38,9 @@ void RokubiminiEthercat::updateProcessReading()
     // }
 
     // External reading callbacks.
-    for (const auto& readingCb : readingCbs_)
+    for (const auto& reading_cb : readingCbs_)
     {
-      readingCb.second(getName(), reading_);
+      reading_cb.second(getName(), reading_);
     }
   }
 
@@ -80,11 +80,11 @@ void RokubiminiEthercat::updateSendStagedCommand()
   std::lock_guard<std::recursive_mutex> lock(stagedCommandMutex_);
 
   // Check the age of the command.
-  const double commandAge = stagedCommand_.getStamp().getElapsedTime().toSeconds();
-  const double maxCommandAge = getConfiguration().getMaxCommandAge();
-  if (commandAge > maxCommandAge)
+  const double command_age = stagedCommand_.getStamp().getElapsedTime().toSeconds();
+  const double max_command_age = getConfiguration().getMaxCommandAge();
+  if (command_age > max_command_age)
   {
-    MELO_ERROR_STREAM("Command is older than max age (" << commandAge << " s > " << maxCommandAge << " s).");
+    MELO_ERROR_STREAM("Command is older than max age (" << command_age << " s > " << max_command_age << " s).");
     return;
   }
 
@@ -95,9 +95,9 @@ void RokubiminiEthercat::updateSendStagedCommand()
   // Auto-stage the last command if configured to do so.
   if (getConfiguration().getAutoStageLastCommand())
   {
-    Command nextCommand = stagedCommand_;
-    nextCommand.setStamp(any_measurements::Time::NowWallClock());
-    stageCommand(nextCommand);
+    Command next_command = stagedCommand_;
+    next_command.setStamp(any_measurements::Time::nowWallClock());
+    stageCommand(next_command);
   }
 }
 

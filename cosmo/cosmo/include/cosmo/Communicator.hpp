@@ -29,7 +29,7 @@ namespace cosmo
  * @tparam     Alignment_    Alignment of the memory allocation, has to be a multiple of size of a SIMD memory read
  * instruction (128bits)
  */
-template <typename MessageType_, bool isPublisher_, unsigned int Alignment_ = DefaultAlignment>
+template <typename MessageType_, bool isPublisher_, unsigned int Alignment_ = DEFAULT_ALIGNMENT>
 class Communicator
 {
 public:
@@ -57,7 +57,7 @@ public:
     allocateTopic();
   }
 
-  Communicator(Communicator&&) = default;
+  Communicator(Communicator&&) = default;  // NOLINT(performance-noexcept-move-constructor)
 
   /*!
    * Decrements smNumSubscribers_ or smNumPublishers_ respectively and deallocates the shared memory if the counters are
@@ -132,7 +132,7 @@ public:
 private:
   void allocatePool()
   {
-    managedShm_ = { boost::interprocess::open_or_create, options_->memoryPoolName_.c_str(), 65536, 0,
+    managedShm_ = { boost::interprocess::open_or_create, options_->memoryPoolName_.c_str(), 65536, nullptr,
                     options_->memoryPermissions_ };
 
 #ifdef COSMO_DEBUG_LEVEL1
@@ -174,7 +174,7 @@ private:
   void allocateTopic()
   {
     // lock the pool mutex to prevent concurrent construction/destruction
-    boost::interprocess::scoped_lock<boost::interprocess::interprocess_sharable_mutex> poolLock{ *smPoolMutex_ };
+    boost::interprocess::scoped_lock<boost::interprocess::interprocess_sharable_mutex> pool_lock{ *smPoolMutex_ };
 
     const NodeInfoAllocator alloc_inst(managedShm_.get_segment_manager());
     try
@@ -224,9 +224,9 @@ private:
 #endif
         try
         {
-          void* messagePtr = managedShm_.allocate_aligned(sizeof(MessageType_), Alignment_);
-          smMessage_ = new (messagePtr) MessageType_;
-          *smHandle_ = managedShm_.get_handle_from_address(messagePtr);
+          void* message_ptr = managedShm_.allocate_aligned(sizeof(MessageType_), Alignment_);
+          smMessage_ = new (message_ptr) MessageType_;
+          *smHandle_ = managedShm_.get_handle_from_address(message_ptr);
         }
         catch (boost::interprocess::bad_alloc& ex)
         {
@@ -296,7 +296,7 @@ private:
   void deallocateTopic()
   {
     // lock the pool mutex to prevent concurrent construction/destruction
-    boost::interprocess::scoped_lock<boost::interprocess::interprocess_sharable_mutex> poolLock{ *smPoolMutex_ };
+    boost::interprocess::scoped_lock<boost::interprocess::interprocess_sharable_mutex> pool_lock{ *smPoolMutex_ };
     boost::interprocess::scoped_lock<boost::interprocess::interprocess_sharable_mutex> lock{ *smMutex_ };
     const auto pid = getpid();
     smNodeInfos_->erase(
@@ -393,13 +393,13 @@ private:
   static unsigned int getProcessTime(const int pid)
   {
     // see https://github.com/torvalds/linux/blob/master/Documentation/filesystems/proc.txt
-    std::ifstream procFile;
-    procFile.open("/proc/" + std::to_string(pid) + "/stat");
+    std::ifstream proc_file;
+    proc_file.open("/proc/" + std::to_string(pid) + "/stat");
 
-    if (procFile.is_open())
+    if (proc_file.is_open())
     {
       char str[255];
-      procFile.getline(str, 255);  // delim defaults to '\n'
+      proc_file.getline(str, 255);  // delim defaults to '\n'
 
       std::vector<std::string> tmp;
       std::istringstream iss(str);
@@ -437,4 +437,4 @@ private:
   ShmStringVector* smTopicList_;
 };
 
-}  // namespace shared_communicator
+}  // namespace cosmo

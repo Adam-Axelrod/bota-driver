@@ -13,7 +13,7 @@
 
 namespace cosmo
 {
-constexpr char defaultMemoryPoolName[] = "COSMO_SHM";
+constexpr char DEFAULT_MEMORY_POOL_NAME[] = "COSMO_SHM";
 
 class CommunicatorOptions
 {
@@ -23,9 +23,9 @@ public:
    *
    * @param[in]  topic  The mesage topic
    */
-  CommunicatorOptions(const std::string topic)
+  CommunicatorOptions(const std::string& topic)
     : topic_(topic)
-    , memoryPoolName_(defaultMemoryPoolName)
+    , memoryPoolName_(DEFAULT_MEMORY_POOL_NAME)
     , memoryPermissions_{ 0664 }
     ,  // set read+write for user and group, read-only for others
     missingProcessTimeout_{ 5000000 }
@@ -50,4 +50,4 @@ public:
   std::chrono::microseconds missingProcessTimeout_;
 };
 
-}  // namespace
+}  // namespace cosmo

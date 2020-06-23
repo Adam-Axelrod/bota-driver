@@ -1,4 +1,5 @@
 #include <rokubimini/calibration/ForceTorqueCalibration.hpp>
+#include <utility>
 
 namespace rokubimini
 {
@@ -13,89 +14,90 @@ ForceTorqueCalibration::~ForceTorqueCalibration()
 {
 }
 
-void ForceTorqueCalibration::addMeasurement(Eigen::Vector3d acc, Eigen::Vector3d gravity, Eigen::Vector3d angVel,
-                                            Eigen::Vector3d angAcc, Eigen::VectorXd ftRaw)
+void ForceTorqueCalibration::addMeasurement(const Eigen::Vector3d& acc, const Eigen::Vector3d& gravity,
+                                            Eigen::Vector3d angVel, Eigen::Vector3d angAcc,
+                                            const Eigen::VectorXd& ftRaw)
 {
   numMeasurements_++;
 
   // From measurements, create measurement matrix as data point for LS
-  Eigen::MatrixXd H = createMeasurementMat(acc, gravity, angVel, angAcc);
+  Eigen::MatrixXd h = createMeasurementMat(acc, gravity, std::move(angVel), std::move(angAcc));
 
   // Add data point
   if (numMeasurements_ == 1)
   {
-    measurementMat_ = H;
+    measurementMat_ = h;
     ftReadings_ = ftRaw;
   }
   else
   {
-    Eigen::MatrixXd H_temp = measurementMat_;
-    Eigen::VectorXd Z_temp = ftReadings_;
+    Eigen::MatrixXd h_temp = measurementMat_;
+    Eigen::VectorXd z_temp = ftReadings_;
 
     measurementMat_.resize(numMeasurements_ * 6, 10);
     ftReadings_.resize(numMeasurements_ * 6);
 
-    measurementMat_.topRows((numMeasurements_ - 1) * 6) = H_temp;
-    ftReadings_.topRows((numMeasurements_ - 1) * 6) = Z_temp;
+    measurementMat_.topRows((numMeasurements_ - 1) * 6) = h_temp;
+    ftReadings_.topRows((numMeasurements_ - 1) * 6) = z_temp;
 
-    measurementMat_.bottomRows(6) = H;
+    measurementMat_.bottomRows(6) = h;
     ftReadings_.bottomRows(6) = ftRaw;
   }
 }
 
-Eigen::MatrixXd ForceTorqueCalibration::createMeasurementMat(Eigen::Vector3d acc, Eigen::Vector3d gravity,
+Eigen::MatrixXd ForceTorqueCalibration::createMeasurementMat(const Eigen::Vector3d& acc, const Eigen::Vector3d& gravity,
                                                              Eigen::Vector3d angVel, Eigen::Vector3d angAcc)
 {
-  Eigen::MatrixXd H = Eigen::Matrix<double, 6, 10>::Zero();
+  Eigen::MatrixXd h = Eigen::Matrix<double, 6, 10>::Zero();
 
   // Initialize skew symmetric matrices
-  Eigen::Matrix3d angVelSkew = skewMatrix(angVel);
-  Eigen::Matrix3d angAccSkew = skewMatrix(angAcc);
-  Eigen::Matrix3d accSkew = skewMatrix(gravity - acc);
-  Eigen::Matrix3d angPow2 = angVelSkew * angVelSkew;
+  Eigen::Matrix3d ang_vel_skew = skewMatrix(std::move(angVel));
+  Eigen::Matrix3d ang_acc_skew = skewMatrix(std::move(angAcc));
+  Eigen::Matrix3d acc_skew = skewMatrix(gravity - acc);
+  Eigen::Matrix3d ang_pow2 = ang_vel_skew * ang_vel_skew;
 
   // Create identity matrix for the offsets
   for (int i = 0; i < 6; i++)
-    H(i, i + 4) = 1.0;
+    h(i, i + 4) = 1.0;
 
   // Look at paper "RIGID BODY LOAD IDENTIFICATION FOR MANIPULATORS" for an explanation
-  H.col(0).head(3) << (acc - gravity);
+  h.col(0).head(3) << (acc - gravity);
 
   for (int i = 0; i < 3; i++)
   {
     for (int j = 0; j < 3; j++)
     {
-      H(i, j + 1) = angPow2(i, j) + angAccSkew(i, j);
-      H(i + 3, j + 1) = accSkew(i, j);
+      h(i, j + 1) = ang_pow2(i, j) + ang_acc_skew(i, j);
+      h(i + 3, j + 1) = acc_skew(i, j);
     }
   }
 
-  return H;
+  return h;
 }
 
 Eigen::Matrix3d ForceTorqueCalibration::skewMatrix(Eigen::Vector3d inVec)
 {
-  Eigen::Matrix3d skewMat = Eigen::Matrix<double, 3, 3>::Zero();
+  Eigen::Matrix3d skew_mat = Eigen::Matrix<double, 3, 3>::Zero();
 
-  skewMat(0, 1) = -inVec[2];
-  skewMat(0, 2) = inVec[1];
-  skewMat(1, 2) = -inVec[0];
+  skew_mat(0, 1) = -inVec[2];
+  skew_mat(0, 2) = inVec[1];
+  skew_mat(1, 2) = -inVec[0];
 
-  skewMat(1, 0) = inVec[2];
-  skewMat(2, 0) = -inVec[1];
-  skewMat(2, 1) = inVec[0];
+  skew_mat(1, 0) = inVec[2];
+  skew_mat(2, 0) = -inVec[1];
+  skew_mat(2, 1) = inVec[0];
 
-  return skewMat;
+  return skew_mat;
 }
 
 Eigen::VectorXd ForceTorqueCalibration::getCalibParams()
 {
   MELO_INFO("[rokubimini::ForceTorqueCalibration][getCalibParams] solve LS problem")
-  Eigen::VectorXd calibParams = Eigen::VectorXd::Zero(6);
+  Eigen::VectorXd calib_params = Eigen::VectorXd::Zero(6);
 
-  calibParams = measurementMat_.bdcSvd(Eigen::ComputeThinU | Eigen::ComputeThinV).solve(ftReadings_);
+  calib_params = measurementMat_.bdcSvd(Eigen::ComputeThinU | Eigen::ComputeThinV).solve(ftReadings_);
 
-  return calibParams;
+  return calib_params;
 }
 
 void ForceTorqueCalibration::resetCalibration()

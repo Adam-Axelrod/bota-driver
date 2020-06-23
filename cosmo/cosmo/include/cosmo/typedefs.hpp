@@ -13,7 +13,7 @@
 
 namespace cosmo
 {
-constexpr unsigned int DefaultAlignment = 16;
+constexpr unsigned int DEFAULT_ALIGNMENT = 16;
 
 using MemoryManager = boost::interprocess::managed_shared_memory;
 using SegmentManager = MemoryManager::segment_manager;
@@ -38,4 +38,4 @@ struct NodeInfo
 using NodeInfoAllocator = boost::interprocess::allocator<NodeInfo, SegmentManager>;
 using ShmNodeInfoVector = boost::interprocess::vector<NodeInfo, NodeInfoAllocator>;
 
-}  // end namespace
+}  // namespace cosmo

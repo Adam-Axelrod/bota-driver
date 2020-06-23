@@ -42,28 +42,28 @@ TEST_F(TestYamlNodeScalar, changeType)
 
 TEST_F(TestYamlNodeScalar, copyConstructor)
 {  // NOLINT
-  yaml_tools::YamlNode yamlNodeCopy(yamlNode_);
-  EXPECT_EQ(double_, yamlNodeCopy.as<double>());
+  yaml_tools::YamlNode yaml_node_copy(yamlNode_);
+  EXPECT_EQ(double_, yaml_node_copy.as<double>());
 }
 
 TEST_F(TestYamlNodeScalar, copyConstructorIsShallow)
 {  // NOLINT
-  yaml_tools::YamlNode yamlNodeCopy(yamlNode_);
-  yamlNodeCopy = otherDouble_;
+  yaml_tools::YamlNode yaml_node_copy(yamlNode_);
+  yaml_node_copy = otherDouble_;
   EXPECT_EQ(otherDouble_, yamlNode_.as<double>());
 }
 
 TEST_F(TestYamlNodeScalar, assignment)
 {  // NOLINT
-  yaml_tools::YamlNode yamlNodeCopy;
-  yamlNodeCopy = yamlNode_;
-  EXPECT_EQ(double_, yamlNodeCopy.as<double>());
+  yaml_tools::YamlNode yaml_node_copy;
+  yaml_node_copy = yamlNode_;
+  EXPECT_EQ(double_, yaml_node_copy.as<double>());
 }
 
 TEST_F(TestYamlNodeScalar, assignmentIsShallow)
 {  // NOLINT
-  yaml_tools::YamlNode yamlNodeCopy;
-  yamlNodeCopy = yamlNode_;
-  yamlNodeCopy = otherDouble_;
+  yaml_tools::YamlNode yaml_node_copy;
+  yaml_node_copy = yamlNode_;
+  yaml_node_copy = otherDouble_;
   EXPECT_EQ(otherDouble_, yamlNode_.as<double>());
 }

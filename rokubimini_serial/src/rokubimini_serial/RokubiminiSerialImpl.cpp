@@ -46,7 +46,7 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , baudRate_(baudRate)
   , usbFileDescriptor_{ -1 }
   , frameSync_{ false }
-  , usbStream_{ NULL }
+  , usbStream_{ nullptr }
   , timeStampSecs_(0.0)
   , runInThreadedMode_(true)
   , pollingThreadUpdateRateSecs_(0.0025)
@@ -200,7 +200,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
       {
         /* read the remaining frame to make check also CRC */
         usbStream_.read((char*)&frame.bytes[sizeof(frame.header)], sizeof(frame) - sizeof(frame.header));
-        if (frame.crc16_ccitt == calcCrc16_x25(frame.data.bytes, sizeof(frame.data)))
+        if (frame.crc16_ccitt == calcCrc16X25(frame.data.bytes, sizeof(frame.data)))
         {
           MELO_INFO("Frame synced with 0x%X header", frameHeader);
           frameSync_ = true;
@@ -252,12 +252,12 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
     // Read and check CRC 16-bit
     try
     {
-      uint16_t crcReceived = frame.crc16_ccitt;
-      uint16_t crcComputed = calcCrc16_x25(frame.data.bytes, sizeof(frame.data));
-      if (crcReceived != crcComputed)
+      uint16_t crc_received = frame.crc16_ccitt;
+      uint16_t crc_computed = calcCrc16X25(frame.data.bytes, sizeof(frame.data));
+      if (crc_received != crc_computed)
       {
         frameCrcErrorCounter_++;
-        MELO_WARN("CRC missmatch received: 0x%04x calculated: 0x%04x", crcReceived, crcComputed);
+        MELO_WARN("CRC missmatch received: 0x%04x calculated: 0x%04x", crc_received, crc_computed);
         return false;
       }
     }
@@ -539,15 +539,15 @@ bool RokubiminiSerialImpl::initCalibrations()
   return ret;
 }
 
-inline uint16_t RokubiminiSerialImpl::calcCrc16_x25(uint8_t* data, int len)
+inline uint16_t RokubiminiSerialImpl::calcCrc16X25(uint8_t* data, int len)
 {
   uint16_t crc = 0xFFFF;
   while (len--)
-    crc = crc_ccitt_update(crc, *data++);
+    crc = crcCcittUpdate(crc, *data++);
   return ~crc;
 }
 
-uint16_t RokubiminiSerialImpl::crc_ccitt_update(uint16_t crc, uint8_t data)
+uint16_t RokubiminiSerialImpl::crcCcittUpdate(uint16_t crc, uint8_t data)
 {
 #define lo8(x) ((x)&0xFF)
 #define hi8(x) (((x) >> 8) & 0xFF)
@@ -562,7 +562,7 @@ void RokubiminiSerialImpl::connectionWorker()
   initSensorCommunication(true);
 }
 
-int tempFlag = 1;
+int TEMP_FLAG = 1;
 void RokubiminiSerialImpl::pollingWorker()
 {
   // Configure the scheduling policy for the pollin gthread
@@ -594,16 +594,16 @@ void RokubiminiSerialImpl::pollingWorker()
   // Wrench measuredWrench;
   // Wrench filteredWrench;
   // Wrench biasWrench;
-  double timeStamp = 0.0;
+  double time_stamp = 0.0;
   // unsigned int deviceTimeStamp = 0;
   // unsigned int deviceId = 0;
   // unsigned int tempRaw = 0;
 
   // Variables for timing
-  const double updateRateHz = 1.0 / pollingThreadUpdateRateSecs_;
+  const double update_rate_hz = 1.0 / pollingThreadUpdateRateSecs_;
   struct timespec tnow, tloop, tduration;
-  bool runProcessing = true;
-  unsigned long loopCounter = 0;
+  bool run_processing = true;
+  unsigned long loop_counter = 0;
   pollingSyncErrorCounter_ = 0;
 
   // Initialize timers
@@ -627,21 +627,21 @@ void RokubiminiSerialImpl::pollingWorker()
     //    tperiod.tv_sec -= temp.tv_sec;
 
     // Check if loop is out of synchronization
-    double timeDelta = (double)(tduration.tv_sec) + (double)(tduration.tv_nsec) * 1e-9;
-    if (fabs(timeDelta) > 5e-3)
+    double time_delta = (double)(tduration.tv_sec) + (double)(tduration.tv_nsec) * 1e-9;
+    if (fabs(time_delta) > 5e-3)
     {
       pollingSyncErrorCounter_++;
-      MELO_WARN("[ForceTorqueSensor::%s] Polling is out of sync! TimeDelta=%f", name_.c_str(), timeDelta);
+      MELO_WARN("[ForceTorqueSensor::%s] Polling is out of sync! TimeDelta=%f", name_.c_str(), time_delta);
     }
 
     // Poll the serial device, skipping processing in current iteration if no valid data has been received
     RxFrame frame;
-    (this->readDevice(frame)) ? (runProcessing = true) : (runProcessing = false);
+    (this->readDevice(frame)) ? (run_processing = true) : (run_processing = false);
 
     // TODO: check if PID of sent data and PID configured match
     // We have to check the connection again because readDevice() may have signalled to disconnect
     // if too many communication errors occurred
-    if (connectionState_ == ConnectionState::CONNECTED && runProcessing)
+    if (connectionState_ == ConnectionState::CONNECTED && run_processing)
     {
       // Run processing steps:
       /* 1. Correct for device-specific offset calibrations */
@@ -661,11 +661,11 @@ void RokubiminiSerialImpl::pollingWorker()
       /* 5. Set the time-stamp */
       if (useDeviceTimeStamps_)
       {
-        timeStamp = (double)frame.data.timestamp * 1e-6;
+        time_stamp = (double)frame.data.timestamp * 1e-6;
       }
       else
       {
-        timeStamp = static_cast<double>(tnow.tv_sec) + 1.0e-9 * static_cast<double>(tnow.tv_nsec);
+        time_stamp = static_cast<double>(tnow.tv_sec) + 1.0e-9 * static_cast<double>(tnow.tv_nsec);
       }
       // Store the final measurement into the primary buffer
       {
@@ -674,7 +674,7 @@ void RokubiminiSerialImpl::pollingWorker()
         frame_ = frame;
         // wrenchMeasured_ = measuredWrench;
         // wrenchFiltered_ = filteredWrench;
-        timeStampSecs_ = timeStamp;
+        timeStampSecs_ = time_stamp;
       }
     }
 
@@ -684,29 +684,29 @@ void RokubiminiSerialImpl::pollingWorker()
     tduration.tv_sec -= tnow.tv_sec;
 
     // Increment the time predicted time of the loop
-    tloop.tv_nsec += (int)(1e+9 / (double)(updateRateHz)) - tduration.tv_nsec;
+    tloop.tv_nsec += (int)(1e+9 / (double)(update_rate_hz)) - tduration.tv_nsec;
     tloop.tv_sec += (int)(tloop.tv_nsec * 1e-9) - tduration.tv_sec;
     tloop.tv_nsec = tloop.tv_nsec % 1000000000;
 
     // Sleep to implement cyclic polling
-    clock_nanosleep(CLOCK_MONOTONIC_RAW, TIMER_ABSTIME, &tloop, NULL);
+    clock_nanosleep(CLOCK_MONOTONIC_RAW, TIMER_ABSTIME, &tloop, nullptr);
 
     // Measure the current absolute time
     clock_gettime(CLOCK_MONOTONIC_RAW, &tnow);
-    loopCounter++;
+    loop_counter++;
   }
 
   // Show error statistics if errors have been detected
   if ((pollingSyncErrorCounter_ > 0) || (frameSyncErrorCounter_ > 0) || (frameCrcErrorCounter_ > 0))
   {
     MELO_WARN("[ForceTorqueSensor::%s] Sensor polling thread error report:", name_.c_str());
-    MELO_WARN("[ForceTorqueSensor::%s]   Total iterations:    %lu", name_.c_str(), loopCounter);
+    MELO_WARN("[ForceTorqueSensor::%s]   Total iterations:    %lu", name_.c_str(), loop_counter);
     MELO_WARN("[ForceTorqueSensor::%s]   Frames received:     %lu, (%f%%)", name_.c_str(), frameReceivedCounter_,
-              100.0 * ((double)frameReceivedCounter_ / (double)loopCounter));
+              100.0 * ((double)frameReceivedCounter_ / (double)loop_counter));
     MELO_WARN("[ForceTorqueSensor::%s]   Correct frames:      %lu, (%f%%)", name_.c_str(), frameSuccessCounter_,
               100.0 * ((double)frameSuccessCounter_ / (double)frameReceivedCounter_));
     MELO_WARN("[ForceTorqueSensor::%s]   Polling sync errors: %lu, (%f%%)", name_.c_str(), pollingSyncErrorCounter_,
-              100.0 * ((double)pollingSyncErrorCounter_ / (double)loopCounter));
+              100.0 * ((double)pollingSyncErrorCounter_ / (double)loop_counter));
     MELO_WARN("[ForceTorqueSensor::%s]   Frame CRC errors:    %lu, (%f%%)", name_.c_str(), frameCrcErrorCounter_,
               100.0 * ((double)frameCrcErrorCounter_ / (double)frameReceivedCounter_));
     MELO_WARN("[ForceTorqueSensor::%s]   Frame sync errors:   %d", name_.c_str(), frameSyncErrorCounter_);
@@ -721,7 +721,7 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
     {
       std::lock_guard<std::recursive_mutex> lock(mutex_);
 
-      const auto& stamp = any_measurements::Time::NowWallClock();
+      const auto& stamp = any_measurements::Time::nowWallClock();
 
       serialImplReading_.getWrench().time_ = stamp;
       serialImplReading_.getWrench().wrench_.getForce().x() = frame_.data.forces[0];

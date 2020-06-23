@@ -35,10 +35,10 @@ using namespace cosmo;
  *                         (128bits)
  */
 template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = ConversionTraits,
-          unsigned int Alignment_ = DefaultAlignment>
+          unsigned int Alignment_ = DEFAULT_ALIGNMENT>
 class SubscriberRos : public Subscriber<Msg_, Alignment_>
 {
-  static_assert(hasConvert<Msg_, MsgRos_, Converter_>::value, "Subscriber needs a valid Converter_!");
+  static_assert(HasConvert<Msg_, MsgRos_, Converter_>::value, "Subscriber needs a valid Converter_!");
 
 public:
   using BaseType = Subscriber<Msg_, Alignment_>;
@@ -76,7 +76,7 @@ public:
     }
   }
 
-  SubscriberRos(SubscriberRos&&) = default;
+  SubscriberRos(SubscriberRos&&) noexcept = default;
 
   ~SubscriberRos() override
   {
@@ -197,7 +197,7 @@ protected:
 };
 
 template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = ConversionTraits,
-          unsigned int Alignment_ = DefaultAlignment>
+          unsigned int Alignment_ = DEFAULT_ALIGNMENT>
 using SubscriberRosPtr = std::shared_ptr<SubscriberRos<Msg_, MsgRos_, Converter_, Alignment_>>;
 
-}  // namespace
+}  // namespace cosmo_ros

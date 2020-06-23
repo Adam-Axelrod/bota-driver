@@ -1,5 +1,6 @@
 stages:
   - format-test
+  - linter-test
   - deploy
   - docs
 
@@ -10,6 +11,18 @@ clang_format_test:
     - apt update && apt install -y git clang-format-3.9
   script:
     - tests/check_clang_format.sh
+
+clang_tidy_test:
+  stage: linter-test
+  image: osrf/ros:melodic-desktop-full
+  before_script:
+    - apt update && apt install -y git clang clang-tools clang-tidy build-essential python-catkin-tools
+    - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/rokubimini_sdk/
+  script:
+    - cd /root/catkin_ws/src
+    - git clone https://github.com/ANYbotics/any_node.git && git clone https://github.com/ANYbotics/kindr.git && git clone https://github.com/ANYbotics/kindr_ros.git && git clone https://github.com/ANYbotics/message_logger.git && git clone https://github.com/ANYbotics/soem.git && git clone https://github.com/ANYbotics/signal_logger.git
+    - . /opt/ros/melodic/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y -r && apt-get clean && cd /root/catkin_ws && catkin build rokubimini_sdk
+    - cd /root/catkin_ws/src/rokubimini_sdk && tests/check_clang_tidy.sh
 
 build_image_deploy:
   stage: deploy

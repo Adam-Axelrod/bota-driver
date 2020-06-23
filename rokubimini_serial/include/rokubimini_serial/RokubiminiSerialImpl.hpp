@@ -609,10 +609,10 @@ private:
    *
   */
 
-  uint16_t calcCrc16_x25(uint8_t* data, int len);
+  uint16_t calcCrc16X25(uint8_t* data, int len);
 
   /**
-   * @fn uint16_t crc_ccitt_update(uint16_t crc, uint8_t data)
+   * @fn uint16_t crcCcittUpdate(uint16_t crc, uint8_t data)
    *
    * @brief Implementation function of the CRC16 X25 checksum for the input data.
    *
@@ -622,7 +622,7 @@ private:
    *
   */
 
-  uint16_t crc_ccitt_update(uint16_t crc, uint8_t data);
+  uint16_t crcCcittUpdate(uint16_t crc, uint8_t data);
 
   /**
    * @fn void connectionWorker()

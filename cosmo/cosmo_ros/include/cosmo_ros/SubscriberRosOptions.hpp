@@ -52,4 +52,4 @@ public:
 template <typename Msg_>
 using SubscriberRosOptionsPtr = std::shared_ptr<SubscriberRosOptions<Msg_>>;
 
-}  // namespace
+}  // namespace cosmo_ros

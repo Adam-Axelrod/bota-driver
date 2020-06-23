@@ -30,7 +30,7 @@ using namespace cosmo;
  * @tparam Converter_   Optional converter which can convert the two messages.
  */
 template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = ConversionTraits,
-          unsigned int Alignment_ = DefaultAlignment>
+          unsigned int Alignment_ = DEFAULT_ALIGNMENT>
 class PublisherRos : public Publisher<Msg_, Alignment_>
 {
 public:
@@ -64,7 +64,7 @@ public:
     }
   }
 
-  PublisherRos(PublisherRos&&) = default;
+  PublisherRos(PublisherRos&&) = default;  // NOLINT(performance-noexcept-move-constructor)
 
   ~PublisherRos() override
   {
@@ -88,15 +88,15 @@ public:
    */
   template <typename T = Msg_, typename U = MsgRos_, template <typename, typename> class C = Converter_>
   bool publish(const Msg_& message, const std::chrono::microseconds& maxLockTime = std::chrono::microseconds{ 1000 },
-               typename std::enable_if<hasConvert<T, U, C>::value>::type* = 0)
+               typename std::enable_if<HasConvert<T, U, C>::VALUE>::type* /*unused*/ = nullptr)
   {
     // Write message to shared memory.
-    bool sendSuccessful = BaseType::publish(message, maxLockTime);
+    bool send_successful = BaseType::publish(message, maxLockTime);
 
     // Stage the message.
     if (getNumRosSubscribers() > 0u || options_->rosLatch_)
     {
-      sendSuccessful &= stageMessage(Converter_<Msg_, MsgRos_>::convert(message), maxLockTime);
+      send_successful &= stageMessage(Converter_<Msg_, MsgRos_>::convert(message), maxLockTime);
     }
     else
     {
@@ -104,7 +104,7 @@ public:
       MELO_INFO("\e[0;31m<== No ROS subscriber, not sending message: Topic: %s \e[0m", options_->topic_.c_str());
 #endif
     }
-    return sendSuccessful;
+    return send_successful;
   }
 
   /*! Call this method to immediately publish a message over shared memory and enque to ROS.
@@ -122,12 +122,12 @@ public:
                        const std::chrono::microseconds& maxLockTime = std::chrono::microseconds{ 1000 })
   {
     // Write message to shared memory.
-    bool sendSuccessful = BaseType::publish(shmMessage, maxLockTime);
+    bool send_successful = BaseType::publish(shmMessage, maxLockTime);
 
     // Stage the message, but only if there is a  ROS subscriber
     if (rosPublisher_.getNumSubscribers() > 0u || options_->rosLatch_)
     {
-      sendSuccessful &= stageMessage(rosMessage, maxLockTime);
+      send_successful &= stageMessage(rosMessage, maxLockTime);
     }
     else
     {
@@ -136,7 +136,7 @@ public:
 #endif
     }
 
-    return sendSuccessful;
+    return send_successful;
   }
 
   /*!
@@ -151,9 +151,9 @@ public:
   template <typename T = Msg_, typename U = MsgRos_, template <typename, typename> class C = Converter_>
   bool publishAndSend(const Msg_& message,
                       const std::chrono::microseconds& maxLockTime = std::chrono::microseconds{ 1000 },
-                      typename std::enable_if<hasConvert<T, U, C>::value>::type* = 0)
+                      typename std::enable_if<HasConvert<T, U, C>::value>::type* /*unused*/ = 0)
   {
-    bool sendSuccessful = BaseType::publish(message, maxLockTime);
+    bool send_successful = BaseType::publish(message, maxLockTime);
     if (rosPublisher_.getNumSubscribers() > 0u || options_->rosLatch_)
     {
       rosPublisher_.publish(Converter_<Msg_, MsgRos_>::convert(message));
@@ -167,7 +167,7 @@ public:
       MELO_INFO("\e[0;31m<== No ROS subscriber, not sending message: Topic: %s \e[0m", options_->topic_.c_str());
 #endif
     }
-    return sendSuccessful;
+    return send_successful;
   }
 
   /*!
@@ -182,7 +182,7 @@ public:
   bool publishAndSend(const Msg_& shmMessage, const MsgRos_& rosMessage,
                       const std::chrono::microseconds& maxLockTime = std::chrono::microseconds{ 1000 })
   {
-    bool sendSuccessful = BaseType::publish(shmMessage, maxLockTime);
+    bool send_successful = BaseType::publish(shmMessage, maxLockTime);
     if (rosPublisher_.getNumSubscribers() > 0u || options_->rosLatch_)
     {
       rosPublisher_.publish(rosMessage);
@@ -196,7 +196,7 @@ public:
       MELO_INFO("\e[0;31m<== No ROS subscriber, not sending message: Topic: %s \e[0m", options_->topic_.c_str());
 #endif
     }
-    return sendSuccessful;
+    return send_successful;
   }
 
   /*!
@@ -234,16 +234,16 @@ protected:
    */
   bool stageMessage(const MsgRos_& rosMessage, const std::chrono::microseconds& maxLockTime)
   {
-    bool stageSuccessful = false;
+    bool stage_successful = false;
     std::unique_lock<std::timed_mutex> lock(mutexMsgQueue_, std::defer_lock);
     if (lock.try_lock_for(maxLockTime))
     {
       msgQueue_.emplace(rosMessage);
-      stageSuccessful = true;
+      stage_successful = true;
       lock.unlock();
       cndPublishRosMsg_.notify_all();
     }
-    return stageSuccessful;
+    return stage_successful;
   }
 
   void sendRosWithoutLock()
@@ -298,7 +298,7 @@ protected:
 };
 
 template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = ConversionTraits,
-          unsigned int Alignment_ = DefaultAlignment>
+          unsigned int Alignment_ = DEFAULT_ALIGNMENT>
 using PublisherRosPtr = std::shared_ptr<PublisherRos<Msg_, MsgRos_, Converter_, Alignment_>>;
 
-}  // namespace
+}  // namespace cosmo_ros

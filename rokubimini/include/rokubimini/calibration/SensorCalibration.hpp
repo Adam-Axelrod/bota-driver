@@ -111,8 +111,10 @@ private:
   /**
    * @var double calibrationTemperature_
    * @brief The calibration temperature.
+   *
+   * @todo Not used so far.
   */
-  double calibrationTemperature_{ 0.0 };
+  // double calibrationTemperature_{ 0.0 };
 
   /**
    * @var Eigen::Matrix<double, 6, 1> calibrationOffset_
@@ -123,8 +125,10 @@ private:
   /**
    * @var uint8_t adcRange_
    * @brief The ADC range.
+   *
+   * @todo Not used so far.
   */
-  uint8_t adcRange_{ 0 };
+  // uint8_t adcRange_{ 0 };
 
   /**
    * @var Eigen::Matrix<double, 2, 1> thermistorCalibration_
@@ -169,22 +173,24 @@ private:
    *
   */
 
-  uint32_t calibrationDate_{ 0 };
+  // uint32_t calibrationDate_{ 0 };
 
   /**
    * @var uint8_t serialNumber_
    * @brief The serial number of the sensor.
    *
+   * @todo Not used so far.
   */
 
-  uint8_t serialNumber_{ 0 };
+  // uint8_t serialNumber_{ 0 };
 
   /**
    * @var uint8_t firmwareVersion_
    * @brief The version of the firmware of the sensor.
    *
+   * @todo Not used so far.
   */
-  uint8_t firmwareVersion_{ 0 };
+  // uint8_t firmwareVersion_{ 0 };
 };
 
 }  // namespace calibration

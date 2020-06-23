@@ -13,10 +13,10 @@
 
 namespace cosmo
 {
-class SyncSlave : virtual private Subscriber<SyncMessage, DefaultAlignment>
+class SyncSlave : virtual private Subscriber<SyncMessage, DEFAULT_ALIGNMENT>
 {
 public:
-  using BaseType = Subscriber<SyncMessage, DefaultAlignment>;
+  using BaseType = Subscriber<SyncMessage, DEFAULT_ALIGNMENT>;
   using Options = SubscriberOptions<SyncMessage>;
 
   SyncSlave() = delete;

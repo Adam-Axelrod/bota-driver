@@ -44,5 +44,5 @@ void SensorCalibration::fromFile(const yaml_tools::YamlNode& yamlNode)
   calibrationMatrix_(5, 4) = yamlNode["sensor_calibration"]["calibration_matrix"]["6_5"].as<double>();
   calibrationMatrix_(5, 5) = yamlNode["sensor_calibration"]["calibration_matrix"]["6_6"].as<double>();
 }
-}
-}
+}  // namespace calibration
+}  // namespace rokubimini

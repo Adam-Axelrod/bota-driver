@@ -10,24 +10,24 @@ protected:
   void SetUp() override
   {
     // Set up a map of a sequence of maps in an uncommon way.
-    yaml_tools::YamlNode yamlNodeMap;
-    yamlNodeMapRoot_[mapKeyRoot_] = yamlNodeMap;
+    yaml_tools::YamlNode yaml_node_map;
+    yamlNodeMapRoot_[mapKeyRoot_] = yaml_node_map;
 
     // Add map 0 to sequence.
-    yaml_tools::YamlNode yamlNodeMap0;
-    yamlNodeMap.pushBack(yamlNodeMap0);
-    yamlNodeMap[0][bool0_.first] = bool0_.second;
-    yamlNodeMap[0][integer0_.first] = integer0_.second;
+    yaml_tools::YamlNode yaml_node_map0;
+    yaml_node_map.pushBack(yaml_node_map0);
+    yaml_node_map[0][bool0_.first] = bool0_.second;
+    yaml_node_map[0][integer0_.first] = integer0_.second;
     yamlNodeMapRoot_[mapKeyRoot_][0][double0_.first] = double0_.second;
     yamlNodeMapRoot_[mapKeyRoot_][0][string0_.first] = string0_.second;
 
     // Add map 1 to sequence.
-    yaml_tools::YamlNode yamlNodeMap1;
-    yamlNodeMap1[bool1_.first] = bool1_.second;
-    yamlNodeMap1[integer1_.first] = integer1_.second;
-    yamlNodeMap.pushBack(yamlNodeMap1);
-    yamlNodeMap1[double1_.first] = double1_.second;
-    yamlNodeMap1[string1_.first] = string1_.second;
+    yaml_tools::YamlNode yaml_node_map1;
+    yaml_node_map1[bool1_.first] = bool1_.second;
+    yaml_node_map1[integer1_.first] = integer1_.second;
+    yaml_node_map.pushBack(yaml_node_map1);
+    yaml_node_map1[double1_.first] = double1_.second;
+    yaml_node_map1[string1_.first] = string1_.second;
   }
 
 protected:

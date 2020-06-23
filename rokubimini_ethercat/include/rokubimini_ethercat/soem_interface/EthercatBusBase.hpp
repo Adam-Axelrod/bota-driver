@@ -211,11 +211,11 @@ public:
   {
     assert(static_cast<int>(slave) <= getNumberOfSlaves());
     const int size = sizeof(Value);
-    Value valueCopy = value;  // copy value to make it modifiable
+    Value value_copy = value;  // copy value to make it modifiable
     int wkc = 0;
     {
       std::lock_guard<std::recursive_mutex> guard(contextMutex_);
-      wkc = ecx_SDOwrite(&ecatContext_, slave, index, subindex, static_cast<boolean>(completeAccess), size, &valueCopy,
+      wkc = ecx_SDOwrite(&ecatContext_, slave, index, subindex, static_cast<boolean>(completeAccess), size, &value_copy,
                          EC_TIMEOUTRXM);
     }
     if (wkc <= 0)

@@ -82,8 +82,8 @@ uint32_t Statusword::getData() const
 void Statusword::getMessages(std::vector<std::string>& infos, std::vector<std::string>& warnings,
                              std::vector<std::string>& errors, std::vector<std::string>& fatals) const
 {
-  Statusword previousStatusword;
-  return getMessagesDiff(previousStatusword, infos, warnings, errors, fatals);
+  Statusword previous_statusword;
+  return getMessagesDiff(previous_statusword, infos, warnings, errors, fatals);
 }
 
 void Statusword::getMessagesDiff(Statusword& previousStatusword, std::vector<std::string>& infos,

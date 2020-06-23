@@ -9,22 +9,22 @@ class TestYamlNodeSequence : public ::testing::Test
 protected:
   void SetUp() override
   {
-    yaml_tools::YamlNode yamlNodeBool;
-    yamlNodeBool["name"] = bool_.first;
-    yamlNodeBool["value"] = bool_.second;
-    yamlNode_.pushBack(yamlNodeBool);
-    yaml_tools::YamlNode yamlNodeInteger;
-    yamlNodeInteger["name"] = integer_.first;
-    yamlNodeInteger["value"] = integer_.second;
-    yamlNode_.pushBack(yamlNodeInteger);
-    yaml_tools::YamlNode yamlNodeDouble;
-    yamlNodeDouble["name"] = double_.first;
-    yamlNodeDouble["value"] = double_.second;
-    yamlNode_.pushBack(yamlNodeDouble);
-    yaml_tools::YamlNode yamlNodeString;
-    yamlNodeString["name"] = string_.first;
-    yamlNodeString["value"] = string_.second;
-    yamlNode_.pushBack(yamlNodeString);
+    yaml_tools::YamlNode yaml_node_bool;
+    yaml_node_bool["name"] = bool_.first;
+    yaml_node_bool["value"] = bool_.second;
+    yamlNode_.pushBack(yaml_node_bool);
+    yaml_tools::YamlNode yaml_node_integer;
+    yaml_node_integer["name"] = integer_.first;
+    yaml_node_integer["value"] = integer_.second;
+    yamlNode_.pushBack(yaml_node_integer);
+    yaml_tools::YamlNode yaml_node_double;
+    yaml_node_double["name"] = double_.first;
+    yaml_node_double["value"] = double_.second;
+    yamlNode_.pushBack(yaml_node_double);
+    yaml_tools::YamlNode yaml_node_string;
+    yaml_node_string["name"] = string_.first;
+    yaml_node_string["value"] = string_.second;
+    yamlNode_.pushBack(yaml_node_string);
   }
 
 protected:
@@ -80,8 +80,8 @@ TEST_F(TestYamlNodeSequence, nonConstNodeDoesNotThrowExceptionOnGoodId)
 
 TEST_F(TestYamlNodeSequence, constNodeDoesNotThrowExceptionOnGoodId)
 {  // NOLINT
-  const yaml_tools::YamlNode constYamlNode = yamlNode_;
-  EXPECT_NO_THROW(constYamlNode[goodId_]);  // NOLINT
+  const yaml_tools::YamlNode const_yaml_node = yamlNode_;
+  EXPECT_NO_THROW(const_yaml_node[goodId_]);  // NOLINT
 }
 
 TEST_F(TestYamlNodeSequence, nonConstNodeThrowsExceptionOnBadId)
@@ -91,8 +91,8 @@ TEST_F(TestYamlNodeSequence, nonConstNodeThrowsExceptionOnBadId)
 
 TEST_F(TestYamlNodeSequence, constNodeThrowsExceptionOnBadId)
 {  // NOLINT
-  const yaml_tools::YamlNode constYamlNode = yamlNode_;
-  EXPECT_THROW(constYamlNode[badId_], yaml_tools::Exception);  // NOLINT
+  const yaml_tools::YamlNode const_yaml_node = yamlNode_;
+  EXPECT_THROW(const_yaml_node[badId_], yaml_tools::Exception);  // NOLINT
 }
 
 TEST_F(TestYamlNodeSequence, nonConstNodeThrowsExceptionOnKey)
@@ -107,8 +107,8 @@ TEST_F(TestYamlNodeSequence, nonConstNodeThrowsExceptionOnKey)
 
 TEST_F(TestYamlNodeSequence, constNodeThrowsExceptionOnKey)
 {  // NOLINT
-  const yaml_tools::YamlNode constYamlNode = yamlNode_;
-  EXPECT_THROW(constYamlNode[anyKey_], yaml_tools::Exception);  // NOLINT
+  const yaml_tools::YamlNode const_yaml_node = yamlNode_;
+  EXPECT_THROW(const_yaml_node[anyKey_], yaml_tools::Exception);  // NOLINT
 }
 
 TEST_F(TestYamlNodeSequence, indexBaseForLoop)
@@ -187,9 +187,9 @@ TEST_F(TestYamlNodeSequence, iteratorBasedForLoop)
 
 TEST_F(TestYamlNodeSequence, constIteratorBasedForLoop)
 {  // NOLINT
-  const auto yamlNode = yamlNode_;
+  const auto yaml_node = yamlNode_;
   unsigned int i = 0;
-  for (auto it = yamlNode.begin(); it != yamlNode.end(); it++)
+  for (auto it = yaml_node.begin(); it != yaml_node.end(); it++)
   {
     const yaml_tools::YamlNode& element = *it;
     const std::string name = element["name"].as<std::string>();
@@ -263,9 +263,9 @@ TEST_F(TestYamlNodeSequence, rangeBasedForLoop)
 
 TEST_F(TestYamlNodeSequence, constRangeBasedForLoop)
 {  // NOLINT
-  const auto yamlNode = yamlNode_;
+  const auto yaml_node = yamlNode_;
   unsigned int i = 0;
-  for (const auto& element : yamlNode)
+  for (const auto& element : yaml_node)
   {
     const std::string name = element["name"].as<std::string>();
     const yaml_tools::YamlNode& value = element["value"];

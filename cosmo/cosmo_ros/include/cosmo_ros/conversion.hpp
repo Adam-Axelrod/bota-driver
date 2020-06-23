@@ -15,7 +15,7 @@ class ConversionTraits;
 
 // Tests for a valid implementation of the convert function
 template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_>
-class hasConvert
+class HasConvert
 {
 private:
   template <typename T, T>
@@ -26,6 +26,6 @@ private:
   static std::uint16_t check(...);
 
 public:
-  static constexpr bool value = sizeof(check<Converter_<Msg_, MsgRos_>>(0)) == sizeof(std::uint8_t);
+  static constexpr bool VALUE = sizeof(check<Converter_<Msg_, MsgRos_>>(nullptr)) == sizeof(std::uint8_t);
 };
-}
+}  // namespace cosmo_ros

@@ -35,13 +35,13 @@ namespace fsm
 */
 enum class StateEnum
 {
-  Calibrate,
-  DeviceMissing,
-  Error,
-  Fatal,
-  Operational,
+  CALIBRATE,
+  DEVICE_MISSING,
+  ERROR,
+  FATAL,
+  OPERATIONAL,
   NA,
-  Standby,
+  STANDBY,
 };
 
 /**

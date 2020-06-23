@@ -10,7 +10,7 @@
 
 namespace cosmo
 {
-template <typename MessageType_, unsigned int Alignment_ = DefaultAlignment>
+template <typename MessageType_, unsigned int Alignment_ = DEFAULT_ALIGNMENT>
 class PoolSubscriber : public Subscriber<MessageType_, Alignment_>
 {
 public:

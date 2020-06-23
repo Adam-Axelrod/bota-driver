@@ -29,12 +29,12 @@ TEST_F(TestYamlNodeEmpty, typeIsSetOnConstruction)
 
 TEST_F(TestYamlNodeEmpty, nonConstDoesNotThrowExceptionOnBadKey)
 {  // NOLINT
-  yaml_tools::YamlNode yamlNode;
-  EXPECT_NO_THROW(yamlNode[nonExistingKey_]);  // NOLINT
+  yaml_tools::YamlNode yaml_node;
+  EXPECT_NO_THROW(yaml_node[nonExistingKey_]);  // NOLINT
 }
 
 TEST_F(TestYamlNodeEmpty, constThrowsExceptionOnBadKey)
 {  // NOLINT
-  const yaml_tools::YamlNode yamlNodeConst;
-  EXPECT_THROW(yamlNodeConst[nonExistingKey_], yaml_tools::Exception);  // NOLINT
+  const yaml_tools::YamlNode yaml_node_const;
+  EXPECT_THROW(yaml_node_const[nonExistingKey_], yaml_tools::Exception);  // NOLINT
 }
