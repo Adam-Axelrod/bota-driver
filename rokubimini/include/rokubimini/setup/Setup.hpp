@@ -6,6 +6,7 @@
 
 // yaml tools
 #include <yaml_tools/YamlNode.hpp>
+#include <yaml_tools/ConstIterator.hpp>
 
 // rokubimini
 #include "rokubimini/configuration/Configuration.hpp"

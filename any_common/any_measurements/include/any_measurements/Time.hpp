@@ -123,9 +123,9 @@ public:
    */
   Time operator+(const double seconds) const
   {
-    double secD;
-    uint64_t nsec = nanoSeconds() + static_cast<uint64_t>(std::modf(seconds, &secD) * 1e9);
-    uint64_t sec = this->seconds() + static_cast<uint64_t>(secD);
+    double sec_d;
+    uint64_t nsec = nanoSeconds() + static_cast<uint64_t>(std::modf(seconds, &sec_d) * 1e9);
+    uint64_t sec = this->seconds() + static_cast<uint64_t>(sec_d);
     if (nsec > static_cast<uint64_t>(1e9))
     {
       sec++;
@@ -247,7 +247,7 @@ public:
    * Create a current time point
    * @return          current time point
    */
-  static Time Now()
+  static Time now()
   {
     Time time;
     clock_gettime(CLOCK_MONOTONIC, &time.getImpl());
@@ -260,7 +260,7 @@ public:
    */
   inline Time& setNow()
   {
-    *this = Now();
+    *this = now();
     return *this;
   }
 
@@ -268,7 +268,7 @@ public:
    * Create a current time point using the wall clock (warning: may jump)
    * @return          current wall clock time point
    */
-  static Time NowWallClock()
+  static Time nowWallClock()
   {
     Time time;
     clock_gettime(CLOCK_REALTIME, &time.getImpl());
@@ -281,7 +281,7 @@ public:
    */
   inline Time& setNowWallClock()
   {
-    *this = NowWallClock();
+    *this = nowWallClock();
     return *this;
   }
 
@@ -289,7 +289,7 @@ public:
    * Create a current time point using the wall clock (warning: may jump)
    * @return          current wall clock time point
    */
-  static Time NowRaw()
+  static Time nowRaw()
   {
     Time time;
     clock_gettime(CLOCK_MONOTONIC_RAW, &time.getImpl());
@@ -302,7 +302,7 @@ public:
    */
   inline Time& setNowRaw()
   {
-    *this = NowRaw();
+    *this = nowRaw();
     return *this;
   }
 
@@ -310,7 +310,7 @@ public:
    * Create a current time point using the wall clock (warning: may jump)
    * @return          current wall clock time point
    */
-  static Time NowCpuProcess()
+  static Time nowCpuProcess()
   {
     Time time;
     clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &time.getImpl());
@@ -323,7 +323,7 @@ public:
    */
   inline Time& setNowCpuProcess()
   {
-    *this = NowCpuProcess();
+    *this = nowCpuProcess();
     return *this;
   }
 
@@ -331,7 +331,7 @@ public:
    * Create a current time point using the wall clock (warning: may jump)
    * @return          current wall clock time point
    */
-  static Time NowCpuThread()
+  static Time nowCpuThread()
   {
     Time time;
     clock_gettime(CLOCK_THREAD_CPUTIME_ID, &time.getImpl());
@@ -344,7 +344,7 @@ public:
    */
   inline Time& setNowCpuThread()
   {
-    *this = NowCpuThread();
+    *this = nowCpuThread();
     return *this;
   }
 
@@ -366,44 +366,44 @@ public:
   {
     if (isWallClock())
     {
-      return (NowWallClock() - *this);
+      return (nowWallClock() - *this);
     }
     else
     {
-      return (Now() - *this);
+      return (now() - *this);
     }
   }
 
   Time getElapsedTimeMonotonicRaw() const
   {
-    return (NowRaw() - *this);
+    return (nowRaw() - *this);
   }
 
   Time getElapsedTimeMonotonic() const
   {
-    return (Now() - *this);
+    return (now() - *this);
   }
 
   Time getElapsedTimeWallClock() const
   {
-    return (NowWallClock() - *this);
+    return (nowWallClock() - *this);
   }
 
   Time getElapsedTimeCpuProcess() const
   {
-    return (NowCpuProcess() - *this);
+    return (nowCpuProcess() - *this);
   }
 
   Time getElapsedTimeCpuThread() const
   {
-    return (NowCpuThread() - *this);
+    return (nowCpuThread() - *this);
   }
 
   Time getElapsedTimeAndUpdateMonotonic()
   {
-    Time now = Now();
-    Time period = (now - *this);
-    *this = now;
+    Time now_time = now();
+    Time period = (now_time - *this);
+    *this = now_time;
     return period;
   }
 

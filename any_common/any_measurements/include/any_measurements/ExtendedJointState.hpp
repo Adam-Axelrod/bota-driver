@@ -18,7 +18,7 @@ public:
   {
   }
 
-  virtual ~ExtendedJointState() override = default;
+  ~ExtendedJointState() override = default;
 
 public:
   double acceleration_;

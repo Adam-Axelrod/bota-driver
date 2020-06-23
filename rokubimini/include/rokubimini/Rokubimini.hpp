@@ -525,12 +525,12 @@ protected:
   void setStatusword(Statusword& statusword);
 
   /**
-   * @var static constexpr double nan_
+   * @var static constexpr double NAN_VALUE
    *
    * @brief NaN abbreviation for convenience.
    *
   */
-  static constexpr double nan_ = std::numeric_limits<double>::quiet_NaN();
+  static constexpr double NAN_VALUE = std::numeric_limits<double>::quiet_NaN();
 
   /**
    * @var std::string name_

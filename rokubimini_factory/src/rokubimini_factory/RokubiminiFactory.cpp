@@ -7,6 +7,7 @@
 #include <rokubimini_serial/RokubiminiSerialBusManager.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercat.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercatBusManager.hpp>
+#include <utility>
 
 using namespace std;
 using namespace rokubimini::ethercat;
@@ -17,93 +18,93 @@ std::shared_ptr<rokubimini::setup::Rokubimini>
 createRokubiminiSetupFromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile,
                               vector<unique_ptr<RokubiminiBusManager>>& busManagers)
 {
-  std::shared_ptr<rokubimini::setup::Rokubimini> rokubiminiSetup;
-  busType productCode;
+  std::shared_ptr<rokubimini::setup::Rokubimini> rokubimini_setup;
+  busType product_code;
   if (yamlNode.hasKey("product_code"))
   {
-    productCode = parseProductCodeFromYamlNode(yamlNode);
-    switch (productCode)
+    product_code = parseProductCodeFromYamlNode(yamlNode);
+    switch (product_code)
     {
       case ETHERCAT:
       {
-        auto ethercatSetup = make_shared<rokubimini::ethercat::setup::RokubiminiEthercat>();
-        ethercatSetup->fromFile(yamlNode, setupFile);
+        auto ethercat_setup = make_shared<rokubimini::ethercat::setup::RokubiminiEthercat>();
+        ethercat_setup->fromFile(yamlNode, setupFile);
         // check TODO in doxygen.
-        bool busManagerFound = false;
-        for (auto& busManager : busManagers)
+        bool bus_manager_found = false;
+        for (auto& bus_manager : busManagers)
         {
           // To check if the busManager is a
           // RokubiminiEthercatBusManager, we use it's first
           // attached RokubiminiSetup's productCode.
-          if (busManager->getRokubiminiSetups()[0]->productCode_ == ETHERCAT)
+          if (bus_manager->getRokubiminiSetups()[0]->productCode_ == ETHERCAT)
           {
-            busManager->addRokubiminiSetupToList(ethercatSetup);
-            busManagerFound = true;
+            bus_manager->addRokubiminiSetupToList(ethercat_setup);
+            bus_manager_found = true;
             break;
           };
         }
-        if (!busManagerFound)
+        if (!bus_manager_found)
         {
-          auto busManager = make_unique<RokubiminiEthercatBusManager>();
-          busManager->addRokubiminiSetupToList(ethercatSetup);
-          busManagers.push_back(move(busManager));
+          auto bus_manager = make_unique<RokubiminiEthercatBusManager>();
+          bus_manager->addRokubiminiSetupToList(ethercat_setup);
+          busManagers.push_back(move(bus_manager));
         }
-        rokubiminiSetup = static_pointer_cast<rokubimini::setup::Rokubimini>(ethercatSetup);
+        rokubimini_setup = static_pointer_cast<rokubimini::setup::Rokubimini>(ethercat_setup);
         break;
       }
       case SERIAL:
       {
-        auto serialSetup = make_shared<rokubimini::serial::setup::RokubiminiSerial>();
-        serialSetup->fromFile(yamlNode, setupFile);
+        auto serial_setup = make_shared<rokubimini::serial::setup::RokubiminiSerial>();
+        serial_setup->fromFile(yamlNode, setupFile);
 
         // check TODO in doxygen.
-        bool busManagerFound = false;
-        for (auto& busManager : busManagers)
+        bool bus_manager_found = false;
+        for (auto& bus_manager : busManagers)
         {
           // To check if the busManager is a
           // RokubiminiSerialBusManager, we use it's first
           // attached RokubiminiSetup's productCode.
-          if (busManager->getRokubiminiSetups()[0]->productCode_ == SERIAL)
+          if (bus_manager->getRokubiminiSetups()[0]->productCode_ == SERIAL)
           {
-            busManager->addRokubiminiSetupToList(serialSetup);
-            busManagerFound = true;
+            bus_manager->addRokubiminiSetupToList(serial_setup);
+            bus_manager_found = true;
             break;
           };
         }
-        if (!busManagerFound)
+        if (!bus_manager_found)
         {
-          auto busManager = make_unique<RokubiminiSerialBusManager>();
-          busManager->addRokubiminiSetupToList(serialSetup);
-          busManagers.push_back(move(busManager));
+          auto bus_manager = make_unique<RokubiminiSerialBusManager>();
+          bus_manager->addRokubiminiSetupToList(serial_setup);
+          busManagers.push_back(move(bus_manager));
         }
-        rokubiminiSetup = static_pointer_cast<rokubimini::setup::Rokubimini>(serialSetup);
+        rokubimini_setup = static_pointer_cast<rokubimini::setup::Rokubimini>(serial_setup);
         break;
       }
       default:
         MELO_ERROR("Wrongly typed product code in a rokubimini setup!");
-        rokubiminiSetup = nullptr;
+        rokubimini_setup = nullptr;
         break;
     }
   }
   else
   {
     MELO_ERROR("Could not find product code of one Rokubimini in the Bus Setup file!");
-    rokubiminiSetup = nullptr;
+    rokubimini_setup = nullptr;
   }
-  return rokubiminiSetup;
+  return rokubimini_setup;
 }
 
 busType parseProductCodeFromYamlNode(const yaml_tools::YamlNode& yamlNode)
 {
-  auto productCode = yamlNode["product_code"].as<std::uint32_t>();
-  return (busType)productCode;
+  auto product_code = yamlNode["product_code"].as<std::uint32_t>();
+  return (busType)product_code;
 }
 
-rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini> rokubiminiSetup)
+rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup)
 {
   rokubimini::Rokubimini* rokubimini = nullptr;
-  auto productCode = rokubiminiSetup->productCode_;
-  switch (productCode)
+  auto product_code = rokubiminiSetup->productCode_;
+  switch (product_code)
   {
     case ETHERCAT:
     {
@@ -121,20 +122,20 @@ rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini
   }
   return (rokubimini::Rokubimini*)rokubimini;
 }
-void loadBusSetupFromFile(rokubimini::setup::SetupPtr setup, const std::string& setupFile,
+void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
                           vector<unique_ptr<RokubiminiBusManager>>& busManagers)
 {
-  yaml_tools::YamlNode yamlNode = yaml_tools::YamlNode::fromFile(setupFile);
-  if (yamlNode.hasKey("rokubiminis"))
+  yaml_tools::YamlNode yaml_node = yaml_tools::YamlNode::fromFile(setupFile);
+  if (yaml_node.hasKey("rokubiminis"))
   {
     // Clear the rokubiminis first.
     setup->rokubiminis_.clear();
 
-    const yaml_tools::YamlNode rokubiminis = yamlNode["rokubiminis"];
+    const yaml_tools::YamlNode rokubiminis = yaml_node["rokubiminis"];
 
-    for (size_t i = 0; i < rokubiminis.size(); i++)
+    for (const auto& i : rokubiminis)
     {
-      auto rokubimini = createRokubiminiSetupFromFile(rokubiminis[i], setupFile, busManagers);
+      auto rokubimini = createRokubiminiSetupFromFile(i, setupFile, busManagers);
       setup->rokubiminis_.push_back(rokubimini);
     }
     MELO_INFO("Number of bus managers: %lu", busManagers.size());
@@ -142,7 +143,7 @@ void loadBusSetupFromFile(rokubimini::setup::SetupPtr setup, const std::string& 
   }
 }
 
-bool checkAndLoadBusSetupFromFile(rokubimini::setup::SetupPtr setup, const std::string& setupFile,
+bool checkAndLoadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
                                   vector<unique_ptr<RokubiminiBusManager>>& busManagers)
 {
   // If loadSetup() without argument is called, the setupFile is empty.

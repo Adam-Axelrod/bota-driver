@@ -15,7 +15,7 @@ namespace cosmo
 class PublisherOptions : public CommunicatorOptions
 {
 public:
-  PublisherOptions(const std::string topic) : CommunicatorOptions(topic)
+  PublisherOptions(const std::string& topic) : CommunicatorOptions(topic)
   {
   }
 
@@ -26,4 +26,4 @@ public:
 
 using PublisherOptionsPtr = std::shared_ptr<PublisherOptions>;
 
-}  // namespace
+}  // namespace cosmo

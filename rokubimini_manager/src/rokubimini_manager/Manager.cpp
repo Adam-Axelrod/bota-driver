@@ -26,13 +26,13 @@ Rokubimini* RokubiminiManager::getRokubimini(const std::string& name) const
 }
 std::vector<Rokubimini*> RokubiminiManager::getRokubiminis() const
 {
-  std::vector<Rokubimini*> rokubiminiOut;
-  rokubiminiOut.reserve(rokubiminis_.size());
+  std::vector<Rokubimini*> rokubimini_out;
+  rokubimini_out.reserve(rokubiminis_.size());
   for (const auto& rokubimini : rokubiminis_)
   {
-    rokubiminiOut.emplace_back(rokubimini.get());
+    rokubimini_out.emplace_back(rokubimini.get());
   }
-  return rokubiminiOut;
+  return rokubimini_out;
 }
 bool RokubiminiManager::loadSetup(const std::string& configurationFile)
 {
@@ -47,9 +47,9 @@ bool RokubiminiManager::loadSetup(const std::string& configurationFile)
 bool RokubiminiManager::createRokubiminisFromSetup(const rokubimini::setup::SetupPtr& setup)
 {
   rokubiminis_.clear();
-  for (const auto& rokubiminiSetup : setup->rokubiminis_)
+  for (const auto& rokubimini_setup : setup->rokubiminis_)
   {
-    if (!createAndConfigureRokubimini(rokubiminiSetup))
+    if (!createAndConfigureRokubimini(rokubimini_setup))
     {
       return false;
     }
@@ -59,15 +59,15 @@ bool RokubiminiManager::createRokubiminisFromSetup(const rokubimini::setup::Setu
 
 bool RokubiminiManager::loadBusManagersSetup()
 {
-  for (const auto& busManagerPtr : busManagers_)
+  for (const auto& bus_manager_ptr : busManagers_)
   {
-    if (!busManagerPtr->loadSetup(rokubiminis_))
+    if (!bus_manager_ptr->loadSetup(rokubiminis_))
       return false;
   }
   return true;
 }
 bool RokubiminiManager::RokubiminiManager::createAndConfigureRokubimini(
-    const std::shared_ptr<rokubimini::setup::Rokubimini> rokubiminiSetup)
+    const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup)
 {
   auto rokubimini = rokubimini::createRokubiminiFactory(rokubiminiSetup);
   if (!rokubimini->loadRokubiminiSetup(rokubiminiSetup.get()))
@@ -119,41 +119,41 @@ bool RokubiminiManager::startup()
   {
     rokubimini->startupWithoutCommunication();
   }
-  for (const auto& busManagerPtr : busManagers_)
+  for (const auto& bus_manager_ptr : busManagers_)
   {
-    if (!busManagerPtr->startupCommunication())
+    if (!bus_manager_ptr->startupCommunication())
     {
       // auto rokubiminis = mapOfRokubiminisToBusManagers_.find(move(busManagerPtr))->second;
       // search for the rokubiminis of the failed busManager
-      for (const auto& rokubiminiSetup : busManagerPtr->getRokubiminiSetups())
+      for (const auto& rokubimini_setup : bus_manager_ptr->getRokubiminiSetups())
       {
-        auto rokubimini = getRokubimini(rokubiminiSetup->name_);
+        auto rokubimini = getRokubimini(rokubimini_setup->name_);
         rokubimini->shutdownWithoutCommunication();
       }
       return false;
     }
   }
-  for (const auto& busManagerPtr : busManagers_)
+  for (const auto& bus_manager_ptr : busManagers_)
   {
-    busManagerPtr->doPreStartupActions();
+    bus_manager_ptr->doPreStartupActions();
   }
   for (const auto& rokubimini : rokubiminis_)
   {
     rokubimini->startupWithCommunication();
   }
-  for (const auto& busManagerPtr : busManagers_)
+  for (const auto& bus_manager_ptr : busManagers_)
   {
-    busManagerPtr->doPostStartupActions();
+    bus_manager_ptr->doPostStartupActions();
   }
   if (standalone_)
   {
-    any_worker::WorkerOptions updateWorkerOptions;
-    updateWorkerOptions.callback_ = std::bind(&RokubiminiManager::updateWorkerCb, this, std::placeholders::_1);
-    updateWorkerOptions.defaultPriority_ = 90;
-    updateWorkerOptions.name_ = "RokubiminiManager::updateWorker";
-    updateWorkerOptions.timeStep_ = timeStep_;
-    updateWorkerOptions.enforceRate_ = true;
-    updateWorker_.reset(new any_worker::Worker(updateWorkerOptions));
+    any_worker::WorkerOptions update_worker_options;
+    update_worker_options.callback_ = std::bind(&RokubiminiManager::updateWorkerCb, this, std::placeholders::_1);
+    update_worker_options.defaultPriority_ = 90;
+    update_worker_options.name_ = "RokubiminiManager::updateWorker";
+    update_worker_options.timeStep_ = timeStep_;
+    update_worker_options.enforceRate_ = true;
+    updateWorker_.reset(new any_worker::Worker(update_worker_options));
     if (!updateWorker_->start())
     {
       throw message_logger::log::melo_fatal("Update worker could not be started.");
@@ -172,9 +172,9 @@ bool RokubiminiManager::update()
 }
 void RokubiminiManager::updateCommunicationManagerReadMessages()
 {
-  for (const auto& busManagerPtr : busManagers_)
+  for (const auto& bus_manager_ptr : busManagers_)
   {
-    busManagerPtr->readAllBuses();
+    bus_manager_ptr->readAllBuses();
   }
 }
 void RokubiminiManager::updateProcessReadings()
@@ -193,9 +193,9 @@ void RokubiminiManager::updateSendStagedCommands()
 }
 void RokubiminiManager::updateCommunicationManagerWriteMessages()
 {
-  for (const auto& busManagerPtr : busManagers_)
+  for (const auto& bus_manager_ptr : busManagers_)
   {
-    busManagerPtr->writeToAllBuses();
+    bus_manager_ptr->writeToAllBuses();
   }
 }
 void RokubiminiManager::shutdown()
@@ -209,13 +209,13 @@ void RokubiminiManager::shutdown()
   // For this reason, a temporary worker has to take over the job.
   if (!standalone_)
   {
-    any_worker::WorkerOptions updateWorkerOptions;
-    updateWorkerOptions.callback_ = std::bind(&RokubiminiManager::updateWorkerCb, this, std::placeholders::_1);
-    updateWorkerOptions.defaultPriority_ = 90;
-    updateWorkerOptions.name_ = "RokubiminiManager::updateWorker (shutdown)";
-    updateWorkerOptions.timeStep_ = timeStep_;
-    updateWorkerOptions.enforceRate_ = true;
-    updateWorker_.reset(new any_worker::Worker(updateWorkerOptions));
+    any_worker::WorkerOptions update_worker_options;
+    update_worker_options.callback_ = std::bind(&RokubiminiManager::updateWorkerCb, this, std::placeholders::_1);
+    update_worker_options.defaultPriority_ = 90;
+    update_worker_options.name_ = "RokubiminiManager::updateWorker (shutdown)";
+    update_worker_options.timeStep_ = timeStep_;
+    update_worker_options.enforceRate_ = true;
+    updateWorker_.reset(new any_worker::Worker(update_worker_options));
     if (!updateWorker_->start())
     {
       MELO_ERROR_STREAM("Update worker (shutdown) could not be started.");
@@ -227,9 +227,9 @@ void RokubiminiManager::shutdown()
   }
   // Stop the worker here (in both modes, standalone and not).
   updateWorker_->stop(true);
-  for (const auto& busManagerPtr : busManagers_)
+  for (const auto& bus_manager_ptr : busManagers_)
   {
-    busManagerPtr->shutdownAllBuses();
+    bus_manager_ptr->shutdownAllBuses();
   }
   for (const auto& rokubimini : rokubiminis_)
   {

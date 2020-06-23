@@ -14,7 +14,7 @@
 void printUsage()
 {
   std::cout << "Arguments: " << std::endl
-            << "  poolName:  Name of the memory pool to remove. Default is " << cosmo::defaultMemoryPoolName
+            << "  poolName:  Name of the memory pool to remove. Default is " << cosmo::DEFAULT_MEMORY_POOL_NAME
             << std::endl;
 }
 
@@ -39,7 +39,7 @@ int main(int argc, char** argv)
   }
   else
   {
-    memoryPoolName = cosmo::defaultMemoryPoolName;
+    memoryPoolName = cosmo::DEFAULT_MEMORY_POOL_NAME;
   }
 
   if (cosmo::removeMemoryPool(memoryPoolName))

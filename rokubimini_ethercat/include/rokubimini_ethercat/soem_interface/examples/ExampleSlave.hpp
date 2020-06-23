@@ -48,4 +48,4 @@ private:
   TxPdo reading_;
   RxPdo command_;
 };
-}
+}  // namespace soem_interface_examples

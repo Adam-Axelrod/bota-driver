@@ -128,7 +128,7 @@ public:
 
   RokubiminiManager(const bool standalone, const bool installSignalHandler, const double timeStep = 0.01);
 
-  virtual ~RokubiminiManager() = default;
+  ~RokubiminiManager() override = default;
 
   /**
    * @fn Rokubimini *getRokubimini(const std::string &name) const
@@ -179,7 +179,7 @@ public:
    * @param setupFile The file to load the setup from.
   */
 
-  bool loadSetup(const std::string& setupFile = "");
+  bool loadSetup(const std::string& setupFile = "") override;
 
   /**
    * @fn bool startup()
@@ -192,7 +192,7 @@ public:
    *
   */
 
-  bool startup();
+  bool startup() override;
 
   /**
    * @fn bool update()
@@ -208,7 +208,7 @@ public:
    *
   */
 
-  bool update();
+  bool update() override;
 
   /**
    * @fn void shutdown()
@@ -222,7 +222,7 @@ public:
    *
   */
 
-  void shutdown();
+  void shutdown() override;
 
   /**
    * @fn void updateProcessReadings()
@@ -349,7 +349,7 @@ protected:
    *
   */
 
-  bool createAndConfigureRokubimini(const std::shared_ptr<rokubimini::setup::Rokubimini> rokubiminiSetup);
+  bool createAndConfigureRokubimini(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup);
 
   /**
    * @var std::shared_ptr<any_worker::Worker> updateWorker_

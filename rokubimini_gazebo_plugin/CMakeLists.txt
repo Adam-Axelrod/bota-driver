@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 2.8.3)
 project(rokubimini_gazebo_plugin)
-
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(PACKAGE_DEPENDENCIES
   sensor_msgs
   std_msgs

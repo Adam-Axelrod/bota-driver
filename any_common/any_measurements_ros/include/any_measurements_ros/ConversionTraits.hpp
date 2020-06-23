@@ -260,11 +260,11 @@ public:
 
   inline static void convert(const Msg& msg, MsgRos& msgRos)
   {
-    const auto msgSize = msg.size();
-    msgRos.position.resize(msgSize);
-    msgRos.velocity.resize(msgSize);
-    msgRos.effort.resize(msgSize);
-    for (unsigned int i = 0; i < msgSize; ++i)
+    const auto msg_size = msg.size();
+    msgRos.position.resize(msg_size);
+    msgRos.velocity.resize(msg_size);
+    msgRos.effort.resize(msg_size);
+    for (unsigned int i = 0; i < msg_size; ++i)
     {
       msgRos.position[i] = msg[i].position_;
       msgRos.velocity[i] = msg[i].velocity_;
@@ -296,11 +296,11 @@ public:
 
   inline static void convert(const Msg& msg, MsgRos& msgRos)
   {
-    const auto msgSize = msg.size();
-    msgRos.position.resize(msgSize);
-    msgRos.velocity.resize(msgSize);
-    msgRos.acceleration.resize(msgSize);
-    msgRos.effort.resize(msgSize);
+    const auto msg_size = msg.size();
+    msgRos.position.resize(msg_size);
+    msgRos.velocity.resize(msg_size);
+    msgRos.acceleration.resize(msg_size);
+    msgRos.effort.resize(msg_size);
     unsigned int i = 0;
     for (const auto& message : msg)
     {
@@ -557,4 +557,4 @@ public:
   DEFINE_CONVERT_FUNCTIONS_WITH_RETURN
 };
 
-}  // namespace
+}  // namespace any_measurements_ros

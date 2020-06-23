@@ -23,9 +23,9 @@ void nodeToOrderedEmitter(const YamlNode& yamlNode, YAML::Emitter& emitter)
     case YamlNode::Type::Sequence:
     {
       emitter << YAML::BeginSeq;
-      for (const auto& subNode : yamlNode)
+      for (const auto& sub_node : yamlNode)
       {
-        nodeToOrderedEmitter(subNode, emitter);
+        nodeToOrderedEmitter(sub_node, emitter);
       }
       emitter << YAML::EndSeq;
       break;

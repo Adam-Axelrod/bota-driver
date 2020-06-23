@@ -69,8 +69,8 @@ TEST_F(TestYamlNodeMap, nonConstDoesNotThrowExceptionOnGoodKey)
 
 TEST_F(TestYamlNodeMap, constDoesNotThrowExceptionOnGoodKey)
 {  // NOLINT
-  const yaml_tools::YamlNode constYamlNode = yamlNode_;
-  EXPECT_NO_THROW(constYamlNode[goodKey_]);  // NOLINT
+  const yaml_tools::YamlNode const_yaml_node = yamlNode_;
+  EXPECT_NO_THROW(const_yaml_node[goodKey_]);  // NOLINT
 }
 
 TEST_F(TestYamlNodeMap, nonConstDoesNotThrowExceptionOnBadKey)
@@ -80,8 +80,8 @@ TEST_F(TestYamlNodeMap, nonConstDoesNotThrowExceptionOnBadKey)
 
 TEST_F(TestYamlNodeMap, constThrowsExceptionOnBadKey)
 {  // NOLINT
-  const yaml_tools::YamlNode constYamlNode = yamlNode_;
-  EXPECT_THROW(constYamlNode[badKey_], yaml_tools::Exception);  // NOLINT
+  const yaml_tools::YamlNode const_yaml_node = yamlNode_;
+  EXPECT_THROW(const_yaml_node[badKey_], yaml_tools::Exception);  // NOLINT
 }
 
 TEST_F(TestYamlNodeMap, nonConstThrowsExceptionOnId)
@@ -91,8 +91,8 @@ TEST_F(TestYamlNodeMap, nonConstThrowsExceptionOnId)
 
 TEST_F(TestYamlNodeMap, constThrowsExceptionOnId)
 {  // NOLINT
-  const yaml_tools::YamlNode constYamlNode = yamlNode_;
-  EXPECT_THROW(constYamlNode[anyId_], yaml_tools::Exception);  // NOLINT
+  const yaml_tools::YamlNode const_yaml_node = yamlNode_;
+  EXPECT_THROW(const_yaml_node[anyId_], yaml_tools::Exception);  // NOLINT
 }
 
 TEST_F(TestYamlNodeMap, memberAccessAndCasting)
@@ -143,9 +143,9 @@ TEST_F(TestYamlNodeMap, iteratorBasedForLoop)
 
 TEST_F(TestYamlNodeMap, constIteratorBasedForLoop)
 {  // NOLINT
-  const yaml_tools::YamlNode yamlNode = yamlNode_;
+  const yaml_tools::YamlNode yaml_node = yamlNode_;
   unsigned int i = 0;
-  for (auto element = yamlNode.begin(); element != yamlNode.end(); element++)
+  for (auto element = yaml_node.begin(); element != yaml_node.end(); element++)
   {
     const std::string key = element->first;
     const yaml_tools::YamlNode& value = element->second;
@@ -220,9 +220,9 @@ TEST_F(TestYamlNodeMap, rangeBasedForLoop)
 
 TEST_F(TestYamlNodeMap, constRangeBasedForLoop)
 {  // NOLINT
-  const yaml_tools::YamlNode yamlNode = yamlNode_;
+  const yaml_tools::YamlNode yaml_node = yamlNode_;
   unsigned int i = 0;
-  for (auto element : yamlNode)
+  for (auto element : yaml_node)
   {
     const std::string key = element.first;
     const yaml_tools::YamlNode& value = element.second;

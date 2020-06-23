@@ -8,24 +8,23 @@ namespace serial
 bool RokubiminiSerialBusManager::loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>>& rokubiminis)
 {
   // Loop through all Rokubiminis and create their buses.
-  for (unsigned int i = 0; i < attachedRokubiminiSetups_.size(); i++)
+  for (const auto& rokubimini_setup : attachedRokubiminiSetups_)
   {
-    const auto rokubiminiSetup = attachedRokubiminiSetups_[i];
-    const auto rokubiminiSerialSetup = std::dynamic_pointer_cast<setup::RokubiminiSerial>(rokubiminiSetup);
+    const auto rokubimini_serial_setup = std::dynamic_pointer_cast<setup::RokubiminiSerial>(rokubimini_setup);
 
-    const std::string port = rokubiminiSerialSetup->serialPort_;
+    const std::string port = rokubimini_serial_setup->serialPort_;
     if (port.empty())
     {
-      MELO_ERROR_STREAM("Rokubimini '" << rokubiminiSetup->name_ << "': The name of the port is empty.");
+      MELO_ERROR_STREAM("Rokubimini '" << rokubimini_setup->name_ << "': The name of the port is empty.");
       return false;
     }
 
     for (const auto& rokubimini : rokubiminis)
     {
-      if (rokubimini->getName() == rokubiminiSerialSetup->name_)
+      if (rokubimini->getName() == rokubimini_serial_setup->name_)
       {
-        auto rokubimini_ = (RokubiminiSerial*)(rokubimini.get());
-        if (!addRokubiminiToBus(rokubimini_, rokubiminiSerialSetup))
+        auto rokubimini_serial = (RokubiminiSerial*)(rokubimini.get());
+        if (!addRokubiminiToBus(rokubimini_serial, rokubimini_serial_setup))
         {
           return false;
         }
@@ -37,12 +36,12 @@ bool RokubiminiSerialBusManager::loadSetup(std::vector<std::shared_ptr<rokubimin
 }
 
 bool RokubiminiSerialBusManager::addRokubiminiToBus(
-    RokubiminiSerial* rokubimini, const std::shared_ptr<setup::RokubiminiSerial> rokubiminiSerialSetup) const
+    RokubiminiSerial* rokubimini, const std::shared_ptr<setup::RokubiminiSerial>& rokubiminiSerialSetup) const
 {
-  auto implPtr = std::make_shared<RokubiminiSerialImpl>(
+  auto impl_ptr = std::make_shared<RokubiminiSerialImpl>(
       rokubiminiSerialSetup->name_, rokubiminiSerialSetup->serialPort_, rokubiminiSerialSetup->baudRate_);
 
-  rokubimini->setImplPointer(implPtr);
+  rokubimini->setImplPointer(impl_ptr);
   return true;
 }
 

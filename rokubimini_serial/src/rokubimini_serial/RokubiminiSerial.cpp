@@ -52,9 +52,9 @@ void RokubiminiSerial::updateProcessReading()
     // }
 
     // External reading callbacks.
-    for (const auto& readingCb : readingCbs_)
+    for (const auto& reading_cb : readingCbs_)
     {
-      readingCb.second(getName(), reading_);
+      reading_cb.second(getName(), reading_);
     }
   }
 

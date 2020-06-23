@@ -58,12 +58,12 @@ int EthercatBusBase::getNumberOfSlaves() const
 
 bool EthercatBusBase::addSlave(const EthercatSlaveBasePtr& slave)
 {
-  for (const auto& existingSlave : slaves_)
+  for (const auto& existing_slave : slaves_)
   {
-    if (slave->getAddress() == existingSlave->getAddress())
+    if (slave->getAddress() == existing_slave->getAddress())
     {
       MELO_ERROR_STREAM("[" << getName() << "] "
-                            << "Slave '" << existingSlave->getName() << "' and slave '" << slave->getName()
+                            << "Slave '" << existing_slave->getName() << "' and slave '" << slave->getName()
                             << "' have identical addresses (" << slave->getAddress() << ").");
       return false;
     }
@@ -126,7 +126,7 @@ bool EthercatBusBase::startup(const bool sizeCheck)
   }
 
   // Check if the given slave addresses are valid.
-  bool slaveAddressesAreOk = true;
+  bool slave_addresses_are_ok = true;
   for (const auto& slave : slaves_)
   {
     auto address = static_cast<int>(slave->getAddress());
@@ -134,17 +134,17 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     {
       MELO_ERROR_STREAM("[" << getName() << "] "
                             << "Slave '" << slave->getName() << "': Invalid address " << address << ".");
-      slaveAddressesAreOk = false;
+      slave_addresses_are_ok = false;
     }
     if (address > getNumberOfSlaves())
     {
       MELO_ERROR_STREAM("[" << getName() << "] "
                             << "Slave '" << slave->getName() << "': Invalid address " << address << ", "
                             << "only " << getNumberOfSlaves() << " slave(s) found.");
-      slaveAddressesAreOk = false;
+      slave_addresses_are_ok = false;
     }
   }
-  if (!slaveAddressesAreOk)
+  if (!slave_addresses_are_ok)
   {
     return false;
   }
@@ -168,34 +168,34 @@ bool EthercatBusBase::startup(const bool sizeCheck)
   ecx_config_map_group(&ecatContext_, &ioMap_, 0);
 
   // Check if the size of the IO mapping fits our slaves.
-  bool ioMapIsOk = true;
+  bool io_map_is_ok = true;
   // do this check only if 'sizeCheck' is true
   if (sizeCheck)
   {
     for (const auto& slave : slaves_)
     {
-      const EthercatSlaveBase::PdoInfo pdoInfo = slave->getCurrentPdoInfo();
-      if (pdoInfo.rxPdoSize_ != ecatContext_.slavelist[slave->getAddress()].Obytes)
+      const EthercatSlaveBase::PdoInfo pdo_info = slave->getCurrentPdoInfo();
+      if (pdo_info.rxPdoSize_ != ecatContext_.slavelist[slave->getAddress()].Obytes)
       {
         MELO_ERROR_STREAM("[" << getName() << "] "
                               << "RxPDO size mismatch: The slave '" << slave->getName() << "' expects a size of "
-                              << pdoInfo.rxPdoSize_ << " bytes but the slave found at its address "
+                              << pdo_info.rxPdoSize_ << " bytes but the slave found at its address "
                               << slave->getAddress() << " requests "
                               << ecatContext_.slavelist[slave->getAddress()].Obytes << " bytes).");
-        ioMapIsOk = false;
+        io_map_is_ok = false;
       }
-      if (pdoInfo.txPdoSize_ != ecatContext_.slavelist[slave->getAddress()].Ibytes)
+      if (pdo_info.txPdoSize_ != ecatContext_.slavelist[slave->getAddress()].Ibytes)
       {
         MELO_ERROR_STREAM("[" << getName() << "] "
                               << "TxPDO size mismatch: The slave '" << slave->getName() << "' expects a size of "
-                              << pdoInfo.txPdoSize_ << " bytes but the slave found at its address "
+                              << pdo_info.txPdoSize_ << " bytes but the slave found at its address "
                               << slave->getAddress() << " requests "
                               << ecatContext_.slavelist[slave->getAddress()].Ibytes << " bytes).");
-        ioMapIsOk = false;
+        io_map_is_ok = false;
       }
     }
   }
-  if (!ioMapIsOk)
+  if (!io_map_is_ok)
   {
     return false;
   }
@@ -387,11 +387,11 @@ bool EthercatBusBase::checkForSdoErrors(const uint16_t slave, const uint16_t ind
     ec_errort error;
     if (ecx_poperror(&ecatContext_, &error))
     {
-      std::string errorStr = getErrorString(error);
-      MELO_ERROR_STREAM(errorStr);
+      std::string error_str = getErrorString(error);
+      MELO_ERROR_STREAM(error_str);
       if (error.Slave == slave && error.Index == index)
       {
-        soem_interface::common::MessageLog::insertMessage(message_logger::log::levels::Level::Error, errorStr);
+        soem_interface::common::MessageLog::insertMessage(message_logger::log::levels::Level::Error, error_str);
         return true;
       }
     }
@@ -419,14 +419,14 @@ void EthercatBusBase::syncDistributedClock0(const uint16_t slave, const bool act
 
 EthercatBusBase::PdoSizeMap EthercatBusBase::getHardwarePdoSizes()
 {
-  PdoSizeMap pdoMap;
+  PdoSizeMap pdo_map;
 
   for (const auto& slave : slaves_)
   {
-    pdoMap.insert(std::make_pair(slave->getName(), getHardwarePdoSizes(slave->getAddress())));
+    pdo_map.insert(std::make_pair(slave->getName(), getHardwarePdoSizes(slave->getAddress())));
   }
 
-  return pdoMap;
+  return pdo_map;
 }
 
 EthercatBusBase::PdoSizePair EthercatBusBase::getHardwarePdoSizes(const uint16_t slave)

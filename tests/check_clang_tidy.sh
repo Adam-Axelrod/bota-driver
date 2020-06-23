@@ -8,20 +8,31 @@ fi
 export CATKIN_WS=/root/catkin_ws
 # Run clang-tidy
 echo "Running clang-tidy check"
-for file in $(find $CATKIN_WS/build -name compile_commands.json) ; do
-        run-clang-tidy -fix -p $(dirname $file)
+i=0
+for file in $(find $CATKIN_WS/build -name compile_commands.json); do
+    fixes_file="fixes-$i.yaml"
+    run-clang-tidy -header-filter="$CATKIN_WS/src/rokubimini_sdk/.*" -export-fixes $fixes_file -p $(dirname $file)
+    i=$((i + 1))
 done
 
-cd $CATKIN_WS/src/rb_log_sim
+linting_passed=true
+for file in $(ls $CATKIN_WS/src/rokubimini_sdk/fixes-*.yaml); do
+    if [ -s $file ]; then
+        if (cat $file | grep "rokubimini_sdk"); then
 
-echo "Showing changes in code:"
-git --no-pager diff
-
-# Make sure no changes have occured in repo
-if ! git diff-index --quiet HEAD --; then
-    # changes
-    echo "clang-tidy test failed: changes required to comply linting rules. See diff above.";
-    exit 1 # error
+            echo "The fixes file $file has some linting issues:"
+            cat $file
+            linting_passed=false
+        else
+            echo "The fixes file $file contains linting issues from other packages"
+        fi
+    else
+        echo "The fixes file $file is empty."
+    fi
+done
+if [ "$linting_passed" = true ]; then
+    echo "Passed clang-tidy test"
+else
+    echo "clang-tidy test failed: changes required to comply linting rules. See issues above."
+    exit 1
 fi
-
-echo "Passed clang-tidy test"

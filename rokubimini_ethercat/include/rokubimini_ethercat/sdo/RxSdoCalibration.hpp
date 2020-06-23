@@ -92,6 +92,6 @@ struct RxSdoCalibration
   uint8_t Firmware_Version[12]{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 } __attribute__((packed));
-}
+}  // namespace sdo
 }  // namespace ethercat
 }  // namespace rokubimini

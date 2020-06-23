@@ -47,9 +47,9 @@ public:
 
   inline static MsgRos convert(const Msg& msg)
   {
-    MsgRos rosMsg;
-    convert(msg, rosMsg);
-    return rosMsg;
+    MsgRos ros_msg;
+    convert(msg, ros_msg);
+    return ros_msg;
   }
 
   inline static Msg convert(const MsgRos& rosMsg)
@@ -85,9 +85,9 @@ public:
 
   inline static MsgRos convert(const Msg& msg)
   {
-    MsgRos rosMsg;
-    convert(msg, rosMsg);
-    return rosMsg;
+    MsgRos ros_msg;
+    convert(msg, ros_msg);
+    return ros_msg;
   }
 
   inline static Msg convert(const MsgRos& rosMsg)

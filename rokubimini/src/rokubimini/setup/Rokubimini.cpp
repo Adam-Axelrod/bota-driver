@@ -18,33 +18,33 @@ void Rokubimini::fromFile(const yaml_tools::YamlNode& yamlNode, const std::strin
   }
   if (yamlNode.hasKey("configuration_file"))
   {
-    std::string configurationFile = yamlNode["configuration_file"].as<std::string>();
-    if (configurationFile.empty())
+    std::string configuration_file = yamlNode["configuration_file"].as<std::string>();
+    if (configuration_file.empty())
     {
       throw message_logger::log::melo_fatal("The path to the configuration file is empty.");
     }
-    else if (configurationFile.front() == '/')
+    else if (configuration_file.front() == '/')
     {
       // Path to the configuration file is absolute, we can use it as is.
     }
-    else if (configurationFile.front() == '~')
+    else if (configuration_file.front() == '~')
     {
       // Path to the configuration file is absolute, we need to replace '~' with the home directory.
-      const char* homeDirectory = getenv("HOME");
-      if (homeDirectory == nullptr)
+      const char* home_directory = getenv("HOME");
+      if (home_directory == nullptr)
       {
         throw message_logger::log::melo_fatal("Environment variable 'HOME' could not be evaluated.");
       }
-      configurationFile.erase(configurationFile.begin());
-      configurationFile = homeDirectory + configurationFile;
+      configuration_file.erase(configuration_file.begin());
+      configuration_file = home_directory + configuration_file;
     }
     else
     {
       // Path to the configuration file is relative, we need to append it to the path of the setup file.
-      configurationFile = setupFile.substr(0, setupFile.find_last_of("/") + 1) + configurationFile;
+      configuration_file = setupFile.substr(0, setupFile.find_last_of('/') + 1) + configuration_file;
     }
 
-    configuration_.fromFile(configurationFile);
+    configuration_.fromFile(configuration_file);
   }
 }
 

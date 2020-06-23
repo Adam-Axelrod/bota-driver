@@ -87,27 +87,27 @@ bool YamlNode::operator==(const YamlNode& rhs) const
 
 bool YamlNode::hasKey(const std::string& key) const
 {
-  const std::string nestedKey = nestedKey_ + "/" + key;
+  const std::string nested_key = nestedKey_ + "/" + key;
   try
   {
     return static_cast<bool>(impl_[key]);
   }
   catch (const YAML::Exception& exception)
   {
-    throw Exception(std::string("Checking for key '" + nestedKey + "' failed: ") + std::string(exception.what()));
+    throw Exception(std::string("Checking for key '" + nested_key + "' failed: ") + std::string(exception.what()));
   }
 }
 
 bool YamlNode::hasKey(const size_t i) const
 {
-  const std::string nestedKey = nestedKey_ + "/" + std::to_string(i);
+  const std::string nested_key = nestedKey_ + "/" + std::to_string(i);
   try
   {
     return static_cast<bool>(impl_[i]);
   }
   catch (const YAML::Exception& exception)
   {
-    throw Exception(std::string("Checking for key '" + nestedKey + "' failed: ") + std::string(exception.what()));
+    throw Exception(std::string("Checking for key '" + nested_key + "' failed: ") + std::string(exception.what()));
   }
 }
 
@@ -141,66 +141,66 @@ YamlNode YamlNode::operator[](const std::string& key)
 {
   // In this non-const function, we do not need to check whether the key exists since
   // operator[..] will overwrite or create a new key.
-  const std::string nestedKey = nestedKey_ + "/" + key;
+  const std::string nested_key = nestedKey_ + "/" + key;
   try
   {
-    return YamlNode(impl_[key], nestedKey);
+    return YamlNode(impl_[key], nested_key);
   }
   catch (const YAML::Exception& exception)
   {
-    throw Exception(std::string("Accessing node at '" + nestedKey + "' failed: ") + std::string(exception.what()));
+    throw Exception(std::string("Accessing node at '" + nested_key + "' failed: ") + std::string(exception.what()));
   }
 }
 
 YamlNode YamlNode::operator[](const std::string& key) const
 {
   // In this const function, overwriting or creating a new key is not allowed.
-  const std::string nestedKey = nestedKey_ + "/" + key;
+  const std::string nested_key = nestedKey_ + "/" + key;
   if (!hasKey(key))
   {
-    throw Exception(std::string("Accessing node at '" + nestedKey + "' failed: The key does not exist."));
+    throw Exception(std::string("Accessing node at '" + nested_key + "' failed: The key does not exist."));
   }
   try
   {
-    return YamlNode(impl_[key], nestedKey);
+    return YamlNode(impl_[key], nested_key);
   }
   catch (const YAML::Exception& exception)
   {
-    throw Exception(std::string("Accessing node at '" + nestedKey + "' failed: ") + std::string(exception.what()));
+    throw Exception(std::string("Accessing node at '" + nested_key + "' failed: ") + std::string(exception.what()));
   }
 }
 
 YamlNode YamlNode::operator[](const size_t i)
 {
-  const std::string nestedKey = nestedKey_ + "/" + std::to_string(i);
+  const std::string nested_key = nestedKey_ + "/" + std::to_string(i);
   if (!hasKey(i))
   {
-    throw Exception(std::string("Accessing node at '" + nestedKey + "' failed: The key does not exist."));
+    throw Exception(std::string("Accessing node at '" + nested_key + "' failed: The key does not exist."));
   }
   try
   {
-    return YamlNode(impl_[i], nestedKey);
+    return YamlNode(impl_[i], nested_key);
   }
   catch (const YAML::Exception& exception)
   {
-    throw Exception(std::string("Accessing node at '" + nestedKey + "' failed: ") + std::string(exception.what()));
+    throw Exception(std::string("Accessing node at '" + nested_key + "' failed: ") + std::string(exception.what()));
   }
 }
 
 YamlNode YamlNode::operator[](const size_t i) const
 {
-  const std::string nestedKey = nestedKey_ + "/" + std::to_string(i);
+  const std::string nested_key = nestedKey_ + "/" + std::to_string(i);
   if (!hasKey(i))
   {
-    throw Exception(std::string("Accessing node at '" + nestedKey + "' failed: The key does not exist."));
+    throw Exception(std::string("Accessing node at '" + nested_key + "' failed: The key does not exist."));
   }
   try
   {
-    return YamlNode(impl_[i], nestedKey);
+    return YamlNode(impl_[i], nested_key);
   }
   catch (const YAML::Exception& exception)
   {
-    throw Exception(std::string("Accessing node at '" + nestedKey + "' failed: ") + std::string(exception.what()));
+    throw Exception(std::string("Accessing node at '" + nested_key + "' failed: ") + std::string(exception.what()));
   }
 }
 

@@ -18,10 +18,10 @@
 
 namespace cosmo
 {
-class SyncMaster : virtual private Publisher<SyncMessage, DefaultAlignment>
+class SyncMaster : virtual private Publisher<SyncMessage, DEFAULT_ALIGNMENT>
 {
 public:
-  using BaseType = Publisher<SyncMessage, DefaultAlignment>;
+  using BaseType = Publisher<SyncMessage, DEFAULT_ALIGNMENT>;
 
   SyncMaster() = delete;
 

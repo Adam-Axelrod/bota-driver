@@ -10,68 +10,68 @@ void Configuration::fromFile(const std::string& path)
   // Clear the configuration first.
   *this = Configuration();
 
-  yaml_tools::YamlNode yamlNode = yaml_tools::YamlNode::fromFile(path);
-  if (yamlNode.hasKey("max_command_age"))
+  yaml_tools::YamlNode yaml_node = yaml_tools::YamlNode::fromFile(path);
+  if (yaml_node.hasKey("max_command_age"))
   {
-    setMaxCommandAge(yamlNode["max_command_age"].as<double>());
+    setMaxCommandAge(yaml_node["max_command_age"].as<double>());
   }
-  if (yamlNode.hasKey("auto_stage_last_command"))
+  if (yaml_node.hasKey("auto_stage_last_command"))
   {
-    setAutoStageLastCommand(yamlNode["auto_stage_last_command"].as<bool>());
+    setAutoStageLastCommand(yaml_node["auto_stage_last_command"].as<bool>());
   }
-  if (yamlNode.hasKey("set_reading_to_nan_on_disconnect"))
+  if (yaml_node.hasKey("set_reading_to_nan_on_disconnect"))
   {
-    setSetReadingToNanOnDisconnect(yamlNode["set_reading_to_nan_on_disconnect"].as<bool>());
+    setSetReadingToNanOnDisconnect(yaml_node["set_reading_to_nan_on_disconnect"].as<bool>());
   }
-  if (yamlNode.hasKey("imu_acceleration_range"))
+  if (yaml_node.hasKey("imu_acceleration_range"))
   {
-    setImuAccelerationRange(yamlNode["imu_acceleration_range"].as<unsigned int>());
+    setImuAccelerationRange(yaml_node["imu_acceleration_range"].as<unsigned int>());
   }
-  if (yamlNode.hasKey("imu_angular_rate_range"))
+  if (yaml_node.hasKey("imu_angular_rate_range"))
   {
-    setImuAngularRateRange(yamlNode["imu_angular_rate_range"].as<unsigned int>());
+    setImuAngularRateRange(yaml_node["imu_angular_rate_range"].as<unsigned int>());
   }
-  if (yamlNode.hasKey("force_torque_filter"))
+  if (yaml_node.hasKey("force_torque_filter"))
   {
     ForceTorqueFilter filter;
-    filter.fromFile(yamlNode);
+    filter.fromFile(yaml_node);
     setForceTorqueFilter(filter);
   }
-  if (yamlNode.hasKey("imu_acceleration_filter"))
+  if (yaml_node.hasKey("imu_acceleration_filter"))
   {
-    setImuAccelerationFilter(yamlNode["imu_acceleration_filter"].as<unsigned int>());
+    setImuAccelerationFilter(yaml_node["imu_acceleration_filter"].as<unsigned int>());
   }
-  if (yamlNode.hasKey("imu_angular_rate_filter"))
+  if (yaml_node.hasKey("imu_angular_rate_filter"))
   {
-    setImuAngularRateFilter(yamlNode["imu_angular_rate_filter"].as<unsigned int>());
+    setImuAngularRateFilter(yaml_node["imu_angular_rate_filter"].as<unsigned int>());
   }
-  if (yamlNode.hasKey("force_torque_offset"))
+  if (yaml_node.hasKey("force_torque_offset"))
   {
     Eigen::Matrix<double, 6, 1> offset;
-    offset(0, 0) = yamlNode["force_torque_offset"]["Fx"].as<double>();
-    offset(1, 0) = yamlNode["force_torque_offset"]["Fy"].as<double>();
-    offset(2, 0) = yamlNode["force_torque_offset"]["Fz"].as<double>();
-    offset(3, 0) = yamlNode["force_torque_offset"]["Tx"].as<double>();
-    offset(4, 0) = yamlNode["force_torque_offset"]["Ty"].as<double>();
-    offset(5, 0) = yamlNode["force_torque_offset"]["Tz"].as<double>();
+    offset(0, 0) = yaml_node["force_torque_offset"]["Fx"].as<double>();
+    offset(1, 0) = yaml_node["force_torque_offset"]["Fy"].as<double>();
+    offset(2, 0) = yaml_node["force_torque_offset"]["Fz"].as<double>();
+    offset(3, 0) = yaml_node["force_torque_offset"]["Tx"].as<double>();
+    offset(4, 0) = yaml_node["force_torque_offset"]["Ty"].as<double>();
+    offset(5, 0) = yaml_node["force_torque_offset"]["Tz"].as<double>();
     setForceTorqueOffset(offset);
   }
-  if (yamlNode.hasKey("sensor_configuration"))
+  if (yaml_node.hasKey("sensor_configuration"))
   {
     SensorConfiguration configuration;
-    configuration.fromFile(yamlNode);
+    configuration.fromFile(yaml_node);
     setSensorConfiguration(configuration);
   }
 
-  if (yamlNode.hasKey("use_custom_calibration"))
+  if (yaml_node.hasKey("use_custom_calibration"))
   {
-    setUseCustomCalibration(yamlNode["use_custom_calibration"].as<bool>());
+    setUseCustomCalibration(yaml_node["use_custom_calibration"].as<bool>());
   }
 
-  if (yamlNode.hasKey("sensor_calibration"))
+  if (yaml_node.hasKey("sensor_calibration"))
   {
     calibration::SensorCalibration calibration;
-    calibration.fromFile(yamlNode);
+    calibration.fromFile(yaml_node);
     setSensorCalibration(calibration);
   }
 }

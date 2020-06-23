@@ -37,7 +37,7 @@ public:
    *
   */
   RokubiminiSerialBusManager() = default;
-  ~RokubiminiSerialBusManager() = default;
+  ~RokubiminiSerialBusManager() override = default;
 
   /**
    * @fn bool loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>> &rokubiminis)
@@ -79,7 +79,7 @@ public:
   */
   using RokubiminiBusManager::addRokubiminiToBus;
   bool addRokubiminiToBus(RokubiminiSerial* rokubimini,
-                          const std::shared_ptr<setup::RokubiminiSerial> rokubiminiSerialSetup) const;
+                          const std::shared_ptr<setup::RokubiminiSerial>& rokubiminiSerialSetup) const;
 };
 
 using RokubiminiSerialBusManagerPtr = std::shared_ptr<RokubiminiSerialBusManager>;

@@ -31,7 +31,7 @@ public:
   {
   }
 
-  virtual ~PublisherRosOptions()
+  ~PublisherRosOptions() override
   {
   }
 
@@ -51,4 +51,4 @@ public:
 
 using PublisherRosOptionsPtr = std::shared_ptr<PublisherRosOptions>;
 
-}  // namespace
+}  // namespace cosmo_ros

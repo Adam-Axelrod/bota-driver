@@ -24,8 +24,8 @@ public:
    * @param angAcc        Angular acceleration of the EE expressed in the EE frame as Eigen::Vector3d
    * @param ftRaw         F/T sensor readings in EE frame as Eigen::VectorXd (size must be equal 6)
    */
-  void addMeasurement(Eigen::Vector3d acc, Eigen::Vector3d gravity, Eigen::Vector3d angVel, Eigen::Vector3d angAcc,
-                      Eigen::VectorXd ftRaw);
+  void addMeasurement(const Eigen::Vector3d& acc, const Eigen::Vector3d& gravity, Eigen::Vector3d angVel,
+                      Eigen::Vector3d angAcc, const Eigen::VectorXd& ftRaw);
 
   /*!
    * Execute LS estimation based on the data points of the measurement matrix and F/T sensor readings.
@@ -50,8 +50,8 @@ protected:
    * @param angAcc        Angular acceleration passed to addMeasurement()
    * @return          Data point for measurement matrix for the LS estimate as a Eigen::MatrixXd of size (6, 10)
    */
-  Eigen::MatrixXd createMeasurementMat(Eigen::Vector3d acc, Eigen::Vector3d gravity, Eigen::Vector3d angVel,
-                                       Eigen::Vector3d angAcc);
+  Eigen::MatrixXd createMeasurementMat(const Eigen::Vector3d& acc, const Eigen::Vector3d& gravity,
+                                       Eigen::Vector3d angVel, Eigen::Vector3d angAcc);
 
   /*!
    * Creates a skew matrix as an equivalent to a cross product.

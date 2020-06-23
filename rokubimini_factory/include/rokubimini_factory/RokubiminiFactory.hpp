@@ -3,7 +3,7 @@
 
 namespace rokubimini
 {
-typedef enum busType { SERIAL = 1, ETHERCAT = 2 } busType;
+typedef enum BusType { SERIAL = 1, ETHERCAT = 2 } busType;
 
 /**
  * @fn rokubimini::setup::SetupPtr loadBusSetup(const std::string &configurationFile,
@@ -47,7 +47,7 @@ busType parseProductCodeFromYamlNode(const yaml_tools::YamlNode& yamlNode);
  *
 */
 
-rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini> rokubiminiSetup);
+rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup);
 
 /**
  * @fn rokubimini::setup::SetupPtr createSetup()
@@ -75,7 +75,7 @@ rokubimini::setup::SetupPtr createSetup();
  *
 */
 
-bool checkAndLoadBusSetupFromFile(rokubimini::setup::SetupPtr setup, const std::string& setupFile,
+bool checkAndLoadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
                                   std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
 
 /**
@@ -93,7 +93,7 @@ bool checkAndLoadBusSetupFromFile(rokubimini::setup::SetupPtr setup, const std::
  *
 */
 
-void loadBusSetupFromFile(rokubimini::setup::SetupPtr setup, const std::string& setupFile,
+void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
                           std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
 
 /**

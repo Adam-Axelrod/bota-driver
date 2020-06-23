@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 2.8.3)
 project(rokubimini_cosmo)
-
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(PACKAGE_DEPENDENCIES
   any_node
   cosmo

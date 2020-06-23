@@ -79,4 +79,4 @@ public:
 template <typename MessageType_>
 using SubscriberOptionsPtr = std::shared_ptr<SubscriberOptions<MessageType_>>;
 
-}  // namespace
+}  // namespace cosmo

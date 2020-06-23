@@ -14,18 +14,18 @@ Setup::Setup()
 void Setup::fromFile(const std::string& setupFile)
 {
   // Load the setup from the file.
-  yaml_tools::YamlNode yamlNode = yaml_tools::YamlNode::fromFile(setupFile);
+  yaml_tools::YamlNode yaml_node = yaml_tools::YamlNode::fromFile(setupFile);
 
-  if (yamlNode.hasKey("rokubiminis"))
+  if (yaml_node.hasKey("rokubiminis"))
   {
     // Clear the rokubiminis first.
     rokubiminis_.clear();
 
-    const yaml_tools::YamlNode rokubiminis = yamlNode["rokubiminis"];
-    for (size_t i = 0; i < rokubiminis.size(); i++)
+    const yaml_tools::YamlNode rokubiminis = yaml_node["rokubiminis"];
+    for (const auto& i : rokubiminis)
     {
       auto rokubimini = this->createRokubimini();
-      rokubimini->fromFile(rokubiminis[i], setupFile);
+      rokubimini->fromFile(i, setupFile);
       rokubiminis_.push_back(rokubimini);
     }
   }

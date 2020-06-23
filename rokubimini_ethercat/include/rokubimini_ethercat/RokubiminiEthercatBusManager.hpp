@@ -35,7 +35,7 @@ public:
   using BusMap = std::unordered_map<std::string, std::unique_ptr<soem_interface::EthercatBusBase>>;
 
   RokubiminiEthercatBusManager() = default;
-  virtual ~RokubiminiEthercatBusManager() = default;
+  ~RokubiminiEthercatBusManager() override = default;
 
   /**
 *@brief      Adds an ethercat bus to the manager. The manager takes
@@ -69,7 +69,7 @@ public:
 *
 *@return     True if successful
 */
-  bool startupCommunication();
+  bool startupCommunication() override;
 
   /**
 *@brief      Sets all busses to safe operational state
@@ -95,23 +95,23 @@ public:
 *@param[in]  maxRetries  The maximum retries
 *@param[in]  retrySleep  The retry sleep
 */
-  void waitForState(const uint16_t state, const uint16_t slave = 0, const std::string busName = "",
+  void waitForState(const uint16_t state, const uint16_t slave = 0, const std::string& busName = "",
                     const unsigned int maxRetries = 40, const double retrySleep = 0.001);
 
   /**
 *@brief      Calls update read on all busses
 */
-  void readAllBuses();
+  void readAllBuses() override;
 
   /**
 *@brief      Calls update write on all busses
 */
-  void writeToAllBuses();
+  void writeToAllBuses() override;
 
   /**
 *@brief      Calls shutdown on all busses
 */
-  void shutdownAllBuses();
+  void shutdownAllBuses() override;
 
   /**
 *@brief      Returns a non owning bus pointer. The manager still manages all
@@ -187,7 +187,7 @@ public:
 * @param rokubiminiEthercatSetup The Rokubimini Ethercat Setup instance.
 */
   bool addRokubiminiToBus(RokubiminiEthercat* rokubimini, soem_interface::EthercatBusBase* bus,
-                          const std::shared_ptr<setup::RokubiminiEthercat> rokubiminiEthercatSetup) const;
+                          const std::shared_ptr<setup::RokubiminiEthercat>& rokubiminiEthercatSetup) const;
 
   /**
 *@fn virtual void doPreStartupActions()
