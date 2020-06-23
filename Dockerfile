@@ -32,5 +32,3 @@ RUN cd /root/catkin_ws/src \
     && rosdep install --from-path src --ignore-src -y -r --skip-keys="cmake_clang_tools cmake_code_coverage" \
     && apt-get clean \
     && catkin build rokubimini_sdk
-
-
