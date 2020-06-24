@@ -1,0 +1,6 @@
+- Use Some kind of filter implementation from ros
+- offer runtime and build time filtering
+- fix dependencies
+- fix CMAKE
+- parametrize topics
+- template function for the filter 
