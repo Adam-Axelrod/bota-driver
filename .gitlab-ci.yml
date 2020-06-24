@@ -1,6 +1,7 @@
 stages:
   - format-test
   - linter-test
+  - build
   - deploy
   - release
   - docs
@@ -25,7 +26,19 @@ clang_tidy_test:
     - . /opt/ros/melodic/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y -r && apt-get clean && cd /root/catkin_ws && catkin build rokubimini_sdk
     - cd /root/catkin_ws/src/rokubimini_sdk && tests/check_clang_tidy.sh
 
-build_image_deploy:
+build_image:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+  script:
+    - docker build --no-cache --force-rm -t $CI_REGISTRY_IMAGE:latest .
+
+deploy_image:
+  only:
+    - master
   stage: deploy
   image: docker:latest
   services:
@@ -37,6 +50,8 @@ build_image_deploy:
     - docker push $CI_REGISTRY_IMAGE:latest
 
 build_deb_packages:
+  only:
+    - master
   stage: release
   image: osrf/ros:melodic-desktop-full
   before_script:
@@ -53,6 +68,8 @@ build_deb_packages:
       - build/*
 
 pages:
+  only:
+    - master
   stage: docs
   image: alpine
   before_script:
