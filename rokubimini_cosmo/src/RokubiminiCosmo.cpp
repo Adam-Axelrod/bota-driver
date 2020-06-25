@@ -130,7 +130,7 @@ RokubiminiCosmo::RokubiminiPublisherData RokubiminiCosmo::initRokubiminiPublishe
 
   unsigned int serial_number;
   rokubimini->getSerialNumber(serial_number);
-  MELO_INFO_STREAM("Sensor with config name: '" << rokubimini->getName() << "' has S/N: " << serial_number);
+  MELO_DEBUG_STREAM("Sensor with config name: '" << rokubimini->getName() << "' has S/N: " << serial_number);
 
   auto pub_options =
       std::make_shared<cosmo_ros::PublisherRosOptions>(rokubimini->getName() + "/ft_sensor_readings", getNodeHandle());

@@ -21,9 +21,9 @@ void RokubiminiSerial::startupWithCommunication()
   /*
   ** Print configurations of the sensor
   */
-  configuration_.printConfiguration();
-  MELO_INFO_STREAM("Calibration Matrix of the sensor: \n"
-                   << configuration_.getSensorCalibration().getCalibrationMatrix() << std::endl);
+  // configuration_.printConfiguration();
+  MELO_DEBUG_STREAM("Calibration Matrix of the sensor: \n"
+                    << configuration_.getSensorCalibration().getCalibrationMatrix() << std::endl);
 
   implPtr_->startup();
 }
