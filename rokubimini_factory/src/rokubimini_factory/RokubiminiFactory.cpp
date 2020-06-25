@@ -138,8 +138,8 @@ void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::s
       auto rokubimini = createRokubiminiSetupFromFile(i, setupFile, busManagers);
       setup->rokubiminis_.push_back(rokubimini);
     }
-    MELO_INFO("Number of bus managers: %lu", busManagers.size());
-    MELO_INFO("Number of RokubiminiSetups: %lu", setup->rokubiminis_.size());
+    MELO_DEBUG("Number of bus managers: %lu", busManagers.size());
+    MELO_DEBUG("Number of RokubiminiSetups: %lu", setup->rokubiminis_.size());
   }
 }
 

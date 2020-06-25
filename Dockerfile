@@ -9,7 +9,6 @@ RUN mkdir /root/catkin_ws/src \
     && apt-get update \
     && apt-get install -y \
     apt-utils \
-    python-rosinstall-generator \
     wget \
     ssh \
     python-catkin-tools

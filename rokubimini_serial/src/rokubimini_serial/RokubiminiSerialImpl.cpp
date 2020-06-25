@@ -63,13 +63,13 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , frameSyncErrorCounter_(0)
   , maxFrameSyncErrorCounts_(10000)
 {
-  MELO_INFO_STREAM("Port is: " << port_ << " and baudrate: " << baudRate_ << std::endl);
+  MELO_DEBUG_STREAM("Port is: " << port_ << " and baudrate: " << baudRate_ << std::endl);
   ros::Time::init();
 }
 
 bool RokubiminiSerialImpl::startup()
 {
-  MELO_INFO("[ForceTorqueSensor::%s] Attempting to start-up device.", name_.c_str());
+  MELO_DEBUG("[ForceTorqueSensor::%s] Attempting to start-up device.", name_.c_str());
 
   // Step.1 Initialize driver internals
   // TODO

@@ -110,7 +110,7 @@ bool RokubiminiManager::startup()
     MELO_WARN_STREAM("Cannot start up, Rokubimini Manager is already running.");
     return false;
   }
-  MELO_INFO_STREAM("Starting up Rokubimini Manager ...");
+  MELO_DEBUG_STREAM("Starting up Rokubimini Manager ...");
   if (busManagers_.empty())
   {
     throw message_logger::log::melo_fatal("Cannot start up, a communication manager has not been set.");
