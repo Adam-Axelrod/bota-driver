@@ -36,18 +36,22 @@ The first three, namely `any_common`, `any_utils` and `cosmo` are provided insid
 To build the rokubimini_sdk from source, clone the latest version from this repository into your catkin workspace and compile the package using:
 
 1. The `catkin_tools` package:
-
+   
+	```bash
 	cd catkin_workspace/src
 	git clone https://gitlab.com/botasys/rokubimini_sdk.git
 	cd ../
 	catkin build rokubimini_sdk
+	```
 
-2. If you don't have the `catkin_tools` package, you can still build from source with `catkin_make_isolated`:
+2. If you don't have the `catkin_tools` package, you can still build from source with `catkin_make_isolated`. The only difference is that each package will be processed sequentially:
 
+	```bash
 	cd catkin_workspace/src
 	git clone https://gitlab.com/botasys/rokubimini_sdk.git
 	cd ../
-	catkin_make_isolated -p rokubimini_sdk
+	catkin_make_isolated --pkg rokubimini_sdk
+	```
 
 ### Unit Tests
 
@@ -62,15 +66,27 @@ The core C++ library to interface one or multiple rokubimini devices. Contains a
 
 #### rokubimini_ethercat
 
-The ethercat implementation of rokubimini
+The ethercat implementation of rokubimini.
 
 #### rokubimini_serial
 
-The serial implementation of rokubimini
+The serial implementation of rokubimini.
+
+#### rokubimini_manager
+
+The manager of multiple rokubiminis, independently of their implementation (ethercat or serial).
+
+#### rokubimini_bus_manager
+
+An abstract class for managing a bus.
+
+#### rokubimini_factory
+
+The factory that creates each implementation based on the configuration file `config/setup.yaml`.
 
 #### rokubimini_cosmo
 
-Contains a ROS node to start the master node for a single rokubimini. This package contains config files config/setup.yaml and config/rokubimini_sensor.yaml to configure the ethercat communication and the sensor itself.
+Contains a ROS node that communicates with a manager that handles one or multiple rokubiminis (depends on the config file `setup.yaml`). This package contains config files `config/setup.yaml` and `config/rokubimini_sensor.yaml` to configure the communication and the sensor itself.
 
 #### rokubimini_ros
 
@@ -78,7 +94,7 @@ The ROS implementation of rokubimini. Contains conversion traits to convert betw
 
 #### rokubimini_flashloader
 
-The flashloader performs file over ethercat for firmware flashing
+The flashloader performs file over ethercat for firmware flashing.
 
 ### rokubimini_msgs
 
@@ -86,13 +102,13 @@ Containts the definitions of the ROS messages and services used for communicatio
 
 ## Usage
 
-You need to have sudo rights to the network card. Use the provided setcap launch files to achieve this
+You need to have sudo rights to the network card. Use the provided setcap launch files to achieve this:
 
 ```bash
   roslaunch rokubimini_cosmo  rokubimini_wrapper.launch password:=<your_sudo_password>
 ```
 
-or you could run it without using your password (and without using the network card though), with:
+or you could run it without using your password (and without accessing the network card with sudo credentials though), with:
 
 ```bash
   roslaunch rokubimini_cosmo  rokubimini.launch
@@ -100,15 +116,20 @@ or you could run it without using your password (and without using the network c
 
 ### Configuration
 
-The following parameters can be set in setup.yaml:
+The following parameters can be set in `setup.yaml`:
 
-- name: The name of the rokubimini devices. Needed to handle multpile devices on the master side,
+- name: The name of the rokubimini devices. Needed to handle multiple devices on the master side,
 - configuration_file: The relative path to the configuration file of the sensor
-- ethercat_bus: The ethercat bus containing the sensor. Is the ethernet adapter name on which the sensor is connected to, as indicated in the ifconfig command output.
-- ethercat_address: The address of the slave. Ethercat addresss are distributed to each slave incrementally. The slave closest to the master has address 1, the second one 2 etc.
-- ethercat_pdo_type: The PDO type used for communication. Details about different PDO types can be found in the object dictionary. Currently, we only support Z
+- product_code: The product code of each device.
+- For the ethercat devices:
+  - ethercat_bus: The ethercat bus containing the sensor. Is the ethernet adapter name on which the sensor is connected to, as indicated in the ifconfig command output.
+  - ethercat_address: The address of the slave. Ethercat addresss are distributed to each slave incrementally. The slave closest to the master has address 1, the second one 2 etc.
+  - ethercat_pdo_type: The PDO type used for communication. Details about different PDO types can be found in the object dictionary. Currently, we only support Z
+- For the serial devices:
+  - port: The serial port to connect to communicate with the serial sensor.
+  - baud_rate: The baud rate used for the serial communication.
 
-The following parameters can be set in setup.yaml:
+The following parameters can be set in `setup.yaml`:
 
 - max_command_age: Commands that are "older" than this age get discarded
 - auto_stage_last_command: The last command will be staged automatically with calling updateSendStagedCommands() in the rokubimini manager
@@ -134,8 +155,9 @@ None
 
 ### Published Topics
 
-* **`/sensor_name/reading`** ([rokubimini_msgs/Reading])
-* **`/sensor_name/reading`** ([rokubimini_msgs/Reading])
-* **`/sensor_name/reading`** ([rokubimini_msgs/Reading])
-	All possible sensor readings. Values are calibrated if the parameter to use the calibration is enabled. topic_name shall can be set in the publishers.yaml file
+* **`/rokubimini/<sensor_name>/ft_sensor_readings`** (`rokubimini_msgs/Reading`)
+* **`/rokubimini/<sensor_name>/ft_sensor_readings/imu`** ([`sensor_msgs/Imu`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Imu.html))
+* **`/rokubimini/<sensor_name>/ft_sensor_readings/wrench`** ([`geometry_msgs/WrenchStamped`](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/WrenchStamped.html))
+
+Values are calibrated if the parameter to use the calibration is enabled. The `<sensor_name>` is set from the `setup.yaml`.
 	
