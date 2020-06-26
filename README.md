@@ -155,9 +155,9 @@ None
 
 ### Published Topics
 
-* **`/rokubimini/<sensor_name>/ft_sensor_readings`** (`rokubimini_msgs/Reading`)
-* **`/rokubimini/<sensor_name>/ft_sensor_readings/imu`** ([`sensor_msgs/Imu`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Imu.html))
-* **`/rokubimini/<sensor_name>/ft_sensor_readings/wrench`** ([`geometry_msgs/WrenchStamped`](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/WrenchStamped.html))
+* **`/rokubimini/<name>/ft_sensor_readings`** (`rokubimini_msgs/Reading`)
+* **`/rokubimini/<name>/ft_sensor_readings/imu`** ([`sensor_msgs/Imu`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Imu.html))
+* **`/rokubimini/<name>/ft_sensor_readings/wrench`** ([`geometry_msgs/WrenchStamped`](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/WrenchStamped.html))
 
-Values are calibrated if the parameter to use the calibration is enabled. The `<sensor_name>` is set from the `setup.yaml`.
+Values are calibrated if the parameter to use the calibration is enabled. The **`<name>`** is the configuration parameter `name` that is set from the `setup.yaml`.
 	
