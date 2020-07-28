@@ -417,6 +417,8 @@ uint32_t RokubiminiSerialImpl::getBaudRateDefinition(const uint32_t& baudRate)
       return B38400;
     case 57600:
       return B57600;
+    case 115200:
+      return B115200;
     case 230400:
       return B230400;
     case 460800:
