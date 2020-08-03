@@ -1,17 +1,14 @@
-# publishers:
-#   ft_sensor_readings:
-#     topic: /rokubimini_cosmo/ft_sensor/readings
-#     queue_size: 10
-#     latch: false
-#   ft_sensor_imu:
-#     topic: /rokubimini_cosmo/ft_sensor/imu
-#     queue_size: 10
-#     latch: false
-#   ft_sensor_wrench:
-#     topic: /rokubimini_cosmo/ft_sensor/wrench
-#     queue_size: 10
-#     latch: false
-
-servers:
-  calibrate:
-    service: /rokubimini/calibrate
+publishers:
+  ft_sensor0:
+    ft_sensor_readings:
+      topic: /rokubimini_cosmo/readings
+      queue_size: 10
+      latch: false
+    ft_sensor_imu:
+      topic: /rokubimini_cosmo/readings/imu
+      queue_size: 10
+      latch: false
+    ft_sensor_wrench:
+      topic: /rokubimini_cosmo/readings/wrench
+      queue_size: 10
+      latch: false

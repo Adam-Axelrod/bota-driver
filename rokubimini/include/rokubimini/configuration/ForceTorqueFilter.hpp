@@ -161,7 +161,7 @@ private:
    * @brief The sincFilterSize variable.
    *
   */
-  uint16_t sincFilterSize_{ 64 };
+  uint16_t sincFilterSize_;
 
   /**
    * @var uint8_t chopEnable_
@@ -169,7 +169,7 @@ private:
    * @brief The chopEnable flag.
    *
   */
-  uint8_t chopEnable_{ 0 };
+  uint8_t chopEnable_;
 
   /**
    * @var uint8_t skipEnable_
@@ -177,7 +177,7 @@ private:
    * @brief The skipEnable flag.
    *
   */
-  uint8_t skipEnable_{ 1 };
+  uint8_t skipEnable_;
 
   /**
    * @var uint8_t fastEnable_
@@ -185,7 +185,7 @@ private:
    * @brief The fastEnable flag.
    *
   */
-  uint8_t fastEnable_{ 0 };
+  uint8_t fastEnable_;
 };
 
 }  // namespace configuration

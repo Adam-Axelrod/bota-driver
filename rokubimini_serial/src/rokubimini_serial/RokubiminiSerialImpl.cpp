@@ -46,7 +46,8 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , baudRate_(baudRate)
   , usbFileDescriptor_{ -1 }
   , frameSync_{ false }
-  , usbStream_{ nullptr }
+  , usbStreamIn_{ nullptr }
+  , usbStreamOut_{ nullptr }
   , timeStampSecs_(0.0)
   , runInThreadedMode_(true)
   , pollingThreadUpdateRateSecs_(0.0025)
@@ -55,6 +56,7 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , pollingThread_()
   , connectionState_(ConnectionState::DISCONNECTED)
   , errorState_(ErrorState::NO_ERROR)
+  , modeState_{ ModeState::RUN_MODE }
   , isRunning_{ true }
   , pollingSyncErrorCounter_(0)
   , frameReceivedCounter_(0)
@@ -67,45 +69,40 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   ros::Time::init();
 }
 
-bool RokubiminiSerialImpl::startup()
+bool RokubiminiSerialImpl::init()
 {
   MELO_DEBUG("[ForceTorqueSensor::%s] Attempting to start-up device.", name_.c_str());
 
-  // Step.1 Initialize driver internals
-  // TODO
-
-  // Step.2 Load calibrations from file
-  // Done through loadSetup() from Manager.
-  // if (!initCalibrations())
-  // {
-  //   std::string error = getErrorString();
-  //   MELO_ERROR("[ForceTorqueSensor::%s] Calibrations not found. Error = '%s'.", name_.c_str(), error.c_str());
-  // }
-  // else
-  // {
-  //   MELO_INFO("[ForceTorqueSensor::%s] Sensor is calibrated.", name_.c_str());
-  // }
-
-  // Step.3 Connect to serial port
+  // Connect to serial port
   if (connect())
   {
+    // Sleep for 3.0 seconds for the sensor to boot and start sending data.
+    std::this_thread::sleep_for(std::chrono::microseconds(3000000));
     MELO_INFO("[ForceTorqueSensor::%s] Start-up successful.", name_.c_str());
-
-    // Step.4 Start the polling thread if driver is to run in threaded mode and if
-    // the polling thread is not already running
-    if (runInThreadedMode_ && !pollingThread_.joinable())
-    {
-      MELO_INFO("[ForceTorqueSensor::%s] Launching polling thread.", name_.c_str());
-      pollingThread_ = boost::thread{ &RokubiminiSerialImpl::pollingWorker, this };
-    }
   }
   else
   {
     MELO_ERROR_STREAM("[ForceTorqueSensor] Could not establish connection with device. Start-up failed.");
     return false;
   }
-
   return true;
+}
+
+bool RokubiminiSerialImpl::startPollingThread()
+{
+  // Start the polling thread if driver is to run in threaded mode and if
+  // the polling thread is not already running
+  if (runInThreadedMode_ && !pollingThread_.joinable())
+  {
+    MELO_INFO("[ForceTorqueSensor::%s] Launching polling thread.", name_.c_str());
+    pollingThread_ = boost::thread{ &RokubiminiSerialImpl::pollingWorker, this };
+  }
+  return true;
+}
+
+bool RokubiminiSerialImpl::startup()
+{
+  return startPollingThread();
 }
 
 void RokubiminiSerialImpl::shutdown()
@@ -132,6 +129,12 @@ void RokubiminiSerialImpl::shutdown()
   {
     MELO_INFO("[ForceTorqueSensor::%s] Closing Serial Communication", name_.c_str());
     close(usbFileDescriptor_);
+  }
+  usbStreamIn_.close();
+  usbStreamOut_.close();
+  if (((usbStreamIn_.fail() | usbStreamOut_.fail()) != 0))
+  {
+    MELO_ERROR("[ForceTorqueSensor::%s] Failed to close file streams.", name_.c_str());
   }
 
   MELO_INFO("[ForceTorqueSensor::%s] Shut-down successful", name_.c_str());
@@ -185,7 +188,7 @@ bool RokubiminiSerialImpl::connect(const std::string& port)
 
 bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
 {
-  while (errorState_ == ErrorState::NO_ERROR && isRunning_)
+  while (errorState_ == ErrorState::NO_ERROR && isRunning_ && modeState_ == ModeState::RUN_MODE)
   {
     /* read the next available byte and check if is the header
  * make sure to unget it after. emulating peek. Using static
@@ -195,11 +198,11 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
     {
       uint8_t possible_header;
       /* read bytes 1 by 1 to find the header */
-      usbStream_.read((char*)&possible_header, sizeof(possible_header));
+      usbStreamIn_.read((char*)&possible_header, sizeof(possible_header));
       if (possible_header == frameHeader)
       {
         /* read the remaining frame to make check also CRC */
-        usbStream_.read((char*)&frame.bytes[sizeof(frame.header)], sizeof(frame) - sizeof(frame.header));
+        usbStreamIn_.read((char*)&frame.bytes[sizeof(frame.header)], sizeof(frame) - sizeof(frame.header));
         if (frame.crc16_ccitt == calcCrc16X25(frame.data.bytes, sizeof(frame.data)))
         {
           MELO_INFO("Frame synced with 0x%X header", frameHeader);
@@ -208,15 +211,16 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
         else
         {
           /* if there is a frame that included the header 0xAA in
-       * a fixed position. Could be the above checking mechanism
-       * will get stuck because will find the wrong value as header
-       * then will remove from the buffer n bytes where n the size
-       * of the frame and then will find again exactly the same
-       * situation the wrong header. So we read on extra byte to make
-       * sure next time will start from the position that is size of frame
-       * plus 1. It works */
+           * a fixed position. Could be the above checking mechanism
+           * will get stuck because will find the wrong value as header
+           * then will remove from the buffer n bytes where n the size
+           * of the frame and then will find again exactly the same
+           * situation the wrong header. So we read on extra byte to make
+           * sure next time will start from the position that is size of frame
+           * plus 1. It works */
           char dummy;
-          usbStream_.read((char*)&dummy, sizeof(dummy));
+          // usbStreamIn_.read((char*)&dummy, sizeof(dummy));
+          usbStreamIn_.read((char*)&dummy, sizeof(dummy));
           MELO_WARN("Skipping incomplete frame");
         }
       }
@@ -224,7 +228,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
     /* Read the sensor measurements frame assuming that is alligned with the RX buffer */
     try
     {
-      usbStream_.read((char*)frame.bytes, sizeof(frame));
+      usbStreamIn_.read((char*)frame.bytes, sizeof(frame));
     }
     catch (std::exception& e)
     {
@@ -238,7 +242,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
     {
       frameSync_ = false;
       // char buf[200];
-      // usbStream_.read(buf, 1); //consume the peeked charachters
+      // usbStreamIn_.read(buf, 1); //consume the peeked charachters
       // MELO_WARN(buf);
       /* keep some statistics */
       if (++frameSyncErrorCounter_ >= maxFrameSyncErrorCounts_)
@@ -300,7 +304,6 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
     frameSuccessCounter_++;
     return true;
   }
-
   // This point should not be reached
   return false;
 }
@@ -318,6 +321,11 @@ bool RokubiminiSerialImpl::isConnecting() const
 bool RokubiminiSerialImpl::hasError() const
 {
   return (errorState_ != ErrorState::NO_ERROR);
+}
+
+bool RokubiminiSerialImpl::isInConfigMode() const
+{
+  return (modeState_ == ModeState::CONFIG_MODE);
 }
 
 ConnectionState RokubiminiSerialImpl::getConnectionState() const
@@ -457,7 +465,7 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
   struct serial_struct ser_info;
 
   // Open the Serial Port
-  usbFileDescriptor_ = open(port.c_str(), O_RDONLY | O_NOCTTY);
+  usbFileDescriptor_ = open(port.c_str(), O_RDWR | O_NOCTTY);
   if (usbFileDescriptor_ < 0)
   {
     MELO_ERROR("[ForceTorqueSensor::%s] Failed to open serial-port: '%s'", name_.c_str(), port.c_str());
@@ -502,9 +510,15 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
     return false;
   }
 
-  // create a std stream to read from device
-  usbStream_.open(port.c_str(), std::ifstream::in);
-  // usbStream_.rdbuf()->pubsetbuf(Buffer, N);
+  // create a std stream to read and write from/to device
+  usbStreamIn_.open(port.c_str(), std::ifstream::in);
+  usbStreamOut_.open(port.c_str(), std::ofstream::out);
+  if (((usbStreamIn_.fail() | usbStreamOut_.fail()) != 0))
+  {
+    MELO_ERROR("[ForceTorqueSensor::%s] Failed to open file streams.", name_.c_str());
+    return false;
+  }
+  // usbStreamIn_.rdbuf()->pubsetbuf(Buffer, N);
 
   // wait another second to get measurements
   std::this_thread::sleep_for(std::chrono::seconds(1));
@@ -564,7 +578,6 @@ void RokubiminiSerialImpl::connectionWorker()
   initSensorCommunication(true);
 }
 
-int TEMP_FLAG = 1;
 void RokubiminiSerialImpl::pollingWorker()
 {
   // Configure the scheduling policy for the pollin gthread
@@ -620,7 +633,7 @@ void RokubiminiSerialImpl::pollingWorker()
   tduration.tv_nsec = 0;
 
   // Start sensor polling
-  while (isRunning_)
+  while (isRunning_ && modeState_ == ModeState::RUN_MODE)
   {
     // Measure loop periodicity
     //    temp = tperiod;
@@ -638,8 +651,10 @@ void RokubiminiSerialImpl::pollingWorker()
 
     // Poll the serial device, skipping processing in current iteration if no valid data has been received
     RxFrame frame;
-    (this->readDevice(frame)) ? (run_processing = true) : (run_processing = false);
 
+    std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+    (this->readDevice(frame)) ? (run_processing = true) : (run_processing = false);
+    lock.unlock();
     // TODO: check if PID of sent data and PID configured match
     // We have to check the connection again because readDevice() may have signalled to disconnect
     // if too many communication errors occurred
@@ -671,7 +686,7 @@ void RokubiminiSerialImpl::pollingWorker()
       }
       // Store the final measurement into the primary buffer
       {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        std::lock_guard<std::recursive_mutex> lock(readingMutex_);
         // boost::unique_lock<boost::shared_mutex> lock{mutexWrenchMeasured_};
         frame_ = frame;
         // wrenchMeasured_ = measuredWrench;
@@ -721,7 +736,7 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
   {
     // My implementation: Ilias please review/change at your will
     {
-      std::lock_guard<std::recursive_mutex> lock(mutex_);
+      std::lock_guard<std::recursive_mutex> lock(readingMutex_);
 
       const auto& stamp = any_measurements::Time::nowWallClock();
 
@@ -745,15 +760,285 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
       reading = serialImplReading_;
     }
   }
-  else if (!isConnecting())
+}
+
+bool RokubiminiSerialImpl::setConfigMode()
+{
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeCommand("C");
+  if (!success)
   {
-    MELO_WARN_STREAM("[ForceTorqueSensorDriver] Attempting to re-connecting sensor: " << name_);
-    if (!connect())
+    lock.unlock();
+    return false;
+  }
+  else
+  {
+    modeState_ = ModeState::CONFIG_MODE;
+    lock.unlock();
+
+    std::this_thread::sleep_for(std::chrono::microseconds(500000));
+    if (runInThreadedMode_ && pollingThread_.joinable())
     {
-      MELO_ERROR_STREAM("[ForceTorqueSensorDriver] Could not connect sensor: " << name_);
+      pollingThread_.join();
     }
+    // Reset error counters and error state
+    frameReceivedCounter_ = 0;
+    frameSuccessCounter_ = 0;
+    frameCrcErrorCounter_ = 0;
+    frameSyncErrorCounter_ = 0;
+    errorState_ = ErrorState::NO_ERROR;
+    return true;
   }
 }
 
+bool RokubiminiSerialImpl::setRunMode()
+{
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeCommand("R");
+  lock.unlock();
+  if (!success)
+  {
+    return false;
+  }
+
+  // Start a new polling thread.
+  modeState_ = ModeState::RUN_MODE;
+  if (runInThreadedMode_ && !pollingThread_.joinable())
+  {
+    MELO_INFO("[ForceTorqueSensor::%s] Launching polling thread.", name_.c_str());
+    pollingThread_ = boost::thread{ &RokubiminiSerialImpl::pollingWorker, this };
+  }
+  return true;
+}
+
+bool RokubiminiSerialImpl::setHardwareReset()
+{
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeCommand("#");
+  lock.unlock();
+  return success;
+}
+
+bool RokubiminiSerialImpl::setSoftwareReset()
+{
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeCommand("I");
+  if (!success)
+  {
+    lock.unlock();
+    return false;
+  }
+  else
+  {
+    modeState_ = ModeState::CONFIG_MODE;
+    lock.unlock();
+
+    std::this_thread::sleep_for(std::chrono::microseconds(500000));
+    if (runInThreadedMode_ && pollingThread_.joinable())
+    {
+      pollingThread_.join();
+    }
+    // Reset error counters and error state
+    frameReceivedCounter_ = 0;
+    frameSuccessCounter_ = 0;
+    frameCrcErrorCounter_ = 0;
+    frameSyncErrorCounter_ = 0;
+    errorState_ = ErrorState::NO_ERROR;
+    return true;
+  }
+}
+
+bool RokubiminiSerialImpl::setForceTorqueFilter(const configuration::ForceTorqueFilter& filter)
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+
+  MELO_DEBUG_STREAM("Setting force/torque filter");
+  MELO_DEBUG_STREAM("\tsize: " << std::to_string(filter.getSincFilterSize()));
+  MELO_DEBUG_STREAM("\tchop: " << std::to_string(filter.getChopEnable()));
+  MELO_DEBUG_STREAM("\tfast: " << std::to_string(filter.getFastEnable()));
+  MELO_DEBUG_STREAM("\tskip: " << std::to_string(filter.getSkipEnable()));
+
+  char buffer[100];
+  int ret = sprintf(buffer, "f,%u,%u,%u,%u", filter.getSincFilterSize(), filter.getChopEnable(), filter.getFastEnable(),
+                    filter.getSkipEnable());
+
+  if (ret < 0)
+  {
+    MELO_ERROR("Error: sprintf failed to write data");
+    return false;
+  }
+  std::string str(buffer);
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeCommand(str);
+  lock.unlock();
+  return success;
+}
+
+bool RokubiminiSerialImpl::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset)
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+
+  MELO_DEBUG_STREAM("Setting Force/Torque offset: \n" << forceTorqueOffset);
+  char buffer[100];
+  int ret = sprintf(buffer, "b,%f,%f,%f,%f,%f,%f", forceTorqueOffset(0, 0), forceTorqueOffset(1, 0),
+                    forceTorqueOffset(2, 0), forceTorqueOffset(3, 0), forceTorqueOffset(4, 0), forceTorqueOffset(5, 0));
+
+  if (ret < 0)
+  {
+    MELO_ERROR("Error: sprintf failed to write data");
+    return false;
+  }
+  std::string str(buffer);
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeCommand(str);
+  lock.unlock();
+  return success;
+}
+
+bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration,
+                                                 const uint8_t& dataFormat, const uint32_t& baudRate)
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+
+  MELO_DEBUG_STREAM("Setting sensor configuration & communication setup");
+  uint8_t baud_rate;
+  switch (baudRate)
+  {
+    case 9600:
+      baud_rate = 0;
+      break;
+    case 57600:
+      baud_rate = 1;
+      break;
+    case 115200:
+      baud_rate = 2;
+      break;
+    case 230400:
+      baud_rate = 3;
+      break;
+    case 460800:
+      baud_rate = 4;
+      break;
+    default:
+      MELO_ERROR("The baud rate %u is not supported\n", baudRate);
+      return false;
+  }
+
+  char buffer[100];
+  int ret = sprintf(buffer, "c,%u,%u,%u,%u", sensorConfiguration.getTemperatureCompensationActive(),
+                    sensorConfiguration.getCalibrationMatrixActive(), dataFormat, baud_rate);
+
+  if (ret < 0)
+  {
+    MELO_ERROR("Error: sprintf failed to write data");
+    return false;
+  }
+  std::string str(buffer);
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeCommand(str);
+  lock.unlock();
+  return success;
+}
+
+bool RokubiminiSerialImpl::saveConfig()
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeCommand("s");
+  lock.unlock();
+  return success;
+}
+bool RokubiminiSerialImpl::loadConfig()
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeCommand("l");
+  lock.unlock();
+  return success;
+}
+bool RokubiminiSerialImpl::printUserConfig()
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeCommand("w");
+  lock.unlock();
+  if (!success)
+  {
+    return false;
+  }
+  uint8_t c;
+  uint64_t timespec_diff_ns;
+  struct timespec tnow, tloop;
+  clock_gettime(CLOCK_MONOTONIC_RAW, &tnow);
+  tloop = tnow;
+  lock.lock();
+  MELO_INFO("Printing user configuration:")
+  do
+  {
+    /* run the next readsome() only if there are available bytes in the input buffer.*/
+    if (usbStreamIn_.rdbuf()->in_avail() > 0)
+    {
+      /* read bytes 1 by 1 and print them.*/
+      usbStreamIn_.readsome((char*)&c, 1);
+      printf("%c", c);
+    }
+    clock_gettime(CLOCK_MONOTONIC_RAW, &tloop);
+    timespec_diff_ns = (tloop.tv_sec - tnow.tv_sec) * 1e9 + (tloop.tv_nsec - tnow.tv_nsec);
+  } while (timespec_diff_ns < 1e9);  // run the loop for 1sec.
+  lock.unlock();
+  return true;
+}
+
+bool RokubiminiSerialImpl::writeCommand(const std::string& str)
+{
+  try
+  {
+    MELO_DEBUG("Number of chars: %lu", str.size());
+    MELO_DEBUG("String chars: %s", str.c_str());
+    if (usbStreamIn_.is_open() && usbStreamOut_.is_open())
+    {
+      usbStreamIn_.sync();
+      usbStreamOut_.write(str.c_str(), str.size());
+      usbStreamOut_.flush();
+      if ((usbStreamOut_.fail() | usbStreamIn_.fail()) != 0)
+      {
+        MELO_WARN("Warning: Serial Write or Read failed");
+        return false;
+      }
+    }
+    else
+    {
+      MELO_WARN("Warning: Streams are not yet open.");
+      return false;
+    }
+  }
+  catch (const std::exception& e)
+  {
+    MELO_ERROR("%s", e.what());
+    return false;
+  }
+  return true;
+}
 }  // namespace serial
 }  // namespace rokubimini

@@ -240,10 +240,10 @@ bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTor
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   MELO_DEBUG_STREAM("Setting force/torque filter");
-  MELO_DEBUG_STREAM("\tchop: " << filter.getChopEnable());
-  MELO_DEBUG_STREAM("\tfast: " << filter.getFastEnable());
-  MELO_DEBUG_STREAM("\tskip: " << filter.getSkipEnable());
-  MELO_DEBUG_STREAM("\tsize: " << filter.getSincFilterSize());
+  MELO_DEBUG_STREAM("\tchop: " << std::to_string(filter.getChopEnable()));
+  MELO_DEBUG_STREAM("\tfast: " << std::to_string(filter.getFastEnable()));
+  MELO_DEBUG_STREAM("\tskip: " << std::to_string(filter.getSkipEnable()));
+  MELO_DEBUG_STREAM("\tsize: " << std::to_string(filter.getSincFilterSize()));
   bool success = true;
   /* the following order is mandatory as the sinc filter size range is depending on the other values.
    * Thats why has to be the last one to be changed */

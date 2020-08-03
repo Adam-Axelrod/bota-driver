@@ -19,10 +19,14 @@ bool RokubiminiSerialBusManager::loadSetup(std::vector<std::shared_ptr<rokubimin
       return false;
     }
 
+    // clear the existing list
+    attachedRokubiminiSerials_.clear();
     for (const auto& rokubimini : rokubiminis)
     {
       if (rokubimini->getName() == rokubimini_serial_setup->name_)
       {
+        // save each RokubiminiSerial for future operations.
+        attachedRokubiminiSerials_.push_back(std::dynamic_pointer_cast<RokubiminiSerial>(rokubimini));
         auto rokubimini_serial = (RokubiminiSerial*)(rokubimini.get());
         if (!addRokubiminiToBus(rokubimini_serial, rokubimini_serial_setup))
         {
@@ -45,5 +49,38 @@ bool RokubiminiSerialBusManager::addRokubiminiToBus(
   return true;
 }
 
+bool RokubiminiSerialBusManager::startupCommunication()
+{
+  for (const auto& rokubimini_serial : attachedRokubiminiSerials_)
+  {
+    if (!rokubimini_serial->init())
+    {
+      MELO_ERROR("The Serial device %s could not initialize", rokubimini_serial->getName().c_str());
+      return false;
+    }
+  }
+  return true;
+}
+
+void RokubiminiSerialBusManager::setConfigMode()
+{
+  for (const auto& rokubimini_serial : attachedRokubiminiSerials_)
+  {
+    if (!rokubimini_serial->setConfigMode())
+    {
+      MELO_ERROR("The Serial device %s could not switch to configuration mode", rokubimini_serial->getName().c_str());
+    }
+  }
+}
+void RokubiminiSerialBusManager::setRunMode()
+{
+  for (const auto& rokubimini_serial : attachedRokubiminiSerials_)
+  {
+    if (!rokubimini_serial->setRunMode())
+    {
+      MELO_ERROR("The Serial device %s could not switch to run mode", rokubimini_serial->getName().c_str());
+    }
+  }
+}
 }  // namespace serial
 }  // namespace rokubimini

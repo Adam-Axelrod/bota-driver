@@ -5,19 +5,8 @@ namespace rokubimini
 {
 namespace serial
 {
-void RokubiminiSerial::startupWithCommunication()
+void RokubiminiSerial::doStartupWithCommunication()
 {
-  setForceTorqueFilter(configuration_.getForceTorqueFilter());
-  setAccelerationFilter(configuration_.getImuAccelerationFilter());
-  setAngularRateFilter(configuration_.getImuAngularRateFilter());
-  setAccelerationRange(configuration_.getImuAccelerationRange());
-  setAngularRateRange(configuration_.getImuAngularRateRange());
-  setSensorConfiguration(configuration_.getSensorConfiguration());
-  setForceTorqueOffset(configuration_.getForceTorqueOffset());
-  if (configuration_.getUseCustomCalibration())
-  {
-    setSensorCalibration(configuration_.getSensorCalibration());
-  }
   /*
   ** Print configurations of the sensor
   */
@@ -26,6 +15,11 @@ void RokubiminiSerial::startupWithCommunication()
                     << configuration_.getSensorCalibration().getCalibrationMatrix() << std::endl);
 
   implPtr_->startup();
+}
+
+bool RokubiminiSerial::init()
+{
+  return implPtr_->init();
 }
 
 void RokubiminiSerial::updateProcessReading()
@@ -157,5 +151,44 @@ bool RokubiminiSerial::setSensorCalibration(const calibration::SensorCalibration
   return true;
 }
 
+bool RokubiminiSerial::setConfigMode()
+{
+  return implPtr_->setConfigMode();
+}
+
+bool RokubiminiSerial::setRunMode()
+{
+  return implPtr_->setRunMode();
+}
+bool RokubiminiSerial::setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration,
+                                             const uint8_t& dataFormat, const uint32_t& baudRate)
+{
+  return implPtr_->setCommunicationSetup(sensorConfiguration, dataFormat, baudRate);
+}
+
+bool RokubiminiSerial::saveConfig()
+{
+  return implPtr_->saveConfig();
+}
+
+bool RokubiminiSerial::loadConfig()
+{
+  return implPtr_->loadConfig();
+}
+
+bool RokubiminiSerial::printUserConfig()
+{
+  return implPtr_->printUserConfig();
+}
+
+bool RokubiminiSerial::setHardwareReset()
+{
+  return implPtr_->setHardwareReset();
+}
+
+bool RokubiminiSerial::setSoftwareReset()
+{
+  return implPtr_->setSoftwareReset();
+}
 }  // namespace serial
 }  // namespace rokubimini

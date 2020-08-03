@@ -143,11 +143,20 @@ public:
   ~RokubiminiSerialImpl() = default;
 
   /**
+   * @fn bool init()
+   *
+   * @brief This method initializes internal variables and the device for communication. It connects to the serial-port.
+   *
+   * @return True if the initialization was successful.
+   *
+  */
+
+  bool init();
+
+  /**
    * @fn bool startup()
    *
-   * @brief This method starts up and initializes the device. It
-   * automatically connects to the serial-port if configured to run
-   * in threaded mode.
+   * @brief This method starts up communication with the device.
    *
    * @return True if the startup was
    * successful.
@@ -278,10 +287,7 @@ public:
    *
   */
 
-  bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter)
-  {
-    return false;
-  }
+  bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter);
 
   /**
    * @fn bool setAccelerationFilter(const unsigned int filter)
@@ -358,10 +364,7 @@ public:
    *
   */
 
-  bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset)
-  {
-    return false;
-  }
+  bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset);
 
   /**
    * @fn bool setSensorConfiguration(const configuration::SensorConfiguration &sensorConfiguration)
@@ -417,7 +420,109 @@ public:
 
   void getReading(rokubimini::Reading& reading);
 
+  /**
+   * @fn bool setConfigMode()
+   *
+   * @brief Sets the device in config mode.
+   *
+   * @return True if the operation was successful.
+  */
+  bool setConfigMode();
+
+  /**
+   * @fn bool setRunMode()
+   *
+   * @brief Sets the device in run mode.
+   *
+   * @return True if the operation was successful.
+  */
+  bool setRunMode();
+
+  /**
+   * @fn bool setHardwareReset()
+   *
+   * @brief Triggers a hardware reset of the sensor.
+   *
+   * @return True if the operation was successful.
+  */
+
+  bool setHardwareReset();
+
+  /**
+   * @fn bool setSoftwareReset()
+   *
+   * @brief Triggers a software reset of the sensor bringing it to a
+   * known state.
+   *
+   * @return True if the operation was successful.
+  */
+  bool setSoftwareReset();
+
+  /**
+   * @fn bool setCommunicationSetup()
+   *
+   * @brief Sets communication setup for the device. This includes setting the temperature compensation, the matrix
+   * calibration, the data format and the baud rate.
+   *
+   * @param sensorConfiguration The sensor configuration to be set.
+   * @param dataFormat The data format (binary = 0, CSV = 1).
+   * @param baudRate The desired baud rate (see user manual).
+   *
+   * @return True if the operation was successful.
+  */
+  bool setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration, const uint8_t& dataFormat,
+                             const uint32_t& baudRate);
+  /**
+   * @fn bool saveConfig()
+   *
+   * @brief Sets the device in run mode.
+   *
+   * @return True if the operation was successful.
+  */
+  bool saveConfig();
+
+  /**
+   * @fn bool loadConfig()
+   *
+   * @brief Loads the configuration of the device.
+   *
+   * @return True if the operation was successful.
+  */
+  bool loadConfig();
+
+  /**
+   * @fn bool printUserConfig()
+   *
+   * @brief Prints all the user configurable parameters.
+   *
+   * @return True if the operation was successful.
+  */
+  bool printUserConfig();
+
 private:
+  /**
+   * @fn bool startPollingThread()
+   *
+   * @brief This method starts up the polling thread.
+   *
+   * @return True if the operation was
+   * successful.
+   *
+  */
+
+  bool startPollingThread();
+
+  /**
+   * @fn bool writeCommand(const std::string& str)
+   *
+   * @brief Writes an Ascii string to the serial device.
+   *
+   * @param str The string to write.
+   *
+   * @return True if the operation was successful.
+  */
+  bool writeCommand(const std::string& str);
+
   /**
    * @fn bool sendCalibrationMatrixEntry(const uint8_t subId, const double entry)
    *
@@ -508,6 +613,17 @@ private:
   */
 
   bool hasError() const;
+
+  /**
+   * @fn bool isInConfigMode() const
+   *
+   * @brief Checks if the ModeState is Config Mode.
+   *
+   * @return True if the ModeState is Config Mode.
+   *
+  */
+
+  bool isInConfigMode() const;
 
   //! Retreive sensor state/status
 
@@ -692,13 +808,22 @@ private:
   std::uint32_t baudRate_;
 
   /**
-   * @var mutable std::recursive_mutex mutex_
+   * @var mutable std::recursive_mutex readingMutex_
+   *
+   * @brief Mutex prohibiting simultaneous access the internal Reading variable.
+   *
+  */
+
+  mutable std::recursive_mutex readingMutex_;
+
+  /**
+   * @var mutable std::recursive_mutex serialMutex_
    *
    * @brief Mutex prohibiting simultaneous access to Serial device.
    *
   */
 
-  mutable std::recursive_mutex mutex_;
+  mutable std::recursive_mutex serialMutex_;
 
   /************ rokubimini_interface variables **************/
   /*
@@ -726,13 +851,23 @@ private:
   boost::atomic<bool> frameSync_;
 
   /**
-   * @var std::ifstream usbStream_
+   * @var std::ifstream usbStreamIn_
    *
    * @brief Input stream for the USB file descriptor.
    *
   */
 
-  std::ifstream usbStream_;
+  std::ifstream usbStreamIn_;
+
+  /**
+   * @var std::ofstream usbStreamOut_
+   *
+   * @brief Output stream for the USB file descriptor.
+   *
+  */
+
+  std::ofstream usbStreamOut_;
+
   /**
    * @var uint8_t frameHeader
    *
@@ -870,6 +1005,14 @@ private:
   */
   boost::atomic<ErrorState> errorState_;
 
+  /**
+   * @var boost::atomic<ModeState> modeState_
+   *
+   * @brief Mode state of the sensor.
+   *
+  */
+
+  boost::atomic<ModeState> modeState_;
   /**
    * @var boost::atomic<bool> isRunning_
    *

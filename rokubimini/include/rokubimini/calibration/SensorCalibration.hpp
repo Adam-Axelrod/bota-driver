@@ -85,7 +85,7 @@ public:
 
   /**
    * @fn void setCalibrationMatrix(const Eigen::Matrix<double, 6, 6> &calibrationMatrix)
-   * @brief Non-const version of getCalibrationMatrix() const. Gets the calibration matrix.
+   * @brief Sets the calibration matrix.
    *
    * @param calibrationMatrix The calibration matrix.
   */
@@ -106,7 +106,7 @@ private:
    * @var Eigen::Matrix<double, 6, 6> calibrationMatrix_
    * @brief The calibration matrix.
   */
-  Eigen::Matrix<double, 6, 6> calibrationMatrix_{ Eigen::Matrix<double, 6, 6>::Zero() };
+  Eigen::Matrix<double, 6, 6> calibrationMatrix_;
 
   /**
    * @var double calibrationTemperature_
@@ -120,7 +120,7 @@ private:
    * @var Eigen::Matrix<double, 6, 1> calibrationOffset_
    * @brief The calibration offset matrix.
   */
-  Eigen::Matrix<double, 6, 1> calibrationOffset_{ Eigen::Matrix<double, 6, 1>::Zero() };
+  Eigen::Matrix<double, 6, 1> calibrationOffset_;
 
   /**
    * @var uint8_t adcRange_
@@ -134,14 +134,14 @@ private:
    * @var Eigen::Matrix<double, 2, 1> thermistorCalibration_
    * @brief The thermistor calibration matrix.
   */
-  Eigen::Matrix<double, 2, 1> thermistorCalibration_{ Eigen::Matrix<double, 2, 1>::Zero() };
+  Eigen::Matrix<double, 2, 1> thermistorCalibration_;
 
   /**
    * @var Eigen::Matrix<double, 6, 1> temperatureGain_
    * @brief The temperature gain matrix.
   */
 
-  Eigen::Matrix<double, 6, 1> temperatureGain_{ Eigen::Matrix<double, 6, 1>::Zero() };
+  Eigen::Matrix<double, 6, 1> temperatureGain_;
 
   /**
    * @var Eigen::Matrix<double, 6, 1> accelerationOffset_
@@ -149,7 +149,7 @@ private:
    *
   */
 
-  Eigen::Matrix<double, 6, 1> accelerationOffset_{ Eigen::Matrix<double, 6, 1>::Zero() };
+  Eigen::Matrix<double, 6, 1> accelerationOffset_;
 
   /**
    * @var Eigen::Matrix<double, 6, 1> angularRateOffset_
@@ -157,7 +157,7 @@ private:
    *
   */
 
-  Eigen::Matrix<double, 6, 1> angularRateOffset_{ Eigen::Matrix<double, 6, 1>::Zero() };
+  Eigen::Matrix<double, 6, 1> angularRateOffset_;
 
   /**
    * @var Eigen::Matrix<double, 10, 1> inertia_
@@ -165,7 +165,7 @@ private:
    *
   */
 
-  Eigen::Matrix<double, 10, 1> inertia_{ Eigen::Matrix<double, 10, 1>::Zero() };
+  Eigen::Matrix<double, 10, 1> inertia_;
 
   /**
    * @var uint32_t calibrationDate_
