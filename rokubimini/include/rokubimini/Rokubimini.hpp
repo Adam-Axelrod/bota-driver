@@ -199,7 +199,7 @@ public:
    * This method is virtual because it's implementation-specific.
    *
   */
-  virtual void startupWithCommunication() = 0;
+  void startupWithCommunication();
 
   /**
    * @fn virtual void updateProcessReading()
@@ -512,6 +512,16 @@ public:
   */
 
 protected:
+  /**
+   * @fn virtual void dostartupWithCommunication()
+   *
+   * @brief Starts up a Rokubimini device after communication has been established.
+   *
+   * This method is virtual because it's implementation-specific.
+   *
+  */
+  virtual void doStartupWithCommunication() = 0;
+
   /**
    * @fn void setStatusword(Statusword &statusword)
    *

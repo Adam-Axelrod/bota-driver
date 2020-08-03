@@ -193,13 +193,12 @@ public:
 *@fn virtual void doPreStartupActions()
 *
 *@brief Allows for Pre-Startup Actions from the EthercatBusManager.
-*
 *This method allows the EthercatBusManager to do some startup
 *actions before the \a startup() method is called for
 *every RokubiminiEthercat instance.
 *
 */
-  void doPreStartupActions() override;
+  void setConfigMode() override;
 
   /**
 *@fn virtual void doPostStartupActions()
@@ -212,7 +211,7 @@ public:
 *
 */
 
-  void doPostStartupActions() override;
+  void setRunMode() override;
 
 protected:
   /**

@@ -43,7 +43,7 @@ public:
    *
   */
 
-  void startupWithCommunication() override;
+  void doStartupWithCommunication() override;
 
   /**
    * @fn void updateProcessReading()

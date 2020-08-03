@@ -135,7 +135,7 @@ bool RokubiminiManager::startup()
   }
   for (const auto& bus_manager_ptr : busManagers_)
   {
-    bus_manager_ptr->doPreStartupActions();
+    bus_manager_ptr->setConfigMode();
   }
   for (const auto& rokubimini : rokubiminis_)
   {
@@ -143,7 +143,7 @@ bool RokubiminiManager::startup()
   }
   for (const auto& bus_manager_ptr : busManagers_)
   {
-    bus_manager_ptr->doPostStartupActions();
+    bus_manager_ptr->setRunMode();
   }
   if (standalone_)
   {

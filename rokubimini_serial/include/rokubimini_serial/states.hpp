@@ -18,6 +18,13 @@ enum class ConnectionState : unsigned int
   CONNECTED
 };
 
+enum class ModeState : unsigned int
+{
+  RUN_MODE = 0,
+  CONFIG_MODE,
+  INIT_MODE
+};
+
 enum class ErrorState : unsigned int
 {
   NO_ERROR = 0,

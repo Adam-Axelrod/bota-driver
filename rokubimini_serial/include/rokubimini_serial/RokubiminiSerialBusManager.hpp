@@ -80,6 +80,33 @@ public:
   using RokubiminiBusManager::addRokubiminiToBus;
   bool addRokubiminiToBus(RokubiminiSerial* rokubimini,
                           const std::shared_ptr<setup::RokubiminiSerial>& rokubiminiSerialSetup) const;
+
+  /**
+   * @fn void setConfigMode()
+   *
+   * @brief Sets all the serial devices in config mode.
+   *
+  */
+  void setConfigMode() override;
+
+  /**
+   * @fn void setRunMode()
+   *
+   * @brief Sets all the serial devices in run mode.
+   *
+  */
+  void setRunMode() override;
+
+  /**
+   * @fn bool startupCommunication()
+   *
+   * @brief Initializes the communication with the serial devices.
+   *
+   * @return True if the operation was successful.
+  */
+  bool startupCommunication() override;
+
+  std::vector<std::shared_ptr<RokubiminiSerial>> attachedRokubiminiSerials_;
 };
 
 using RokubiminiSerialBusManagerPtr = std::shared_ptr<RokubiminiSerialBusManager>;

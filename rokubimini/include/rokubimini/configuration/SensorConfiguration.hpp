@@ -214,7 +214,7 @@ private:
    * @brief The sincFilterSize variable.
    *
   */
-  uint8_t calibrationMatrixActive_{ 1 };
+  uint8_t calibrationMatrixActive_;
 
   /**
    * @var uint16_t sincFilterSize_
@@ -222,7 +222,7 @@ private:
    * @brief The sincFilterSize variable.
    *
   */
-  uint8_t temperatureCompensationActive_{ 1 };
+  uint8_t temperatureCompensationActive_;
 
   /**
    * @var uint16_t sincFilterSize_
@@ -230,7 +230,7 @@ private:
    * @brief The sincFilterSize variable.
    *
   */
-  uint8_t imuActive_{ 1 };
+  uint8_t imuActive_;
 
   /**
    * @var uint16_t sincFilterSize_
@@ -238,7 +238,7 @@ private:
    * @brief The sincFilterSize variable.
    *
   */
-  uint8_t coordinateSystemConfigurationActive_{ 0 };
+  uint8_t coordinateSystemConfigurationActive_;
 
   /**
    * @var uint16_t sincFilterSize_
@@ -246,7 +246,7 @@ private:
    * @brief The sincFilterSize variable.
    *
   */
-  uint8_t inertiaCompensationActive_{ 1 };
+  uint8_t inertiaCompensationActive_;
 
   /**
    * @var uint16_t sincFilterSize_
@@ -254,7 +254,7 @@ private:
    * @brief The sincFilterSize variable.
    *
   */
-  uint8_t orientationEstimationActive_{ 0 };
+  uint8_t orientationEstimationActive_;
 };
 
 }  // namespace configuration

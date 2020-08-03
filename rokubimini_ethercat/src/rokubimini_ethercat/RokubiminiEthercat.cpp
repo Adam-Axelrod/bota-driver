@@ -4,19 +4,8 @@ namespace rokubimini
 {
 namespace ethercat
 {
-void RokubiminiEthercat::startupWithCommunication()
+void RokubiminiEthercat::doStartupWithCommunication()
 {
-  setForceTorqueFilter(configuration_.getForceTorqueFilter());
-  setAccelerationFilter(configuration_.getImuAccelerationFilter());
-  setAngularRateFilter(configuration_.getImuAngularRateFilter());
-  setAccelerationRange(configuration_.getImuAccelerationRange());
-  setAngularRateRange(configuration_.getImuAngularRateRange());
-  setSensorConfiguration(configuration_.getSensorConfiguration());
-  setForceTorqueOffset(configuration_.getForceTorqueOffset());
-  if (configuration_.getUseCustomCalibration())
-  {
-    setSensorCalibration(configuration_.getSensorCalibration());
-  }
 }
 
 void RokubiminiEthercat::updateProcessReading()

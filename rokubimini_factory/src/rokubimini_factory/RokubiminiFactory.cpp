@@ -150,7 +150,7 @@ bool checkAndLoadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, cons
   // In this case, the default setup is used.
   if (!setupFile.empty())
   {
-    MELO_WARN("Trying to open setup file");
+    MELO_INFO("Loading setup file");
     try
     {
       loadBusSetupFromFile(setup, setupFile, busManagers);

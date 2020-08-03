@@ -66,13 +66,13 @@ bool RokubiminiEthercatBusManager::addRokubiminiToBus(
   return true;
 }
 
-void RokubiminiEthercatBusManager::doPreStartupActions()
+void RokubiminiEthercatBusManager::setConfigMode()
 {
   setBussesPreOperational();
   // Sleep for some time to give the slave time to execute the pre-op cb
   soem_interface::threadSleep(0.5);
 }
-void RokubiminiEthercatBusManager::doPostStartupActions()
+void RokubiminiEthercatBusManager::setRunMode()
 {
   setBussesSafeOperational();
   setBussesOperational();

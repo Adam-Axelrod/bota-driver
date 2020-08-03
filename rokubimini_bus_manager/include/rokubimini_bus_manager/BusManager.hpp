@@ -139,30 +139,28 @@ public:
   virtual void readAllBuses(){};
 
   /**
-   * @fn virtual void doPreStartupActions()
+   * @fn virtual void setConfigMode()
    *
-   * @brief Allows for Pre-Startup Actions from the BusManager.
+   * @brief Sets the devices controlled from the BusManager to config mode.
    *
-   * This method allows the BusManager to do some startup
-   * actions before the \a startup() method is called for
-   * every Rokubimini instance.
+   * This method allows the BusManager to set the devices to configuration mode before the \a startup() method is called
+   * for every Rokubimini instance.
    *
   */
 
-  virtual void doPreStartupActions(){};
+  virtual void setConfigMode(){};
 
   /**
-   * @fn virtual void doPostStartupActions()
+   * @fn virtual void setRunMode()
    *
-   * @brief Allows for Post-Startup Actions from the BusManager.
+   * @brief Sets the devices controlled from the BusManager to run mode.
    *
-   * This method allows the BusManager to do some startup
-   * actions after the \a startup() method is called for
-   * every Rokubimini instance.
+   * This method allows the BusManager to set the devices to run mode after the \a startup() method is called for every
+   * Rokubimini instance.
    *
   */
 
-  virtual void doPostStartupActions(){};
+  virtual void setRunMode(){};
 
   /**
    * @fn virtual void getRokubiminiSetups()

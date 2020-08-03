@@ -33,7 +33,7 @@ public:
   ~RokubiminiSerial() override = default;
 
   /**
-   * @fn void startupWithCommunication()
+   * @fn void doStartupWithCommunication()
    *
    * @brief Starts up a Rokubimini Serial device after communication has been established.
    *
@@ -41,7 +41,18 @@ public:
    * SerialBusManager has established communication with the device.
    *
   */
-  void startupWithCommunication() override;
+  void doStartupWithCommunication() override;
+
+  /**
+   * @fn bool init();
+   *
+   * @brief Initializes communication with a Rokubimini Serial device.
+   *
+   * This method is called by the
+   * SerialBusManager to establish communication with the device.
+   *
+  */
+  bool init();
 
   /**
    * @fn void updateProcessReading()
@@ -267,6 +278,86 @@ public:
   */
 
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) override;
+
+  /**
+   * @fn bool setConfigMode()
+   *
+   * @brief Sets the device in config mode.
+   *
+   * @return True if the operation was successful.
+  */
+  bool setConfigMode();
+
+  /**
+   * @fn bool setRunMode()
+   *
+   * @brief Sets the device in run mode.
+   *
+   * @return True if the operation was successful.
+  */
+  bool setRunMode();
+
+  /**
+   * @fn bool setHardwareReset()
+   *
+   * @brief Triggers a hardware reset of the sensor.
+   *
+   * @return True if the operation was successful.
+  */
+
+  bool setHardwareReset();
+
+  /**
+   * @fn bool setSoftwareReset()
+   *
+   * @brief Triggers a software reset of the sensor bringing it to a
+   * known state.
+   *
+   * @return True if the operation was successful.
+  */
+  bool setSoftwareReset();
+
+  /**
+   * @fn bool setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration, const uint8_t&
+   dataFormat, const uint32_t& baudRate)
+   *
+   * @brief Sets communication setup for the device. This includes setting the temperature compensation, the matrix
+   * calibration, the data format and the baud rate.
+   *
+   * @param sensorConfiguration The sensor configuration to be set.
+   * @param dataFormat The data format (binary = 0, CSV = 1).
+   * @param baudRate The desired baud rate (see user manual).
+   *
+   * @return True if the operation was successful.
+  */
+  bool setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration, const uint8_t& dataFormat,
+                             const uint32_t& baudRate);
+  /**
+   * @fn bool saveConfig()
+   *
+   * @brief Sets the device in run mode.
+   *
+   * @return True if the operation was successful.
+  */
+  bool saveConfig();
+
+  /**
+   * @fn bool loadConfig()
+   *
+   * @brief Loads the configuration of the device.
+   *
+   * @return True if the operation was successful.
+  */
+  bool loadConfig();
+
+  /**
+   * @fn bool printUserConfig()
+   *
+   * @brief Prints all the user configurable parameters.
+   *
+   * @return True if the operation was successful.
+  */
+  bool printUserConfig();
 
 protected:
   /**

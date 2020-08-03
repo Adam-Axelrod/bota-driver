@@ -4,6 +4,8 @@
 #include <mutex>
 #include <string>
 
+// #define EIGEN_INITIALIZE_MATRICES_BY_NAN
+
 #include <yaml_tools/YamlNode.hpp>
 
 #include <rokubimini/calibration/SensorCalibration.hpp>
@@ -276,6 +278,145 @@ public:
   uint8_t getImuAngularRateRange() const;
 
   /**
+   * @fn bool hasImuAngularRateRange() const
+   *
+   * @brief Checks if the value of the \a imuAngularRateRange_ variable has been set by the user in the configuration
+   * file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+  */
+  bool hasImuAngularRateRange() const;
+
+  /**
+   * @fn bool hasMaxCommandAge() const
+   *
+   * @brief Checks if the value of the \a maxCommandAge_ variable has been set by the user in the configuration file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+  */
+  bool hasMaxCommandAge() const;
+
+  /**
+   * @fn bool hasAutoStageLastCommand() const
+   *
+   * @brief Checks if the value of the \a autoStageLastCommand_ variable has been set by the user in the configuration
+   * file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+  */
+
+  bool hasAutoStageLastCommand() const;
+
+  /**
+   * @fn bool hasSetReadingToNanOnDisconnect() const
+   *
+   * @brief Checks if the value of the \a setReadingToNanOnDisconnect_ variable has been set by the user in the
+   * configuration file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+  */
+
+  bool hasSetReadingToNanOnDisconnect() const;
+
+  /**
+   * @fn bool hasSensorConfiguration() const
+   *
+   * @brief Checks if the value of the \a sensorConfiguration_ variable has been set by the user in the configuration
+   * file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+  */
+
+  bool hasSensorConfiguration() const;
+
+  /**
+   * @fn bool hasForceTorqueFilter() const
+   *
+   * @brief Checks if the value of the \a forceTorqueFilter_ variable has been set by the user in the configuration
+   * file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+  */
+
+  bool hasForceTorqueFilter() const;
+
+  /**
+   * @fn bool hasForceTorqueOffset() const
+   *
+   * @brief Checks if the value of the \a forceTorqueOffset_ variable has been set by the user in the configuration
+   * file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+  */
+  bool hasForceTorqueOffset() const;
+
+  /**
+   * @fn bool hasUseCustomCalibration() const
+   *
+   * @brief Checks if the value of the \a useCustomCalibration_ variable has been set by the user in the configuration
+   * file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+  */
+  bool hasUseCustomCalibration() const;
+
+  /**
+   * @fn bool hasSensorCalibration() const
+   *
+   * @brief Checks if the value of the \a sensorCalibration_ variable has been set by the user in the configuration
+   * file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+  */
+
+  bool hasSensorCalibration() const;
+
+  /**
+   * @fn bool hasImuAccelerationRange() const
+   *
+   * @brief Checks if the value of the \a imuAccelerationRange_ variable has been set by the user in the configuration
+   * file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+  */
+
+  bool hasImuAccelerationRange() const;
+
+  /**
+   * @fn bool hasImuAccelerationFilter() const
+   *
+   * @brief Checks if the value of the \a imuAccelerationFilter_ variable has been set by the user in the configuration
+   * file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+  */
+
+  bool hasImuAccelerationFilter() const;
+
+  /**
+   * @fn bool hasImuAngularRateFilter() const
+   *
+   * @brief Checks if the value of the \a imuAngularRateFilter_ variable has been set by the user in the configuration
+   * file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+  */
+
+  bool hasImuAngularRateFilter() const;
+
+  /**
    * @fn void printConfiguration() const
    *
    * @brief Prints the existing Configuration.
@@ -299,7 +440,15 @@ protected:
    * LEGACY COMMENT: No idea what to put here.
    *
   */
-  double maxCommandAge_{ std::numeric_limits<double>::infinity() };
+  double maxCommandAge_;
+
+  /**
+   * @var bool hasMaxCommandAge_
+   *
+   * @brief Flag indicating if \a maxCommandAge_ is set.
+   *
+  */
+  bool hasMaxCommandAge_;
 
   /**
    * @var bool autoStageLastCommand_
@@ -307,7 +456,15 @@ protected:
    * @brief The autoStageLastCommand variable.
    *
   */
-  bool autoStageLastCommand_{ true };
+  bool autoStageLastCommand_;
+
+  /**
+   * @var bool hasAutoStageLastCommand_
+   *
+   * @brief Flag indicating if \a autoStageLastCommand_ is set.
+   *
+  */
+  bool hasAutoStageLastCommand_;
 
   /**
    * @var bool setReadingToNanOnDisconnect_
@@ -315,7 +472,15 @@ protected:
    * @brief The setReadingToNanOnDisconnect variable.
    *
   */
-  bool setReadingToNanOnDisconnect_{ true };
+  bool setReadingToNanOnDisconnect_;
+
+  /**
+   * @var bool hasSetReadingToNanOnDisconnect_
+   *
+   * @brief Flag indicating if \a setReadingToNanOnDisconnect_ is set.
+   *
+  */
+  bool hasSetReadingToNanOnDisconnect_;
 
   /**
    * @var ForceTorqueFilter forceTorqueFilter_
@@ -326,6 +491,14 @@ protected:
   ForceTorqueFilter forceTorqueFilter_;
 
   /**
+   * @var bool hasForceTorqueFilter_
+   *
+   * @brief Flag indicating if \a forceTorqueFilter_ is set.
+   *
+  */
+  bool hasForceTorqueFilter_;
+
+  /**
    * @var SensorConfiguration sensorConfiguration_
    *
    * @brief The sensorConfiguration variable.
@@ -334,12 +507,28 @@ protected:
   SensorConfiguration sensorConfiguration_;
 
   /**
+   * @var bool hasSensorConfiguration_
+   *
+   * @brief Flag indicating if \a sensorConfiguration_ is set.
+   *
+  */
+  bool hasSensorConfiguration_;
+
+  /**
    * @var bool useCustomCalibration_
    *
    * @brief The useCustomCalibration variable.
    *
   */
-  bool useCustomCalibration_{ false };
+  bool useCustomCalibration_;
+
+  /**
+   * @var bool hasUseCustomCalibration_
+   *
+   * @brief Flag indicating if \a useCustomCalibration_ is set.
+   *
+  */
+  bool hasUseCustomCalibration_;
 
   /**
    * @var calibration::SensorCalibration sensorCalibration_
@@ -350,12 +539,28 @@ protected:
   calibration::SensorCalibration sensorCalibration_;
 
   /**
+   * @var bool hasSensorCalibration_
+   *
+   * @brief Flag indicating if \a sensorCalibration_ is set.
+   *
+  */
+  bool hasSensorCalibration_;
+
+  /**
    * @var unsigned int imuAccelerationFilter_
    *
    * @brief The imuAccelerationFilter variable.
    *
   */
-  unsigned int imuAccelerationFilter_{ 1 };
+  unsigned int imuAccelerationFilter_;
+
+  /**
+   * @var bool hasImuAccelerationFilter_
+   *
+   * @brief Flag indicating if \a imuAccelerationFilter_ is set.
+   *
+  */
+  bool hasImuAccelerationFilter_;
 
   /**
    * @var unsigned int imuAngularRateFilter_
@@ -363,7 +568,15 @@ protected:
    * @brief The imuAngularRateFilter variable.
    *
   */
-  unsigned int imuAngularRateFilter_{ 3 };
+  unsigned int imuAngularRateFilter_;
+
+  /**
+   * @var bool hasImuAngularRateFilter_
+   *
+   * @brief Flag indicating if \a imuAngularRateFilter_ is set.
+   *
+  */
+  bool hasImuAngularRateFilter_;
 
   /**
    * @var unsigned int imuAccelerationRange_
@@ -371,7 +584,15 @@ protected:
    * @brief The imuAccelerationRange variable.
    *
   */
-  unsigned int imuAccelerationRange_{ 1 };
+  unsigned int imuAccelerationRange_;
+
+  /**
+   * @var bool hasImuAccelerationRange_
+   *
+   * @brief Flag indicating if \a imuAccelerationRange_ is set.
+   *
+  */
+  bool hasImuAccelerationRange_;
 
   /**
    * @var unsigned int imuAngularRateRange_
@@ -379,15 +600,31 @@ protected:
    * @brief The imuAngularRateRange variable.
    *
   */
-  unsigned int imuAngularRateRange_{ 1 };
+  unsigned int imuAngularRateRange_;
 
   /**
-   * @var Eigen::Matrix<double, 6, 1> forceTorqueOffset_{Eigen::Matrix<double, 6, 1>::Zero()}
+   * @var bool hasImuAngularRateRange_
+   *
+   * @brief Flag indicating if \a imuAngularRateRange_ is set.
+   *
+  */
+  bool hasImuAngularRateRange_;
+
+  /**
+   * @var Eigen::Matrix<double, 6, 1> forceTorqueOffset_
    *
    * @brief The forceTorqueOffset variable.
    *
   */
-  Eigen::Matrix<double, 6, 1> forceTorqueOffset_{ Eigen::Matrix<double, 6, 1>::Zero() };
+  Eigen::Matrix<double, 6, 1> forceTorqueOffset_;
+
+  /**
+   * @var bool hasForceTorqueOffset_
+   *
+   * @brief Flag indicating if \a forceTorqueOffset_ is set.
+   *
+  */
+  bool hasForceTorqueOffset_;
 };
 
 }  // namespace configuration
