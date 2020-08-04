@@ -756,10 +756,21 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
       // serialImplReading_.getImu().linearAcceleration_.y() = frame_.data.imu[4];
       // serialImplReading_.getImu().linearAcceleration_.z() = frame_.data.imu[5];
 
-      // serialImplReading_.setStatusword(Statusword(txPdoA.warningsErrorsFatals_));
+      serialImplReading_.setStatusword(frameStatusToStatusword(frame_.data.status));
       reading = serialImplReading_;
     }
   }
+}
+
+Statusword RokubiminiSerialImpl::frameStatusToStatusword(const DataStatus& dataStatus) const
+{
+  uint32_t data = 0x00000000;
+  if (dataStatus.invalid_measurements)
+  {
+    // Raise bits for errorAdcSaturated_ + errorAdcOutOfSync_
+    data |= 0x90000000;
+  }
+  return Statusword(data);
 }
 
 bool RokubiminiSerialImpl::setConfigMode()

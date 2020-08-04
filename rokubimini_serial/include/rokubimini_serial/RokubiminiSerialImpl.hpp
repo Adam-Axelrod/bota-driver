@@ -501,6 +501,17 @@ public:
 
 private:
   /**
+   * @fn Statusword frameStatusToStatusword(const DataStatus& dataStatus) const
+   *
+   * @brief This method converts the frame.status to a Statusword.
+   *
+   * @return The Statusword created from the frame.status.
+   *
+  */
+
+  Statusword frameStatusToStatusword(const DataStatus& dataStatus) const;
+
+  /**
    * @fn bool startPollingThread()
    *
    * @brief This method starts up the polling thread.

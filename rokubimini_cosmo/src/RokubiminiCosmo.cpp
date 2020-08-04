@@ -111,6 +111,29 @@ bool RokubiminiCosmo::update(const any_worker::WorkerEvent& event)
   for (auto& rokubimini_publisher : rokubiminiPublishers_)
   {
     rokubimini_publisher.rokubimini_->getReading(rokubimini_publisher.reading_);
+    float nan_value = std::numeric_limits<double>::quiet_NaN();
+    if (rokubimini_publisher.reading_.getStatusword().hasErrorAdcOutOfSync() ||
+        rokubimini_publisher.reading_.getStatusword().hasErrorAdcSaturated())
+    {
+      rokubimini_publisher.reading_.getWrench().wrench_.getForce().x() = nan_value;
+      rokubimini_publisher.reading_.getWrench().wrench_.getForce().y() = nan_value;
+      rokubimini_publisher.reading_.getWrench().wrench_.getForce().z() = nan_value;
+      rokubimini_publisher.reading_.getWrench().wrench_.getTorque().x() = nan_value;
+      rokubimini_publisher.reading_.getWrench().wrench_.getTorque().y() = nan_value;
+      rokubimini_publisher.reading_.getWrench().wrench_.getTorque().z() = nan_value;
+    }
+    if (rokubimini_publisher.reading_.getStatusword().hasErrorAccSaturated())
+    {
+      rokubimini_publisher.reading_.getImu().linearAcceleration_.x() = nan_value;
+      rokubimini_publisher.reading_.getImu().linearAcceleration_.y() = nan_value;
+      rokubimini_publisher.reading_.getImu().linearAcceleration_.z() = nan_value;
+    }
+    if (rokubimini_publisher.reading_.getStatusword().hasErrorGyroSaturated())
+    {
+      rokubimini_publisher.reading_.getImu().angularVelocity_.x() = nan_value;
+      rokubimini_publisher.reading_.getImu().angularVelocity_.y() = nan_value;
+      rokubimini_publisher.reading_.getImu().angularVelocity_.z() = nan_value;
+    }
     rokubimini_publisher.readingPublisher_->publish(rokubimini_publisher.reading_);
     rokubimini_publisher.wrenchPublisher_->publish(rokubimini_publisher.reading_.getWrench());
     rokubimini_publisher.imuPublisher_->publish(rokubimini_publisher.reading_.getImu());
