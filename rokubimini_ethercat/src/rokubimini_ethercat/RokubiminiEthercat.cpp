@@ -73,7 +73,8 @@ void RokubiminiEthercat::updateSendStagedCommand()
   const double max_command_age = getConfiguration().getMaxCommandAge();
   if (command_age > max_command_age)
   {
-    MELO_ERROR_STREAM("Command is older than max age (" << command_age << " s > " << max_command_age << " s).");
+    MELO_ERROR_STREAM("[" << name_.c_str() << "] "
+                          << "Command is older than max age (" << command_age << " s > " << max_command_age << " s).");
     return;
   }
 

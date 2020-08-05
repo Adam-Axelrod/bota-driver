@@ -14,7 +14,7 @@ bool RokubiminiEthercatBusManager::loadSetup(std::vector<std::shared_ptr<rokubim
     const std::string bus_name = rokubimini_ethercat_setup->ethercatBus_;
     if (bus_name.empty())
     {
-      MELO_ERROR_STREAM("Rokubimini '" << rokubimini_setup->name_ << "': The name of the bus is empty.");
+      MELO_ERROR("[%s] The name of the bus is empty.", rokubimini_setup->name_.c_str());
       return false;
     }
     soem_interface::EthercatBusBase* bus;
@@ -180,7 +180,7 @@ bool RokubiminiEthercatBusManager::startupCommunication()
   {
     if (!bus.second->startup())
     {
-      MELO_ERROR_STREAM("Failed to startup bus '" << bus.first << "'.");
+      MELO_ERROR("Failed to startup bus %s.", bus.first.c_str());
       return false;
     }
   }

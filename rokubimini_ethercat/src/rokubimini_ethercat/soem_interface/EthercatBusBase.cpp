@@ -115,14 +115,19 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     }
     // Sleep and retry.
     soem_interface::threadSleep(ecatConfigRetrySleep_);
-    MELO_INFO_STREAM("No slaves have been found, retrying " << retry + 1 << "/" << ecatConfigMaxRetries_ << " ...");
+    MELO_INFO_STREAM("[" << getName() << "] "
+                         << "No slaves have been found, retrying " << retry + 1 << "/" << ecatConfigMaxRetries_
+                         << " ...");
   }
 
   // Print the slaves which have been detected.
-  MELO_INFO_STREAM("The following " << getNumberOfSlaves() << " slaves have been found and configured:");
+  MELO_INFO_STREAM("[" << getName() << "] "
+                       << "The following " << getNumberOfSlaves() << " slaves have been found and configured:");
   for (int slave = 1; slave <= getNumberOfSlaves(); slave++)
   {
-    MELO_INFO_STREAM("Address: " << slave << " - Name: '" << std::string(ecatContext_.slavelist[slave].name) << "'");
+    MELO_INFO_STREAM("[" << getName() << "] "
+                         << "Address: " << slave << " - Name: '" << std::string(ecatContext_.slavelist[slave].name)
+                         << "'");
   }
 
   // Check if the given slave addresses are valid.
@@ -214,7 +219,8 @@ void EthercatBusBase::updateRead()
 {
   if (!sentProcessData_)
   {
-    MELO_DEBUG_STREAM("No process data to read.");
+    MELO_DEBUG_STREAM("[" << getName() << "] "
+                          << "No process data to read.");
     return;
   }
 
@@ -229,9 +235,11 @@ void EthercatBusBase::updateRead()
   //! Check the working counter.
   if (!workingCounterIsOk())
   {
-    MELO_WARN_THROTTLE_STREAM(1.0, "Update Read:" << this);
-    MELO_WARN_THROTTLE_STREAM(1.0, "Working counter is too low: " << wkc_.load() << " < "
-                                                                  << getExpectedWorkingCounter());
+    MELO_WARN_THROTTLE_STREAM(1.0, "[" << getName() << "] "
+                                       << "Update Read:" << this);
+    MELO_WARN_THROTTLE_STREAM(1.0, "[" << getName() << "] "
+                                       << "Working counter is too low: " << wkc_.load() << " < "
+                                       << getExpectedWorkingCounter());
     return;
   }
 
@@ -246,7 +254,8 @@ void EthercatBusBase::updateWrite()
 {
   if (sentProcessData_)
   {
-    MELO_DEBUG_STREAM("Sending new process data without reading the previous one.");
+    MELO_DEBUG_STREAM("[" << getName() << "] "
+                          << "Sending new process data without reading the previous one.");
   }
 
   //! Each slave attached to this bus write its data to the buffer.
@@ -280,7 +289,8 @@ void EthercatBusBase::shutdown()
   // Close the port.
   if (ecatContext_.port != nullptr)
   {
-    MELO_INFO_STREAM("Closing socket ...");
+    MELO_INFO_STREAM("[" << getName() << "] "
+                         << "Closing socket ...");
     ecx_close(&ecatContext_);
     // Sleep to make sure the socket is closed, because ecx_close is non-blocking.
     soem_interface::threadSleep(0.5);

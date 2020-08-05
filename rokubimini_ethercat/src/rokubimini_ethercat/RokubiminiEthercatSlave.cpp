@@ -221,7 +221,7 @@ bool RokubiminiEthercatSlave::getSerialNumber(unsigned int& serialNumber)
   uint32_t serial_number;
   success &= sendSdoRead(OD_IDENTITY_ID, OD_IDENTITY_SID_SERIAL_NUMBER, false, serial_number);
   serialNumber = static_cast<unsigned int>(serial_number);
-  MELO_DEBUG_STREAM("Reading serial number: " << serialNumber);
+  MELO_DEBUG("[%s] Reading serial number: %u", name_.c_str(), serialNumber);
   return success;
 }
 
@@ -232,18 +232,18 @@ bool RokubiminiEthercatSlave::getForceTorqueSamplingRate(int& samplingRate)
   int16_t sampling_rate;
   success &= sendSdoRead(OD_SAMPLING_RATE_ID, 0x00, false, sampling_rate);
   samplingRate = static_cast<int>(sampling_rate);
-  MELO_DEBUG_STREAM("Force/Torque sampling rate: " << samplingRate << " Hz");
+  MELO_DEBUG("[%s] Force/Torque sampling rate: %d Hz", name_.c_str(), samplingRate);
   return success;
 }
 
 bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTorqueFilter& filter)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG_STREAM("Setting force/torque filter");
-  MELO_DEBUG_STREAM("\tchop: " << std::to_string(filter.getChopEnable()));
-  MELO_DEBUG_STREAM("\tfast: " << std::to_string(filter.getFastEnable()));
-  MELO_DEBUG_STREAM("\tskip: " << std::to_string(filter.getSkipEnable()));
-  MELO_DEBUG_STREAM("\tsize: " << std::to_string(filter.getSincFilterSize()));
+  MELO_DEBUG("[%s] Setting force/torque filter", name_.c_str());
+  MELO_DEBUG("[%s] \tchop: %u", name_.c_str(), filter.getChopEnable());
+  MELO_DEBUG("[%s] \tfast: %u", name_.c_str(), filter.getFastEnable());
+  MELO_DEBUG("[%s] \tskip: %u", name_.c_str(), filter.getSkipEnable());
+  MELO_DEBUG("[%s] \tsize: %u", name_.c_str(), filter.getSincFilterSize());
   bool success = true;
   /* the following order is mandatory as the sinc filter size range is depending on the other values.
    * Thats why has to be the last one to be changed */
@@ -261,7 +261,7 @@ bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTor
 bool RokubiminiEthercatSlave::setAccelerationFilter(const unsigned int filter)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG_STREAM("Setting acceleration filter: " << filter);
+  MELO_DEBUG("[%s] Setting acceleration filter: %u", name_.c_str(), filter);
   bool success = true;
   success &= sendSdoWrite(OD_ACCELERATION_FILTER_ID, 0x00, false, static_cast<uint8_t>(filter));
   return success;
@@ -270,7 +270,7 @@ bool RokubiminiEthercatSlave::setAccelerationFilter(const unsigned int filter)
 bool RokubiminiEthercatSlave::setAngularRateFilter(const unsigned int filter)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG_STREAM("Setting angular rate filter: " << filter);
+  MELO_DEBUG("[%s] Setting angular rate filter: %u", name_.c_str(), filter);
   bool success = true;
   success &= sendSdoWrite(OD_ANGULAR_RATE_FILTER_ID, 0x00, false, static_cast<uint8_t>(filter));
   return success;
@@ -279,7 +279,7 @@ bool RokubiminiEthercatSlave::setAngularRateFilter(const unsigned int filter)
 bool RokubiminiEthercatSlave::setAccelerationRange(const unsigned int range)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG_STREAM("Setting acceleration range: " << range);
+  MELO_DEBUG("[%s] Setting acceleration range: %u", name_.c_str(), range);
   bool success = true;
   success &= sendSdoWrite(OD_ACCELERATION_RANGE_ID, 0x00, false, static_cast<uint8_t>(range));
   return success;
@@ -288,7 +288,7 @@ bool RokubiminiEthercatSlave::setAccelerationRange(const unsigned int range)
 bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG_STREAM("Setting angular rate range: " << range);
+  MELO_DEBUG("[%s] Setting angular rate range: %u", name_.c_str(), range);
   bool success = true;
   success &= sendSdoWrite(OD_ANGULAR_RATE_RANGE_ID, 0x00, false, static_cast<uint8_t>(range));
   return success;
@@ -297,7 +297,7 @@ bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range)
 bool RokubiminiEthercatSlave::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG_STREAM("Setting force/Torque offset: \n" << forceTorqueOffset);
+  MELO_DEBUG_STREAM("[" << name_.c_str() << "] Setting Force/Torque offset: " << forceTorqueOffset << std::endl);
   bool success = true;
   success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_1, false,
                           static_cast<float>(forceTorqueOffset(0, 0)));
@@ -317,7 +317,7 @@ bool RokubiminiEthercatSlave::setForceTorqueOffset(const Eigen::Matrix<double, 6
 bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG_STREAM("Setting sensor configuration");
+  MELO_DEBUG("[%s] Setting sensor configuration", name_.c_str());
   bool success = true;
 
   success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX_ACTIVE, false,
@@ -436,7 +436,7 @@ bool RokubiminiEthercatSlave::configurePdo(const PdoTypeEnum pdoTypeEnum)
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   if (pdoTypeEnum == PdoTypeEnum::NA)
   {
-    MELO_ERROR_STREAM("Invalid EtherCAT PDO Type.");
+    MELO_ERROR("[%s] Invalid EtherCAT PDO Type.", name_.c_str());
     return false;
   }
 
