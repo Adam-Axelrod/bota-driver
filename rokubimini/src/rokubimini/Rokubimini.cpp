@@ -198,19 +198,19 @@ void Rokubimini::setStatusword(Statusword& statusword)
     statusword.getMessagesDiff(statusword_, infos, warnings, errors, fatals);
     for (const std::string& info : infos)
     {
-      MELO_INFO_STREAM(info);
+      MELO_INFO_STREAM("[" << name_.c_str() << "] " << info);
     }
     for (const std::string& warning : warnings)
     {
-      MELO_WARN_STREAM(warning);
+      MELO_WARN_STREAM("[" << name_.c_str() << "] " << warning);
     }
     for (const std::string& error : errors)
     {
-      MELO_ERROR_STREAM(error);
+      MELO_ERROR_STREAM("[" << name_.c_str() << "] " << error);
     }
     for (const std::string& fatal : fatals)
     {
-      MELO_ERROR_STREAM(fatal);
+      MELO_ERROR_STREAM("[" << name_.c_str() << "] " << fatal);
     }
   }
 
