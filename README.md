@@ -20,9 +20,6 @@ In order to use the `rokubimini_sdk` package, you need to download first the fol
 #### Dependencies
 
 - [Robot Operating System (ROS)](http://wiki.ros.org) (middleware for robotics),
-- [any_common](https://bitbucket.org/leggedrobotics/any_common)
-- [any_utils](https://bitbucket.org/leggedrobotics/any_utils)
-- [cosmo](https://bitbucket.org/leggedrobotics/cosmo)
 - [any_node](https://github.com/ANYbotics/any_node)
 - [message_logger](https://github.com/ANYbotics/message_logger)
 - [kindr](https://github.com/ANYbotics/kindr)
@@ -159,5 +156,5 @@ None
 * **`/rokubimini/<name>/ft_sensor_readings/imu`** ([`sensor_msgs/Imu`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Imu.html))
 * **`/rokubimini/<name>/ft_sensor_readings/wrench`** ([`geometry_msgs/WrenchStamped`](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/WrenchStamped.html))
 
-Values are calibrated if the parameter to use the calibration is enabled. The **`<name>`** is the configuration parameter `name` that is set from the `setup.yaml`.
+The **`<name>`** is the configuration parameter `name` that is set from the [setup](rokubimini_cosmo/config/setup.yaml). The user can define its own name for the topics of each sensor using the [publishers](rokubimini_cosmo/config/publishers.yaml) file. Where the `name` of the sensor from [setup](rokubimini_cosmo/config/setup.yaml) is also used in the publishers
 	
