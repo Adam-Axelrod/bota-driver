@@ -5,6 +5,8 @@ set(PACKAGE_DEPENDENCIES
   bota_node
   rokubimini
   rokubimini_manager
+  rokubimini_msgs
+  rosgraph_msgs
 )
 
 find_package(catkin REQUIRED COMPONENTS
@@ -75,3 +77,38 @@ install(DIRECTORY bin config launch
 install(PROGRAMS bin/rokubimini_launch.sh
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
+
+if(CATKIN_ENABLE_TESTING)
+find_package(catkin  REQUIRED
+COMPONENTS
+${CATKIN_PACKAGE_DEPENDENCIES}
+rostest
+)
+include_directories(
+    include
+    ${catkin_INCLUDE_DIRS}
+    )
+    add_rostest_gtest(
+        test_${PROJECT_NAME}
+        test/launch/rokubimini_cosmo.test
+        test/src/main.cpp
+        test/src/TestRokubiminiCosmo.cpp
+        )
+        endif()
+        
+        if(TARGET test_${PROJECT_NAME})
+        target_link_libraries(
+            test_${PROJECT_NAME}
+            ${PROJECT_NAME}
+            )
+            endif()
+
+find_package(cmake_clang_tools QUIET)
+if(cmake_clang_tools_FOUND)
+add_clang_tooling(
+    TARGET ${PROJECT_NAME} test_${PROJECT_NAME}
+    SOURCE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/test
+    CT_HEADER_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
+    CF_FIX
+    )
+endif(cmake_clang_tools_FOUND)
