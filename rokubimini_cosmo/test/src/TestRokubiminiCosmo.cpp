@@ -6,8 +6,6 @@
 
 #include <gtest/gtest.h>
 
-#include <rokubimini_cosmo/RokubiminiCosmo.hpp>
-
 #include <rosgraph_msgs/Log.h>
 #include <ros/ros.h>
 #include <ros/connection_manager.h>

@@ -5,7 +5,6 @@
  */
 
 #include <gtest/gtest.h>
-#include <ros/time.h>
 #include <ros/ros.h>
 
 using ::testing::InitGoogleTest;
@@ -13,7 +12,6 @@ using ::testing::InitGoogleTest;
 int main(int argc, char** argv)
 {
   InitGoogleTest(&argc, argv);
-  // ros::Time::init();
   ros::init(argc, argv, "rokubimini_cosmo_test");
   ros::NodeHandle nh;
   return RUN_ALL_TESTS();
