@@ -7,6 +7,6 @@ rokubiminis:
   - name: ft_sensor1
     configuration_file: rokubimini_sensor.yaml
     product_code: 2
-    ethercat_bus: enxd0374506df6c
+    ethercat_bus: enp0s3
     ethercat_address: 1
     ethercat_pdo_type: A #EXTIMU
