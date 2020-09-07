@@ -1,0 +1,48 @@
+<launch>
+  <include file="$(find rokubimini_cosmo)/launch/rokubimini.launch">
+    <arg name="rokubimini_setup_file" value="$(find rokubimini_cosmo)/config/setup_hardware.yaml"/>
+    <arg name="time_step" value="0.01"/>
+  </include>
+  <test test-name="rokubiminiHzTest_ft_sensor0_readings" pkg="rostest" type="hztest" name="ft_sensor0_readings" >
+    <param name="topic" value="/rokubimini_cosmo/readings" />  
+    <param name="hz" value="100" />
+    <param name="hzerror" value="10" />
+    <param name="test_duration" value="30.0" />
+    <param name="check_intervals" value="3.0" />
+  </test>
+  <test test-name="rokubiminiHzTest_ft_sensor0_readings_imu" pkg="rostest" type="hztest" name="ft_sensor0_readings_imu" >
+    <param name="topic" value="/rokubimini_cosmo/readings/imu" />  
+    <param name="hz" value="100" />
+    <param name="hzerror" value="10" />
+    <param name="test_duration" value="30.0" />
+    <param name="check_intervals" value="3.0" />
+  </test>
+  <test test-name="rokubiminiHzTest_ft_sensor0_readings_wrench" pkg="rostest" type="hztest" name="ft_sensor0_readings_wrench" >
+    <param name="topic" value="/rokubimini_cosmo/readings/wrench" />  
+    <param name="hz" value="100" />
+    <param name="hzerror" value="10" />
+    <param name="test_duration" value="30.0" />
+    <param name="check_intervals" value="3.0" />
+  </test>
+  <test test-name="rokubiminiHzTest_ft_sensor1_readings" pkg="rostest" type="hztest" name="ft_sensor1_readings" >
+    <param name="topic" value="/rokubimini/ft_sensor1/ft_sensor_readings" />  
+    <param name="hz" value="100" />
+    <param name="hzerror" value="10" />
+    <param name="test_duration" value="30.0" />
+    <param name="check_intervals" value="3.0" />
+  </test>
+  <test test-name="rokubiminiHzTest_ft_sensor1_readings_imu" pkg="rostest" type="hztest" name="ft_sensor1_readings_imu" >
+    <param name="topic" value="/rokubimini/ft_sensor1/ft_sensor_readings/imu" />  
+    <param name="hz" value="100" />
+    <param name="hzerror" value="10" />
+    <param name="test_duration" value="30.0" />
+    <param name="check_intervals" value="3.0" />
+  </test>
+  <test test-name="rokubiminiHzTest_ft_sensor1_readings_wrench" pkg="rostest" type="hztest" name="ft_sensor1_readings_wrench" >
+    <param name="topic" value="/rokubimini/ft_sensor1/ft_sensor_readings/wrench" />  
+    <param name="hz" value="100" />
+    <param name="hzerror" value="10" />
+    <param name="test_duration" value="30.0" />
+    <param name="check_intervals" value="3.0" />
+  </test>
+</launch>

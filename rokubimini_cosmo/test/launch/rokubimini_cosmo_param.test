@@ -1,0 +1,41 @@
+ <launch>
+  <include file="$(find rokubimini_cosmo)/launch/rokubimini.launch">
+    <arg name="standalone" value="true" />
+    <arg name="time_step" value="0.01"/> 
+    <arg name="num_spinners"  value="1" />
+    <arg name="rokubimini_setup_file" value="$(find rokubimini_cosmo)/config/setup_hardware.yaml"/>
+    <arg name="sensor_config_name" value="" />  
+    <arg name="ros_publishers_file" value="$(find rokubimini_cosmo)/config/publishers.yaml"/>
+  </include>
+
+  <test test-name="rokubiminiParamTest_standalone" pkg="rostest" type="paramtest" name="standalone" >
+    <param name="param_name_target" value="rokubimini/standalone" />
+    <param name="param_value_expected" value="true" />
+    <param name="test_duration" value="5.0" />
+    <param name="wait_time" value="30.0" />
+  </test>
+  <test test-name="rokubiminiParamTest_time_step" pkg="rostest" type="paramtest" name="time_step" >
+    <param name="param_name_target" value="rokubimini/time_step" />
+    <param name="param_value_expected" value="0.01" />
+    <param name="test_duration" value="5.0" />
+    <param name="wait_time" value="30.0" />
+  </test>
+  <test test-name="rokubiminiParamTest_num_spinners" pkg="rostest" type="paramtest" name="num_spinners" >
+    <param name="param_name_target" value="rokubimini/num_spinners" />
+    <param name="param_value_expected" value="1" />
+    <param name="test_duration" value="5.0" />
+    <param name="wait_time" value="30.0" />
+  </test>
+  <test test-name="rokubiminiParamTest_rokubimini_setup_file" pkg="rostest" type="paramtest" name="rokubimini_setup_file" >
+    <param name="param_name_target" value="rokubimini/rokubimini_setup_file" />
+    <param name="param_value_expected" value="$(find rokubimini_cosmo)/config/setup_hardware.yaml" />
+    <param name="test_duration" value="5.0" />
+    <param name="wait_time" value="30.0" />
+  </test>
+  <test test-name="rokubiminiParamTest_sensor_config_name" pkg="rostest" type="paramtest" name="sensor_config_name" >
+    <param name="param_name_target" value="rokubimini/sensor_config_name" />
+    <param name="param_value_expected" value="" />
+    <param name="test_duration" value="5.0" />
+    <param name="wait_time" value="30.0" />
+  </test>
+</launch>
