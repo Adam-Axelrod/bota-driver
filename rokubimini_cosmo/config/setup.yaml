@@ -10,3 +10,4 @@ rokubiminis:
     ethercat_bus: enp0s3
     ethercat_address: 1
     ethercat_pdo_type: A #EXTIMU
+

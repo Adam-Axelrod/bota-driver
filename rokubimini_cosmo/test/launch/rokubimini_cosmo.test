@@ -1,6 +1,4 @@
 <launch>
-  <include file="$(find rokubimini_cosmo)/launch/rokubimini.launch">
-    <arg name="rokubimini_setup_file" value="$(find rokubimini_cosmo)/config/setup_hardware.yaml"/>
-  </include>
+  <include file="$(find rokubimini_cosmo)/launch/rokubimini.launch"/>
   <test test-name="test_rokubimini_cosmo" pkg="rokubimini_cosmo" type="test_rokubimini_cosmo"/>
 </launch>
