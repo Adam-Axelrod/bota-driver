@@ -71,11 +71,14 @@ stages:
 industrial_ci:
   stage: run-industrial-ci
   image: ubuntu:bionic
+  services:
+    - docker:dind
   variables:
     ROS_DISTRO: "melodic"
     PRERELEASE: "true"
   before_script:
-    - apt update && apt install -y git && git clone https://github.com/ros-industrial/industrial_ci.git .ci_config
+    - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+    - apt update && apt install -y git sudo docker && git clone https://github.com/ros-industrial/industrial_ci.git .ci_config
   script:
     - source .ci_config/travis.sh
 
