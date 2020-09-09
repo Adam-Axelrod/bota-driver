@@ -70,18 +70,17 @@ stages:
 
 industrial_ci:
   stage: run-industrial-ci
-  image: ubuntu:bionic
+  image: docker:git
   services:
     - docker:dind
   variables:
     ROS_DISTRO: "melodic"
     PRERELEASE: "true"
   before_script:
-    - apt update && apt install -y git sudo curl && git clone https://github.com/ros-industrial/industrial_ci.git .ci_config
-    - curl -fsSL https://get.docker.com -o get-docker.sh && sh get-docker.sh
-  script:
-    - source .ci_config/travis.sh
-
+    - apk add --update bash coreutils tar
+    - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
+  melodic:
+    script: .industrial_ci/gitlab.sh ROS_DISTRO=melodic
 pages:
   only:
     - master
