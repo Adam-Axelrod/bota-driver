@@ -78,8 +78,9 @@ industrial_ci:
     PRERELEASE: "true"
   before_script:
     - apk add --update bash coreutils tar
+    - apt update && apt install pip && pip instal vcstool && vcstool import < rokubimini_sdk.rosinstall
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
-  script: 
+  script:
     - .industrial_ci/gitlab.sh ROS_DISTRO=melodic
 
 pages:
