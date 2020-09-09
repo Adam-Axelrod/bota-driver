@@ -75,7 +75,7 @@ industrial_ci:
     ROS_DISTRO: "melodic"
     PRERELEASE: "true"
   before_script:
-    - git clone https://github.com/ros-industrial/industrial_ci.git .ci_config
+    - apt update && apt install -y git && git clone https://github.com/ros-industrial/industrial_ci.git .ci_config
   script:
     - source .ci_config/travis.sh
 
