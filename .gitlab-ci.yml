@@ -70,7 +70,7 @@ stages:
 
 industrial_ci:
   stage: run-industrial-ci
-  image: ubuntu:bionic
+  image: docker:latest
   services:
     - docker:dind
   variables:
