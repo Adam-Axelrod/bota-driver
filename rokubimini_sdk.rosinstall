@@ -13,10 +13,6 @@
     uri: https://github.com/ANYbotics/kindr_ros.git
     version: master
 - git:
-    local-name: rokubimini_sdk
-    uri: https://gitlab.com/botasys/rokubimini_sdk.git
-    version: master
-- git:
     local-name: message_logger
     uri: https://github.com/ANYbotics/message_logger.git
     version: master
