@@ -77,12 +77,11 @@ industrial_ci:
     ROS_DISTRO: "melodic"
     PRERELEASE: "true"
   before_script:
-    - apk add --update bash build-base coreutils tar py-pip pkgconfig gcc g++ libzmq python3 python3-dev zeromq-dev musl-dev
+    - apk add --update bash coreutils tar py-pip
     # - pip install vcstool && vcs import < rokubimini_sdk.rosinstall
-    - pip install pyzmq pkgconfig qtconsole
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
   script:
-    - .industrial_ci/gitlab.sh ROS_DISTRO=melodic UPSTREAM_WORKSPACE="rokubimini_sdk.rosinstall" ROSDEP_SKIP_KEYS="cmake_clang_tools cmake_code_coverage basic_filters soem_rsl" DEBUG_BASH=true VERBOSE_OUTPUT=true PRERELEASE=false
+    - .industrial_ci/gitlab.sh ROS_DISTRO=melodic UPSTREAM_WORKSPACE="rokubimini_sdk.rosinstall" ROSDEP_SKIP_KEYS="cmake_clang_tools cmake_code_coverage basic_filters soem_rsl" DEBUG_BASH=true VERBOSE_OUTPUT=true PRERELEASE=false ADDITIONAL_DEBS="python-qtconsole"
 
 pages:
   only:
