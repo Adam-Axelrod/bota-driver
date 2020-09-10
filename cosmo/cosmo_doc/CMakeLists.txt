@@ -25,34 +25,13 @@ IF(DOXYGEN)
     DEPENDS
   )
 
-  # Find cosmo for documentation
-  find_path (SOURCE_COSMO_DIR NAMES cosmo/Communicator.hpp PATHS ${cosmo_INCLUDE_DIRS}... NO_DEFAULT_PATH)
-  if(EXISTS "${SOURCE_COSMO_DIR}")
-    message (STATUS "Found cosmo at: ${SOURCE_COSMO_DIR}")
-  else()
-    message (FATAL_ERROR "Couldn't find cosmo! ${SOURCE_COSMO_DIR}")
-  endif()
-
-  # Find parameter_handler_msgs for documentation
-  find_path (SOURCE_COSMO_ROS_DIR NAMES cosmo_ros/cosmo_ros.hpp PATHS ${cosmo_ros_INCLUDE_DIRS}... NO_DEFAULT_PATH)
-  if(EXISTS "${SOURCE_COSMO_ROS_DIR}")
-    message (STATUS "Found cosmo_ros at: ${SOURCE_COSMO_ROS_DIR}")
-  else()
-    message (FATAL_ERROR "Couldn't find cosmo_ros! ${SOURCE_COSMO_ROS_DIR}")
-  endif()
-
-  # Find parameter_handler_ros for documentation
-  find_path (SOURCE_COSMO_NODE_DIR NAMES cosmo_node/cosmo_node.hpp PATHS ${cosmo_node_INCLUDE_DIRS}... NO_DEFAULT_PATH)
-  if(EXISTS "${SOURCE_COSMO_NODE_DIR}")
-    message (STATUS "Found cosmo_node at: ${SOURCE_COSMO_NODE_DIR}")
-  else()
-    message (FATAL_ERROR "Couldn't find cosmo_node! ${SOURCE_COSMO_NODE_DIR}")
-  endif()
-
   # Set some environment variables
+  set(DOXYGEN_SOURCE_DIRS "\"${CMAKE_CURRENT_SOURCE_DIR}/\"")
+  set(DOXYGEN_SOURCE_DIRS "${DOXYGEN_SOURCE_DIRS} \"${CMAKE_CURRENT_SOURCE_DIR}/../cosmo/\"")
+  set(DOXYGEN_SOURCE_DIRS "${DOXYGEN_SOURCE_DIRS} \"${CMAKE_CURRENT_SOURCE_DIR}/../cosmo_ros/\"")
+  set(DOXYGEN_SOURCE_DIRS "${DOXYGEN_SOURCE_DIRS} \"${CMAKE_CURRENT_SOURCE_DIR}/../cosmo_node/\"")
   Set(DOCSOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/doc)
   Set(DOXYGEN_IMAGE_DIRS "\"${CMAKE_CURRENT_SOURCE_DIR}/figures/\"" )
-  Set(DOXYGEN_SOURCE_DIRS "${DOXYGEN_SOURCE_DIRS} \"${CMAKE_CURRENT_SOURCE_DIR}/\" \"${SOURCE_COSMO_DIR}/../\" \"${SOURCE_COSMO_ROS_DIR}/../\" \"${SOURCE_COSMO_NODE_DIR}/../\" ") # \"${SOURCE_PARA_RQT_DIR}/../\" ")
   Set(HTML_DIR ${CMAKE_CURRENT_SOURCE_DIR}/doc/html)
   MAKE_DIRECTORY(${HTML_DIR})
 
@@ -65,11 +44,7 @@ IF(DOXYGEN)
 
   # Unset cache files
   unset(${DOXYGEN_SOURCE_DIRS} CACHE)
-  unset(${SOURCE_PARA__DIR} CACHE)
-  unset(${SOURCE_PARA_MSGS_DIR} CACHE)
-  unset(${SOURCE_PARA_ROS_DIR} CACHE)
-  unset(${SOURCE_PARA_STD_DIR} CACHE)
-  unset(${SOURCE_PARA_RQT_DIR} CACHE)
+
 
 ELSE(DOXYGEN)
   message(FATAL_ERROR "Doxygen not found")

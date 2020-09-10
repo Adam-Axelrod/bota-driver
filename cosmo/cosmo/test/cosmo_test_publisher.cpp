@@ -11,40 +11,35 @@
 #include "TestMessage.hpp"
 
 #include <sys/time.h>
-#include <signal.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include <errno.h>
+#include <cerrno>
+#include <csignal>
 
 bool g_running = true;
 
-void signalCallback(int)
-{
+void signalCallback(int) {
   g_running = false;
 }
 
-int main()
-{
-  sched_param params;
+int main() {
+  sched_param params{};
   params.sched_priority = 80;
-  if (sched_setscheduler(getpid(), SCHED_FIFO, &params) != 0)
-  {
+  if (sched_setscheduler(getpid(), SCHED_FIFO, &params) != 0) {
     printf("Failed to set process priority: %s. Check /etc/security/limits.conf for the rights.", strerror(errno));
     return -1;
   }
 
   signal(SIGINT, signalCallback);
   cosmo::PublisherPtr<TestMessage> pub = cosmo::advertiseShm<TestMessage>("/test");
-  TestMessage msg;
+  TestMessage msg{};
 
-  for (int i = 0; i < 4; ++i)
-  {
-    msg.orientation[i] = double(i);
+  for (int i = 0; i < 4; ++i) {
+    msg.orientation_[i] = static_cast<double>(i);
   }
 
-  timespec ts;
-  while (g_running)
-  {
+  timespec ts{};
+  while (g_running) {
     clock_gettime(CLOCK_MONOTONIC_RAW, &ts);
 
     pub->publish(msg);
@@ -54,5 +49,5 @@ int main()
     usleep(10000);
   }
 
-  return true;
+  return 0;
 }

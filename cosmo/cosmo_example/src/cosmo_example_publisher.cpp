@@ -14,19 +14,17 @@
 #include "cosmo_example/TestMessage.hpp"
 
 #include <sys/time.h>
-#include <signal.h>
-#include <atomic>
 #include <array>
+#include <atomic>
+#include <csignal>
 
-std::atomic<bool> g_running{ true };
+std::atomic<bool> g_running{true};
 
-void signalCallback(int)
-{
+void signalCallback(int) {
   g_running = false;
 }
 
-int main()
-{
+int main() {
   signal(SIGINT, signalCallback);
 
   // create a couple of publishers. We will use the last publisher as "timer" in the subscribing program
@@ -53,22 +51,19 @@ int main()
 
   // create and fill message
   TestMessage msg;
-  for (unsigned int i = 0; i < msg.b.size(); ++i)
-  {
-    msg.b[i] = i + 3;
+  for (unsigned int i = 0; i < msg.b_.size(); ++i) {
+    msg.b_[i] = i + 3;
   }
 
   // main loop
-  while (g_running)
-  {
-    ++msg.a;
-    for (unsigned int i = 0; i < publishers.size(); ++i)
-    {
-      publishers[i]->publish(msg);
+  while (g_running) {
+    ++msg.a_;
+    for (auto& publisher : publishers) {
+      publisher->publish(msg);
     }
     MELO_INFO("=========================================");
     sleep(1);
   }
 
-  return true;
+  return 0;
 }

@@ -9,30 +9,23 @@
 
 #include <any_measurements/Time.hpp>
 
-namespace cosmo
-{
-class SyncMessage
-{
-public:
-  SyncMessage()
-  {
-  }
+namespace cosmo {
 
-  virtual ~SyncMessage()
-  {
-  }
+class SyncMessage {
+ public:
+  SyncMessage() = default;
 
-  friend std::ostream& operator<<(std::ostream& out, const SyncMessage& msg)
-  {
-    out << "seq: " << msg.counter_ << ", sync time: " << msg.currentSyncTime_
-        << " next sync time: " << msg.nextSyncTime_;
+  virtual ~SyncMessage() = default;
+
+  friend std::ostream& operator<<(std::ostream& out, const SyncMessage& msg) {
+    out << "seq: " << msg.counter_ << ", sync time: " << msg.currentSyncTime_ << " next sync time: " << msg.nextSyncTime_;
     return out;
   }
 
-public:
+ public:
   unsigned long int counter_ = 0lu;
   any_measurements::Time currentSyncTime_;
   any_measurements::Time nextSyncTime_;
 };
 
-}  // namespace
+}  // namespace cosmo

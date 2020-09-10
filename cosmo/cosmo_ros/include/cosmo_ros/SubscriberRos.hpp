@@ -12,15 +12,13 @@
 
 #include "message_logger/message_logger.hpp"
 
-#include <ros/subscriber.h>
 #include <ros/callback_queue.h>
+#include <ros/subscriber.h>
 
 #include <memory>
 #include <mutex>
 
-namespace cosmo_ros
-{
-using namespace cosmo;
+namespace cosmo_ros {
 
 /**
  * @brief      Class for subscriber ros.
@@ -35,13 +33,15 @@ using namespace cosmo;
  *                         (128bits)
  */
 template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = ConversionTraits,
-          unsigned int Alignment_ = DEFAULT_ALIGNMENT>
-class SubscriberRos : public Subscriber<Msg_, Alignment_>
-{
+          unsigned int Alignment_ = cosmo::DefaultAlignment>
+class SubscriberRos : public cosmo::Subscriber<Msg_, Alignment_> {
   static_assert(HasConvert<Msg_, MsgRos_, Converter_>::value, "Subscriber needs a valid Converter_!");
 
-public:
-  using BaseType = Subscriber<Msg_, Alignment_>;
+ public:
+  using MsgRos = MsgRos_;
+  template <typename M_, typename R_>
+  using Converter = Converter_<M_, R_>;
+  using BaseType = cosmo::Subscriber<Msg_, Alignment_>;
   using SubscriberCallback = typename BaseType::SubscriberCallback;
   using Options = SubscriberRosOptions<Msg_>;
 
@@ -54,34 +54,21 @@ public:
    * @param[in]  nodeHandle  ROS node handle
    */
   SubscriberRos(const std::string& topic, const SubscriberCallback& callback, const ros::NodeHandle& nodeHandle)
-    : SubscriberRos(std::make_shared<Options>(topic, callback, nodeHandle))
-  {
-  }
+      : SubscriberRos(std::make_shared<Options>(topic, callback, nodeHandle)) {}
 
   /**
    *
    * @param[in]  options  Options
    */
-  SubscriberRos(const std::shared_ptr<Options>& options)
-    : BaseType(options)
-    , options_(options)
-    , receivedRosMsg_{ false }
-    , rosSubscriber_()
-    , rosCallbackQueue_()
-    , rosCommunicationActive_(false)
-  {
-    if (this->getNumShmPublishers() == 0)
-    {
+  explicit SubscriberRos(const std::shared_ptr<Options>& options) : BaseType(options), options_(options) {
+    if (this->getNumShmPublishers() == 0) {
       subscribeRos();
     }
   }
 
-  SubscriberRos(SubscriberRos&&) noexcept = default;
+  SubscriberRos(SubscriberRos&&) = default;
 
-  ~SubscriberRos() override
-  {
-    this->stop(true);
-  }
+  ~SubscriberRos() override { this->stop(true); }
 
   /**
    * @brief      Call this method to receive a message over shared memory and
@@ -92,29 +79,23 @@ public:
    *
    * @return     Returns true if a new message has been received
    */
-  bool receive(const std::chrono::microseconds& maxLockTime = std::chrono::microseconds{ 200 }) override
-  {
-    if (this->getNumShmPublishers() == 0)
-    {
+  using BaseType::receive;
+  bool receive(const std::chrono::microseconds& maxLockTime) override {
+    if (this->getNumShmPublishers() == 0) {
       // No shared memory publisher is available.
-      if (!rosCommunicationActive_ && options_->tryRosResubscribing_)
-      {
+      if (!rosCommunicationActive_ && options_->tryRosResubscribing_) {
         subscribeRos();
       }
 
       receivedRosMsg_ = false;
-      rosCallbackQueue_.callAvailable(
-          ros::WallDuration(maxLockTime.count() / 1000000, (maxLockTime.count() % 1000000) * 1000));
+      rosCallbackQueue_.callAvailable(ros::WallDuration(maxLockTime.count() / 1000000, (maxLockTime.count() % 1000000) * 1000));
 
       return receivedRosMsg_;
-    }
-    else
-    {
+    } else {
       /* shut down ros subscriber if we have a communication over shared memory,
        * to save the shm+ros publisher the effort to do the ros publishing
        */
-      if (rosCommunicationActive_)
-      {
+      if (rosCommunicationActive_) {
         unsubscribeRos();
       }
 
@@ -127,8 +108,7 @@ public:
    *
    * @param[in]  msgRos  The incoming ROS message
    */
-  void rosCallback(const boost::shared_ptr<MsgRos_ const>& msgRos)
-  {
+  void rosCallback(const boost::shared_ptr<MsgRos_ const>& msgRos) {
 #ifdef COSMO_DEBUG_LEVEL2
     MELO_INFO("\e[1;32m==> Received message over ROS: Topic: %s \e[0m", options_->topic_.c_str());
 #endif
@@ -136,37 +116,29 @@ public:
     options_->callback_(Converter_<Msg_, MsgRos_>::convert(*msgRos));
   }
 
-  inline unsigned int getNumRosPublishers() const
-  {
-    return rosSubscriber_.getNumPublishers();
-  }
+  inline unsigned int getNumRosPublishers() const { return rosSubscriber_.getNumPublishers(); }
 
   /*!
    * Returns the total number of publishers, including all channels (shared memory, ros, ..)
    * @return      Total number of publishers
    */
-  unsigned int getNumPublishers() const override
-  {
-    return this->getNumShmPublishers() + getNumRosPublishers();
-  }
+  unsigned int getNumPublishers() const override { return this->getNumShmPublishers() + getNumRosPublishers(); }
 
-  void stop(const bool wait = true) override
-  {
+  using BaseType::stop;
+  void stop(const bool wait) override {
     rosCallbackQueue_.disable();  // wake up blocking rosCallbackQueue
     BaseType::stop(wait);
     unsubscribeRos();
   }
 
-protected:
-  inline void subscribeRos()
-  {
+ protected:
+  inline void subscribeRos() {
 #ifdef COSMO_DEBUG_LEVEL2
     MELO_INFO("Resubscribing to ROS: Topic: %s", options_->topic_.c_str());
 #endif
     ros::SubscribeOptions ops = ros::SubscribeOptions::create<MsgRos_>(
         options_->topic_, options_->rosQueueSize_,
-        boost::bind(&SubscriberRos<Msg_, MsgRos_, Converter_, Alignment_>::rosCallback, this, _1), ros::VoidPtr(),
-        &rosCallbackQueue_);
+        boost::bind(&SubscriberRos<Msg_, MsgRos_, Converter_, Alignment_>::rosCallback, this, _1), ros::VoidPtr(), &rosCallbackQueue_);
 
     ops.transport_hints = options_->rosTransportHints_;
 
@@ -174,9 +146,8 @@ protected:
     rosCommunicationActive_ = true;
   }
 
-  inline void unsubscribeRos()
-  {
-// note that functions called in here have to be threadsafe with respect to rosCallbackQueue_.callAvailable
+  inline void unsubscribeRos() {
+    // note that functions called in here have to be threadsafe with respect to rosCallbackQueue_.callAvailable
 #ifdef COSMO_DEBUG_LEVEL2
     MELO_INFO("Unsubscribing from ROS: Topic: %s", options_->topic_.c_str());
 #endif
@@ -184,20 +155,20 @@ protected:
     rosCommunicationActive_ = false;
   }
 
-protected:
+ protected:
   const std::shared_ptr<const Options> options_;
 
-  bool receivedRosMsg_;
+  bool receivedRosMsg_ = false;
 
   ros::Subscriber rosSubscriber_;
   ros::CallbackQueue rosCallbackQueue_;
 
   //! If true, a ROS subscriber has been created.
-  bool rosCommunicationActive_;
+  bool rosCommunicationActive_ = false;
 };
 
 template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = ConversionTraits,
-          unsigned int Alignment_ = DEFAULT_ALIGNMENT>
+          unsigned int Alignment_ = cosmo::DefaultAlignment>
 using SubscriberRosPtr = std::shared_ptr<SubscriberRos<Msg_, MsgRos_, Converter_, Alignment_>>;
 
 }  // namespace cosmo_ros

@@ -10,18 +10,15 @@
 
 #include <memory>
 
-namespace cosmo
-{
-class PublisherOptions : public CommunicatorOptions
-{
-public:
-  PublisherOptions(const std::string& topic) : CommunicatorOptions(topic)
-  {
-  }
+namespace cosmo {
+
+class PublisherOptions : public CommunicatorOptions {
+ public:
+  explicit PublisherOptions(const std::string topic) : CommunicatorOptions(topic) {}
 
   ~PublisherOptions() override = default;
 
-public:
+ public:
 };
 
 using PublisherOptionsPtr = std::shared_ptr<PublisherOptions>;

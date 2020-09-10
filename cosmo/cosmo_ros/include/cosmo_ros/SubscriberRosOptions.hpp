@@ -8,15 +8,14 @@
 
 #include "cosmo/SubscriberOptions.hpp"
 
-#include <ros/transport_hints.h>
 #include <ros/node_handle.h>
+#include <ros/transport_hints.h>
 
-namespace cosmo_ros
-{
+namespace cosmo_ros {
+
 template <typename Msg_>
-class SubscriberRosOptions : public cosmo::SubscriberOptions<Msg_>
-{
-public:
+class SubscriberRosOptions : public cosmo::SubscriberOptions<Msg_> {
+ public:
   using BaseType = cosmo::SubscriberOptions<Msg_>;
   using SubscriberCallback = typename BaseType::SubscriberCallback;
 
@@ -27,19 +26,12 @@ public:
    * @param[in]  callback    Shared memory subscriber callback
    * @param[in]  nodeHandle  ROS nodehandle
    */
-  SubscriberRosOptions(const std::string& topic, const SubscriberCallback& callback,
-                       const ros::NodeHandle& nodeHandle = ros::NodeHandle())
-    : BaseType(topic, callback)
-    , nodeHandle_(nodeHandle)
-    , rosTransportHints_()
-    , rosQueueSize_(100)
-    , tryRosResubscribing_(true)
-  {
-  }
+  SubscriberRosOptions(const std::string& topic, const SubscriberCallback& callback, const ros::NodeHandle& nodeHandle = ros::NodeHandle())
+      : BaseType(topic, callback), nodeHandle_(nodeHandle), rosTransportHints_(), rosQueueSize_(100), tryRosResubscribing_(true) {}
 
   ~SubscriberRosOptions() override = default;
 
-public:
+ public:
   mutable ros::NodeHandle nodeHandle_;
   ros::TransportHints rosTransportHints_;
 

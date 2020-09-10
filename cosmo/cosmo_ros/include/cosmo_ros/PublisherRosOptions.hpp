@@ -10,32 +10,23 @@
 
 #include <ros/node_handle.h>
 
-namespace cosmo_ros
-{
+namespace cosmo_ros {
+
 //! Options for the ROS publisher
-class PublisherRosOptions : public cosmo::PublisherOptions
-{
-public:
+class PublisherRosOptions : public cosmo::PublisherOptions {
+ public:
   /**
    *
    * @param[in]  topic       ROS topic name and identifier of the shared
    *                         memory.
    * @param[in]  nodeHandle  ROS node handle
    */
-  PublisherRosOptions(const std::string& topic, const ros::NodeHandle& nodeHandle = ros::NodeHandle())
-    : PublisherOptions(topic)
-    , nodeHandle_(nodeHandle)
-    , autoPublishRos_{ false }
-    , rosQueueSize_{ 100 }
-    , rosLatch_{ false }
-  {
-  }
+  explicit PublisherRosOptions(const std::string& topic, const ros::NodeHandle& nodeHandle = ros::NodeHandle())
+      : PublisherOptions(topic), nodeHandle_(nodeHandle), autoPublishRos_{false}, rosQueueSize_{100}, rosLatch_{false} {}
 
-  ~PublisherRosOptions() override
-  {
-  }
+  ~PublisherRosOptions() override = default;
 
-public:
+ public:
   //! Node handle
   mutable ros::NodeHandle nodeHandle_;
 

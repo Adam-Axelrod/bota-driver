@@ -10,29 +10,23 @@
 #include "cosmo_ros/cosmo_ros.hpp"
 #include "cosmo_ros_example/TestMessage.hpp"
 
+#include <atomic>
 #include <csignal>
 #include <cstdlib>
 #include <ctime>
-#include <atomic>
 
-std::atomic<bool> g_running{ true };
+std::atomic<bool> g_running{true};
 
-void signalCallback(int)
-{
+void signalCallback(int) {
   g_running = false;
 }
 
-class MyClass
-{
-public:
-  void callback(const shared_memory::TestMessage& msg)
-  {
-    MELO_INFO_STREAM("Subscriber received a: " << msg.a);
-  }
+class MyClass {
+ public:
+  void callback(const shared_memory::TestMessage& msg) { MELO_INFO_STREAM("Subscriber received a: " << msg.a_); }
 };
 
-int main(int argc, char** argv)
-{
+int main(int argc, char** argv) {
   signal(SIGINT, signalCallback);
 
   std::srand(std::time(nullptr));  // use current time as seed for random generator
@@ -45,20 +39,16 @@ int main(int argc, char** argv)
       "/test", std::bind(&MyClass::callback, &instance, std::placeholders::_1), nh);
   options->autoSubscribe_ = true;
   options->tryRosResubscribing_ = true;
-  auto sub = cosmo_ros::subscribeShmRos<shared_memory::TestMessage, cosmo_ros_example::TestMessage,
-                                        cosmo_ros_example::ConversionTraits>(options);
+  auto sub =
+      cosmo_ros::subscribeShmRos<shared_memory::TestMessage, cosmo_ros_example::TestMessage, cosmo_ros_example::ConversionTraits>(options);
 
-  while (g_running)
-  {
-    if (!options->autoSubscribe_)
-    {
-      sub->receive(std::chrono::microseconds{ 1000000 });
-    }
-    else
-    {
+  while (g_running) {
+    if (!options->autoSubscribe_) {
+      sub->receive(std::chrono::microseconds{1000000});
+    } else {
       sleep(1);
     }
   }
 
-  return true;
+  return 0;
 }

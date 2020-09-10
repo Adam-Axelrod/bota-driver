@@ -11,46 +11,40 @@
 #include "TestMessage.hpp"
 
 #include <sys/time.h>
-#include <csignal>
 #include <sys/types.h>
 #include <unistd.h>
-#include <errno.h>
+#include <cerrno>
+#include <csignal>
 
 bool g_running = true;
 
-void signalCallback(int)
-{
+void signalCallback(int) {
   g_running = false;
 }
 
-class myClass
-{
-public:
-  void callback(const TestMessage& msg)
-  {
-    timespec ts;
+class MyClass {
+ public:
+  void callback(const TestMessage& msg) {
+    timespec ts{};
     clock_gettime(CLOCK_MONOTONIC_RAW, &ts);
     std::cout << ts.tv_sec << "." << ts.tv_nsec << "\n";
   }
 };
 
-int main()
-{
-  sched_param params;
+int main() {
+  sched_param params{};
   params.sched_priority = 90;
-  if (sched_setscheduler(getpid(), SCHED_FIFO, &params) != 0)
-  {
+  if (sched_setscheduler(getpid(), SCHED_FIFO, &params) != 0) {
     printf("Failed to set process priority: %s. Check /etc/security/limits.conf for the rights.", strerror(errno));
     return -1;
   }
 
   signal(SIGINT, signalCallback);
-  myClass instance;
-  cosmo::SubscriberPtr<TestMessage> sub = cosmo::subscribeShm("/test", &myClass::callback, &instance);
-  while (g_running)
-  {
-    sub->receive(std::chrono::microseconds{ 1000000 });
+  MyClass instance{};
+  cosmo::SubscriberPtr<TestMessage> sub = cosmo::subscribeShm("/test", &MyClass::callback, &instance);
+  while (g_running) {
+    sub->receive(std::chrono::microseconds{1000000});
   }
 
-  return true;
+  return 0;
 }

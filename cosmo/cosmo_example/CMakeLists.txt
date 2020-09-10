@@ -65,6 +65,21 @@ target_link_libraries(syncslave
 )
 
 
+##########
+## Test ##
+##########
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+
+find_package(cmake_clang_tools QUIET)
+if(cmake_clang_tools_FOUND)
+  add_default_clang_tooling(
+    TARGETS ${PROJECT_NAME}_publisher_node ${PROJECT_NAME}_subscriber_node syncmaster syncslave
+  )
+endif(cmake_clang_tools_FOUND)
+
+
+
 #############
 ## Install ##
 #############

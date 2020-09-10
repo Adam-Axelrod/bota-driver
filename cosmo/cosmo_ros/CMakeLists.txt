@@ -34,6 +34,7 @@ catkin_package(
     cosmo
     roscpp
     message_logger
+    message_runtime
     param_io
     std_msgs
 )
@@ -57,18 +58,30 @@ if(CATKIN_ENABLE_TESTING)
   find_package(rostest REQUIRED)
 
   # Start up.
-  add_rostest_gtest(${PROJECT_NAME}_publisher_ros-test
+  add_rostest_gtest(test_${PROJECT_NAME}_node
     test/publisher_ros.test
     test/PublisherRosTest.cpp
     test/test_main.cpp
   )
   
-  add_dependencies(${PROJECT_NAME}_publisher_ros-test ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
+  add_dependencies(test_${PROJECT_NAME}_node ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
   
-  target_link_libraries(${PROJECT_NAME}_publisher_ros-test
+  target_link_libraries(test_${PROJECT_NAME}_node
     ${catkin_LIBRARIES}
   )
+
+  find_package(cmake_code_coverage QUIET)
+  if(cmake_code_coverage_FOUND)
+    add_rostest_coverage()
+  endif(cmake_code_coverage_FOUND)
 endif()
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+find_package(cmake_clang_tools QUIET)
+if(cmake_clang_tools_FOUND)
+  add_default_clang_tooling()
+endif(cmake_clang_tools_FOUND)
 
 
 #############

@@ -5,13 +5,10 @@
  * @brief
  */
 
-#include "cosmo_node_example/CommunicatorNodeExample.hpp"
 #include "cosmo_node/cosmo_node.hpp"
+#include "cosmo_node_example/CommunicatorNodeExample.hpp"
 
-int main(int argc, char** argv)
-{
-  cosmo_node::Nodewrap<cosmo_node_example::CommunicatorNodeExample> node(argc, argv, "cosmo_node_example",
-                                                                         2);  // use 2 spinner thread
-  node.execute();
-  return 0;
+int main(int argc, char** argv) {
+  cosmo_node::Nodewrap<cosmo_node_example::CommunicatorNodeExample> node(argc, argv, "cosmo_node_example", 2);  // use 2 spinner thread
+  return static_cast<int>(!node.execute());
 }

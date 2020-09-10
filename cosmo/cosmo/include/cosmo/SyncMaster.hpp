@@ -13,15 +13,14 @@
 #include "any_worker/Worker.hpp"
 
 #include <condition_variable>
-#include <mutex>
 #include <memory>
+#include <mutex>
 
-namespace cosmo
-{
-class SyncMaster : virtual private Publisher<SyncMessage, DEFAULT_ALIGNMENT>
-{
-public:
-  using BaseType = Publisher<SyncMessage, DEFAULT_ALIGNMENT>;
+namespace cosmo {
+
+class SyncMaster : virtual private Publisher<SyncMessage, DefaultAlignment> {
+ public:
+  using BaseType = Publisher<SyncMessage, DefaultAlignment>;
 
   SyncMaster() = delete;
 
@@ -35,10 +34,7 @@ public:
    * @param[in]  autoSync            The sync msg is sent automatically in a
    *                                 separate worker thread if autosync is set to true
    */
-  SyncMaster(const std::string& topic, const double timeStep, const int syncThreadPriority = 79,
-             const bool autoSync = true);
-
-  SyncMaster(SyncMaster&&) = default;
+  SyncMaster(const std::string& topic, const double timeStep, const int syncThreadPriority = 79, const bool autoSync = true);
 
   ~SyncMaster() override;
 
@@ -73,10 +69,10 @@ public:
    */
   SyncMessage waitForSync();
 
-protected:
+ protected:
   bool callback(const any_worker::WorkerEvent& event);
 
-protected:
+ protected:
   any_worker::Worker worker_;
 
   std::condition_variable_any cndLocalSync_;

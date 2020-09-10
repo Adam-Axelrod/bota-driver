@@ -10,8 +10,9 @@
 
 #include "any_node/Nodewrap.hpp"
 
-namespace cosmo_node
-{
+namespace cosmo_node {
+
 template <class NodeImpl>
 using Nodewrap = any_node::Nodewrap<NodeImpl>;
+
 }

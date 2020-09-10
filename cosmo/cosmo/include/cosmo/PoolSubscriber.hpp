@@ -8,22 +8,19 @@
 
 #include "cosmo/Subscriber.hpp"
 
-namespace cosmo
-{
-template <typename MessageType_, unsigned int Alignment_ = DEFAULT_ALIGNMENT>
-class PoolSubscriber : public Subscriber<MessageType_, Alignment_>
-{
-public:
+namespace cosmo {
+
+template <typename MessageType_, unsigned int Alignment_ = DefaultAlignment>
+class PoolSubscriber : public Subscriber<MessageType_, Alignment_> {
+ public:
   using BaseType = Subscriber<MessageType_, Alignment_>;
 
   PoolSubscriber() = delete;
-  PoolSubscriber(const std::string& topic, const bool printTiming = false) : BaseType(topic, printTiming)
-  {
-  }
+  PoolSubscriber(const std::string& topic, const bool printTiming = false) : BaseType(topic, printTiming) {}
 
   ~PoolSubscriber() override = default;
 
-protected:
+ protected:
 };
 
-}  // namespace
+}  // namespace cosmo
