@@ -77,7 +77,7 @@ industrial_ci:
     ROS_DISTRO: "melodic"
     PRERELEASE: "true"
   before_script:
-    - apk add --update bash coreutils tar py-pip pkgconfig gcc libzmq
+    - apk add --update bash build-base coreutils tar py-pip pkgconfig gcc g++ libzmq py3-zmq python3 python3-dev zeromq-dev
     # - pip install vcstool && vcs import < rokubimini_sdk.rosinstall
     - pip install pkgconfig qtconsole
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
