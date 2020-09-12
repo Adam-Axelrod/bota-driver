@@ -9,16 +9,18 @@
 #include <string>
 #include <vector>
 
-namespace cosmo {
-
-struct TopicInfo {
+namespace cosmo
+{
+struct TopicInfo
+{
   std::string topicName_{};
   unsigned int numSubscribers_ = 0;
   unsigned int numPublishers_ = 0;
   unsigned long int messageCounter_ = 0;
 };
 
-struct MemoryInfo {
+struct MemoryInfo
+{
   std::string poolName_{};
   unsigned int size_ = 0;
   unsigned int freeMemory_ = 0;

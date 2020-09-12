@@ -18,13 +18,15 @@
 #include <atomic>
 #include <csignal>
 
-std::atomic<bool> g_running{true};
+std::atomic<bool> g_running{ true };
 
-void signalCallback(int) {
+void signalCallback(int)
+{
   g_running = false;
 }
 
-int main() {
+int main()
+{
   signal(SIGINT, signalCallback);
 
   // create a couple of publishers. We will use the last publisher as "timer" in the subscribing program
@@ -51,14 +53,17 @@ int main() {
 
   // create and fill message
   TestMessage msg;
-  for (unsigned int i = 0; i < msg.b_.size(); ++i) {
+  for (unsigned int i = 0; i < msg.b_.size(); ++i)
+  {
     msg.b_[i] = i + 3;
   }
 
   // main loop
-  while (g_running) {
+  while (g_running)
+  {
     ++msg.a_;
-    for (auto& publisher : publishers) {
+    for (auto& publisher : publishers)
+    {
       publisher->publish(msg);
     }
     MELO_INFO("=========================================");

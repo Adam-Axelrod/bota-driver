@@ -11,10 +11,11 @@
 #include "cosmo/SyncMessage.hpp"
 #include "message_logger/message_logger.hpp"
 
-namespace cosmo {
-
-class SyncSlave : virtual private Subscriber<SyncMessage, DefaultAlignment> {
- public:
+namespace cosmo
+{
+class SyncSlave : virtual private Subscriber<SyncMessage, DefaultAlignment>
+{
+public:
   using BaseType = Subscriber<SyncMessage, DefaultAlignment>;
   using Options = SubscriberOptions<SyncMessage>;
 
@@ -27,7 +28,10 @@ class SyncSlave : virtual private Subscriber<SyncMessage, DefaultAlignment> {
    * @param[in]  syncThreadPriority  The synchronization thread priority
    */
   explicit SyncSlave(const std::string& topic, const int syncThreadPriority = 59)
-      : BaseType(std::make_shared<Options>(topic, std::bind(&SyncSlave::syncCallback, this, std::placeholders::_1))), syncMessage_() {}
+    : BaseType(std::make_shared<Options>(topic, std::bind(&SyncSlave::syncCallback, this, std::placeholders::_1)))
+    , syncMessage_()
+  {
+  }
 
   SyncSlave(SyncSlave&&) = default;
   ~SyncSlave() override = default;
@@ -42,17 +46,22 @@ class SyncSlave : virtual private Subscriber<SyncMessage, DefaultAlignment> {
    *
    * @return     Returns the new sync message
    */
-  inline SyncMessage waitForSync(const std::chrono::microseconds& timeout = std::chrono::microseconds{200}) {
-    while (this->active_ && !BaseType::receive(timeout)) {
+  inline SyncMessage waitForSync(const std::chrono::microseconds& timeout = std::chrono::microseconds{ 200 })
+  {
+    while (this->active_ && !BaseType::receive(timeout))
+    {
     }
 
     return syncMessage_;
   }
 
- protected:
-  inline void syncCallback(const SyncMessage& msg) { syncMessage_ = msg; }
+protected:
+  inline void syncCallback(const SyncMessage& msg)
+  {
+    syncMessage_ = msg;
+  }
 
- protected:
+protected:
   SyncMessage syncMessage_;
 };
 

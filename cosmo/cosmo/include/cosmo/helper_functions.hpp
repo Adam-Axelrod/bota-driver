@@ -11,8 +11,8 @@
 
 #include <string>
 
-namespace cosmo {
-
+namespace cosmo
+{
 /**
  * @brief      Creates a new cosmo publisher
  *
@@ -21,7 +21,8 @@ namespace cosmo {
  * @return     A shared ptr to the new publisher
  */
 template <typename Msg_>
-inline PublisherPtr<Msg_> advertiseShm(const std::string& topic) {
+inline PublisherPtr<Msg_> advertiseShm(const std::string& topic)
+{
   return advertiseShm<Msg_>(std::make_shared<PublisherOptions>(topic));
 }
 
@@ -35,7 +36,8 @@ inline PublisherPtr<Msg_> advertiseShm(const std::string& topic) {
  * @return     A shared ptr to the new publisher
  */
 template <class Msg_>
-inline PublisherPtr<Msg_> advertiseShm(const PublisherOptionsPtr& options) {
+inline PublisherPtr<Msg_> advertiseShm(const PublisherOptionsPtr& options)
+{
   return PublisherPtr<Msg_>(new Publisher<Msg_>(options));
 }
 
@@ -52,7 +54,8 @@ inline PublisherPtr<Msg_> advertiseShm(const PublisherOptionsPtr& options) {
  * @return     Shared ptr to the new subscriber
  */
 template <class Msg_, class Obj_>
-inline SubscriberPtr<Msg_> subscribeShm(const std::string& topic, void (Obj_::*fp)(const Msg_&), Obj_* obj) {
+inline SubscriberPtr<Msg_> subscribeShm(const std::string& topic, void (Obj_::*fp)(const Msg_&), Obj_* obj)
+{
   return subscribeShm(std::make_shared<SubscriberOptions<Msg_>>(topic, std::bind(fp, obj, std::placeholders::_1)));
 }
 
@@ -66,9 +69,11 @@ inline SubscriberPtr<Msg_> subscribeShm(const std::string& topic, void (Obj_::*f
  * @return     Shared ptr to the new subscriber
  */
 template <class Msg_>
-inline SubscriberPtr<Msg_> subscribeShm(const SubscriberOptionsPtr<Msg_>& options) {
+inline SubscriberPtr<Msg_> subscribeShm(const SubscriberOptionsPtr<Msg_>& options)
+{
   SubscriberPtr<Msg_> sub(new Subscriber<Msg_>(options));
-  if (!options->deferStart_) {
+  if (!options->deferStart_)
+  {
     sub->start();
   }
   return sub;

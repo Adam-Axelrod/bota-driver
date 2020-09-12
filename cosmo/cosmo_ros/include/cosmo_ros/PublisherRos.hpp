@@ -19,8 +19,8 @@
 #include <thread>
 #include <type_traits>
 
-namespace cosmo_ros {
-
+namespace cosmo_ros
+{
 //!
 /*
  * @tparam Msg_         Message that will be stored in shared memory. Don not use dynamic sized memory and std::string!
@@ -29,8 +29,9 @@ namespace cosmo_ros {
  */
 template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = ConversionTraits,
           unsigned int Alignment_ = cosmo::DefaultAlignment>
-class PublisherRos : public cosmo::Publisher<Msg_, Alignment_> {
- public:
+class PublisherRos : public cosmo::Publisher<Msg_, Alignment_>
+{
+public:
   using MsgRos = MsgRos_;
   template <typename M_, typename R_>
   using Converter = Converter_<M_, R_>;
@@ -41,30 +42,37 @@ class PublisherRos : public cosmo::Publisher<Msg_, Alignment_> {
   /*!
    * @param topic          ROS topic name and identifier of the shared memory.
    */
-  explicit PublisherRos(const std::string& topic) : PublisherRos(std::make_shared<PublisherRosOptions>(topic)) {}
+  explicit PublisherRos(const std::string& topic) : PublisherRos(std::make_shared<PublisherRosOptions>(topic))
+  {
+  }
 
   /*!
    * @param options       Options
    */
   explicit PublisherRos(const PublisherRosOptionsPtr& options)
-      : BaseType(options),
-        options_(options),
-        rosPublisher_(options->nodeHandle_.advertise<MsgRos_>(options_->topic_, options_->rosQueueSize_, options_->rosLatch_)),
-        isRosPublisherThreadRunning_(false) {
-    if (options_->autoPublishRos_) {
+    : BaseType(options)
+    , options_(options)
+    , rosPublisher_(
+          options->nodeHandle_.advertise<MsgRos_>(options_->topic_, options_->rosQueueSize_, options_->rosLatch_))
+    , isRosPublisherThreadRunning_(false)
+  {
+    if (options_->autoPublishRos_)
+    {
       // Create a separate thread to publish the ROS messages.
       // We don't want to do this in-place because the serialization can block the publish method too long.
-      rosPublisherThread_ = std::thread{std::bind(&PublisherRos::sendRosWorker, this)};
+      rosPublisherThread_ = std::thread{ std::bind(&PublisherRos::sendRosWorker, this) };
       isRosPublisherThreadRunning_ = true;
     }
   }
 
   PublisherRos(PublisherRos&&) = default;
 
-  ~PublisherRos() override {
+  ~PublisherRos() override
+  {
     isRosPublisherThreadRunning_ = false;
     cndPublishRosMsg_.notify_all();
-    if (rosPublisherThread_.joinable()) {
+    if (rosPublisherThread_.joinable())
+    {
       rosPublisherThread_.join();
     }
   }
@@ -80,15 +88,19 @@ class PublisherRos : public cosmo::Publisher<Msg_, Alignment_> {
    *
    */
   template <typename T = Msg_, typename U = MsgRos_, template <typename, typename> class C = Converter_>
-  bool publish(const Msg_& message, const std::chrono::microseconds& maxLockTime = std::chrono::microseconds{1000},
-               typename std::enable_if<HasConvert<T, U, C>::value>::type* = 0) {
+  bool publish(const Msg_& message, const std::chrono::microseconds& maxLockTime = std::chrono::microseconds{ 1000 },
+               typename std::enable_if<HasConvert<T, U, C>::value>::type* = 0)
+  {
     // Write message to shared memory.
     bool sendSuccessful = BaseType::publish(message, maxLockTime);
 
     // Stage the message.
-    if (getNumRosSubscribers() > 0u || options_->rosLatch_) {
+    if (getNumRosSubscribers() > 0u || options_->rosLatch_)
+    {
       sendSuccessful &= stageMessage(Converter_<Msg_, MsgRos_>::convert(message), maxLockTime);
-    } else {
+    }
+    else
+    {
 #ifdef COSMO_DEBUG_LEVEL2
       MELO_INFO("\e[0;31m<== No ROS subscriber, not sending message: Topic: %s \e[0m", options_->topic_.c_str());
 #endif
@@ -107,14 +119,18 @@ class PublisherRos : public cosmo::Publisher<Msg_, Alignment_> {
    *  @param   maxLockTime    maximum lock time of this method.
    *
    */
-  bool publish(const Msg_& shmMessage, const MsgRos_& rosMessage, const std::chrono::microseconds& maxLockTime) {
+  bool publish(const Msg_& shmMessage, const MsgRos_& rosMessage, const std::chrono::microseconds& maxLockTime)
+  {
     // Write message to shared memory.
     bool sendSuccessful = BaseType::publish(shmMessage, maxLockTime);
 
     // Stage the message, but only if there is a  ROS subscriber
-    if (rosPublisher_.getNumSubscribers() > 0u || options_->rosLatch_) {
+    if (rosPublisher_.getNumSubscribers() > 0u || options_->rosLatch_)
+    {
       sendSuccessful &= stageMessage(rosMessage, maxLockTime);
-    } else {
+    }
+    else
+    {
 #ifdef COSMO_DEBUG_LEVEL2
       MELO_INFO("\e[0;31m<== No ROS subscriber, not sending message: Topic: %s \e[0m", options_->topic_.c_str());
 #endif
@@ -133,8 +149,9 @@ class PublisherRos : public cosmo::Publisher<Msg_, Alignment_> {
    *  @param   rosMessage     message to publish over ROS
    *
    */
-  inline bool publish(const Msg_& shmMessage, const MsgRos_& rosMessage) {
-    return publish(shmMessage, rosMessage, std::chrono::microseconds{1000});
+  inline bool publish(const Msg_& shmMessage, const MsgRos_& rosMessage)
+  {
+    return publish(shmMessage, rosMessage, std::chrono::microseconds{ 1000 });
   }
 
   /*!
@@ -147,15 +164,20 @@ class PublisherRos : public cosmo::Publisher<Msg_, Alignment_> {
    * @param message       message to publish
    */
   template <typename T = Msg_, typename U = MsgRos_, template <typename, typename> class C = Converter_>
-  bool publishAndSend(const Msg_& message, const std::chrono::microseconds& maxLockTime = std::chrono::microseconds{1000},
-                      typename std::enable_if<HasConvert<T, U, C>::value>::type* = 0) {
+  bool publishAndSend(const Msg_& message,
+                      const std::chrono::microseconds& maxLockTime = std::chrono::microseconds{ 1000 },
+                      typename std::enable_if<HasConvert<T, U, C>::value>::type* = 0)
+  {
     bool sendSuccessful = BaseType::publish(message, maxLockTime);
-    if (rosPublisher_.getNumSubscribers() > 0u || options_->rosLatch_) {
+    if (rosPublisher_.getNumSubscribers() > 0u || options_->rosLatch_)
+    {
       rosPublisher_.publish(Converter_<Msg_, MsgRos_>::convert(message));
 #ifdef COSMO_DEBUG_LEVEL2
       MELO_INFO("\e[1;36m<== Sent message over ROS: Topic: %s \e[0m", options_->topic_.c_str());
 #endif
-    } else {
+    }
+    else
+    {
 #ifdef COSMO_DEBUG_LEVEL2
       MELO_INFO("\e[0;31m<== No ROS subscriber, not sending message: Topic: %s \e[0m", options_->topic_.c_str());
 #endif
@@ -173,14 +195,18 @@ class PublisherRos : public cosmo::Publisher<Msg_, Alignment_> {
    * @param rosMessage    message to publish over ROS
    */
   bool publishAndSend(const Msg_& shmMessage, const MsgRos_& rosMessage,
-                      const std::chrono::microseconds& maxLockTime = std::chrono::microseconds{1000}) {
+                      const std::chrono::microseconds& maxLockTime = std::chrono::microseconds{ 1000 })
+  {
     bool sendSuccessful = BaseType::publish(shmMessage, maxLockTime);
-    if (rosPublisher_.getNumSubscribers() > 0u || options_->rosLatch_) {
+    if (rosPublisher_.getNumSubscribers() > 0u || options_->rosLatch_)
+    {
       rosPublisher_.publish(rosMessage);
 #ifdef COSMO_DEBUG_LEVEL2
       MELO_INFO("\e[1;36m<== Sent message over ROS: Topic: %s \e[0m", options_->topic_.c_str());
 #endif
-    } else {
+    }
+    else
+    {
 #ifdef COSMO_DEBUG_LEVEL2
       MELO_INFO("\e[0;31m<== No ROS subscriber, not sending message: Topic: %s \e[0m", options_->topic_.c_str());
 #endif
@@ -189,10 +215,12 @@ class PublisherRos : public cosmo::Publisher<Msg_, Alignment_> {
   }
 
   /*!
-   *  Send all messages in the queue over ROS. If the publisher is not configured with autoPublishRos_ = true, this method needs to be
+   *  Send all messages in the queue over ROS. If the publisher is not configured with autoPublishRos_ = true, this
+   * method needs to be
    * called manually.
    */
-  void sendRos() {
+  void sendRos()
+  {
     std::lock_guard<std::timed_mutex> guard(mutexMsgQueue_);
     sendRosWithoutLock();
   }
@@ -201,23 +229,31 @@ class PublisherRos : public cosmo::Publisher<Msg_, Alignment_> {
    *
    * @return the number of ROS subscribers.
    */
-  inline uint32_t getNumRosSubscribers() const { return rosPublisher_.getNumSubscribers(); }
+  inline uint32_t getNumRosSubscribers() const
+  {
+    return rosPublisher_.getNumSubscribers();
+  }
 
   /*!
    * Returns the total number of subscribers, including all channels (shared memory, ros, ..)
    * @return  Total number of publishers
    */
-  unsigned int getNumSubscribers() const override { return this->getNumShmSubscribers() + getNumRosSubscribers(); }
+  unsigned int getNumSubscribers() const override
+  {
+    return this->getNumShmSubscribers() + getNumRosSubscribers();
+  }
 
- protected:
+protected:
   /*!
    *  This method puts the message on the queue and notifies the publisher worker to publish the message over ROS.
    *  Note that this method is designed for a realtime thread, and thus non-blocking.
    */
-  bool stageMessage(const MsgRos_& rosMessage, const std::chrono::microseconds& maxLockTime) {
+  bool stageMessage(const MsgRos_& rosMessage, const std::chrono::microseconds& maxLockTime)
+  {
     bool stageSuccessful = false;
     std::unique_lock<std::timed_mutex> lock(mutexMsgQueue_, std::defer_lock);
-    if (lock.try_lock_for(maxLockTime)) {
+    if (lock.try_lock_for(maxLockTime))
+    {
       msgQueue_.emplace(rosMessage);
       stageSuccessful = true;
       lock.unlock();
@@ -226,14 +262,17 @@ class PublisherRos : public cosmo::Publisher<Msg_, Alignment_> {
     return stageSuccessful;
   }
 
-  void sendRosWithoutLock() {
+  void sendRosWithoutLock()
+  {
     // Remove old messages. We want to do this here and not in the publish() method.
-    while (msgQueue_.size() > options_->rosQueueSize_) {
+    while (msgQueue_.size() > options_->rosQueueSize_)
+    {
       msgQueue_.pop();
     }
 
     // Publish all messages that are queued.
-    while (!msgQueue_.empty()) {
+    while (!msgQueue_.empty())
+    {
       // no need to check for number of subscribers here, this is done before putting new messages in the queue
       rosPublisher_.publish(msgQueue_.front());
       msgQueue_.pop();
@@ -247,25 +286,28 @@ class PublisherRos : public cosmo::Publisher<Msg_, Alignment_> {
   /*!
    * This worker runs in a separate thread and publishes all messages in the queue over ROS.
    */
-  void sendRosWorker() {
-    while (isRosPublisherThreadRunning_) {
+  void sendRosWorker()
+  {
+    while (isRosPublisherThreadRunning_)
+    {
       std::unique_lock<std::timed_mutex> lock(mutexMsgQueue_);
       cndPublishRosMsg_.wait(lock, [this]() { return (!msgQueue_.empty() || !isRosPublisherThreadRunning_); });
       // Stop thread immediately, if it has been stopped.
-      if (!isRosPublisherThreadRunning_) {
+      if (!isRosPublisherThreadRunning_)
+      {
         return;
       }
       sendRosWithoutLock();
     }
   }
 
- protected:
+protected:
   const std::shared_ptr<const PublisherRosOptions> options_;
 
   ros::Publisher rosPublisher_;
 
   std::thread rosPublisherThread_;
-  std::atomic<bool> isRosPublisherThreadRunning_{false};
+  std::atomic<bool> isRosPublisherThreadRunning_{ false };
   std::condition_variable_any cndPublishRosMsg_;
   std::queue<MsgRos_> msgQueue_;
   std::timed_mutex mutexMsgQueue_;

@@ -12,15 +12,18 @@
 
 #include <utility>
 
-namespace cosmo_node {
-
-class Node : public any_node::Node {
- public:
+namespace cosmo_node
+{
+class Node : public any_node::Node
+{
+public:
   using BaseType = any_node::Node;
 
   Node() = delete;
 
-  Node(NodeHandlePtr nh) : BaseType(nh) {}
+  Node(NodeHandlePtr nh) : BaseType(nh)
+  {
+  }
 
   ~Node() override = default;
 
@@ -38,13 +41,17 @@ class Node : public any_node::Node {
    * @param defaultTopic  Default name of the topic
    * @return              A shared pointer to the PublisherRos
    */
-  template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = cosmo_ros::ConversionTraits>
-  inline cosmo_ros::PublisherRosPtr<Msg_, MsgRos_, Converter_> advertiseShmRos(const std::string& name, const std::string& defaultTopic) {
+  template <typename Msg_, typename MsgRos_,
+            template <typename, typename> class Converter_ = cosmo_ros::ConversionTraits>
+  inline cosmo_ros::PublisherRosPtr<Msg_, MsgRos_, Converter_> advertiseShmRos(const std::string& name,
+                                                                               const std::string& defaultTopic)
+  {
     return cosmo_ros::advertiseShmRos<Msg_, MsgRos_, Converter_>(*nh_, name, defaultTopic);
   }
 
   /*! Creates a PublisherRos with topic name, ros queue size and 'latch' from the ROS parameter server.
-   * The ROS publisher options (topic, queue size, latch) will be read from the ROS parameter "publishers/parameterName".
+   * The ROS publisher options (topic, queue size, latch) will be read from the ROS parameter
+   * "publishers/parameterName".
    * If the parameters do not exist, the ones in the options are used by default.
    * @tparam Msg_         Shared memory message struct type
    * @tparam MsgRos_      ROS message type
@@ -53,9 +60,11 @@ class Node : public any_node::Node {
    * @param options       default and additional options, containing the nodeHandle
    * @return              Shared pointer containing the PublisherRos
    */
-  template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = cosmo_ros::ConversionTraits>
-  inline cosmo_ros::PublisherRosPtr<Msg_, MsgRos_, Converter_> advertiseShmRos(const std::string& name,
-                                                                               const cosmo_ros::PublisherRosOptionsPtr& options) {
+  template <typename Msg_, typename MsgRos_,
+            template <typename, typename> class Converter_ = cosmo_ros::ConversionTraits>
+  inline cosmo_ros::PublisherRosPtr<Msg_, MsgRos_, Converter_>
+  advertiseShmRos(const std::string& name, const cosmo_ros::PublisherRosOptionsPtr& options)
+  {
     return cosmo_ros::advertiseShmRos<Msg_, MsgRos_, Converter_>(name, options);
   }
 
@@ -67,9 +76,11 @@ class Node : public any_node::Node {
    * @param options       Shared pointer to the options
    * @return              Shared pointer to the PublisherRos
    */
-  template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = cosmo_ros::ConversionTraits>
-  inline cosmo_ros::PublisherRosPtr<Msg_, MsgRos_, Converter_> advertiseShmRos(
-      const std::shared_ptr<cosmo_ros::PublisherRosOptions>& options) {
+  template <typename Msg_, typename MsgRos_,
+            template <typename, typename> class Converter_ = cosmo_ros::ConversionTraits>
+  inline cosmo_ros::PublisherRosPtr<Msg_, MsgRos_, Converter_>
+  advertiseShmRos(const std::shared_ptr<cosmo_ros::PublisherRosOptions>& options)
+  {
     options->nodeHandle_ = *nh_;
     return cosmo_ros::advertiseShmRos<Msg_, MsgRos_, Converter_>(options);
   }
@@ -86,13 +97,16 @@ class Node : public any_node::Node {
    * @param obj           Pointer to the object owning the callback function
    * @return              Shared pointer to the SubscriberRos
    */
-  template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = cosmo_ros::ConversionTraits, typename Obj_>
-  inline cosmo_ros::SubscriberRosPtr<Msg_, MsgRos_, Converter_> subscribeShmRos(const std::string& name, const std::string& defaultTopic,
-                                                                                void (Obj_::*fp)(const Msg_&), Obj_* obj) {
+  template <typename Msg_, typename MsgRos_,
+            template <typename, typename> class Converter_ = cosmo_ros::ConversionTraits, typename Obj_>
+  inline cosmo_ros::SubscriberRosPtr<Msg_, MsgRos_, Converter_>
+  subscribeShmRos(const std::string& name, const std::string& defaultTopic, void (Obj_::*fp)(const Msg_&), Obj_* obj)
+  {
     return cosmo_ros::subscribeShmRos<Msg_, MsgRos_, Converter_, Obj_>(*nh_, name, defaultTopic, fp, obj);
   }
 
-  /*! Creates a SubscriberRos with topic name from the ROS parameter server. This function overwrites the nodehandle given in the options.
+  /*! Creates a SubscriberRos with topic name from the ROS parameter server. This function overwrites the nodehandle
+   * given in the options.
    * The ROS subscriber options (topic, queue size) will be read from the ROS parameter "subscribers/parameterName".
    * If the parameters do not exist, the ones in the options are used by default.
    * @tparam Msg_         Shared memory message struct type
@@ -102,9 +116,11 @@ class Node : public any_node::Node {
    * @param options       Default and additional options, containing the ROS nodehandle
    * @return              Shared pointer to the SubscriberRos
    */
-  template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = cosmo_ros::ConversionTraits>
-  inline cosmo_ros::SubscriberRosPtr<Msg_, MsgRos_, Converter_> subscribeShmRos(const std::string& name,
-                                                                                const cosmo_ros::SubscriberRosOptionsPtr<Msg_>& options) {
+  template <typename Msg_, typename MsgRos_,
+            template <typename, typename> class Converter_ = cosmo_ros::ConversionTraits>
+  inline cosmo_ros::SubscriberRosPtr<Msg_, MsgRos_, Converter_>
+  subscribeShmRos(const std::string& name, const cosmo_ros::SubscriberRosOptionsPtr<Msg_>& options)
+  {
     options->nodeHandle_ = *nh_;
     return cosmo_ros::subscribeShmRos<Msg_, MsgRos_, Converter_>(name, options);
   }
@@ -117,9 +133,11 @@ class Node : public any_node::Node {
    * @param options       Shared pointer to the options
    * @return              Shared pointer to the SubscriberRos
    */
-  template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = cosmo_ros::ConversionTraits>
-  inline cosmo_ros::SubscriberRosPtr<Msg_, MsgRos_, Converter_> subscribeShmRos(
-      const std::shared_ptr<cosmo_ros::SubscriberRosOptions<Msg_>>& options) {
+  template <typename Msg_, typename MsgRos_,
+            template <typename, typename> class Converter_ = cosmo_ros::ConversionTraits>
+  inline cosmo_ros::SubscriberRosPtr<Msg_, MsgRos_, Converter_>
+  subscribeShmRos(const std::shared_ptr<cosmo_ros::SubscriberRosOptions<Msg_>>& options)
+  {
     options->nodeHandle_ = *nh_;
     return cosmo_ros::subscribeShmRos<Msg_, MsgRos_, Converter_>(options);
   }
@@ -132,9 +150,11 @@ class Node : public any_node::Node {
    * @param... args
    */
   template <typename PubPtr_, typename... Args>
-  void advertisePublisher(PubPtr_& ptr, Args&&... args) {
+  void advertisePublisher(PubPtr_& ptr, Args&&... args)
+  {
     using Pub = typename PubPtr_::element_type;
-    ptr = advertiseShmRos<typename Pub::MessageType, typename Pub::MsgRos, Pub::template Converter>(std::forward<Args>(args)...);
+    ptr = advertiseShmRos<typename Pub::MessageType, typename Pub::MsgRos, Pub::template Converter>(
+        std::forward<Args>(args)...);
   }
 
   /*!
@@ -145,9 +165,11 @@ class Node : public any_node::Node {
    * @param... args
    */
   template <typename SubPtr_, typename... Args>
-  void subscribeSubscriber(SubPtr_& ptr, Args&&... args) {
+  void subscribeSubscriber(SubPtr_& ptr, Args&&... args)
+  {
     using Sub = typename SubPtr_::element_type;
-    ptr = subscribeShmRos<typename Sub::MessageType, typename Sub::MsgRos, Sub::template Converter>(std::forward<Args>(args)...);
+    ptr = subscribeShmRos<typename Sub::MessageType, typename Sub::MsgRos, Sub::template Converter>(
+        std::forward<Args>(args)...);
   }
 };
 

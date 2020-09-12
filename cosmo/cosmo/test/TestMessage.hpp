@@ -6,7 +6,8 @@
 
 #include <cstdint>
 
-struct TestMessage {
+struct TestMessage
+{
   int64_t timestamp_;
   double position_[3];
   double orientation_[4];

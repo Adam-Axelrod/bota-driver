@@ -20,19 +20,22 @@
 
 bool g_running = true;
 
-void signalCallback(int) {
+void signalCallback(int)
+{
   g_running = false;
 }
 
-int main() {
+int main()
+{
   signal(SIGINT, signalCallback);
   cosmo::SyncSlave sync("test_sync");
   sync.start();
 
-  while (g_running) {
+  while (g_running)
+  {
     auto msg = sync.waitForSync();
     MELO_INFO_STREAM("Start working with sync: " << msg);
-    std::this_thread::sleep_for(std::chrono::milliseconds{1100});
+    std::this_thread::sleep_for(std::chrono::milliseconds{ 1100 });
     MELO_INFO_STREAM("End working with sync: " << msg);
   }
 

@@ -13,30 +13,40 @@
 #include <cstring>
 #include <iostream>
 
-void printUsage() {
+void printUsage()
+{
   std::cout << "Arguments: " << std::endl
-            << "  poolName:  Name of the memory pool to inspect. Default is " << cosmo::defaultMemoryPoolName << std::endl;
+            << "  poolName:  Name of the memory pool to inspect. Default is " << cosmo::defaultMemoryPoolName
+            << std::endl;
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv)
+{
   /// Parse arguments
   std::string memoryPoolName;
-  if (argc > 2) {
+  if (argc > 2)
+  {
     printUsage();
     return -1;
-  } else if (argc == 2) {
-    if (std::strcmp(argv[1], "--help") == 0) {  // NOLINT
+  }
+  else if (argc == 2)
+  {
+    if (std::strcmp(argv[1], "--help") == 0)
+    {  // NOLINT
       printUsage();
       return 0;
     }
 
     memoryPoolName = argv[1];  // NOLINT
-  } else {
+  }
+  else
+  {
     memoryPoolName = cosmo::defaultMemoryPoolName;
   }
 
   cosmo::MemoryInfo info;
-  if (!cosmo::getMemoryInfo(memoryPoolName, &info)) {
+  if (!cosmo::getMemoryInfo(memoryPoolName, &info))
+  {
     MELO_ERROR("Failed to get full memory info, printout below may be inaccurate!");
   }
 
