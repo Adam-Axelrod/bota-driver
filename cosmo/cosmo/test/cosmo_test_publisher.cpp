@@ -16,11 +16,11 @@
 #include <cerrno>
 #include <csignal>
 
-bool g_running = true;
+bool G_RUNNING = true;
 
-void signalCallback(int)
+void signalCallback(int /*unused*/)
 {
-  g_running = false;
+  G_RUNNING = false;
 }
 
 int main()
@@ -43,7 +43,7 @@ int main()
   }
 
   timespec ts{};
-  while (g_running)
+  while (G_RUNNING)
   {
     clock_gettime(CLOCK_MONOTONIC_RAW, &ts);
 

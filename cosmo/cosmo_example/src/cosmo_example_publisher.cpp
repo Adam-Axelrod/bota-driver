@@ -18,11 +18,11 @@
 #include <atomic>
 #include <csignal>
 
-std::atomic<bool> g_running{ true };
+std::atomic<bool> G_RUNNING{ true };
 
-void signalCallback(int)
+void signalCallback(int /*unused*/)
 {
-  g_running = false;
+  G_RUNNING = false;
 }
 
 int main()
@@ -59,7 +59,7 @@ int main()
   }
 
   // main loop
-  while (g_running)
+  while (G_RUNNING)
   {
     ++msg.a_;
     for (auto& publisher : publishers)

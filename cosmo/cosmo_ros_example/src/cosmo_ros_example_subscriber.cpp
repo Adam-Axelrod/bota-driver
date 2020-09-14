@@ -15,11 +15,11 @@
 #include <cstdlib>
 #include <ctime>
 
-std::atomic<bool> g_running{ true };
+std::atomic<bool> G_RUNNING{ true };
 
-void signalCallback(int)
+void signalCallback(int /*unused*/)
 {
-  g_running = false;
+  G_RUNNING = false;
 }
 
 class MyClass
@@ -48,7 +48,7 @@ int main(int argc, char** argv)
   auto sub = cosmo_ros::subscribeShmRos<shared_memory::TestMessage, cosmo_ros_example::TestMessage,
                                         cosmo_ros_example::ConversionTraits>(options);
 
-  while (g_running)
+  while (G_RUNNING)
   {
     if (!options->autoSubscribe_)
     {

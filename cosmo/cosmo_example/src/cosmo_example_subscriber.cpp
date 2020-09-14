@@ -17,26 +17,26 @@
 #include <atomic>
 #include <csignal>
 
-std::atomic<bool> g_running{ true };
-cosmo::SubscriberPtr<TestMessage> g_subscriber;
+std::atomic<bool> G_RUNNING{ true };
+cosmo::SubscriberPtr<TestMessage> G_SUBSCRIBER;
 
-void signalCallback(int)
+void signalCallback(int /*unused*/)
 {
-  g_running = false;
+  G_RUNNING = false;
 }
 
 void callback(const TestMessage& msg)
 {
   // Note that the reference points to shared memory, so you should copy the data to be thread safe and not e.g. save a
   // pointer to it
-  TestMessage localMsg = msg;
+  TestMessage local_msg = msg;
 
   // if you want to execute complex calculations in the callback, you should unlock the Subscriber's internal mutex
   // before doing them
-  g_subscriber->unlockMutex();
-  MELO_INFO_STREAM("Subscriber received message on /test4: a:" << localMsg.a_ << "\n  b: " << localMsg.b_[0] << ", "
-                                                               << localMsg.b_[1] << ", " << localMsg.b_[2] << ", "
-                                                               << localMsg.b_[3] << ", " << localMsg.b_[4]);
+  G_SUBSCRIBER->unlockMutex();
+  MELO_INFO_STREAM("Subscriber received message on /test4: a:" << local_msg.a_ << "\n  b: " << local_msg.b_[0] << ", "
+                                                               << local_msg.b_[1] << ", " << local_msg.b_[2] << ", "
+                                                               << local_msg.b_[3] << ", " << local_msg.b_[4]);
   usleep(500000);
 }
 
@@ -114,9 +114,9 @@ int main()
   subscribers[4] = cosmo::subscribeShm<TestMessage>(
       std::make_shared<cosmo::SubscriberOptions<TestMessage>>("/test4", std::bind(callback, std::placeholders::_1)));
 
-  g_subscriber = subscribers[4];
+  G_SUBSCRIBER = subscribers[4];
 
-  while (g_running)
+  while (G_RUNNING)
   {
     MELO_INFO("=========================================");
     // use /test4 topic as "clock", because this is the topic the publisher program publishes last

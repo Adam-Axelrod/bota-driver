@@ -86,9 +86,9 @@ struct DocumentHandleXMLFixture : public ::testing::Test
   void testExtension(std::unique_ptr<tinyxml_tools::DocumentHandleXML>& docHandle)
   {
     ASSERT_TRUE(docHandle->seekFromRoot("Complex/ExtensionValue"));
-    double extensionValue;
-    ASSERT_TRUE(docHandle->readAttributes(extensionValue, "x"));
-    ASSERT_EQ(extensionValue, 17);
+    double extension_value;
+    ASSERT_TRUE(docHandle->readAttributes(extension_value, "x"));
+    ASSERT_EQ(extension_value, 17);
   }
 };
 

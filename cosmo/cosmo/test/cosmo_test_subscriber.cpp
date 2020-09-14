@@ -16,11 +16,11 @@
 #include <cerrno>
 #include <csignal>
 
-bool g_running = true;
+bool G_RUNNING = true;
 
-void signalCallback(int)
+void signalCallback(int /*unused*/)
 {
-  g_running = false;
+  G_RUNNING = false;
 }
 
 class MyClass
@@ -47,7 +47,7 @@ int main()
   signal(SIGINT, signalCallback);
   MyClass instance{};
   cosmo::SubscriberPtr<TestMessage> sub = cosmo::subscribeShm("/test", &MyClass::callback, &instance);
-  while (g_running)
+  while (G_RUNNING)
   {
     sub->receive(std::chrono::microseconds{ 1000000 });
   }

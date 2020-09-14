@@ -21,7 +21,7 @@ void printUsage()
 int main(int argc, char** argv)
 {
   /// Parse arguments
-  std::string memoryPoolName;
+  std::string memory_pool_name;
   if (argc > 2)
   {
     printUsage();
@@ -35,20 +35,20 @@ int main(int argc, char** argv)
       return 0;
     }
 
-    memoryPoolName = argv[1];  // NOLINT
+    memory_pool_name = argv[1];  // NOLINT
   }
   else
   {
-    memoryPoolName = cosmo::defaultMemoryPoolName;
+    memory_pool_name = cosmo::defaultMemoryPoolName;
   }
 
-  if (cosmo::removeMemoryPool(memoryPoolName))
+  if (cosmo::removeMemoryPool(memory_pool_name))
   {
-    std::cout << "Sucessfully removed shared memory pool '" << memoryPoolName << "'" << std::endl;
+    std::cout << "Sucessfully removed shared memory pool '" << memory_pool_name << "'" << std::endl;
   }
   else
   {
-    std::cout << "Failed to remove shared memory pool '" << memoryPoolName << "'!" << std::endl;
+    std::cout << "Failed to remove shared memory pool '" << memory_pool_name << "'!" << std::endl;
   }
 
   return 0;

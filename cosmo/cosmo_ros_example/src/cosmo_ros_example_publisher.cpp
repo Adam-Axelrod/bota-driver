@@ -18,11 +18,11 @@
 
 #include <ros/ros.h>
 
-std::atomic<bool> g_running{ true };
+std::atomic<bool> G_RUNNING{ true };
 
-void signalCallback(int)
+void signalCallback(int /*unused*/)
 {
-  g_running = false;
+  G_RUNNING = false;
 }
 
 int main(int argc, char** argv)
@@ -42,7 +42,7 @@ int main(int argc, char** argv)
                                        cosmo_ros_example::ConversionTraits>(nh, "test", "/test");
   shared_memory::TestMessage msg{};
 
-  while (g_running)
+  while (G_RUNNING)
   {
     ++msg.a_;
     MELO_INFO_STREAM("Publisher sends a: " << msg.a_);

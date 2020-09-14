@@ -18,11 +18,11 @@
 #include <sys/time.h>
 #include <csignal>
 
-bool g_running = true;
+bool G_RUNNING = true;
 
-void signalCallback(int)
+void signalCallback(int /*unused*/)
 {
-  g_running = false;
+  G_RUNNING = false;
 }
 
 int main()
@@ -31,7 +31,7 @@ int main()
   cosmo::SyncSlave sync("test_sync");
   sync.start();
 
-  while (g_running)
+  while (G_RUNNING)
   {
     auto msg = sync.waitForSync();
     MELO_INFO_STREAM("Start working with sync: " << msg);

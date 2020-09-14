@@ -13,24 +13,24 @@ bool TransformListener::getPoseStamped(PoseStamped* poseStamped, const std::stri
                                        const std::string& referenceFrame, const Time& time, double timeout) const
 {
   // Get transformation
-  TransformStamped transformStamped;
-  if (!getTransformation(&transformStamped, referenceFrame, poseFrame, time, timeout))
+  TransformStamped transform_stamped;
+  if (!getTransformation(&transform_stamped, referenceFrame, poseFrame, time, timeout))
   {
     MELO_WARN("[TransformListener] Could not get transformation to pose '%s'.", poseFrame.c_str());
     return false;
   }
 
   // Get pose stamped by transforming identity
-  PoseStamped poseInReferenceFrame;
-  poseInReferenceFrame.frame_ = poseFrame;
-  poseInReferenceFrame.stamp_ = time;
-  if (!poseInReferenceFrame.applyTransformation(transformStamped))
+  PoseStamped pose_in_reference_frame;
+  pose_in_reference_frame.frame_ = poseFrame;
+  pose_in_reference_frame.stamp_ = time;
+  if (!pose_in_reference_frame.applyTransformation(transform_stamped))
   {
     MELO_WARN("[TransformListener] Could not apply transformation to pose '%s'.", poseFrame.c_str());
     return false;
   }
 
-  *poseStamped = poseInReferenceFrame;
+  *poseStamped = pose_in_reference_frame;
   return true;
 }
 
