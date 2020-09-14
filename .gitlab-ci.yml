@@ -33,7 +33,7 @@ build_run_tests_check_lint:
     PRERELEASE: "false"
     CLANG_TIDY: "true"
     BUILDER: "catkin_tools"
-    CATKIN_LINT: "true"
+    CATKIN_LINT: "false"
     ROSDEP_SKIP_KEYS: "cmake_clang_tools cmake_code_coverage basic_filters soem_rsl romo python-qtconsole python-pyside python-ipykernel ipython-qtconsole jupyter-qtconsole python-matplotlib python-numpy"
     BEFORE_BUILD_TARGET_WORKSPACE: "rm -rf /root/target_ws/src/rokubimini_sdk/rokubimini_gazebo_plugin /root/target_ws/src/rokubimini_sdk/rokubimini_flashloader /root/target_ws/src/rokubimini_sdk/any_common/any_state_estimator"
   before_script:
