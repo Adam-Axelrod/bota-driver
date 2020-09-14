@@ -4,7 +4,7 @@ stages:
   # - build
   # - deploy
   # - release
-  # - run-industrial-ci
+  - run-industrial-ci
   - docs
 variables:
   ROS_DISTRO: "melodic"
@@ -23,12 +23,6 @@ clang_format_test:
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
   script:
     - .industrial_ci/gitlab.sh ROS_DISTRO=$ROS_DISTRO CLANG_FORMAT_CHECK=$CLANG_FORMAT_CHECK CLANG_FORMAT_VERSION=$CLANG_FORMAT_VERSION
-
-#   image: ubuntu:bionic
-#   before_script:
-#     - apt update && apt install -y git clang-format-3.9
-#   script:
-#     - tests/check_clang_format.sh
 
 # clang_tidy_test:
 #   stage: linter-test
@@ -83,20 +77,20 @@ clang_format_test:
 #     paths:
 #       - build/*
 
-# industrial_ci:
-#   stage: run-industrial-ci
-#   image: docker:git
-#   services:
-#     - docker:dind
-#   variables:
-#     ROS_DISTRO: "melodic"
-#     PRERELEASE: "true"
-#   before_script:
-#     - apk add --update bash coreutils tar py-pip
-#     # - pip install vcstool && vcs import < rokubimini_sdk.rosinstall
-#     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
-#   script:
-#     - .industrial_ci/gitlab.sh ROS_DISTRO=melodic UPSTREAM_WORKSPACE="rokubimini_sdk.rosinstall" CLANG_FORMAT_CHECK="file" CLANG_FORMAT_VERSION=3.9 CLANG_TIDY=true ROSDEP_SKIP_KEYS="cmake_clang_tools cmake_code_coverage basic_filters soem_rsl romo python-qtconsole python-pyside python-ipykernel ipython-qtconsole jupyter-qtconsole python-matplotlib python-numpy rokubimini_flashloader rokubimini_gazebo_plugin" DEBUG_BASH=true VERBOSE_OUTPUT=true VERBOSE_TESTS=true PRERELEASE=false BUILDER=catkin_tools BEFORE_BUILD_TARGET_WORKSPACE='rm -rf /root/target_ws/src/rokubimini_sdk/rokubimini_gazebo_plugin /root/target_ws/src/rokubimini_sdk/rokubimini_flashloader /root/target_ws/src/rokubimini_sdk/any_common/any_state_estimator'
+industrial_ci:
+  stage: run-industrial-ci
+  image: docker:git
+  services:
+    - docker:dind
+  variables:
+    ROS_DISTRO: "melodic"
+    PRERELEASE: "true"
+  before_script:
+    - apk add --update bash coreutils tar py-pip
+    # - pip install vcstool && vcs import < rokubimini_sdk.rosinstall
+    - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
+  script:
+    - .industrial_ci/gitlab.sh ROS_DISTRO=melodic UPSTREAM_WORKSPACE="rokubimini_sdk.rosinstall" CLANG_TIDY=true ROSDEP_SKIP_KEYS="cmake_clang_tools cmake_code_coverage basic_filters soem_rsl romo python-qtconsole python-pyside python-ipykernel ipython-qtconsole jupyter-qtconsole python-matplotlib python-numpy rokubimini_flashloader rokubimini_gazebo_plugin" DEBUG_BASH=true VERBOSE_OUTPUT=true VERBOSE_TESTS=true PRERELEASE=false BUILDER=catkin_tools BEFORE_BUILD_TARGET_WORKSPACE='rm -rf /root/target_ws/src/rokubimini_sdk/rokubimini_gazebo_plugin /root/target_ws/src/rokubimini_sdk/rokubimini_flashloader /root/target_ws/src/rokubimini_sdk/any_common/any_state_estimator'
 
 pages:
   only:
