@@ -84,7 +84,8 @@ TEST_F(LoadXMLFixture, loadEigen)
   // Get eigen vector
   Eigen::Vector3d xyz_vector;
   Eigen::Vector3d xyz_vector_des(1.0, 2.0, 3.0);
-  ASSERT_TRUE(tinyxml_tools::loadParameter("Root/Eigen/Vectors/XYZ", xyz_vector, xmlDocumentHandle_, { "x", "y", "z" }));
+  ASSERT_TRUE(
+      tinyxml_tools::loadParameter("Root/Eigen/Vectors/XYZ", xyz_vector, xmlDocumentHandle_, { "x", "y", "z" }));
   ASSERT_TRUE(xyz_vector.isApprox(xyz_vector_des));
 
   // Get eigen vector

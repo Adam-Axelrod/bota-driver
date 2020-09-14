@@ -328,7 +328,8 @@ bool DocumentHandleXML::resolveIncludes()
   return true;
 }
 
-void DocumentHandleXML::findElements(std::vector<TiXmlHandle>& handles, const TiXmlHandle& tree, const std::string& elementName)
+void DocumentHandleXML::findElements(std::vector<TiXmlHandle>& handles, const TiXmlHandle& tree,
+                                     const std::string& elementName)
 {
   // Recurse
   for (TiXmlElement* child_element = tree.ToElement(); child_element != nullptr;

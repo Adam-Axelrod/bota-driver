@@ -19,7 +19,8 @@
 
 namespace cosmo_node_example
 {
-CommunicatorNodeExample::CommunicatorNodeExample(NodeHandlePtr nh) : cosmo_node::Node(std::move(nh)), pub_(), sub_(), msg_()
+CommunicatorNodeExample::CommunicatorNodeExample(NodeHandlePtr nh)
+  : cosmo_node::Node(std::move(nh)), pub_(), sub_(), msg_()
 {
 }
 

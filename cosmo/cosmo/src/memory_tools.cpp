@@ -63,7 +63,7 @@ bool getMemoryInfo(const std::string& poolName, MemoryInfo* info)
       auto pool_mutex = findCheck<boost::interprocess::interprocess_sharable_mutex>(managed_shm, "__PoolMutex");
       const boost::posix_time::ptime abs_time = boost::get_system_time() + boost::posix_time::microseconds(2000000);
       boost::interprocess::sharable_lock<boost::interprocess::interprocess_sharable_mutex> pool_lock(*(pool_mutex),
-                                                                                                    abs_time);
+                                                                                                     abs_time);
 
       if (pool_lock.owns())
       {
@@ -113,22 +113,22 @@ std::string memoryInfoToString(const MemoryInfo& info)
 {
   std::ostringstream out_stream;
   out_stream << "Shared memory '" << info.poolName_ << "' details:\n"
-            << "  Size: " << info.size_ << "\n"
-            << "  Free memory: " << info.freeMemory_ << "\n"
-            << "  All deallocated: " << (info.allDeallocated_ ? "True" : "False") << "\n"
-            << "  Sanity check result: " << (info.sane_ ? "True" : "False") << "\n"
-            << "  Number of named objects: " << info.numObjects_ << "\n"
-            << "  Number of unique objects: " << info.numUniques_ << "\n\n"
-            << "Memory content:\n"
-            << "  Number of communicators: " << info.numCommunicators_ << "\n"
-            << "  Number of topics: " << info.numTopics_ << "\n\n";
+             << "  Size: " << info.size_ << "\n"
+             << "  Free memory: " << info.freeMemory_ << "\n"
+             << "  All deallocated: " << (info.allDeallocated_ ? "True" : "False") << "\n"
+             << "  Sanity check result: " << (info.sane_ ? "True" : "False") << "\n"
+             << "  Number of named objects: " << info.numObjects_ << "\n"
+             << "  Number of unique objects: " << info.numUniques_ << "\n\n"
+             << "Memory content:\n"
+             << "  Number of communicators: " << info.numCommunicators_ << "\n"
+             << "  Number of topics: " << info.numTopics_ << "\n\n";
 
   for (const auto& topic_info : info.topicInfos_)
   {
     out_stream << "  Topic " << topic_info.topicName_ << "\n"
-              << "    Number of Subscribers: " << topic_info.numSubscribers_ << "\n"
-              << "    Number of Publishers: " << topic_info.numPublishers_ << "\n"
-              << "    Message counter: " << topic_info.messageCounter_ << "\n";
+               << "    Number of Subscribers: " << topic_info.numSubscribers_ << "\n"
+               << "    Number of Publishers: " << topic_info.numPublishers_ << "\n"
+               << "    Message counter: " << topic_info.messageCounter_ << "\n";
   }
   return out_stream.str();
 }
