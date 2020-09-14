@@ -90,7 +90,7 @@ industrial_ci:
     # - pip install vcstool && vcs import < rokubimini_sdk.rosinstall
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
   script:
-    - .industrial_ci/gitlab.sh ROS_DISTRO=melodic UPSTREAM_WORKSPACE="rokubimini_sdk.rosinstall" CLANG_TIDY=true ROSDEP_SKIP_KEYS="cmake_clang_tools cmake_code_coverage basic_filters soem_rsl romo python-qtconsole python-pyside python-ipykernel ipython-qtconsole jupyter-qtconsole python-matplotlib python-numpy rokubimini_flashloader rokubimini_gazebo_plugin" DEBUG_BASH=true VERBOSE_OUTPUT=true VERBOSE_TESTS=true PRERELEASE=false BUILDER=catkin_tools BEFORE_BUILD_TARGET_WORKSPACE='rm -rf /root/target_ws/src/rokubimini_sdk/rokubimini_gazebo_plugin /root/target_ws/src/rokubimini_sdk/rokubimini_flashloader /root/target_ws/src/rokubimini_sdk/any_common/any_state_estimator'
+    - .industrial_ci/gitlab.sh ROS_DISTRO=melodic UPSTREAM_WORKSPACE="rokubimini_sdk.rosinstall" CLANG_TIDY=true ROSDEP_SKIP_KEYS="cmake_clang_tools cmake_code_coverage basic_filters soem_rsl romo python-qtconsole python-pyside python-ipykernel ipython-qtconsole jupyter-qtconsole python-matplotlib python-numpy rokubimini_flashloader rokubimini_gazebo_plugin" PRERELEASE=false BUILDER=catkin_tools BEFORE_BUILD_TARGET_WORKSPACE='rm -rf /root/target_ws/src/rokubimini_sdk/rokubimini_gazebo_plugin /root/target_ws/src/rokubimini_sdk/rokubimini_flashloader /root/target_ws/src/rokubimini_sdk/any_common/any_state_estimator'
 
 pages:
   only:
