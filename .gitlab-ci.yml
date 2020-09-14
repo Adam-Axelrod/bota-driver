@@ -1,16 +1,16 @@
 stages:
-  - format-test
-  - linter-test
-  # - build
-  # - deploy
-  # - release
-  - run-industrial-ci
+  - format-check
+  - build-test-lint
+  - build-deploy-image
+  - release
   - docs
+
 variables:
   ROS_DISTRO: "melodic"
+  UPSTREAM_WORKSPACE: "rokubimini_sdk.rosinstall"
 
-clang_format_test:
-  stage: format-test
+clang_format_check:
+  stage: format-check
   image: docker:git
   services:
     - docker:dind
@@ -24,73 +24,53 @@ clang_format_test:
   script:
     - .industrial_ci/gitlab.sh ROS_DISTRO=$ROS_DISTRO CLANG_FORMAT_CHECK=$CLANG_FORMAT_CHECK CLANG_FORMAT_VERSION=$CLANG_FORMAT_VERSION
 
-# clang_tidy_test:
-#   stage: linter-test
-#   image: osrf/ros:melodic-desktop-full
-#   before_script:
-#     - apt update && apt install -y git clang clang-tools clang-tidy build-essential python-catkin-tools
-#     - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/rokubimini_sdk/
-#   script:
-#     - cd /root/catkin_ws/src
-#     - git clone https://github.com/ANYbotics/any_node.git && git clone https://github.com/ANYbotics/kindr.git && git clone https://github.com/ANYbotics/kindr_ros.git && git clone https://github.com/ANYbotics/message_logger.git && git clone https://github.com/ANYbotics/soem.git && git clone https://github.com/ANYbotics/signal_logger.git
-#     - . /opt/ros/melodic/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y -r && apt-get clean && cd /root/catkin_ws && catkin build rokubimini_sdk
-#     - cd /root/catkin_ws/src/rokubimini_sdk && tests/check_clang_tidy.sh
-
-# build_image:
-#   stage: build
-#   image: docker:latest
-#   services:
-#     - docker:dind
-#   before_script:
-#     - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
-#   script:
-#     - docker build --no-cache --force-rm -t $CI_REGISTRY_IMAGE:latest .
-
-# deploy_image:
-#   only:
-#     - master
-#   stage: deploy
-#   image: docker:latest
-#   services:
-#     - docker:dind
-#   before_script:
-#     - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
-#   script:
-#     - docker build --no-cache --force-rm -t $CI_REGISTRY_IMAGE:latest .
-#     - docker push $CI_REGISTRY_IMAGE:latest
-
-# build_deb_packages:
-#   only:
-#     - master
-#   stage: release
-#   image: osrf/ros:melodic-desktop-full
-#   before_script:
-#     - apt update && apt install -y git build-essential python-catkin-tools dh-make fakeroot python-bloom
-#     - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/rokubimini_sdk/
-#   script:
-#     - cd /root/catkin_ws/src
-#     - git clone https://github.com/ANYbotics/any_node.git && git clone https://github.com/ANYbotics/kindr.git && git clone https://github.com/ANYbotics/kindr_ros.git && git clone https://github.com/ANYbotics/message_logger.git && git clone https://github.com/ANYbotics/soem.git && git clone https://github.com/ANYbotics/signal_logger.git
-#     - . /opt/ros/melodic/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y -r && apt-get clean && catkin build rokubimini_sdk
-#     - cd /root/catkin_ws/src/rokubimini_sdk && ./create_debs.sh && mkdir -pv /builds/$CI_PROJECT_PATH/build && cp  /root/catkin_ws/packages/* /builds/$CI_PROJECT_PATH/build
-#   # The files which are to be made available in GitLab
-#   artifacts:
-#     paths:
-#       - build/*
-
-industrial_ci:
-  stage: run-industrial-ci
+build_run_tests_check_lint:
+  stage: build-test-lint
   image: docker:git
   services:
     - docker:dind
   variables:
-    ROS_DISTRO: "melodic"
-    PRERELEASE: "true"
+    PRERELEASE: "false"
+    CLANG_TIDY: "true"
+    BUILDER: "catkin_tools"
+    CATKIN_LINT: "true"
+    ROSDEP_SKIP_KEYS: "cmake_clang_tools cmake_code_coverage basic_filters soem_rsl romo python-qtconsole python-pyside python-ipykernel ipython-qtconsole jupyter-qtconsole python-matplotlib python-numpy"
+    BEFORE_BUILD_TARGET_WORKSPACE: "rm -rf /root/target_ws/src/rokubimini_sdk/rokubimini_gazebo_plugin /root/target_ws/src/rokubimini_sdk/rokubimini_flashloader /root/target_ws/src/rokubimini_sdk/any_common/any_state_estimator"
   before_script:
     - apk add --update bash coreutils tar py-pip
-    # - pip install vcstool && vcs import < rokubimini_sdk.rosinstall
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
   script:
-    - .industrial_ci/gitlab.sh ROS_DISTRO=melodic UPSTREAM_WORKSPACE="rokubimini_sdk.rosinstall" CLANG_TIDY=true ROSDEP_SKIP_KEYS="cmake_clang_tools cmake_code_coverage basic_filters soem_rsl romo python-qtconsole python-pyside python-ipykernel ipython-qtconsole jupyter-qtconsole python-matplotlib python-numpy rokubimini_flashloader rokubimini_gazebo_plugin" PRERELEASE=false BUILDER=catkin_tools BEFORE_BUILD_TARGET_WORKSPACE='rm -rf /root/target_ws/src/rokubimini_sdk/rokubimini_gazebo_plugin /root/target_ws/src/rokubimini_sdk/rokubimini_flashloader /root/target_ws/src/rokubimini_sdk/any_common/any_state_estimator'
+    - .industrial_ci/gitlab.sh ROS_DISTRO=$ROS_DISTRO  UPSTREAM_WORKSPACE=$UPSTREAM_WORKSPACE CLANG_TIDY=$CLANG_TIDY ROSDEP_SKIP_KEYS=$ROSDEP_SKIP_KEYS PRERELEASE=$PRERELEASE BUILDER=$BUILDER CATKIN_LINT=$CATKIN_LINT BEFORE_BUILD_TARGET_WORKSPACE=$BEFORE_BUILD_TARGET_WORKSPACE
+
+build_deploy_image:
+  only:
+    - master
+  stage: build-deploy-image
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+  script:
+    - docker build --no-cache --force-rm -t $CI_REGISTRY_IMAGE:latest .
+    - docker push $CI_REGISTRY_IMAGE:latest
+
+build_deb_packages:
+  only:
+    - master
+  stage: release
+  image: osrf/ros:$ROS_DISTRO-ros-base
+  before_script:
+    - apt update && apt install -y git build-essential python-catkin-tools dh-make fakeroot python-bloom python3-vcstool
+    - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/rokubimini_sdk/
+  script:
+    - cd /root/catkin_ws/src && vcs import < $UPSTREAM_WORKSPACE
+    - . /opt/ros/melodic/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y -r && apt-get clean && catkin build rokubimini_sdk
+    - cd /root/catkin_ws/src/rokubimini_sdk && ./create_debs.sh && mkdir -pv /builds/$CI_PROJECT_PATH/build && cp  /root/catkin_ws/packages/* /builds/$CI_PROJECT_PATH/build
+  # The files which are to be made available in GitLab
+  artifacts:
+    paths:
+      - build/*
 
 pages:
   only:

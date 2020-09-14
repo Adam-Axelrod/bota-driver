@@ -1,4 +1,4 @@
-FROM osrf/ros:melodic-desktop-full
+FROM osrf/ros:melodic-ros-base
 
 WORKDIR /root/catkin_ws
 
@@ -11,7 +11,8 @@ RUN mkdir /root/catkin_ws/src \
     apt-utils \
     wget \
     ssh \
-    python-catkin-tools
+    python-catkin-tools \
+    python3-vcstool
 
 COPY . /root/catkin_ws/src/rokubimini_sdk
 
@@ -19,12 +20,7 @@ RUN echo "source /opt/ros/melodic/setup.bash" >> ~/.bashrc \
     && echo "source ~/catkin_ws/devel/setup.bash" >> ~/.bashrc
 
 RUN cd /root/catkin_ws/src \
-    && git clone https://github.com/ANYbotics/any_node.git \
-    && git clone https://github.com/ANYbotics/kindr.git \
-    && git clone https://github.com/ANYbotics/kindr_ros.git \
-    && git clone https://github.com/ANYbotics/message_logger.git \
-    && git clone https://github.com/ANYbotics/soem.git \
-    && git clone https://github.com/ANYbotics/signal_logger.git \
+    && vcs import < rokubimini_sdk.rosinstall \
     && source /opt/ros/melodic/setup.bash \
     && cd /root/catkin_ws/ \
     && rosdep update \
