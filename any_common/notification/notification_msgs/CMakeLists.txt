@@ -20,13 +20,6 @@ generate_messages(
 )
 
 catkin_package(
-  CATKIN_DEPENDS
-    message_generation
-    message_runtime
-    std_msgs
-)
-
-catkin_package(
 #  INCLUDE_DIRS
 #    include
 #  LIBRARIES

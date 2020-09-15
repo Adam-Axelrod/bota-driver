@@ -53,6 +53,7 @@ include_directories(
 #############
 ## Testing ##
 #############
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 if(CATKIN_ENABLE_TESTING)
   find_package(rostest REQUIRED)
@@ -74,14 +75,13 @@ if(CATKIN_ENABLE_TESTING)
   if(cmake_code_coverage_FOUND)
     add_rostest_coverage()
   endif(cmake_code_coverage_FOUND)
+  
+  
+  find_package(cmake_clang_tools QUIET)
+  if(cmake_clang_tools_FOUND)
+    add_default_clang_tooling()
+  endif(cmake_clang_tools_FOUND)
 endif()
-
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
-find_package(cmake_clang_tools QUIET)
-if(cmake_clang_tools_FOUND)
-  add_default_clang_tooling()
-endif(cmake_clang_tools_FOUND)
 
 
 #############

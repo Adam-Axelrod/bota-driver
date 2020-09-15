@@ -77,13 +77,14 @@ target_link_libraries(${PROJECT_NAME}_subscriber_node
 ##########
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-find_package(cmake_clang_tools QUIET)
-if(cmake_clang_tools_FOUND)
-  add_default_clang_tooling(
-    TARGETS ${PROJECT_NAME}_publisher_node ${PROJECT_NAME}_subscriber_node
-  )
-endif(cmake_clang_tools_FOUND)
-
+if(CATKIN_ENABLE_TESTING)
+  find_package(cmake_clang_tools QUIET)
+  if(cmake_clang_tools_FOUND)
+    add_default_clang_tooling(
+      TARGETS ${PROJECT_NAME}_publisher_node ${PROJECT_NAME}_subscriber_node
+    )
+  endif(cmake_clang_tools_FOUND)
+endif()
 #############
 ## Install ##
 #############

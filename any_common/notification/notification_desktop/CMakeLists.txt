@@ -13,6 +13,9 @@ find_package(PkgConfig REQUIRED)
 pkg_search_module(GLIB REQUIRED glib-2.0)
 pkg_search_module(LIBNOTIFY REQUIRED libnotify)
 
+find_package(LIBNOTIFY REQUIRED)
+find_package(GLIB REQUIRED)
+
 catkin_package(
   CATKIN_DEPENDS
     notification

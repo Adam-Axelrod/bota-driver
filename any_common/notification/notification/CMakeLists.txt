@@ -10,18 +10,13 @@ find_package(catkin REQUIRED
 )
 
 catkin_package(
-  CATKIN_DEPENDS
-    notification_msgs
-    roscpp
-)
-
-catkin_package(
   INCLUDE_DIRS
     include
   LIBRARIES
     notification
   CATKIN_DEPENDS
     notification_msgs
+    roscpp
 #  DEPENDS
 #    system_lib
 )

@@ -31,11 +31,12 @@ include_directories(
 ##########
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-find_package(cmake_clang_tools QUIET)
-if(cmake_clang_tools_FOUND)
-  add_default_clang_tooling()
-endif(cmake_clang_tools_FOUND)
-
+if(CATKIN_ENABLE_TESTING)
+  find_package(cmake_clang_tools QUIET)
+  if(cmake_clang_tools_FOUND)
+    add_default_clang_tooling()
+  endif(cmake_clang_tools_FOUND)
+endif()
 #############
 ## Install ##
 #############
