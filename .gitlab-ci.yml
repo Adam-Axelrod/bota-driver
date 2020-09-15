@@ -34,13 +34,14 @@ build_run_tests_check_lint:
     CLANG_TIDY: "true"
     BUILDER: "catkin_tools"
     CATKIN_LINT: "true"
+    CATKIN_LINT_ARGS: "--ignore unknown_depend --ignore unknown_package --ignore exported_pkg_config --ignore unconfigured_system_depend"
     ROSDEP_SKIP_KEYS: "cmake_clang_tools cmake_code_coverage basic_filters soem_rsl romo python-qtconsole python-pyside python-ipykernel ipython-qtconsole jupyter-qtconsole python-matplotlib python-numpy"
     BEFORE_BUILD_TARGET_WORKSPACE: "rm -rf /root/target_ws/src/rokubimini_sdk/rokubimini_gazebo_plugin /root/target_ws/src/rokubimini_sdk/rokubimini_flashloader /root/target_ws/src/rokubimini_sdk/any_common/any_state_estimator"
   before_script:
     - apk add --update bash coreutils tar py-pip
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
   script:
-    - .industrial_ci/gitlab.sh ROS_DISTRO=$ROS_DISTRO  UPSTREAM_WORKSPACE=$UPSTREAM_WORKSPACE CLANG_TIDY=$CLANG_TIDY ROSDEP_SKIP_KEYS="$ROSDEP_SKIP_KEYS" PRERELEASE=$PRERELEASE BUILDER=$BUILDER CATKIN_LINT=$CATKIN_LINT BEFORE_BUILD_TARGET_WORKSPACE="$BEFORE_BUILD_TARGET_WORKSPACE"
+    - .industrial_ci/gitlab.sh ROS_DISTRO=$ROS_DISTRO  UPSTREAM_WORKSPACE=$UPSTREAM_WORKSPACE CLANG_TIDY=$CLANG_TIDY ROSDEP_SKIP_KEYS="$ROSDEP_SKIP_KEYS" PRERELEASE=$PRERELEASE BUILDER=$BUILDER CATKIN_LINT=$CATKIN_LINT CATKIN_LINT_ARGS="$CATKIN_LINT_ARGS" BEFORE_BUILD_TARGET_WORKSPACE="$BEFORE_BUILD_TARGET_WORKSPACE"
 
 build_deploy_image:
   only:

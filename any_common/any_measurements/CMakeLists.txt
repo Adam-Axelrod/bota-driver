@@ -22,7 +22,7 @@ catkin_package(
   INCLUDE_DIRS include ${EIGEN3_INCLUDE_DIR}
 #  LIBRARIES ${PROJECT_NAME}
 #  CATKIN_DEPENDS message_logger
-# DEPENDS kindr
+  DEPENDS kindr
 )
 
 ###########

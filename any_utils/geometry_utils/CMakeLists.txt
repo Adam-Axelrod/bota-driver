@@ -7,10 +7,16 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 find_package(catkin REQUIRED
   COMPONENTS
     any_measurements
-    kindr
     message_logger
     std_utils
 )
+# Attempt to find catkinized kindr
+find_package(kindr QUIET)
+if(NOT kindr_FOUND)
+  # Attempt to find package-based kindr
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(kindr kindr REQUIRED)
+endif()
 
 catkin_package(
   INCLUDE_DIRS
@@ -19,9 +25,10 @@ catkin_package(
     ${PROJECT_NAME}
   CATKIN_DEPENDS
     any_measurements
-    kindr
     message_logger
     std_utils
+  DEPENDS
+    kindr
 )
 
 # Build
