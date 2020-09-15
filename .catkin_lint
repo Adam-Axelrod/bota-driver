@@ -1,0 +1,5 @@
+[*]
+unknown_package = ignore
+unknown_depend = ignore
+exported_pkg_config = warning
+unconfigured_system_depend = warning
