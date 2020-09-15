@@ -1,6 +1,5 @@
 <launch>
   <include file="$(find rokubimini_cosmo)/launch/rokubimini.launch">
-    <arg name="rokubimini_setup_file" value="$(find rokubimini_cosmo)/config/setup_hardware.yaml"/>
     <arg name="time_step" value="0.01"/>
   </include>
   <test test-name="rokubiminiHzTest_ft_sensor0_readings" pkg="rostest" type="hztest" name="ft_sensor0_readings" >

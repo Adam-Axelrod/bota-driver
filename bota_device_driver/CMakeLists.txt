@@ -7,6 +7,7 @@ set(PACKAGE_DEPENDENCIES
   rokubimini_manager
   rokubimini_msgs
   rosgraph_msgs
+  geometry_msgs
 )
 
 find_package(catkin REQUIRED COMPONENTS
@@ -95,7 +96,8 @@ include_directories(
         test/src/TestRokubiminiCosmo.cpp
         )
         endif()
-        
+    add_rostest(test/launch/rokubimini_cosmo_param.test)
+    add_rostest(test/launch/rokubimini_cosmo_hz.test)
         if(TARGET test_${PROJECT_NAME})
         target_link_libraries(
             test_${PROJECT_NAME}

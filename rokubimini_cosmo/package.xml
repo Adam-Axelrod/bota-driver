@@ -20,4 +20,5 @@
   <depend>rokubimini_msgs</depend>
   <depend>rokubimini_ros</depend>
   <depend>rosgraph_msgs</depend>
+  <depend>geometry_msgs</depend>
 </package>

@@ -7,6 +7,7 @@
 #include <gtest/gtest.h>
 
 #include <rosgraph_msgs/Log.h>
+#include <geometry_msgs/WrenchStamped.h>
 #include <ros/ros.h>
 #include <ros/connection_manager.h>
 
@@ -42,7 +43,7 @@ protected:
     // before the destructor).
   }
 };
-void RosoutCallback(const rosgraph_msgs::Log::ConstPtr& msg)
+void rosoutCallback(const rosgraph_msgs::Log::ConstPtr& msg)
 {
   // Check that the message has not type ERROR || FATAL and the sender node is not rokubimini.
   ASSERT_NE((msg->level == rosgraph_msgs::Log::ERROR || msg->level == rosgraph_msgs::Log::FATAL) &&
@@ -53,7 +54,7 @@ void RosoutCallback(const rosgraph_msgs::Log::ConstPtr& msg)
 TEST_F(RokubiminiCosmoTest, NoErrorsInBoot)
 {
   SCOPED_TRACE("NoErrorsInBoot");
-  sub = nh.subscribe("/rosout", 1000, &rokubimini_cosmo::RosoutCallback);
+  sub = nh.subscribe("/rosout", 1000, &rokubimini_cosmo::rosoutCallback);
   EXPECT_EQ(sub.getNumPublishers(), 1U);
   //   30 seconds delay
   ros::Time time_after_boot = ros::Time::now() + ros::Duration(30);
@@ -64,6 +65,41 @@ TEST_F(RokubiminiCosmoTest, NoErrorsInBoot)
     {
       FAIL() << "There were errors in the boot process.\nReceived message from rokubimini node with type ERROR or "
                 "FATAL.";
+      return;
+    }
+  }
+  ros::shutdown();
+}
+
+void wrenchCallback(const geometry_msgs::WrenchStamped::ConstPtr& msg)
+{
+  // Every frame should have the following data:
+  // frame.data.forces[0] = 11.1;
+  // frame.data.forces[1] = 22.2;
+  // frame.data.forces[2] = 33.3;
+  // frame.data.forces[3] = 44.4;
+  // frame.data.forces[4] = 55.5;
+  // frame.data.forces[5] = 66.6;
+  ASSERT_FLOAT_EQ(msg->wrench.force.x, 11.1);
+  ASSERT_FLOAT_EQ(msg->wrench.force.y, 22.2);
+  ASSERT_FLOAT_EQ(msg->wrench.force.z, 33.3);
+  ASSERT_FLOAT_EQ(msg->wrench.torque.x, 44.4);
+  ASSERT_FLOAT_EQ(msg->wrench.torque.y, 55.5);
+  ASSERT_FLOAT_EQ(msg->wrench.torque.z, 66.6);
+}
+
+TEST_F(RokubiminiCosmoTest, CorrectSensorValuesInBoot)
+{
+  SCOPED_TRACE("CorrectSensorValuesInBoot");
+  sub = nh.subscribe("/rokubimini_cosmo/readings/wrench", 1000, &rokubimini_cosmo::wrenchCallback);
+  //   30 seconds delay
+  ros::Time time_after_boot = ros::Time::now() + ros::Duration(30);
+  while (ros::ok() && ros::Time::now() < time_after_boot)
+  {
+    ros::spinOnce();
+    if (HasFatalFailure())
+    {
+      FAIL() << "There were errors in the frame data.\nReceived invalid data from rokubimini node publisher.";
       return;
     }
   }
