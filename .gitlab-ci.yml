@@ -1,7 +1,7 @@
 stages:
   - format-check
-  - build-test-lint
-  - deploy-image
+  # - build-test-lint
+  # - deploy-image
   - release
   - docs
 
@@ -72,7 +72,7 @@ build_deb_packages:
     - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/rokubimini_sdk/
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master && source .industrial_ci/industrial_ci/src/util.sh && source .industrial_ci/industrial_ci/src/env.sh
   script:
-    - cd /root/catkin_ws/src && vcs import < $UPSTREAM_WORKSPACE
+    - cd /root/catkin_ws/src && vcs import < rokubimini_sdk/$UPSTREAM_WORKSPACE
     - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y -r && apt-get clean && catkin build rokubimini_sdk
     - cd /root/catkin_ws/src/rokubimini_sdk && ./create_debs.sh && mkdir -pv /builds/$CI_PROJECT_PATH/build && cp  /root/catkin_ws/packages/* /builds/$CI_PROJECT_PATH/build
   # The files which are to be made available in GitLab
