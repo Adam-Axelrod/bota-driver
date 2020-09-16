@@ -5,7 +5,6 @@ export $OS_NAME
 source /opt/ros/$ROS_DISTRO/setup.bash
 source ~/catkin_ws/devel/setup.bash
 # remove cmake_code_coverage and cmake_clang_tools
-exit 0
 blacklist=("cmake_code_coverage" "cmake_clang_tools")
 
 CATKIN_WS=/root/catkin_ws
