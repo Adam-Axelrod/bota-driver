@@ -25,41 +25,41 @@ clang_format_check:
   script:
     - .industrial_ci/gitlab.sh ROS_DISTRO=$ROS_DISTRO CLANG_FORMAT_CHECK=$CLANG_FORMAT_CHECK CLANG_FORMAT_VERSION=$CLANG_FORMAT_VERSION
 
-build_run_tests_check_lint:
-  stage: build-test-lint
-  image: docker:git
-  services:
-    - docker:dind
-  variables:
-    PRERELEASE: "false"
-    CLANG_TIDY: "true"
-    BUILDER: "catkin_tools"
-    CATKIN_LINT: "true"
-    CATKIN_LINT_ARGS: "--ignore unknown_depend --ignore unknown_package --ignore exported_pkg_config --ignore unconfigured_system_depend"
-    ROSDEP_SKIP_KEYS: "cmake_clang_tools cmake_code_coverage basic_filters soem_rsl romo python-qtconsole python-pyside python-ipykernel ipython-qtconsole jupyter-qtconsole python-matplotlib python-numpy"
-    BEFORE_BUILD_TARGET_WORKSPACE: "rm -rf /root/target_ws/src/rokubimini_sdk/rokubimini_gazebo_plugin /root/target_ws/src/rokubimini_sdk/rokubimini_flashloader /root/target_ws/src/rokubimini_sdk/any_common/any_state_estimator"
-  before_script:
-    - apk add --update bash coreutils tar py-pip
-    - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
-  script:
-    - .industrial_ci/gitlab.sh ROS_DISTRO=$ROS_DISTRO  UPSTREAM_WORKSPACE=$UPSTREAM_WORKSPACE CLANG_TIDY=$CLANG_TIDY ROSDEP_SKIP_KEYS="$ROSDEP_SKIP_KEYS" PRERELEASE=$PRERELEASE BUILDER=$BUILDER CATKIN_LINT=$CATKIN_LINT CATKIN_LINT_ARGS="$CATKIN_LINT_ARGS" BEFORE_BUILD_TARGET_WORKSPACE="$BEFORE_BUILD_TARGET_WORKSPACE" DOCKER_COMMIT="$DOCKER_TEST_IMAGE"
-    - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
-    - docker push $DOCKER_TEST_IMAGE
+# build_run_tests_check_lint:
+#   stage: build-test-lint
+#   image: docker:git
+#   services:
+#     - docker:dind
+#   variables:
+#     PRERELEASE: "false"
+#     CLANG_TIDY: "true"
+#     BUILDER: "catkin_tools"
+#     CATKIN_LINT: "true"
+#     CATKIN_LINT_ARGS: "--ignore unknown_depend --ignore unknown_package --ignore exported_pkg_config --ignore unconfigured_system_depend"
+#     ROSDEP_SKIP_KEYS: "cmake_clang_tools cmake_code_coverage basic_filters soem_rsl romo python-qtconsole python-pyside python-ipykernel ipython-qtconsole jupyter-qtconsole python-matplotlib python-numpy"
+#     BEFORE_BUILD_TARGET_WORKSPACE: "rm -rf /root/target_ws/src/rokubimini_sdk/rokubimini_gazebo_plugin /root/target_ws/src/rokubimini_sdk/rokubimini_flashloader /root/target_ws/src/rokubimini_sdk/any_common/any_state_estimator"
+#   before_script:
+#     - apk add --update bash coreutils tar py-pip
+#     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
+#   script:
+#     - .industrial_ci/gitlab.sh ROS_DISTRO=$ROS_DISTRO  UPSTREAM_WORKSPACE=$UPSTREAM_WORKSPACE CLANG_TIDY=$CLANG_TIDY ROSDEP_SKIP_KEYS="$ROSDEP_SKIP_KEYS" PRERELEASE=$PRERELEASE BUILDER=$BUILDER CATKIN_LINT=$CATKIN_LINT CATKIN_LINT_ARGS="$CATKIN_LINT_ARGS" BEFORE_BUILD_TARGET_WORKSPACE="$BEFORE_BUILD_TARGET_WORKSPACE" DOCKER_COMMIT="$DOCKER_TEST_IMAGE"
+#     - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+#     - docker push $DOCKER_TEST_IMAGE
 
-deploy_image:
-  only:
-    - master
-    - /^(noetic|melodic|lunar|kinetic|jade)-.*devel$/
-  stage: deploy-image
-  image: docker:latest
-  services:
-    - docker:dind
-  before_script:
-    - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
-  script:
-    - docker pull $DOCKER_TEST_IMAGE || true
-    - docker tag $DOCKER_TEST_IMAGE $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
-    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
+# deploy_image:
+#   only:
+#     - master
+#     - /^(noetic|melodic|lunar|kinetic|jade)-.*devel$/
+#   stage: deploy-image
+#   image: docker:latest
+#   services:
+#     - docker:dind
+#   before_script:
+#     - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+#   script:
+#     - docker pull $DOCKER_TEST_IMAGE || true
+#     - docker tag $DOCKER_TEST_IMAGE $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
+#     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
 
 build_deb_packages:
   only:
