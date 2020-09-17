@@ -9,7 +9,7 @@ stages:
 variables:
   ROS_DISTRO: "melodic"
   UPSTREAM_WORKSPACE: "rokubimini_sdk.rosinstall"
-  DOCKER_TEST_IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
+  DOCKER_TEST_IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA"
 
 clang_format_check:
   stage: format-check
