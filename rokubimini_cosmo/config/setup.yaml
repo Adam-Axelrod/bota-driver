@@ -3,11 +3,11 @@ rokubiminis:
     configuration_file: rokubimini_sensor.yaml
     product_code: 1
     port: /dev/ttyUSB0
-    baud_rate: 115200
+    baud_rate: 460800
   - name: ft_sensor1
     configuration_file: rokubimini_sensor.yaml
     product_code: 2
-    ethercat_bus: enp0s3
+    ethercat_bus: enx3c8cf8fb1b86
     ethercat_address: 1
     ethercat_pdo_type: A #EXTIMU
 
