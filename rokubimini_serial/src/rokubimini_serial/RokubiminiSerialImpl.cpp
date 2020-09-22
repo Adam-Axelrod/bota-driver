@@ -744,6 +744,7 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
       serialImplReading_.getWrench().wrench_.getTorque().y() = frame_.data.forces[4];
       serialImplReading_.getWrench().wrench_.getTorque().z() = frame_.data.forces[5];
 
+      serialImplReading_.setTemperature(frame.data.temperature);
       serialImplReading_.getImu().time_ = stamp;
       // serialImplReading_.getImu().angularVelocity_.x() = frame_.data.imu[0];
       // serialImplReading_.getImu().angularVelocity_.y() = frame_.data.imu[1];
