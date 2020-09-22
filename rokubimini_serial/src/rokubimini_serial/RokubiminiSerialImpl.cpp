@@ -897,6 +897,33 @@ bool RokubiminiSerialImpl::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1
   return success;
 }
 
+bool RokubiminiSerialImpl::setSensorCalibration(const calibration::SensorCalibration& sensorCalibration)
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+  char buffer[100];
+  bool success = true;
+  int ret;
+  for (uint32_t row = 0; row < 6; row++)
+  {
+    ret = sprintf(buffer, "m%u,%f,%f,%f,%f,%f,%f", row, sensorCalibration.getCalibrationMatrix()(row, 0), sensorCalibration.getCalibrationMatrix()(row, 1), sensorCalibration.getCalibrationMatrix()(row, 2), sensorCalibration.getCalibrationMatrix()(row, 3), sensorCalibration.getCalibrationMatrix()(row, 4), sensorCalibration.getCalibrationMatrix()(row, 5));
+
+    if (ret < 0)
+    {
+      MELO_ERROR("[%s] sprintf failed to write data", name_.c_str());
+      return false;
+    }
+    std::string str(buffer);
+    std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+    success &= writeSerial(str);
+    lock.unlock();
+    memset(buffer, 0, sizeof(buffer));
+  }
+  return success;
+}
+
 bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration,
                                                  const uint8_t& dataFormat, const uint32_t& baudRate)
 {

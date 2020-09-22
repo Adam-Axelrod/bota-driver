@@ -392,10 +392,7 @@ public:
    *
   */
 
-  bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration)
-  {
-    return false;
-  }
+  bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration);
 
   /**
    * @fn void getReading(rokubimini::Reading &reading)
