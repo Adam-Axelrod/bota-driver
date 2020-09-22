@@ -4,9 +4,27 @@
 #include <any_measurements/Wrench.hpp>
 
 #include <rokubimini/Statusword.hpp>
+#include <boost/math/constants/constants.hpp>
 
 namespace rokubimini
 {
+
+/**
+ * @var static constexpr double G_TO_METERS_PER_SECOND_SQUARED
+ *
+ * @brief g to m/s^2 abbreviation for convenience.
+ *
+*/
+static constexpr double G_TO_METERS_PER_SECOND_SQUARED = 9.80665;
+
+/**
+ * @var static constexpr double DEG_TO_RAD
+ *
+ * @brief degrees to rad abbreviation for convenience.
+ *
+*/
+static constexpr double DEG_TO_RAD = boost::math::constants::pi<double>() / 180;
+
 /**
  * @class Reading
  *

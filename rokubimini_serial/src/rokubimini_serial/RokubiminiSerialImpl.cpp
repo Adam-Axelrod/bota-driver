@@ -745,12 +745,12 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
       serialImplReading_.getWrench().wrench_.getTorque().z() = frame_.data.forces[5];
 
       serialImplReading_.getImu().time_ = stamp;
-      // serialImplReading_.getImu().angularVelocity_.x() = frame_.data.imu[0];
-      // serialImplReading_.getImu().angularVelocity_.y() = frame_.data.imu[1];
-      // serialImplReading_.getImu().angularVelocity_.z() = frame_.data.imu[2];
-      // serialImplReading_.getImu().linearAcceleration_.x() = frame_.data.imu[3];
-      // serialImplReading_.getImu().linearAcceleration_.y() = frame_.data.imu[4];
-      // serialImplReading_.getImu().linearAcceleration_.z() = frame_.data.imu[5];
+      // serialImplReading_.getImu().angularVelocity_.x() = frame_.data.imu[0] * DEG_TO_RAD;
+      // serialImplReading_.getImu().angularVelocity_.y() = frame_.data.imu[1] * DEG_TO_RAD;
+      // serialImplReading_.getImu().angularVelocity_.z() = frame_.data.imu[2] * DEG_TO_RAD;
+      // serialImplReading_.getImu().linearAcceleration_.x() = frame_.data.imu[3] * G_TO_METERS_PER_SECOND_SQUARED;
+      // serialImplReading_.getImu().linearAcceleration_.y() = frame_.data.imu[4] * G_TO_METERS_PER_SECOND_SQUARED;
+      // serialImplReading_.getImu().linearAcceleration_.z() = frame_.data.imu[5] * G_TO_METERS_PER_SECOND_SQUARED;
 
       // serialImplReading_.setStatusword(Statusword(txPdoA.warningsErrorsFatals_));
       reading = serialImplReading_;

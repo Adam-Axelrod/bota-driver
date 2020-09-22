@@ -82,12 +82,12 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.getWrench().wrench_.getTorque().z() = tx_pdo_a.torqueZ_;
 
         reading_.getImu().time_ = update_stamp;
-        reading_.getImu().angularVelocity_.x() = tx_pdo_a.angularRateX_;
-        reading_.getImu().angularVelocity_.y() = tx_pdo_a.angularRateY_;
-        reading_.getImu().angularVelocity_.z() = tx_pdo_a.angularRateZ_;
-        reading_.getImu().linearAcceleration_.x() = tx_pdo_a.accelerationX_;
-        reading_.getImu().linearAcceleration_.y() = tx_pdo_a.accelerationY_;
-        reading_.getImu().linearAcceleration_.z() = tx_pdo_a.accelerationZ_;
+        reading_.getImu().angularVelocity_.x() = tx_pdo_a.angularRateX_ * DEG_TO_RAD;
+        reading_.getImu().angularVelocity_.y() = tx_pdo_a.angularRateY_ * DEG_TO_RAD;
+        reading_.getImu().angularVelocity_.z() = tx_pdo_a.angularRateZ_ * DEG_TO_RAD;
+        reading_.getImu().linearAcceleration_.x() = tx_pdo_a.accelerationX_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().linearAcceleration_.y() = tx_pdo_a.accelerationY_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().linearAcceleration_.z() = tx_pdo_a.accelerationZ_ * G_TO_METERS_PER_SECOND_SQUARED;
         reading_.getImu().orientation_.x() = tx_pdo_a.estimatedOrientationX_;
         reading_.getImu().orientation_.y() = tx_pdo_a.estimatedOrientationY_;
         reading_.getImu().orientation_.z() = tx_pdo_a.estimatedOrientationZ_;
