@@ -455,6 +455,17 @@ public:
   virtual bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) = 0;
 
   /**
+   * @fn virtual bool saveConfigParameter()
+   *
+   * @brief Saves the current configuration to the device. It's virtual since it's implementation-specific.
+   *
+   * @return True if the configuration was
+   * successfully saved in the device.
+   *
+  */
+  virtual bool saveConfigParameter() = 0;
+
+  /**
    * @fn Reading getReading() const
    *
    * @brief Gets the \a reading from the Rokubimini device.

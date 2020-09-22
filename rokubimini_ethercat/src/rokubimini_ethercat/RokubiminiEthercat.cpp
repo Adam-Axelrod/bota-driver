@@ -127,6 +127,11 @@ bool RokubiminiEthercat::setSensorCalibration(const calibration::SensorCalibrati
   return true;
 }
 
+bool RokubiminiEthercat::saveConfigParameter()
+{
+  return slavePtr_->saveConfigParameter();
+}
+
 bool RokubiminiEthercat::sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString,
                                             const std::string& valueTypeString, std::string& valueString)
 {

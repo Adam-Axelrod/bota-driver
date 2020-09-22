@@ -387,6 +387,16 @@ bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCali
   return success;
 }
 
+bool RokubiminiEthercatSlave::saveConfigParameter()
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  MELO_DEBUG("[%s] Saving configuration parameters", name_.c_str());
+  bool success = true;
+  uint8_t retain_configuration = 0x01;
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, retain_configuration);
+  return success;
+}
+
 void RokubiminiEthercatSlave::getReading(rokubimini::Reading& reading) const
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);

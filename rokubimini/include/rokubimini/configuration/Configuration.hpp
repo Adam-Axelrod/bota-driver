@@ -242,6 +242,24 @@ public:
   uint8_t getImuAngularRateRange() const;
 
   /**
+   * @fn void setSaveConfiguration(const bool saveConfiguration)
+   *
+   * @brief Sets the \a saveConfiguration variable.
+   * @param saveConfiguration The value to set.
+   *
+  */
+  void setSaveConfiguration(const bool saveConfiguration);
+
+  /**
+   * @fn bool getSaveConfiguration() const
+   *
+   * @brief Gets the \a saveConfiguration variable.
+   * @return The value of \a saveConfiguration to get.
+   *
+  */
+  bool getSaveConfiguration() const;
+
+  /**
    * @fn bool hasImuAngularRateRange() const
    *
    * @brief Checks if the value of the \a imuAngularRateRange_ variable has been set by the user in the configuration
@@ -358,6 +376,17 @@ public:
 
   bool hasImuAngularRateFilter() const;
 
+  /**
+   * @fn bool hasSaveConfiguration() const
+   *
+   * @brief Checks if the value of the \a saveConfiguration_ variable has been set by the user in the configuration
+   * file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+  */
+
+  bool hasSaveConfiguration() const;
   /**
    * @fn void printConfiguration() const
    *
@@ -534,6 +563,22 @@ protected:
    *
   */
   bool hasForceTorqueOffset_;
+
+  /**
+   * @var bool saveConfiguration_
+   *
+   * @brief The saveConfiguration_ variable.
+   *
+  */
+  bool saveConfiguration_;
+
+  /**
+   * @var bool hasSaveConfiguration_
+   *
+   * @brief Flag indicating if \a saveConfiguration_ is set.
+   *
+  */
+  bool hasSaveConfiguration_;
 };
 
 }  // namespace configuration

@@ -50,6 +50,14 @@ void Rokubimini::startupWithCommunication()
   {
     setSensorCalibration(configuration_.getSensorCalibration());
   }
+
+  if (configuration_.hasSaveConfiguration())
+  {
+    if (configuration_.getSaveConfiguration())
+    {
+      saveConfigParameter();
+    }
+  }
   doStartupWithCommunication();
 }
 void Rokubimini::startupWithoutCommunication()

@@ -1,4 +1,5 @@
 set_reading_to_nan_on_disconnect:  false
+save_configuration: true
 
 imu_acceleration_range: 3
 imu_angular_rate_range: 3
