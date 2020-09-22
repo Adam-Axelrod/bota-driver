@@ -57,40 +57,6 @@ void RokubiminiEthercat::updateProcessReading()
   // stateMachine_.updateActiveState(activeState);
 }
 
-void RokubiminiEthercat::updateSendStagedCommand()
-{
-  if (!commandIsStaged_)
-  {
-    return;
-  }
-
-  // Lock the staged command for the entire duration of this function, so that a potential
-  // external stage command always overwrites the auto-staged command.
-  std::lock_guard<std::recursive_mutex> lock(stagedCommandMutex_);
-
-  // Check the age of the command.
-  const double command_age = stagedCommand_.getStamp().getElapsedTime().toSeconds();
-  const double max_command_age = getConfiguration().getMaxCommandAge();
-  if (command_age > max_command_age)
-  {
-    MELO_ERROR_STREAM("[" << name_.c_str() << "] "
-                          << "Command is older than max age (" << command_age << " s > " << max_command_age << " s).");
-    return;
-  }
-
-  // Send the command.
-  slavePtr_->setCommand(stagedCommand_);
-  commandIsStaged_ = false;
-
-  // Auto-stage the last command if configured to do so.
-  if (getConfiguration().getAutoStageLastCommand())
-  {
-    Command next_command = stagedCommand_;
-    next_command.setStamp(any_measurements::Time::nowWallClock());
-    stageCommand(next_command);
-  }
-}
-
 void RokubiminiEthercat::shutdownWithCommunication()
 {
   slavePtr_->shutdown();

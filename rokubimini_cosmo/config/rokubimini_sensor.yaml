@@ -1,5 +1,3 @@
-max_command_age:                   .inf
-auto_stage_last_command:           true
 set_reading_to_nan_on_disconnect:  false
 
 imu_acceleration_range: 3

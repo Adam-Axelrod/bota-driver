@@ -6,9 +6,7 @@
 #include <cosmo_ros/cosmo_ros.hpp>
 
 #include <rokubimini/Reading.hpp>
-#include <rokubimini/Command.hpp>
 #include <rokubimini_manager/Manager.hpp>
-#include <rokubimini_msgs/Command.h>
 #include <rokubimini_msgs/Reading.h>
 #include <rokubimini_ros/ConversionTraits.hpp>
 
@@ -56,7 +54,6 @@ private:
     cosmo_ros::PublisherRosPtr<RokubiminiWrenchShm, RokubiminiWrenchRos, WrenchImuConversionTraits> wrenchPublisher_;
 
     cosmo_ros::PublisherRosPtr<RokubiminiImuShm, RokubiminiImuRos, WrenchImuConversionTraits> imuPublisher_;
-    rokubimini::Command command_;
     rokubimini::Reading reading_;
   };
   std::vector<RokubiminiPublisherData> rokubiminiPublishers_;

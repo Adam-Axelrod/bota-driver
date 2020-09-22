@@ -66,17 +66,6 @@ public:
   void updateProcessReading() override;
 
   /**
-   * @fn void updateSendStagedCommand()
-   *
-   * @brief Sends a staged Command to the device.
-   *
-   * This method sends a staged (from the BusManager) Command to
-   * the device.
-   *
-  */
-  void updateSendStagedCommand() override;
-
-  /**
    * @fn bool deviceIsMissing()
    *
    * @brief Checks if the device is missing.

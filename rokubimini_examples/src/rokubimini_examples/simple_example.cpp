@@ -2,7 +2,6 @@
 #include <unistd.h>
 #include <string>
 
-#include <rokubimini/Command.hpp>
 #include <rokubimini/Reading.hpp>
 
 #include <rokubimini_manager/Manager.hpp>
@@ -35,7 +34,6 @@ int main(int argc, char** argv)
 
   auto rokubiminis = rokubiminiManager.getRokubiminis();
 
-  const rokubimini::Command command;
   rokubimini::Reading reading;
 
   while (true)

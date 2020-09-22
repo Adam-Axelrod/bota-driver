@@ -166,7 +166,6 @@ bool RokubiminiManager::update()
 {
   updateCommunicationManagerReadMessages();
   updateProcessReadings();
-  updateSendStagedCommands();
   updateCommunicationManagerWriteMessages();
   return true;
 }
@@ -184,13 +183,7 @@ void RokubiminiManager::updateProcessReadings()
     rokubimini->updateProcessReading();
   }
 }
-void RokubiminiManager::updateSendStagedCommands()
-{
-  for (const auto& rokubimini : rokubiminis_)
-  {
-    rokubimini->updateSendStagedCommand();
-  }
-}
+
 void RokubiminiManager::updateCommunicationManagerWriteMessages()
 {
   for (const auto& bus_manager_ptr : busManagers_)

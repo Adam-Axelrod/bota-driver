@@ -160,13 +160,6 @@ void Rokubimini::deviceReconnectedCb()
   }
 }
 
-void Rokubimini::stageCommand(const Command& command)
-{
-  std::lock_guard<std::recursive_mutex> lock(stagedCommandMutex_);
-  stagedCommand_ = command;
-  commandIsStaged_ = true;
-}
-
 Reading Rokubimini::getReading() const
 {
   std::lock_guard<std::recursive_mutex> lock(readingMutex_);

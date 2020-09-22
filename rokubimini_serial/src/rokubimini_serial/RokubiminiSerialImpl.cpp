@@ -761,7 +761,7 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
 bool RokubiminiSerialImpl::setConfigMode()
 {
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeCommand("C");
+  bool success = writeSerial("C");
   if (!success)
   {
     lock.unlock();
@@ -790,7 +790,7 @@ bool RokubiminiSerialImpl::setConfigMode()
 bool RokubiminiSerialImpl::setRunMode()
 {
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeCommand("R");
+  bool success = writeSerial("R");
   lock.unlock();
   if (!success)
   {
@@ -810,7 +810,7 @@ bool RokubiminiSerialImpl::setRunMode()
 bool RokubiminiSerialImpl::setHardwareReset()
 {
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeCommand("#");
+  bool success = writeSerial("#");
   lock.unlock();
   return success;
 }
@@ -818,7 +818,7 @@ bool RokubiminiSerialImpl::setHardwareReset()
 bool RokubiminiSerialImpl::setSoftwareReset()
 {
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeCommand("I");
+  bool success = writeSerial("I");
   if (!success)
   {
     lock.unlock();
@@ -868,7 +868,7 @@ bool RokubiminiSerialImpl::setForceTorqueFilter(const configuration::ForceTorque
   }
   std::string str(buffer);
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeCommand(str);
+  bool success = writeSerial(str);
   lock.unlock();
   return success;
 }
@@ -892,7 +892,7 @@ bool RokubiminiSerialImpl::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1
   }
   std::string str(buffer);
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeCommand(str);
+  bool success = writeSerial(str);
   lock.unlock();
   return success;
 }
@@ -940,7 +940,7 @@ bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConf
   }
   std::string str(buffer);
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeCommand(str);
+  bool success = writeSerial(str);
   lock.unlock();
   return success;
 }
@@ -953,7 +953,7 @@ bool RokubiminiSerialImpl::saveConfig()
   }
 
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeCommand("s");
+  bool success = writeSerial("s");
   lock.unlock();
   return success;
 }
@@ -965,7 +965,7 @@ bool RokubiminiSerialImpl::loadConfig()
   }
 
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeCommand("l");
+  bool success = writeSerial("l");
   lock.unlock();
   return success;
 }
@@ -977,7 +977,7 @@ bool RokubiminiSerialImpl::printUserConfig()
   }
 
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeCommand("w");
+  bool success = writeSerial("w");
   lock.unlock();
   if (!success)
   {
@@ -1006,7 +1006,7 @@ bool RokubiminiSerialImpl::printUserConfig()
   return true;
 }
 
-bool RokubiminiSerialImpl::writeCommand(const std::string& str)
+bool RokubiminiSerialImpl::writeSerial(const std::string& str)
 {
   try
   {

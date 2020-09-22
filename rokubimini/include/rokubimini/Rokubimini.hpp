@@ -5,7 +5,6 @@
 #include <mutex>
 #include <string>
 
-#include <rokubimini/Command.hpp>
 #include <rokubimini/Reading.hpp>
 #include <rokubimini/Statusword.hpp>
 #include <rokubimini/configuration/Configuration.hpp>
@@ -211,17 +210,6 @@ public:
    * implementation. It's virtual since it's implementation-specific.
   */
   virtual void updateProcessReading() = 0;
-
-  /**
-   * @fn virtual void updateSendStagedCommand()
-   *
-   * @brief Sends a staged Command to the device.
-   *
-   * This method sends a staged (from the BusManager) \a Command to
-   * the device. It's virtual since it's implementation-specific.
-   *
-  */
-  virtual void updateSendStagedCommand() = 0;
 
   /**
    * @fn void shutdownWithCommunication()
@@ -467,27 +455,6 @@ public:
   virtual bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) = 0;
 
   /**
-   * @fn void stageCommand(const Command &command)
-   *
-   * @brief Stages a command for the Rokubimini device.
-   *
-   * @param command The command to stage.
-   *
-  */
-  void stageCommand(const Command& command);
-
-  /**
-   * @fn bool commandIsStaged() const
-   *
-   * @brief Checks if the \a Command is staged.
-   * @return True if the \a Command is staged.
-  */
-  bool commandIsStaged() const
-  {
-    return commandIsStaged_;
-  }
-
-  /**
    * @fn Reading getReading() const
    *
    * @brief Gets the \a reading from the Rokubimini device.
@@ -589,30 +556,6 @@ protected:
    *
   */
   Reading reading_;
-
-  /**
-   * @var mutable std::recursive_mutex stagedCommandMutex_
-   *
-   * @brief The mutex for accesing the staged command.
-   *
-  */
-  mutable std::recursive_mutex stagedCommandMutex_;
-
-  /**
-   * @var Command stagedCommand_
-   *
-   * @brief The staged command.
-   *
-  */
-  Command stagedCommand_;
-
-  /**
-   * @var std::atomic<bool> commandIsStaged_
-   *
-   * @brief Flag indicating if the command is staged.
-   *
-  */
-  std::atomic<bool> commandIsStaged_{ false };
 
   /**
    * @var std::multimap<int, ReadingCb, std::greater<int>> readingCbs_

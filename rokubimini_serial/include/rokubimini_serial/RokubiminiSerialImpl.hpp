@@ -31,7 +31,6 @@
 #include <rokubimini_serial/states.hpp>
 #include <rokubimini_serial/types.hpp>
 
-#include <rokubimini/Command.hpp>
 #include <rokubimini/Reading.hpp>
 #include <rokubimini/configuration/Configuration.hpp>
 #include <rokubimini/calibration/SensorCalibration.hpp>
@@ -399,17 +398,6 @@ public:
   }
 
   /**
-   * @fn void setCommand(const Command &command)
-   *
-   * @brief Sets the internal command variable to @param command.
-   *
-   * @param command The command to be set.
-   *
-  */
-
-  void setCommand(const Command& command){};
-
-  /**
    * @fn void getReading(rokubimini::Reading &reading)
    *
    * @brief Gets the internal reading variable.
@@ -513,7 +501,7 @@ private:
   bool startPollingThread();
 
   /**
-   * @fn bool writeCommand(const std::string& str)
+   * @fn bool writeSerial(const std::string& str)
    *
    * @brief Writes an Ascii string to the serial device.
    *
@@ -521,7 +509,7 @@ private:
    *
    * @return True if the operation was successful.
   */
-  bool writeCommand(const std::string& str);
+  bool writeSerial(const std::string& str);
 
   /**
    * @fn bool sendCalibrationMatrixEntry(const uint8_t subId, const double entry)
@@ -779,15 +767,6 @@ private:
   */
 
   Reading serialImplReading_;
-
-  /**
-   * @var Command command_
-   *
-   * @brief Internal command variable.
-   *
-  */
-
-  Command command_;
 
   /**
    * @var std::string port_

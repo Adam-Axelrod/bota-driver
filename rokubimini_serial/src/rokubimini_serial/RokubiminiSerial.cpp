@@ -76,11 +76,6 @@ void RokubiminiSerial::updateProcessReading()
   // stateMachine_.updateActiveState(activeState);
 }
 
-void RokubiminiSerial::updateSendStagedCommand()
-{
-  return;
-}
-
 void RokubiminiSerial::shutdownWithCommunication()
 {
   implPtr_->shutdown();
