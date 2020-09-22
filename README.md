@@ -128,8 +128,6 @@ The following parameters can be set in `setup.yaml`:
 
 The following parameters can be set in `setup.yaml`:
 
-- max_command_age: Commands that are "older" than this age get discarded
-- auto_stage_last_command: The last command will be staged automatically with calling updateSendStagedCommands() in the rokubimini manager
 - set_reading_to_nan_on_disconnect: Sets the reading to nan when the sensor disconnects
 - imu_acceleration_range: 0 = ±2g, 1 = ±4g, 2 = ±8g, 3 = ±16g
 - imu_angular_rate_range: 0 = ±250°/s, 1 = ±500°/s, 2 = ±1000°/s, 3 = ±2000°/s

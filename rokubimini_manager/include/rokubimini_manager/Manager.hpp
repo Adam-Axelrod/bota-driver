@@ -67,7 +67,7 @@ public:
   /**
    * @fn virtual bool update()
    *
-   * @brief Updates (Readings and Commands) the communication  with the devices.
+   * @brief Updates (Readings) the communication  with the devices.
    *
    * This pure virtual method is used as a reference for future
    * implementations.
@@ -200,9 +200,7 @@ public:
    * @brief Updates with new values from/to the Rokubiminis.
    *
    * This method updates the Manager with new values
-   * (\a Readings) from the Rokubimini devices and
-   * updates the Rokubimini devices with new \a Commands
-   * if there are any. Also there are calls to
+   * (\a Readings) from the Rokubimini devices. Also there are calls to
    * optional implementation of \a readAllBuses and
    * \a writeToAllBuses of each \a BusManager implementation.
    *
@@ -235,19 +233,6 @@ public:
   */
 
   void updateProcessReadings();
-
-  /**
-   * @fn void updateSendStagedCommands()
-   *
-   * @brief Sends Staged Commands to each Rokubimini device.
-   *
-   * This method gets the Readings from each Rokubimini device.
-   * It calls the \a updateSendStagedCommand method of each Rokubimini
-   * instance.
-   *
-  */
-
-  void updateSendStagedCommands();
 
   /**
    * @fn void updateCommunicationManagerWriteMessages()

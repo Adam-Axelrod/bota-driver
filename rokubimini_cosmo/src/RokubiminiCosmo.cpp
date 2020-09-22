@@ -100,12 +100,6 @@ bool RokubiminiCosmo::update(const any_worker::WorkerEvent& event)
   rokubiminiManager_->updateCommunicationManagerReadMessages();
   rokubiminiManager_->updateProcessReadings();
 
-  for (auto& rokubimini_publisher : rokubiminiPublishers_)
-  {
-    rokubimini_publisher.rokubimini_->stageCommand(rokubimini_publisher.command_);
-  }
-
-  rokubiminiManager_->updateSendStagedCommands();
   rokubiminiManager_->updateCommunicationManagerWriteMessages();
 
   for (auto& rokubimini_publisher : rokubiminiPublishers_)

@@ -80,42 +80,6 @@ public:
   bool getSetReadingToNanOnDisconnect() const;
 
   /**
-   * @fn void setMaxCommandAge(const double maxCommandAge)
-   *
-   * @brief Sets the \a maxCommandAge variable.
-   * @param maxCommandAge The value to set.
-   *
-  */
-  void setMaxCommandAge(const double maxCommandAge);
-
-  /**
-   * @fn double getMaxCommandAge() const
-   *
-   * @brief Gets the \a maxCommandAge variable.
-   * @return The value of \a maxCommandAge to get.
-   *
-  */
-  double getMaxCommandAge() const;
-
-  /**
-   * @fn void setAutoStageLastCommand(const bool keepSendingLastCommand)
-   *
-   * @brief Sets the \a autoStageLastCommand variable.
-   * @param keepSendingLastCommand The value to set.
-   *
-  */
-  void setAutoStageLastCommand(const bool keepSendingLastCommand);
-
-  /**
-   * @fn bool getAutoStageLastCommand() const
-   *
-   * @brief Gets the \a autoStageLastCommand variable.
-   * @return The value of \a autoStageLastCommand to get.
-   *
-  */
-  bool getAutoStageLastCommand() const;
-
-  /**
    * @fn void setForceTorqueFilter(const ForceTorqueFilter &forceTorqueFilter)
    *
    * @brief Sets the \a forceTorqueFilter variable.
@@ -289,28 +253,6 @@ public:
   bool hasImuAngularRateRange() const;
 
   /**
-   * @fn bool hasMaxCommandAge() const
-   *
-   * @brief Checks if the value of the \a maxCommandAge_ variable has been set by the user in the configuration file.
-   *
-   * @return True If the variable has been set by the user.
-   *
-  */
-  bool hasMaxCommandAge() const;
-
-  /**
-   * @fn bool hasAutoStageLastCommand() const
-   *
-   * @brief Checks if the value of the \a autoStageLastCommand_ variable has been set by the user in the configuration
-   * file.
-   *
-   * @return True If the variable has been set by the user.
-   *
-  */
-
-  bool hasAutoStageLastCommand() const;
-
-  /**
    * @fn bool hasSetReadingToNanOnDisconnect() const
    *
    * @brief Checks if the value of the \a setReadingToNanOnDisconnect_ variable has been set by the user in the
@@ -432,39 +374,6 @@ protected:
    *
   */
   mutable std::recursive_mutex mutex_;
-
-  /**
-   * @var double maxCommandAge_
-   *
-   * @brief The maxCommandAge variable.
-   * LEGACY COMMENT: No idea what to put here.
-   *
-  */
-  double maxCommandAge_;
-
-  /**
-   * @var bool hasMaxCommandAge_
-   *
-   * @brief Flag indicating if \a maxCommandAge_ is set.
-   *
-  */
-  bool hasMaxCommandAge_;
-
-  /**
-   * @var bool autoStageLastCommand_
-   *
-   * @brief The autoStageLastCommand variable.
-   *
-  */
-  bool autoStageLastCommand_;
-
-  /**
-   * @var bool hasAutoStageLastCommand_
-   *
-   * @brief Flag indicating if \a autoStageLastCommand_ is set.
-   *
-  */
-  bool hasAutoStageLastCommand_;
 
   /**
    * @var bool setReadingToNanOnDisconnect_

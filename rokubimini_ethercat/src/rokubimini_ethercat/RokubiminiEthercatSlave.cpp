@@ -387,12 +387,6 @@ bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCali
   return success;
 }
 
-void RokubiminiEthercatSlave::setCommand(const Command& command)
-{
-  std::lock_guard<std::recursive_mutex> lock(mutex_);
-  command_ = command;
-}
-
 void RokubiminiEthercatSlave::getReading(rokubimini::Reading& reading) const
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);

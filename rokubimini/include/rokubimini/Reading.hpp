@@ -21,7 +21,7 @@ public:
   using WrenchType = any_measurements::Wrench;
 
   /**
-   * @fn Command()
+   * @fn Reading()
    *
    * @brief Default constructor.
    *
