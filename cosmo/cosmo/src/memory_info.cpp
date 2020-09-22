@@ -10,20 +10,20 @@
 
 #include "message_logger/message_logger.hpp"
 
-#include <iostream>
 #include <cstring>
+#include <iostream>
 
 void printUsage()
 {
   std::cout << "Arguments: " << std::endl
-            << "  poolName:  Name of the memory pool to inspect. Default is " << cosmo::DEFAULT_MEMORY_POOL_NAME
+            << "  poolName:  Name of the memory pool to inspect. Default is " << cosmo::defaultMemoryPoolName
             << std::endl;
 }
 
 int main(int argc, char** argv)
 {
   /// Parse arguments
-  std::string memoryPoolName;
+  std::string memory_pool_name;
   if (argc > 2)
   {
     printUsage();
@@ -32,20 +32,20 @@ int main(int argc, char** argv)
   else if (argc == 2)
   {
     if (std::strcmp(argv[1], "--help") == 0)
-    {
+    {  // NOLINT
       printUsage();
       return 0;
     }
 
-    memoryPoolName = argv[1];
+    memory_pool_name = argv[1];  // NOLINT
   }
   else
   {
-    memoryPoolName = cosmo::DEFAULT_MEMORY_POOL_NAME;
+    memory_pool_name = cosmo::defaultMemoryPoolName;
   }
 
   cosmo::MemoryInfo info;
-  if (!cosmo::getMemoryInfo(memoryPoolName, &info))
+  if (!cosmo::getMemoryInfo(memory_pool_name, &info))
   {
     MELO_ERROR("Failed to get full memory info, printout below may be inaccurate!");
   }

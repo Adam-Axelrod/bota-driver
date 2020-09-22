@@ -9,6 +9,7 @@ find_package(catkin REQUIRED
   COMPONENTS
     std_msgs
     message_generation
+    message_runtime
     sensor_msgs
 )
 
@@ -49,4 +50,5 @@ catkin_package(
   CATKIN_DEPENDS
     std_msgs
     message_runtime
+    sensor_msgs
 )

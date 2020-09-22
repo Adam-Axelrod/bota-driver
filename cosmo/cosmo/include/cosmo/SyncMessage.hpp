@@ -14,13 +14,9 @@ namespace cosmo
 class SyncMessage
 {
 public:
-  SyncMessage()
-  {
-  }
+  SyncMessage() = default;
 
-  virtual ~SyncMessage()
-  {
-  }
+  virtual ~SyncMessage() = default;
 
   friend std::ostream& operator<<(std::ostream& out, const SyncMessage& msg)
   {
@@ -35,4 +31,4 @@ public:
   any_measurements::Time nextSyncTime_;
 };
 
-}  // namespace
+}  // namespace cosmo

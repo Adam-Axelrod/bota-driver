@@ -20,15 +20,15 @@
 namespace cosmo
 {
 template <class T>
-T* find_check(boost::interprocess::managed_shared_memory& managedShm, const std::string& name)
+T* findCheck(boost::interprocess::managed_shared_memory& managedShm, const std::string& name)
 {
-  auto tmpPair = managedShm.find<T>(name.c_str());
-  if (tmpPair.second == 0 || tmpPair.first == 0)
+  auto tmp_pair = managedShm.find<T>(name.c_str());
+  if (tmp_pair.second == 0 || tmp_pair.first == 0)
   {
     MELO_FATAL_STREAM("Unable to find variable "
                       << name << " in shared memory. Shared memory seems corrupted, you should clean/remove it!");
   }
-  return tmpPair.first;
+  return tmp_pair.first;
 }
 
 bool removeMemoryPool(const std::string& poolName)
@@ -38,10 +38,10 @@ bool removeMemoryPool(const std::string& poolName)
 
 bool getMemoryInfo(const std::string& poolName, MemoryInfo* info)
 {
-  boost::interprocess::managed_shared_memory managedShm;
+  boost::interprocess::managed_shared_memory managed_shm;
   try
   {
-    managedShm = { boost::interprocess::open_only, poolName.c_str() };
+    managed_shm = { boost::interprocess::open_only, poolName.c_str() };
   }
   catch (...)
   {
@@ -51,47 +51,47 @@ bool getMemoryInfo(const std::string& poolName, MemoryInfo* info)
 
   try
   {
-    info->poolName = poolName;
-    info->size = managedShm.get_size();
-    info->freeMemory = managedShm.get_free_memory();
-    info->allDeallocated = managedShm.all_memory_deallocated();
-    info->sane = managedShm.check_sanity();
-    info->numObjects = managedShm.get_num_named_objects();
-    info->numUniques = managedShm.get_num_unique_objects();
+    info->poolName_ = poolName;
+    info->size_ = managed_shm.get_size();
+    info->freeMemory_ = managed_shm.get_free_memory();
+    info->allDeallocated_ = managed_shm.all_memory_deallocated();
+    info->sane_ = managed_shm.check_sanity();
+    info->numObjects_ = managed_shm.get_num_named_objects();
+    info->numUniques_ = managed_shm.get_num_unique_objects();
 
     {
-      auto poolMutex = find_check<boost::interprocess::interprocess_sharable_mutex>(managedShm, "__PoolMutex");
+      auto pool_mutex = findCheck<boost::interprocess::interprocess_sharable_mutex>(managed_shm, "__PoolMutex");
       const boost::posix_time::ptime abs_time = boost::get_system_time() + boost::posix_time::microseconds(2000000);
-      boost::interprocess::sharable_lock<boost::interprocess::interprocess_sharable_mutex> poolLock(*(poolMutex),
-                                                                                                    abs_time);
+      boost::interprocess::sharable_lock<boost::interprocess::interprocess_sharable_mutex> pool_lock(*(pool_mutex),
+                                                                                                     abs_time);
 
-      if (poolLock.owns())
+      if (pool_lock.owns())
       {
-        const auto numNodes = find_check<unsigned int>(managedShm, "__NumNodes");
-        const auto topicList = find_check<ShmStringVector>(managedShm, "__TopicList");
+        const auto num_nodes = findCheck<unsigned int>(managed_shm, "__NumNodes");
+        const auto topic_list = findCheck<ShmStringVector>(managed_shm, "__TopicList");
 
-        info->numCommunicators = *(numNodes);
-        info->numTopics = topicList->size();
+        info->numCommunicators_ = *(num_nodes);
+        info->numTopics_ = topic_list->size();
 
-        for (const auto& topic : *(topicList))
+        for (const auto& topic : *(topic_list))
         {
-          const NodeInfoAllocator alloc_inst(managedShm.get_segment_manager());
-          auto smMutex =
-              find_check<boost::interprocess::interprocess_sharable_mutex>(managedShm, (topic + "__Mutex").c_str());
-          const auto smNumPublishers = find_check<unsigned int>(managedShm, (topic + "__NumSubscribers").c_str());
-          const auto smNumSubscribers = find_check<unsigned int>(managedShm, (topic + "__NumPublishers").c_str());
-          const auto smCounter = find_check<unsigned long int>(managedShm, (topic + "__Counter").c_str());
+          const NodeInfoAllocator alloc_inst(managed_shm.get_segment_manager());
+          auto sm_mutex =
+              findCheck<boost::interprocess::interprocess_sharable_mutex>(managed_shm, (topic + "__Mutex").c_str());
+          const auto sm_num_publishers = findCheck<unsigned int>(managed_shm, (topic + "__NumSubscribers").c_str());
+          const auto sm_num_subscribers = findCheck<unsigned int>(managed_shm, (topic + "__NumPublishers").c_str());
+          const auto sm_counter = findCheck<unsigned long int>(managed_shm, (topic + "__Counter").c_str());
           //            const auto smNodeInfos = managedShm.find<Communicator::ShmNodeInfoVector>((topic +
           //            "__NodeInfos").c_str());
 
-          boost::interprocess::sharable_lock<boost::interprocess::interprocess_sharable_mutex> lock(*(smMutex));
+          boost::interprocess::sharable_lock<boost::interprocess::interprocess_sharable_mutex> lock(*(sm_mutex));
 
-          TopicInfo topicInfo;
-          topicInfo.topicName = topic.c_str();
-          topicInfo.numSubscribers = *(smNumSubscribers);
-          topicInfo.numPublishers = *(smNumPublishers);
-          topicInfo.messageCounter = *(smCounter);
-          info->topicInfos.push_back(std::move(topicInfo));
+          TopicInfo topic_info;
+          topic_info.topicName_ = topic.c_str();
+          topic_info.numSubscribers_ = *(sm_num_subscribers);
+          topic_info.numPublishers_ = *(sm_num_publishers);
+          topic_info.messageCounter_ = *(sm_counter);
+          info->topicInfos_.push_back(std::move(topic_info));
         }
       }
       else
@@ -111,25 +111,25 @@ bool getMemoryInfo(const std::string& poolName, MemoryInfo* info)
 
 std::string memoryInfoToString(const MemoryInfo& info)
 {
-  std::ostringstream outStream;
-  outStream << "Shared memory '" << info.poolName << "' details:\n"
-            << "  Size: " << info.size << "\n"
-            << "  Free memory: " << info.freeMemory << "\n"
-            << "  All deallocated: " << (info.allDeallocated ? "True" : "False") << "\n"
-            << "  Sanity check result: " << (info.sane ? "True" : "False") << "\n"
-            << "  Number of named objects: " << info.numObjects << "\n"
-            << "  Number of unique objects: " << info.numUniques << "\n\n"
-            << "Memory content:\n"
-            << "  Number of communicators: " << info.numCommunicators << "\n"
-            << "  Number of topics: " << info.numTopics << "\n\n";
+  std::ostringstream out_stream;
+  out_stream << "Shared memory '" << info.poolName_ << "' details:\n"
+             << "  Size: " << info.size_ << "\n"
+             << "  Free memory: " << info.freeMemory_ << "\n"
+             << "  All deallocated: " << (info.allDeallocated_ ? "True" : "False") << "\n"
+             << "  Sanity check result: " << (info.sane_ ? "True" : "False") << "\n"
+             << "  Number of named objects: " << info.numObjects_ << "\n"
+             << "  Number of unique objects: " << info.numUniques_ << "\n\n"
+             << "Memory content:\n"
+             << "  Number of communicators: " << info.numCommunicators_ << "\n"
+             << "  Number of topics: " << info.numTopics_ << "\n\n";
 
-  for (const auto& topicInfo : info.topicInfos)
+  for (const auto& topic_info : info.topicInfos_)
   {
-    outStream << "  Topic " << topicInfo.topicName << "\n"
-              << "    Number of Subscribers: " << topicInfo.numSubscribers << "\n"
-              << "    Number of Publishers: " << topicInfo.numPublishers << "\n"
-              << "    Message counter: " << topicInfo.messageCounter << "\n";
+    out_stream << "  Topic " << topic_info.topicName_ << "\n"
+               << "    Number of Subscribers: " << topic_info.numSubscribers_ << "\n"
+               << "    Number of Publishers: " << topic_info.numPublishers_ << "\n"
+               << "    Message counter: " << topic_info.messageCounter_ << "\n";
   }
-  return outStream.str();
+  return out_stream.str();
 }
-}  // namespace
+}  // namespace cosmo

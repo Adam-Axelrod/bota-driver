@@ -45,7 +45,7 @@ void SyncMaster::start()
 void SyncMaster::sync(const any_measurements::Time& syncTime, double timeStep)
 {
   {
-    std::unique_lock<std::mutex> lockMsg{ mutexSyncMessage_ };
+    std::unique_lock<std::mutex> lock_msg{ mutexSyncMessage_ };
     syncMessage_.counter_++;
     syncMessage_.currentSyncTime_ = syncTime;
     syncMessage_.nextSyncTime_ = syncMessage_.currentSyncTime_ + timeStep;

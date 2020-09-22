@@ -10,7 +10,7 @@
 
 namespace cosmo
 {
-template <typename MessageType_, unsigned int Alignment_ = DEFAULT_ALIGNMENT>
+template <typename MessageType_, unsigned int Alignment_ = DefaultAlignment>
 class PoolSubscriber : public Subscriber<MessageType_, Alignment_>
 {
 public:
@@ -26,4 +26,4 @@ public:
 protected:
 };
 
-}  // namespace
+}  // namespace cosmo

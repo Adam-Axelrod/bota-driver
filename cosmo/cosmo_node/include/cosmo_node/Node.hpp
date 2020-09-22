@@ -10,6 +10,8 @@
 
 #include "cosmo_ros/cosmo_ros.hpp"
 
+#include <utility>
+
 namespace cosmo_node
 {
 class Node : public any_node::Node
@@ -139,6 +141,36 @@ public:
     options->nodeHandle_ = *nh_;
     return cosmo_ros::subscribeShmRos<Msg_, MsgRos_, Converter_>(options);
   }
+
+  /*!
+   * Helper that advertises a publish ptr
+   * @tparam PubPtr_
+   * @tparam... Args
+   * @param ptr
+   * @param... args
+   */
+  template <typename PubPtr_, typename... Args>
+  void advertisePublisher(PubPtr_& ptr, Args&&... args)
+  {
+    using Pub = typename PubPtr_::element_type;
+    ptr = advertiseShmRos<typename Pub::MessageType, typename Pub::MsgRos, Pub::template Converter>(
+        std::forward<Args>(args)...);
+  }
+
+  /*!
+   * Helper that subscribes a subscriber ptr
+   * @tparam SubPtr_
+   * @tparam... Args
+   * @param ptr
+   * @param... args
+   */
+  template <typename SubPtr_, typename... Args>
+  void subscribeSubscriber(SubPtr_& ptr, Args&&... args)
+  {
+    using Sub = typename SubPtr_::element_type;
+    ptr = subscribeShmRos<typename Sub::MessageType, typename Sub::MsgRos, Sub::template Converter>(
+        std::forward<Args>(args)...);
+  }
 };
 
-}  // namespace any_node
+}  // namespace cosmo_node

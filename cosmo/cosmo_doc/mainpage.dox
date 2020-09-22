@@ -54,9 +54,9 @@ The regular cosmo is non ROS dependent and requires the following components:
 
 <ul>
   <li><a href="http://www.boost.org/">boost</a></li>
-  <li><a href="https://bitbucket.org/leggedrobotics/message_logger">message_logger</a></li>
+  <li><a href="https://github.com/anybotics/message_logger">message_logger</a></li>
   <li><a href="https://bitbucket.org/leggedrobotics/any_common">any_common</a></li>
-</ul> 
+</ul>
 
 The cosmo_ros package requires the following additional components:
 <ul>

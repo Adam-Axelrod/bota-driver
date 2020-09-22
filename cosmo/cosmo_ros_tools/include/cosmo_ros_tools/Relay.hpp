@@ -73,4 +73,4 @@ public:
   PublisherImpl publisher_;
 };
 
-}  // namespace
+}  // namespace cosmo_ros_tools

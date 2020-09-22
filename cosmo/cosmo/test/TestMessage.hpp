@@ -6,16 +6,11 @@
 
 #include <cstdint>
 
-class TestMessage
+struct TestMessage
 {
-public:
-  TestMessage()
-  {
-  }
-
-  int64_t timestamp;
-  double position[3];
-  double orientation[4];
-  int32_t num_ranges;
-  bool enabled;
+  int64_t timestamp_;
+  double position_[3];
+  double orientation_[4];
+  int32_t numRanges_;
+  bool enabled_;
 };

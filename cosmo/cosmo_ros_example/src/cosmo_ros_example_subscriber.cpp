@@ -10,16 +10,16 @@
 #include "cosmo_ros/cosmo_ros.hpp"
 #include "cosmo_ros_example/TestMessage.hpp"
 
+#include <atomic>
 #include <csignal>
 #include <cstdlib>
 #include <ctime>
-#include <atomic>
 
-std::atomic<bool> g_running{ true };
+std::atomic<bool> G_RUNNING{ true };
 
-void signalCallback(int)
+void signalCallback(int /*unused*/)
 {
-  g_running = false;
+  G_RUNNING = false;
 }
 
 class MyClass
@@ -27,7 +27,7 @@ class MyClass
 public:
   void callback(const shared_memory::TestMessage& msg)
   {
-    MELO_INFO_STREAM("Subscriber received a: " << msg.a);
+    MELO_INFO_STREAM("Subscriber received a: " << msg.a_);
   }
 };
 
@@ -48,7 +48,7 @@ int main(int argc, char** argv)
   auto sub = cosmo_ros::subscribeShmRos<shared_memory::TestMessage, cosmo_ros_example::TestMessage,
                                         cosmo_ros_example::ConversionTraits>(options);
 
-  while (g_running)
+  while (G_RUNNING)
   {
     if (!options->autoSubscribe_)
     {
@@ -60,5 +60,5 @@ int main(int argc, char** argv)
     }
   }
 
-  return true;
+  return 0;
 }

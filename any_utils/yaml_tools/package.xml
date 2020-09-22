@@ -18,5 +18,5 @@
   <depend>boost</depend>
   <depend>message_logger</depend>
   <depend>yaml-cpp</depend>
-
+  <test_depend>rosunit</test_depend>
 </package>

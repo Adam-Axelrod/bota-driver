@@ -74,4 +74,4 @@ public:
   SubscriberImpl subscriber_;
 };
 
-}  // namespace
+}  // namespace cosmo_ros_tools

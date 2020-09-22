@@ -14,15 +14,15 @@
 #include "cosmo_example/TestMessage.hpp"
 
 #include <sys/time.h>
-#include <signal.h>
-#include <atomic>
 #include <array>
+#include <atomic>
+#include <csignal>
 
-std::atomic<bool> g_running{ true };
+std::atomic<bool> G_RUNNING{ true };
 
-void signalCallback(int)
+void signalCallback(int /*unused*/)
 {
-  g_running = false;
+  G_RUNNING = false;
 }
 
 int main()
@@ -53,22 +53,22 @@ int main()
 
   // create and fill message
   TestMessage msg;
-  for (unsigned int i = 0; i < msg.b.size(); ++i)
+  for (unsigned int i = 0; i < msg.b_.size(); ++i)
   {
-    msg.b[i] = i + 3;
+    msg.b_[i] = i + 3;
   }
 
   // main loop
-  while (g_running)
+  while (G_RUNNING)
   {
-    ++msg.a;
-    for (unsigned int i = 0; i < publishers.size(); ++i)
+    ++msg.a_;
+    for (auto& publisher : publishers)
     {
-      publishers[i]->publish(msg);
+      publisher->publish(msg);
     }
     MELO_INFO("=========================================");
     sleep(1);
   }
 
-  return true;
+  return 0;
 }

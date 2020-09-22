@@ -22,7 +22,7 @@ public:
    *                         memory.
    * @param[in]  nodeHandle  ROS node handle
    */
-  PublisherRosOptions(const std::string& topic, const ros::NodeHandle& nodeHandle = ros::NodeHandle())
+  explicit PublisherRosOptions(const std::string& topic, const ros::NodeHandle& nodeHandle = ros::NodeHandle())
     : PublisherOptions(topic)
     , nodeHandle_(nodeHandle)
     , autoPublishRos_{ false }
@@ -31,9 +31,7 @@ public:
   {
   }
 
-  ~PublisherRosOptions() override
-  {
-  }
+  ~PublisherRosOptions() override = default;
 
 public:
   //! Node handle

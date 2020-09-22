@@ -21,5 +21,6 @@
   <depend>std_utils</depend>
 
   <test_depend>roscpp</test_depend>
-
+  <test_depend>rosunit</test_depend>
+  
 </package>

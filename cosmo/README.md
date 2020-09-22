@@ -1,13 +1,9 @@
 # COSMO - Communication Over Shared Memory On-demand
 
-[![Build Status](https://ci.leggedrobotics.com/buildStatus/icon?job=bitbucket_leggedrobotics/cosmo/master)](https://ci.leggedrobotics.com/job/bitbucket_leggedrobotics/job/cosmo/job/master/)
-
 
 ## Overview
 
 The software has been tested under ROS Melodic and Ubuntu 18.04.
-
-The source code is released under a [proprietary license](LICENSE).
 
 **Author(s)**: Philipp Leemann, Christian Gehring
 
@@ -20,6 +16,13 @@ The source code is released under a [proprietary license](LICENSE).
 * cosmo_node_example: Example implementation of cosmo_node.
 
 Defining COSMO_DEBUG_LEVEL=1 to cmake (or catkin calls) will print information about memory pools to the console, defining COSMO_DEBUG_LEVEL=2 will also print timing information about sent and received messages.
+
+
+### Differences to ROS nodes and nodelets
+
+* [ROS nodes](http://wiki.ros.org/Nodes): Communication between different processes. High level of flexibility: Topics can be listed, recorded, and messages can have variable memory size. As there are no guarantees for timing, nodes should not be used for high-speed processes, such as controller or state estimators.
+* [ROS nodelets](http://wiki.ros.org/nodelet): Communication in the same process, between different nodelet threads. Low communication overhead as publishers and subscribers share their memory. High level of flexibility: Topics can be listed, recorded, and messages can have variable memory size.
+* ANYbotics cosmo: Communication between processes. Low communication overhead as cosmo publishers and subscribers share their memory. Reduced level of flexibility: Topics can be listed but not recorded, and messages need to have static memory size.
 
 
 ## Building

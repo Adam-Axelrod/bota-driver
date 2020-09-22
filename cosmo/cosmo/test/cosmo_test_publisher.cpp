@@ -11,21 +11,21 @@
 #include "TestMessage.hpp"
 
 #include <sys/time.h>
-#include <signal.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include <errno.h>
+#include <cerrno>
+#include <csignal>
 
-bool g_running = true;
+bool G_RUNNING = true;
 
-void signalCallback(int)
+void signalCallback(int /*unused*/)
 {
-  g_running = false;
+  G_RUNNING = false;
 }
 
 int main()
 {
-  sched_param params;
+  sched_param params{};
   params.sched_priority = 80;
   if (sched_setscheduler(getpid(), SCHED_FIFO, &params) != 0)
   {
@@ -35,15 +35,15 @@ int main()
 
   signal(SIGINT, signalCallback);
   cosmo::PublisherPtr<TestMessage> pub = cosmo::advertiseShm<TestMessage>("/test");
-  TestMessage msg;
+  TestMessage msg{};
 
   for (int i = 0; i < 4; ++i)
   {
-    msg.orientation[i] = double(i);
+    msg.orientation_[i] = static_cast<double>(i);
   }
 
-  timespec ts;
-  while (g_running)
+  timespec ts{};
+  while (G_RUNNING)
   {
     clock_gettime(CLOCK_MONOTONIC_RAW, &ts);
 
@@ -54,5 +54,5 @@ int main()
     usleep(10000);
   }
 
-  return true;
+  return 0;
 }

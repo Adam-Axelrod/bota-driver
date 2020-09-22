@@ -9,11 +9,11 @@
 class TestMessage
 {
 public:
-  TestMessage() : a(0)
+  TestMessage() : a_(0), b_()
   {
   }
-  int a;
+  int a_;
 
   // std::array is the only container which is compatible with cosmo, do not use the other containers or std::strings!
-  std::array<double, 5> b;
+  std::array<double, 5> b_;
 };

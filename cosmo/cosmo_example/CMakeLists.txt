@@ -65,6 +65,21 @@ target_link_libraries(syncslave
 )
 
 
+##########
+## Test ##
+##########
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+if(CATKIN_ENABLE_TESTING)
+  find_package(cmake_clang_tools QUIET)
+  if(cmake_clang_tools_FOUND)
+    add_default_clang_tooling(
+      TARGETS ${PROJECT_NAME}_publisher_node ${PROJECT_NAME}_subscriber_node syncmaster syncslave
+    )
+  endif(cmake_clang_tools_FOUND)
+
+endif()
+
 #############
 ## Install ##
 #############
@@ -72,7 +87,7 @@ install(DIRECTORY include/${PROJECT_NAME}/
   DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
   PATTERN ".svn" EXCLUDE
 )
-install(TARGETS ${PROJECT_NAME}_publisher_node ${PROJECT_NAME}_subscriber_node
+install(TARGETS ${PROJECT_NAME}_publisher_node ${PROJECT_NAME}_subscriber_node syncmaster syncslave
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

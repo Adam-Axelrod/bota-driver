@@ -15,7 +15,7 @@ namespace cosmo
 class PublisherOptions : public CommunicatorOptions
 {
 public:
-  PublisherOptions(const std::string& topic) : CommunicatorOptions(topic)
+  explicit PublisherOptions(const std::string topic) : CommunicatorOptions(topic)
   {
   }
 

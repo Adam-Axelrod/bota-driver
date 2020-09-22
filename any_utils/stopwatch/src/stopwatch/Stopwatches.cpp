@@ -46,32 +46,32 @@ bool Stopwatches::writeAllToCsvFile(const std::string& folderPath, const std::st
                                     const bool addDateToFileName)
 {
   // Derive the folder path.
-  std::string folderPathAbsolute = folderPath;
-  if (folderPathAbsolute.front() == '~')
+  std::string folder_path_absolute = folderPath;
+  if (folder_path_absolute.front() == '~')
   {
-    const char* homeDirectory = getenv("HOME");
-    if (homeDirectory == nullptr)
+    const char* home_directory = getenv("HOME");
+    if (home_directory == nullptr)
     {
       return false;
     }
-    folderPathAbsolute.erase(folderPathAbsolute.begin());
-    folderPathAbsolute = homeDirectory + folderPathAbsolute;
+    folder_path_absolute.erase(folder_path_absolute.begin());
+    folder_path_absolute = home_directory + folder_path_absolute;
   }
 
   // Derive the file path.
-  std::stringstream filePath;
-  filePath << folderPathAbsolute << "/" << fileName;
+  std::stringstream file_path;
+  file_path << folder_path_absolute << "/" << fileName;
   if (addDateToFileName)
   {
     auto time = std::time(nullptr);
     auto timepoint = *std::localtime(&time);
-    filePath << "_" << std::put_time(&timepoint, "%Y-%m-%d_%H-%M-%S");
+    file_path << "_" << std::put_time(&timepoint, "%Y-%m-%d_%H-%M-%S");
   }
-  filePath << ".csv";
+  file_path << ".csv";
 
   // Open the file.
   std::ofstream file;
-  file.open(filePath.str());
+  file.open(file_path.str());
   if (file.bad())
   {
     return false;

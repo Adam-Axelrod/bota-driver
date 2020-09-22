@@ -12,16 +12,14 @@
 
 #include "message_logger/message_logger.hpp"
 
-#include <ros/subscriber.h>
 #include <ros/callback_queue.h>
+#include <ros/subscriber.h>
 
 #include <memory>
 #include <mutex>
 
 namespace cosmo_ros
 {
-using namespace cosmo;
-
 /**
  * @brief      Class for subscriber ros.
  *
@@ -35,13 +33,16 @@ using namespace cosmo;
  *                         (128bits)
  */
 template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = ConversionTraits,
-          unsigned int Alignment_ = DEFAULT_ALIGNMENT>
-class SubscriberRos : public Subscriber<Msg_, Alignment_>
+          unsigned int Alignment_ = cosmo::DefaultAlignment>
+class SubscriberRos : public cosmo::Subscriber<Msg_, Alignment_>
 {
   static_assert(HasConvert<Msg_, MsgRos_, Converter_>::value, "Subscriber needs a valid Converter_!");
 
 public:
-  using BaseType = Subscriber<Msg_, Alignment_>;
+  using MsgRos = MsgRos_;
+  template <typename M_, typename R_>
+  using Converter = Converter_<M_, R_>;
+  using BaseType = cosmo::Subscriber<Msg_, Alignment_>;
   using SubscriberCallback = typename BaseType::SubscriberCallback;
   using Options = SubscriberRosOptions<Msg_>;
 
@@ -62,13 +63,7 @@ public:
    *
    * @param[in]  options  Options
    */
-  SubscriberRos(const std::shared_ptr<Options>& options)
-    : BaseType(options)
-    , options_(options)
-    , receivedRosMsg_{ false }
-    , rosSubscriber_()
-    , rosCallbackQueue_()
-    , rosCommunicationActive_(false)
+  explicit SubscriberRos(const std::shared_ptr<Options>& options) : BaseType(options), options_(options)
   {
     if (this->getNumShmPublishers() == 0)
     {
@@ -76,7 +71,7 @@ public:
     }
   }
 
-  SubscriberRos(SubscriberRos&&) noexcept = default;
+  SubscriberRos(SubscriberRos&&) = default;
 
   ~SubscriberRos() override
   {
@@ -92,7 +87,8 @@ public:
    *
    * @return     Returns true if a new message has been received
    */
-  bool receive(const std::chrono::microseconds& maxLockTime = std::chrono::microseconds{ 200 }) override
+  using BaseType::receive;
+  bool receive(const std::chrono::microseconds& maxLockTime) override
   {
     if (this->getNumShmPublishers() == 0)
     {
@@ -150,7 +146,8 @@ public:
     return this->getNumShmPublishers() + getNumRosPublishers();
   }
 
-  void stop(const bool wait = true) override
+  using BaseType::stop;
+  void stop(const bool wait) override
   {
     rosCallbackQueue_.disable();  // wake up blocking rosCallbackQueue
     BaseType::stop(wait);
@@ -187,17 +184,17 @@ protected:
 protected:
   const std::shared_ptr<const Options> options_;
 
-  bool receivedRosMsg_;
+  bool receivedRosMsg_ = false;
 
   ros::Subscriber rosSubscriber_;
   ros::CallbackQueue rosCallbackQueue_;
 
   //! If true, a ROS subscriber has been created.
-  bool rosCommunicationActive_;
+  bool rosCommunicationActive_ = false;
 };
 
 template <typename Msg_, typename MsgRos_, template <typename, typename> class Converter_ = ConversionTraits,
-          unsigned int Alignment_ = DEFAULT_ALIGNMENT>
+          unsigned int Alignment_ = cosmo::DefaultAlignment>
 using SubscriberRosPtr = std::shared_ptr<SubscriberRos<Msg_, MsgRos_, Converter_, Alignment_>>;
 
 }  // namespace cosmo_ros

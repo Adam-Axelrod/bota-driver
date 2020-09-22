@@ -6,6 +6,7 @@
 
 // tinyxml tools
 #include <tinyxml_tools/write_helpers.hpp>
+#include <utility>
 
 namespace tinyxml_tools
 {
@@ -25,12 +26,12 @@ bool createChildElement(TiXmlHandle& childHandle, const TiXmlHandle& parentHandl
   do
   {
     pos = childName.find('/');
-    std::string subName = childName.substr(0, pos);
+    std::string sub_name = childName.substr(0, pos);
     childName.erase(0, pos + 1);
     const bool exists =
-        !(forceIfExisting && pos == std::string::npos) && child.FirstChild(subName).ToElement() != nullptr;
-    child = exists ? child.FirstChild(subName).ToElement() :
-                     child.ToElement()->LinkEndChild(new TiXmlElement(subName))->ToElement();
+        !(forceIfExisting && pos == std::string::npos) && child.FirstChild(sub_name).ToElement() != nullptr;
+    child = exists ? child.FirstChild(sub_name).ToElement() :
+                     child.ToElement()->LinkEndChild(new TiXmlElement(sub_name))->ToElement();
   } while (pos != std::string::npos);
 
   childHandle = child;
@@ -38,11 +39,11 @@ bool createChildElement(TiXmlHandle& childHandle, const TiXmlHandle& parentHandl
   return true;
 }
 
-TiXmlHandle createChildElement(TiXmlHandle parentHandle, std::string childName, const bool forceIfExisting)
+TiXmlHandle createChildElement(const TiXmlHandle& parentHandle, std::string childName, const bool forceIfExisting)
 {
-  TiXmlHandle childHandle(parentHandle);
-  createChildElement(childHandle, parentHandle, childName, forceIfExisting);
-  return childHandle;
+  TiXmlHandle child_handle(parentHandle);
+  createChildElement(child_handle, parentHandle, std::move(childName), forceIfExisting);
+  return child_handle;
 }
 
 }  // namespace tinyxml_tools

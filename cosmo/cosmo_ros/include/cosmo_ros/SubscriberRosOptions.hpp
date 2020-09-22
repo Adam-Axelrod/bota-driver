@@ -8,8 +8,8 @@
 
 #include "cosmo/SubscriberOptions.hpp"
 
-#include <ros/transport_hints.h>
 #include <ros/node_handle.h>
+#include <ros/transport_hints.h>
 
 namespace cosmo_ros
 {

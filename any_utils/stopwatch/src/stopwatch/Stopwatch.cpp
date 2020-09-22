@@ -32,8 +32,8 @@ void Stopwatch::pause()
   }
 
   const TimePoint now = Clock::now();
-  const Duration elapsedSeconds = now - startingTime_;
-  intermediateMeasurement_ += elapsedSeconds.count();
+  const Duration elapsed_seconds = now - startingTime_;
+  intermediateMeasurement_ += elapsed_seconds.count();
   startingTime_ = now;
   isRunning_ = false;
 }
@@ -56,8 +56,8 @@ void Stopwatch::stop()
     return;
   }
 
-  const Duration elapsedSeconds = Clock::now() - startingTime_;
-  statistics_.addMeasurement(intermediateMeasurement_ + elapsedSeconds.count());
+  const Duration elapsed_seconds = Clock::now() - startingTime_;
+  statistics_.addMeasurement(intermediateMeasurement_ + elapsed_seconds.count());
 
   isRunning_ = false;
 }

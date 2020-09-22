@@ -11,9 +11,9 @@ namespace tinyxml_tools
 {
 TiXmlHandle getChildHandle(const TiXmlHandle& parentHandle, const std::string& childName, bool verbose)
 {
-  TiXmlHandle childHandle(parentHandle);
-  getChildHandle(childHandle, parentHandle, childName, verbose);
-  return childHandle;
+  TiXmlHandle child_handle(parentHandle);
+  getChildHandle(child_handle, parentHandle, childName, verbose);
+  return child_handle;
 }
 
 bool getChildHandle(TiXmlHandle& childHandle, TiXmlHandle parentHandle, std::string childName, bool verbose)
@@ -27,10 +27,10 @@ bool getChildHandle(TiXmlHandle& childHandle, TiXmlHandle parentHandle, std::str
       if (verbose)
       {
         // Now check parent
-        TiXmlElement* parentElement = parentHandle.ToElement();
-        if (parentElement != nullptr)
+        TiXmlElement* parent_element = parentHandle.ToElement();
+        if (parent_element != nullptr)
         {
-          MELO_WARN_STREAM("[getChildHandle] Could not get handle " << parentElement->ValueStr()
+          MELO_WARN_STREAM("[getChildHandle] Could not get handle " << parent_element->ValueStr()
                                                                     << "::" << childName.substr(0, pos)
                                                                     << "! Returning parent handle!");
           childHandle = parentHandle;
@@ -61,19 +61,19 @@ bool getChildElements(std::vector<TiXmlElement*>& childElements, const TiXmlHand
   childElements.clear();
 
   // Check first child
-  TiXmlHandle firstChildHandle = parentHandle;
-  if (!getChildHandle(firstChildHandle, parentHandle, childName))
+  TiXmlHandle first_child_handle = parentHandle;
+  if (!getChildHandle(first_child_handle, parentHandle, childName))
   {
     return false;
   }
-  auto childElement = firstChildHandle.Element();
-  childElements.push_back(childElement);
+  auto child_element = first_child_handle.Element();
+  childElements.push_back(child_element);
 
   // Add siblings
-  childElement = childElement->NextSiblingElement(childName);
-  for (; childElement != nullptr; childElement = childElement->NextSiblingElement(childName))
+  child_element = child_element->NextSiblingElement(childName);
+  for (; child_element != nullptr; child_element = child_element->NextSiblingElement(childName))
   {
-    childElements.push_back(childElement);
+    childElements.push_back(child_element);
   }
 
   return true;

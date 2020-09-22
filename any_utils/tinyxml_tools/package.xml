@@ -21,5 +21,6 @@
   <depend>message_logger</depend>
   <depend>tinyxml</depend>
   <build_export_depend>eigen</build_export_depend>
-
+  <test_depend>rosunit</test_depend>
+  
 </package>

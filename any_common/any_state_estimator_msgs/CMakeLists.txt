@@ -10,6 +10,7 @@ find_package(catkin REQUIRED
   COMPONENTS
     ${PACKAGE_DEPENDENCIES}
     message_generation
+    message_runtime
 )
 
 add_service_files(

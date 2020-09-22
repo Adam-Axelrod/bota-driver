@@ -15,11 +15,11 @@ namespace cosmo_ros
 class UnitTestShmMsg
 {
 public:
-  UnitTestShmMsg() : a(0)
+  UnitTestShmMsg() : a_(0)
   {
   }
 
-  int a;
+  int a_;
 };
 
 // Forward declaration
@@ -37,16 +37,16 @@ public:
   inline static MsgRos convert(const MsgShm& shmMsg)
   {
     MsgRos rosMsg;
-    rosMsg.a = shmMsg.a;
+    rosMsg.a = shmMsg.a_;
     return rosMsg;
   }
 
   inline static MsgShm convert(const MsgRos& rosMsg)
   {
     MsgShm shmMsg;
-    shmMsg.a = rosMsg.a;
+    shmMsg.a_ = rosMsg.a;
     return shmMsg;
   }
 };
 
-}  // namespace
+}  // namespace cosmo_ros

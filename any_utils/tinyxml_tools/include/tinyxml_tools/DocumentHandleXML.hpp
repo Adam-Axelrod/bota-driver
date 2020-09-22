@@ -119,8 +119,8 @@ protected:
   bool resolveExtensions();
   std::string convertPath(const std::string& path);
   bool merge(const std::string& path, MergeMode mode, bool force);
-  bool mergeTrees(TiXmlHandle tree1, TiXmlHandle tree2, MergeMode mode);
-  void findElements(std::vector<TiXmlHandle>& handles, TiXmlHandle tree, std::string elementName);
+  bool mergeTrees(const TiXmlHandle& tree1, const TiXmlHandle& tree2, MergeMode mode);
+  void findElements(std::vector<TiXmlHandle>& handles, const TiXmlHandle& tree, const std::string& elementName);
   const TiXmlDocument& getDocument()
   {
     return document_;

@@ -75,8 +75,8 @@ foreach(val RANGE ${len2})
   set(SHM_TYPE "any_measurements::${NAME}")
 
 
-  configure_file(src/echo_node_template.cpp src/${NAME}_echo_node.cpp)
-  configure_file(src/relay_node_template.cpp src/${NAME}_relay_node.cpp)
+  configure_file(src/echo_node_template.cpp.in src/${NAME}_echo_node.cpp)
+  configure_file(src/relay_node_template.cpp.in src/${NAME}_relay_node.cpp)
   #relay
   add_executable(${NAME}_relay_node
     src/${NAME}_relay_node.cpp
@@ -96,6 +96,16 @@ foreach(val RANGE ${len2})
   )
 
 endforeach()
+
+##########
+## Test ##
+##########
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+find_package(cmake_clang_tools QUIET)
+if(cmake_clang_tools_FOUND)
+  add_default_clang_tooling()
+endif(cmake_clang_tools_FOUND)
 
 #############
 ## Install ##

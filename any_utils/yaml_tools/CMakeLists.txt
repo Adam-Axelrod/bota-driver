@@ -56,10 +56,6 @@ install(TARGETS ${PROJECT_NAME}
 )
 
 if(CATKIN_ENABLE_TESTING)
-  find_package(catkin REQUIRED
-    COMPONENTS
-      ${CATKIN_PACKAGE_DEPENDENCIES}
-  )
   include_directories(
     include
     ${catkin_INCLUDE_DIRS}

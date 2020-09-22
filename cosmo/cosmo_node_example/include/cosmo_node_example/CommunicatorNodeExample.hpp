@@ -18,8 +18,8 @@ class CommunicatorNodeExample : public cosmo_node::Node
 public:
   // constructor/destructor
   CommunicatorNodeExample() = delete;
-  CommunicatorNodeExample(NodeHandlePtr nh);
-  virtual ~CommunicatorNodeExample();
+  explicit CommunicatorNodeExample(NodeHandlePtr nh);
+  ~CommunicatorNodeExample() override;
 
   // virtual functions from NodeImpl
   bool init() override;
@@ -39,4 +39,5 @@ protected:
 
   shared_memory::TestMessage msg_;
 };
-}
+
+}  // namespace cosmo_node_example

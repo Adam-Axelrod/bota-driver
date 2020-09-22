@@ -26,6 +26,7 @@ private:
   static std::uint16_t check(...);
 
 public:
-  static constexpr bool VALUE = sizeof(check<Converter_<Msg_, MsgRos_>>(nullptr)) == sizeof(std::uint8_t);
+  static constexpr bool value = sizeof(check<Converter_<Msg_, MsgRos_>>(nullptr)) == sizeof(std::uint8_t);
 };
+
 }  // namespace cosmo_ros

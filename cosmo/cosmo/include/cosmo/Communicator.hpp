@@ -6,19 +6,19 @@
 
 #pragma once
 
-#include "cosmo/typedefs.hpp"
 #include "cosmo/CommunicatorOptions.hpp"
+#include "cosmo/typedefs.hpp"
 
 #include "message_logger/message_logger.hpp"
 
-#include <boost/interprocess/sync/interprocess_sharable_mutex.hpp>
 #include <boost/interprocess/sync/interprocess_condition_any.hpp>
+#include <boost/interprocess/sync/interprocess_sharable_mutex.hpp>
 #include <boost/interprocess/sync/sharable_lock.hpp>
 #include <boost/thread/thread_time.hpp>  // for boost::get_system_time
 
-#include <memory>
 #include <csignal>
 #include <fstream>
+#include <memory>
 
 namespace cosmo
 {
@@ -29,10 +29,12 @@ namespace cosmo
  * @tparam     Alignment_    Alignment of the memory allocation, has to be a multiple of size of a SIMD memory read
  * instruction (128bits)
  */
-template <typename MessageType_, bool isPublisher_, unsigned int Alignment_ = DEFAULT_ALIGNMENT>
+template <typename MessageType_, bool isPublisher_, unsigned int Alignment_ = DefaultAlignment>
 class Communicator
 {
 public:
+  using MessageType = MessageType_;
+
   Communicator() = delete;
 
   /*!
@@ -41,7 +43,7 @@ public:
    *
    * @param      topic  Name of the topic
    */
-  Communicator(const std::string& topic) : Communicator(std::make_shared<CommunicatorOptions>(topic))
+  explicit Communicator(const std::string& topic) : Communicator(std::make_shared<CommunicatorOptions>(topic))
   {
   }
 
@@ -51,13 +53,13 @@ public:
    *
    * @param      options  Option struct
    */
-  Communicator(const std::shared_ptr<CommunicatorOptions>& options) : options_(options)
+  explicit Communicator(const std::shared_ptr<CommunicatorOptions>& options) : options_(options)
   {
     allocatePool();
     allocateTopic();
   }
 
-  Communicator(Communicator&&) = default;  // NOLINT(performance-noexcept-move-constructor)
+  Communicator(Communicator&&) = default;
 
   /*!
    * Decrements smNumSubscribers_ or smNumPublishers_ respectively and deallocates the shared memory if the counters are
@@ -132,8 +134,8 @@ public:
 private:
   void allocatePool()
   {
-    managedShm_ = { boost::interprocess::open_or_create, options_->memoryPoolName_.c_str(), 65536, nullptr,
-                    options_->memoryPermissions_ };
+    managedShm_ = { boost::interprocess::open_or_create, options_->memoryPoolName_.c_str(), options_->memoryPoolSize_,
+                    nullptr, options_->memoryPermissions_ };
 
 #ifdef COSMO_DEBUG_LEVEL1
     MELO_INFO("Memory deallocated at constructor start: %d", managedShm_.all_memory_deallocated());
@@ -174,7 +176,7 @@ private:
   void allocateTopic()
   {
     // lock the pool mutex to prevent concurrent construction/destruction
-    boost::interprocess::scoped_lock<boost::interprocess::interprocess_sharable_mutex> pool_lock{ *smPoolMutex_ };
+    boost::interprocess::scoped_lock<boost::interprocess::interprocess_sharable_mutex> poolLock{ *smPoolMutex_ };
 
     const NodeInfoAllocator alloc_inst(managedShm_.get_segment_manager());
     try
@@ -224,9 +226,9 @@ private:
 #endif
         try
         {
-          void* message_ptr = managedShm_.allocate_aligned(sizeof(MessageType_), Alignment_);
-          smMessage_ = new (message_ptr) MessageType_;
-          *smHandle_ = managedShm_.get_handle_from_address(message_ptr);
+          void* messagePtr = managedShm_.allocate_aligned(sizeof(MessageType_), Alignment_);
+          smMessage_ = new (messagePtr) MessageType_;
+          *smHandle_ = managedShm_.get_handle_from_address(messagePtr);
         }
         catch (boost::interprocess::bad_alloc& ex)
         {
@@ -296,7 +298,7 @@ private:
   void deallocateTopic()
   {
     // lock the pool mutex to prevent concurrent construction/destruction
-    boost::interprocess::scoped_lock<boost::interprocess::interprocess_sharable_mutex> pool_lock{ *smPoolMutex_ };
+    boost::interprocess::scoped_lock<boost::interprocess::interprocess_sharable_mutex> poolLock{ *smPoolMutex_ };
     boost::interprocess::scoped_lock<boost::interprocess::interprocess_sharable_mutex> lock{ *smMutex_ };
     const auto pid = getpid();
     smNodeInfos_->erase(
@@ -330,9 +332,9 @@ private:
         //                it->~ShmString();
         const CharAllocator char_alloc(managedShm_.get_segment_manager());
         *it = ShmString(char_alloc);  // workaround for boost bug. Assigning an empty string makes use of the
-                                      // boost::basic_string_base optimization for short strings,
-        // which does not use heap memory and therefore not creates a memory leak for the boost vector bug
-        // https://svn.boost.org/trac10/ticket/13500
+                                      // boost::basic_string_base
+        // optimization for short strings, which does not use heap memory and therefore not creates a memory
+        // leak for the boost vector bug https://svn.boost.org/trac10/ticket/13500
         smTopicList_->erase(it);
       }
 
@@ -393,13 +395,13 @@ private:
   static unsigned int getProcessTime(const int pid)
   {
     // see https://github.com/torvalds/linux/blob/master/Documentation/filesystems/proc.txt
-    std::ifstream proc_file;
-    proc_file.open("/proc/" + std::to_string(pid) + "/stat");
+    std::ifstream procFile;
+    procFile.open("/proc/" + std::to_string(pid) + "/stat");
 
-    if (proc_file.is_open())
+    if (procFile.is_open())
     {
       char str[255];
-      proc_file.getline(str, 255);  // delim defaults to '\n'
+      procFile.getline(str, 255);  // delim defaults to '\n'
 
       std::vector<std::string> tmp;
       std::istringstream iss(str);
@@ -416,25 +418,26 @@ protected:
   // user should not do modifications on the options struct because e.g. changing topic or memory pool name will lead to
   // memory leaks.
   // since we are using shared_ptr this is not possible to achieve?
-  const std::shared_ptr<const CommunicatorOptions> options_;
+  const std::shared_ptr<const CommunicatorOptions> options_{};
 
-  mutable boost::interprocess::interprocess_sharable_mutex* smPoolMutex_;  // protects smPoolCnd_ and smNumNodes_
-  boost::interprocess::interprocess_condition_any* smPoolCnd_;
-  unsigned int* smNumNodes_;
+  mutable boost::interprocess::interprocess_sharable_mutex* smPoolMutex_{ nullptr };  // protects smPoolCnd_ and
+                                                                                      // smNumNodes_
+  boost::interprocess::interprocess_condition_any* smPoolCnd_{ nullptr };
+  unsigned int* smNumNodes_{ nullptr };
 
-  mutable boost::interprocess::interprocess_sharable_mutex* smMutex_;  // protects all variables below
-  boost::interprocess::interprocess_condition_any* smCnd_;
-  MemoryManager::handle_t* smHandle_;
-  MessageType_* smMessage_;
-  unsigned int* smNumSubscribers_;
-  unsigned int* smNumPublishers_;
-  unsigned long int* smCounter_;
+  mutable boost::interprocess::interprocess_sharable_mutex* smMutex_{ nullptr };  // protects all variables below
+  boost::interprocess::interprocess_condition_any* smCnd_{ nullptr };
+  MemoryManager::handle_t* smHandle_{ nullptr };
+  MessageType_* smMessage_{ nullptr };
+  unsigned int* smNumSubscribers_{ nullptr };
+  unsigned int* smNumPublishers_{ nullptr };
+  unsigned long int* smCounter_{ nullptr };
 
 private:
-  MemoryManager managedShm_;
+  MemoryManager managedShm_{};
 
-  ShmNodeInfoVector* smNodeInfos_;
-  ShmStringVector* smTopicList_;
+  ShmNodeInfoVector* smNodeInfos_{ nullptr };
+  ShmStringVector* smTopicList_{ nullptr };
 };
 
 }  // namespace cosmo
