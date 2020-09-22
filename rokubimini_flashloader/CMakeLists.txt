@@ -5,11 +5,11 @@ add_definitions(-std=c++11)
 
 find_package(catkin REQUIRED
   COMPONENTS
-    soem_rsl
+    soem
 )
 
 catkin_package(
-  CATKIN_DEPENDS soem_rsl
+  CATKIN_DEPENDS soem
   LIBRARIES ${PROJECT_NAME}
   CATKIN_DEPENDS ${PACKAGE_DEPENDENCIES}    
 )
