@@ -3,6 +3,7 @@ project(rokubimini_cosmo)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(PACKAGE_DEPENDENCIES
   any_node
+  any_msgs
   cosmo
   cosmo_ros
   rokubimini

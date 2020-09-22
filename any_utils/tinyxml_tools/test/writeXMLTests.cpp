@@ -76,20 +76,20 @@ TEST_F(WriteXMLFixture, writeEigen)
   Eigen::Vector3d vector3d(1.0, 2.0, 3.0);
   tinyxml_tools::writeParameter("Eigen/Vectors/XYZ", vector3d, xmlRootHandle_, { "x", "y", "z" });
 
-  Eigen::VectorXf vector2Dynamic(2);
-  vector2Dynamic << 2.71, 3.14;
-  tinyxml_tools::writeParameter("Eigen/Vectors/Dynamic", vector2Dynamic, xmlRootHandle_);
+  Eigen::VectorXf vector2_dynamic(2);
+  vector2_dynamic << 2.71, 3.14;
+  tinyxml_tools::writeParameter("Eigen/Vectors/Dynamic", vector2_dynamic, xmlRootHandle_);
 
-  Eigen::Matrix3d matrix3Fixed;
-  matrix3Fixed << 1.0, 2.3, 4.6,  // clang-format off
+  Eigen::Matrix3d matrix3_fixed;
+  matrix3_fixed << 1.0, 2.3, 4.6,  // clang-format off
                   5.2, 1.9, 1.2,
                   2.7, 6.3, 4.3;  // clang-format on
-  tinyxml_tools::writeParameter("Eigen/Matrices/Fixed", matrix3Fixed, xmlRootHandle_);
+  tinyxml_tools::writeParameter("Eigen/Matrices/Fixed", matrix3_fixed, xmlRootHandle_);
 
-  Eigen::MatrixXi matrix22Dynamic(2, 2);
-  matrix22Dynamic << 15, 30,  // clang-format off
+  Eigen::MatrixXi matrix22_dynamic(2, 2);
+  matrix22_dynamic << 15, 30,  // clang-format off
                      45, 60;  // clang-format on
-  tinyxml_tools::writeParameter("Eigen/Matrices/Dynamic", matrix22Dynamic, xmlRootHandle_,
+  tinyxml_tools::writeParameter("Eigen/Matrices/Dynamic", matrix22_dynamic, xmlRootHandle_,
                                 { "v15", "v30", "v45", "v60" });
 }
 
@@ -99,17 +99,17 @@ TEST_F(WriteXMLFixture, writeSiblings)
 
   if (tinyxml_tools::createChildElement(siblings, xmlRootHandle_, "Siblings"))
   {
-    std::vector<float> vecFloat{ 1.5, 3.6, 4.7, 5.6 };
-    tinyxml_tools::writeParameterSiblings("Vector/vecFloat", vecFloat, siblings, "entry");
+    std::vector<float> vec_float{ 1.5, 3.6, 4.7, 5.6 };
+    tinyxml_tools::writeParameterSiblings("Vector/vecFloat", vec_float, siblings, "entry");
 
-    std::array<char, 5> arrChar{ 'a', 'r', 'r', 'a', 'y' };
-    tinyxml_tools::writeParameterSiblings("Array/arrChar", arrChar, siblings, "char");
+    std::array<char, 5> arr_char{ 'a', 'r', 'r', 'a', 'y' };
+    tinyxml_tools::writeParameterSiblings("Array/arrChar", arr_char, siblings, "char");
 
-    std::map<std::string, int> stringIntMap;
-    stringIntMap.insert(std::make_pair("hello", 5));
-    stringIntMap.insert(std::make_pair("world", 5));
-    stringIntMap.insert(std::make_pair("!", 1));
-    tinyxml_tools::writeParameterSiblings("Map/kv", stringIntMap, siblings, std::make_pair("key", "value"));
+    std::map<std::string, int> string_int_map;
+    string_int_map.insert(std::make_pair("hello", 5));
+    string_int_map.insert(std::make_pair("world", 5));
+    string_int_map.insert(std::make_pair("!", 1));
+    tinyxml_tools::writeParameterSiblings("Map/kv", string_int_map, siblings, std::make_pair("key", "value"));
 
     std::unordered_map<std::string, std::string> unordered_map;
     unordered_map.insert(std::make_pair("Un", "or"));

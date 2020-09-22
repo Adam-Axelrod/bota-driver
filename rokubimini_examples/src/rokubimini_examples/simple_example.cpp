@@ -12,14 +12,14 @@ using namespace rokubimini;
 
 int main(int argc, char** argv)
 {
-  constexpr static unsigned int waitMicroSeconds = 5000;
-  const bool isStandalone = false;
-  const bool installSignalHandler = false;
+  constexpr static unsigned int WAIT_MICRO_SECONDS = 5000;
+  const bool is_standalone = false;
+  const bool install_signal_handler = false;
 
-  std::string setupFile;
+  std::string setup_file;
   if (argc == 2)
   {
-    setupFile = argv[1];
+    setup_file = argv[1];
   }
   else
   {
@@ -28,20 +28,20 @@ int main(int argc, char** argv)
         "Correct usage 'rosrun rokubimini_ethercat rokubimini_ethercat_ethercat_example path_to_setup_file'");
   }
 
-  RokubiminiManager rokubiminiManager(isStandalone, installSignalHandler);
-  rokubiminiManager.loadSetup(setupFile);
-  rokubiminiManager.startup();
+  RokubiminiManager rokubimini_manager(is_standalone, install_signal_handler);
+  rokubimini_manager.loadSetup(setup_file);
+  rokubimini_manager.startup();
 
-  auto rokubiminis = rokubiminiManager.getRokubiminis();
+  auto rokubiminis = rokubimini_manager.getRokubiminis();
 
   rokubimini::Reading reading;
 
   while (true)
   {
-    rokubiminiManager.update();
-    usleep(waitMicroSeconds);
+    rokubimini_manager.update();
+    usleep(WAIT_MICRO_SECONDS);
   }
 
-  rokubiminiManager.shutdown();
+  rokubimini_manager.shutdown();
   return 0;
 }

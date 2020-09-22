@@ -13,11 +13,11 @@
 
 #include <boost/thread/thread_time.hpp>  // for boost::get_system_time
 
-#include <thread>
 #include <atomic>
 #include <chrono>
 #include <memory>
 #include <mutex>
+#include <thread>
 
 namespace cosmo
 {
@@ -29,7 +29,7 @@ namespace cosmo
  * @tparam     Alignment_    Alignment of the memory allocation, has to be a multiple of size of a SIMD memory read
  * instruction (128bits)
  */
-template <typename MessageType_, unsigned int Alignment_ = DEFAULT_ALIGNMENT>
+template <typename MessageType_, unsigned int Alignment_ = DefaultAlignment>
 class Subscriber : public Communicator<MessageType_, false, Alignment_>
 {
 public:
@@ -44,7 +44,7 @@ public:
   {
   }
 
-  Subscriber(const OptionsPtr& options)
+  explicit Subscriber(const OptionsPtr& options)
     : BaseType(options)
     , options_(options)
     , active_{ false }
@@ -60,7 +60,7 @@ public:
     }
   }
 
-  Subscriber(Subscriber&& other) noexcept
+  Subscriber(Subscriber&& other)
     : BaseType(std::move(other))
     , options_{ std::move(other.options_) }
     , active_{ other.active_.load() }
@@ -100,7 +100,7 @@ public:
       thread_ = std::thread(&Subscriber::workerFunction, this);
 
       // Change priority of the thread.
-      sched_param sched;
+      sched_param sched{};
       sched.sched_priority = options_->autoSubscriberPriority_;
       if (sched.sched_priority != 0)
       {
@@ -118,7 +118,7 @@ public:
    *
    * @param[in]  wait  Keeps the subsriber thread alive when set to false
    */
-  virtual void stop(const bool wait = true)
+  virtual void stop(const bool wait)
   {
     active_ = false;
     this->smCnd_->notify_all();
@@ -126,6 +126,11 @@ public:
     {
       thread_.join();
     }
+  }
+
+  inline void stop()
+  {
+    stop(true);
   }
 
   /*!
@@ -137,13 +142,13 @@ public:
    * @return     Returns true if a new message has been received within
    *             maxLockTime
    */
-  virtual bool receive(const std::chrono::microseconds& maxLockTime = std::chrono::microseconds{ 200 })
+  virtual bool receive(const std::chrono::microseconds& maxLockTime)
   {
     // Wait until the readings have been updated, timeout occurred or shutdown requested
     const boost::posix_time::ptime abs_time =
         boost::get_system_time() + boost::posix_time::microseconds(maxLockTime.count());
     smLock_.lock();
-    bool has_new_message = this->smCnd_->timed_wait(
+    bool hasNewMessage = this->smCnd_->timed_wait(
         smLock_, abs_time, [=]() { return (*(this->smCounter_) > localCounter_ || !this->active_); });
     if (!this->active_)
     {
@@ -151,7 +156,7 @@ public:
       return false;  // Stop immediately.
     }
 
-    if (has_new_message)
+    if (hasNewMessage)
     {
 #ifdef COSMO_DEBUG_LEVEL2
       MELO_INFO("\e[1;32m==> Received message over shm: Idx: %ld, Topic: %s \e[0m", *(this->smCounter_),
@@ -164,7 +169,12 @@ public:
 
     unlockMutex();
 
-    return has_new_message;
+    return hasNewMessage;
+  }
+
+  inline bool receive()
+  {
+    return receive(std::chrono::microseconds{ 200 });
   }
 
   /**
@@ -202,14 +212,14 @@ protected:
 
 protected:
   const std::shared_ptr<const Options> options_;
-  std::atomic<bool> active_;
-  std::thread thread_;
-  std::atomic<unsigned long int> localCounter_;
+  std::atomic<bool> active_{ false };
+  std::thread thread_{};
+  std::atomic<unsigned long int> localCounter_{ 0 };
 
   mutable boost::interprocess::sharable_lock<boost::interprocess::interprocess_sharable_mutex> smLock_;
 };
 
-template <typename MessageType_, unsigned int Alignment_ = DEFAULT_ALIGNMENT>
+template <typename MessageType_, unsigned int Alignment_ = DefaultAlignment>
 using SubscriberPtr = std::shared_ptr<Subscriber<MessageType_, Alignment_>>;
 
 }  // namespace cosmo

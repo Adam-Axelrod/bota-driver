@@ -6,14 +6,14 @@
 
 #pragma once
 
-#include <boost/interprocess/managed_shared_memory.hpp>
-#include <boost/interprocess/containers/vector.hpp>
-#include <boost/interprocess/containers/string.hpp>
 #include <boost/interprocess/allocators/allocator.hpp>
+#include <boost/interprocess/containers/string.hpp>
+#include <boost/interprocess/containers/vector.hpp>
+#include <boost/interprocess/managed_shared_memory.hpp>
 
 namespace cosmo
 {
-constexpr unsigned int DEFAULT_ALIGNMENT = 16;
+constexpr unsigned int DefaultAlignment = 16;
 
 using MemoryManager = boost::interprocess::managed_shared_memory;
 using SegmentManager = MemoryManager::segment_manager;

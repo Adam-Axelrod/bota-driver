@@ -13,13 +13,14 @@ namespace shared_memory
 class TestMessage
 {
 public:
-  TestMessage() : a(0)
+  TestMessage() : a_(0)
   {
   }
 
-  int a;
+  int a_;
 };
-}
+
+}  // namespace shared_memory
 
 namespace cosmo_ros_example
 {
@@ -35,16 +36,16 @@ public:
   inline static cosmo_ros_example::TestMessage convert(const shared_memory::TestMessage& shmMsg)
   {
     cosmo_ros_example::TestMessage rosMsg;
-    rosMsg.a = shmMsg.a;
+    rosMsg.a = shmMsg.a_;
     return rosMsg;
   }
 
   inline static shared_memory::TestMessage convert(const cosmo_ros_example::TestMessage& rosMsg)
   {
     shared_memory::TestMessage shmMsg;
-    shmMsg.a = rosMsg.a;
+    shmMsg.a_ = rosMsg.a;
     return shmMsg;
   }
 };
 
-}  // namespace
+}  // namespace cosmo_ros_example

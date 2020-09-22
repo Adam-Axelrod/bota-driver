@@ -81,21 +81,21 @@ TEST_F(TestClosestPointOnLineSegment, stopsAtStart)
 {  // NOLINT(modernize-use-equals-default, modernize-use-equals-delete)
   Eigen::Vector3d point{ 0.5, 4.5, 1.5 };
 
-  auto closestPointOnLine = CoordinateSpace::calculateClosestPointInfoOnLineSegment<TranslationDimensionType::Txyz>(
+  auto closest_point_on_line = CoordinateSpace::calculateClosestPointInfoOnLineSegment<TranslationDimensionType::Txyz>(
       point, startPoint_, endPoint_);
-  EXPECT_NEAR(closestPointOnLine.distance_, 0.866025403784439, 1e-10);
-  EXPECT_EQ(closestPointOnLine.isCloserToStart_, true);
-  EXPECT_TRUE(closestPointOnLine.point_.isApprox(startPoint_, 1e-10));
+  EXPECT_NEAR(closest_point_on_line.distance_, 0.866025403784439, 1e-10);
+  EXPECT_EQ(closest_point_on_line.isCloserToStart_, true);
+  EXPECT_TRUE(closest_point_on_line.point_.isApprox(startPoint_, 1e-10));
 }
 
 TEST_F(TestClosestPointOnLineSegment, stopsAtEnd)
 {  // NOLINT(modernize-use-equals-default, modernize-use-equals-delete)
   Eigen::Vector3d point{ 4.5, 9.5, 5.5 };
-  auto closestPointOnLine = CoordinateSpace::calculateClosestPointInfoOnLineSegment<TranslationDimensionType::Txyz>(
+  auto closest_point_on_line = CoordinateSpace::calculateClosestPointInfoOnLineSegment<TranslationDimensionType::Txyz>(
       point, startPoint_, endPoint_);
-  EXPECT_NEAR(closestPointOnLine.distance_, 0.866025403784439, 1e-10);
-  EXPECT_EQ(closestPointOnLine.isCloserToStart_, false);
-  EXPECT_TRUE(closestPointOnLine.point_.isApprox(endPoint_, 1e-10));
+  EXPECT_NEAR(closest_point_on_line.distance_, 0.866025403784439, 1e-10);
+  EXPECT_EQ(closest_point_on_line.isCloserToStart_, false);
+  EXPECT_TRUE(closest_point_on_line.point_.isApprox(endPoint_, 1e-10));
 }
 
 TEST_F(TestClosestPointOnLineSegment, findsClosestPointOnLine)

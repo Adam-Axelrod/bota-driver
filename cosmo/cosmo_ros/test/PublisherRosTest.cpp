@@ -21,51 +21,49 @@ public:
   }
 };
 
-}  // namespace
+}  // namespace cosmo_ros
 
 TEST(PublisherRosTest, helper_methods)
-{
-  using namespace ros;
-  using namespace cosmo_ros;
-  NodeHandle nodeHandle("~");
+{  // NOLINT
+  ros::NodeHandle node_handle("~");
 
-  using MsgShm = UnitTestShmMsg;
-  using MsgRos = UnitTestRosMsg;
+  using MsgShm = cosmo_ros::UnitTestShmMsg;
+  using MsgRos = cosmo_ros::UnitTestRosMsg;
 
-  auto pub = cosmo_ros::advertiseShmRos<MsgShm, MsgRos, ConversionTraits>(nodeHandle, "test", "/test");
+  auto pub = cosmo_ros::advertiseShmRos<MsgShm, MsgRos, cosmo_ros::ConversionTraits>(node_handle, "test", "/test");
 
-  auto options = std::make_shared<cosmo_ros::PublisherRosOptions>("test", nodeHandle);
-  auto optionsPub = cosmo_ros::advertiseShmRos<MsgShm, MsgRos, ConversionTraits>(options);
+  auto options = std::make_shared<cosmo_ros::PublisherRosOptions>("test", node_handle);
+  auto options_pub = cosmo_ros::advertiseShmRos<MsgShm, MsgRos, cosmo_ros::ConversionTraits>(options);
 
-  auto defaultOptions = std::make_shared<cosmo_ros::PublisherRosOptions>("test", nodeHandle);
-  defaultOptions->topic_ = "haha";
-  defaultOptions->rosLatch_ = false;
-  defaultOptions->rosQueueSize_ = 1;
-  auto defaultPub = cosmo_ros::advertiseShmRos<MsgShm, MsgRos, ConversionTraits>("mypublisher", defaultOptions);
+  auto default_options = std::make_shared<cosmo_ros::PublisherRosOptions>("test", node_handle);
+  default_options->topic_ = "haha";
+  default_options->rosLatch_ = false;
+  default_options->rosQueueSize_ = 1;
+  auto default_pub =
+      cosmo_ros::advertiseShmRos<MsgShm, MsgRos, cosmo_ros::ConversionTraits>("mypublisher", default_options);
 
-  ASSERT_EQ(std::string{ "/cosmo_ros_publisher_ros/my_topic" }, defaultOptions->topic_);
-  ASSERT_EQ(true, defaultOptions->rosLatch_);
-  ASSERT_EQ(99u, defaultOptions->rosQueueSize_);
+  ASSERT_EQ(std::string{ "/test_cosmo_ros_node/my_topic" }, default_options->topic_);
+  ASSERT_EQ(true, default_options->rosLatch_);
+  ASSERT_EQ(99u, default_options->rosQueueSize_);
 }
 
 TEST(SubscriberRosTest, helper_methods)
-{
-  using namespace ros;
-  using namespace cosmo_ros;
-  NodeHandle nodeHandle("~");
+{  // NOLINT
+  ros::NodeHandle node_handle("~");
 
-  using MsgShm = UnitTestShmMsg;
-  using MsgRos = UnitTestRosMsg;
+  using MsgShm = cosmo_ros::UnitTestShmMsg;
+  using MsgRos = cosmo_ros::UnitTestRosMsg;
 
-  TestObject testObj;
+  cosmo_ros::TestObject test_obj;
 
-  auto defaultOptions = std::make_shared<cosmo_ros::SubscriberRosOptions<MsgShm>>(
-      "/test", std::bind(&TestObject::callback, &testObj, std::placeholders::_1), nodeHandle);
-  defaultOptions->topic_ = "haha";
-  defaultOptions->rosQueueSize_ = 1;
+  auto default_options = std::make_shared<cosmo_ros::SubscriberRosOptions<MsgShm>>(
+      "/test", std::bind(&cosmo_ros::TestObject::callback, &test_obj, std::placeholders::_1), node_handle);
+  default_options->topic_ = "haha";
+  default_options->rosQueueSize_ = 1;
 
-  auto defaultPub = cosmo_ros::subscribeShmRos<MsgShm, MsgRos, ConversionTraits>("mysubscriber", defaultOptions);
+  auto default_pub =
+      cosmo_ros::subscribeShmRos<MsgShm, MsgRos, cosmo_ros::ConversionTraits>("mysubscriber", default_options);
 
-  ASSERT_EQ(std::string{ "/cosmo_ros_publisher_ros/my_topic" }, defaultOptions->topic_);
-  ASSERT_EQ(77u, defaultOptions->rosQueueSize_);
+  ASSERT_EQ(std::string{ "/test_cosmo_ros_node/my_topic" }, default_options->topic_);
+  ASSERT_EQ(77u, default_options->rosQueueSize_);
 }

@@ -75,6 +75,7 @@ target_link_libraries(memory_info
 #############
 ## Testing ##
 #############
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 if(CATKIN_ENABLE_TESTING)
   #publisher
@@ -88,7 +89,13 @@ if(CATKIN_ENABLE_TESTING)
     pthread
     rt
   )
-
+  
+  install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_publisher_node
+  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+  )
+  
   #subscriber
   add_executable(${PROJECT_NAME}_subscriber_node
     test/${PROJECT_NAME}_test_subscriber.cpp
@@ -100,6 +107,20 @@ if(CATKIN_ENABLE_TESTING)
     pthread
     rt
   )
+
+  install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_subscriber_node
+  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+  )
+
+  find_package(cmake_clang_tools QUIET)
+  if(cmake_clang_tools_FOUND)
+  add_default_clang_tooling(
+    TARGETS ${PROJECT_NAME} memory_remover memory_info
+    )
+    endif(cmake_clang_tools_FOUND)
+    
 endif()
 
 

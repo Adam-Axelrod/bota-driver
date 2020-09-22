@@ -69,9 +69,9 @@ bool DocumentHandleXML::create(const std::string& path, DocumentMode mode, const
 bool DocumentHandleXML::merge(const std::string& path, MergeMode mode, bool force)
 {
   // Load file to merge in
-  DocumentHandleXML mergeDocumentHandle;
-  mergeDocumentHandle.create(path, DocumentMode::READ);
-  auto mergeDocument = mergeDocumentHandle.getDocument();
+  DocumentHandleXML merge_document_handle;
+  merge_document_handle.create(path, DocumentMode::READ);
+  auto merge_document = merge_document_handle.getDocument();
 
   // Check if current document allows writing
   if (!force && !writeable())
@@ -83,13 +83,13 @@ bool DocumentHandleXML::merge(const std::string& path, MergeMode mode, bool forc
   // Check if current file is empty
   if (document_.RootElement() == nullptr)
   {
-    document_.LinkEndChild(&mergeDocument);
+    document_.LinkEndChild(&merge_document);
     reset();
     return true;
   }
 
   // Check identical roots
-  if (document_.RootElement()->ValueStr() != mergeDocument.RootElement()->ValueStr())
+  if (document_.RootElement()->ValueStr() != merge_document.RootElement()->ValueStr())
   {
     MELO_WARN_STREAM("[tinyxml_tools::DocumentHandle] Could not merge file " << path
                                                                              << ". Documents have different Roots.");
@@ -97,7 +97,7 @@ bool DocumentHandleXML::merge(const std::string& path, MergeMode mode, bool forc
   }
 
   // Call recursion on temporary object, save it to document on success
-  bool success = mergeTrees(document_.RootElement(), mergeDocument.RootElement(), mode);
+  bool success = mergeTrees(document_.RootElement(), merge_document.RootElement(), mode);
   if (success)
   {
     reset();
@@ -133,8 +133,8 @@ bool DocumentHandleXML::saveAs(const std::string& path, bool force)
   struct stat buffer
   {
   };
-  bool fileExists = (stat(path.c_str(), &buffer) == 0);
-  if (fileExists && !force)
+  bool file_exists = (stat(path.c_str(), &buffer) == 0);
+  if (file_exists && !force)
   {
     MELO_WARN_STREAM("[tinyxml_tools::DocumentHandle] Could not save file " << path << " file exists.");
     return false;
@@ -204,7 +204,7 @@ std::string DocumentHandleXML::convertPath(const std::string& path)
   else
   {
     std::string tmp;
-    auto pos = filepath_.rfind("/");
+    auto pos = filepath_.rfind('/');
     if (pos != std::string::npos)
     {
       tmp = filepath_.substr(0, pos + 1);
@@ -222,27 +222,27 @@ bool DocumentHandleXML::resolveDefault()
     return true;
   }
 
-  const char* attributeString = rootHandle_.ToElement()->Attribute("default");
-  if (attributeString == nullptr)
+  const char* attribute_string = rootHandle_.ToElement()->Attribute("default");
+  if (attribute_string == nullptr)
   {
     return true;
   }
-  std::string defaultPath = convertPath(attributeString);
+  std::string default_path = convertPath(attribute_string);
   rootHandle_.ToElement()->RemoveAttribute("default");
 
   // Load file to merge in
-  DocumentHandleXML defaultDocumentHandle;
-  if (!defaultDocumentHandle.create(defaultPath, DocumentMode::READ))
+  DocumentHandleXML default_document_handle;
+  if (!default_document_handle.create(default_path, DocumentMode::READ))
   {
-    MELO_WARN_STREAM("[tinyxml_tools::DocumentHandle] Could not load default file " << defaultPath
+    MELO_WARN_STREAM("[tinyxml_tools::DocumentHandle] Could not load default file " << default_path
                                                                                     << ". Could not load file.");
     return false;
   }
 
   // Replace merge
-  mergeTrees(defaultDocumentHandle.rootHandle_, rootHandle_, MergeMode::REPLACE_OVERWRITE);
+  mergeTrees(default_document_handle.rootHandle_, rootHandle_, MergeMode::REPLACE_OVERWRITE);
   rootHandle_.ToElement()->Clear();
-  for (auto* child = defaultDocumentHandle.rootHandle_.FirstChild().ToElement(); child != nullptr;
+  for (auto* child = default_document_handle.rootHandle_.FirstChild().ToElement(); child != nullptr;
        child = child->NextSiblingElement())
   {
     rootHandle_.ToElement()->LinkEndChild(new TiXmlElement(*child));
@@ -258,15 +258,15 @@ bool DocumentHandleXML::resolveExtensions()
     return true;
   }
 
-  const char* attributeString = rootHandle_.ToElement()->Attribute("extension");
-  if (attributeString == nullptr)
+  const char* attribute_string = rootHandle_.ToElement()->Attribute("extension");
+  if (attribute_string == nullptr)
   {
     return true;
   }
-  std::string extensionPath = convertPath(attributeString);
+  std::string extension_path = convertPath(attribute_string);
   rootHandle_.ToElement()->RemoveAttribute("extension");
 
-  return merge(extensionPath, MergeMode::MERGE_OVERWRITE, true);
+  return merge(extension_path, MergeMode::MERGE_OVERWRITE, true);
 }
 
 bool DocumentHandleXML::resolveIncludes()
@@ -279,8 +279,8 @@ bool DocumentHandleXML::resolveIncludes()
   {
     if (handle.ToElement() != nullptr && handle.ToElement()->Parent()->ToElement() != nullptr)
     {
-      const char* attributeString = handle.ToElement()->Attribute("dir");
-      if (attributeString == nullptr)
+      const char* attribute_string = handle.ToElement()->Attribute("dir");
+      if (attribute_string == nullptr)
       {
         MELO_WARN_STREAM(
             "[tinyxml_tools::DocumentHandle]: Could not include file, no attribute dir in tag include_xml.");
@@ -288,35 +288,35 @@ bool DocumentHandleXML::resolveIncludes()
       }
 
       // Load file to merge in
-      std::string includePath = convertPath(attributeString);
-      DocumentHandleXML includeDocumentHandle;
-      if (!includeDocumentHandle.create(includePath, DocumentMode::READ))
+      std::string include_path = convertPath(attribute_string);
+      DocumentHandleXML include_document_handle;
+      if (!include_document_handle.create(include_path, DocumentMode::READ))
       {
-        MELO_WARN_STREAM("[tinyxml_tools::DocumentHandle] Could not include file " << includePath
+        MELO_WARN_STREAM("[tinyxml_tools::DocumentHandle] Could not include file " << include_path
                                                                                    << ". Could not load file.");
         return false;
       }
-      auto includeDocument = includeDocumentHandle.getDocument();
+      auto include_document = include_document_handle.getDocument();
 
       // Remove include tag
       TiXmlHandle parent = handle.ToElement()->Parent();
       parent.ToElement()->RemoveChild(handle.ToElement());
 
       // Check if root is name "ignore_root"
-      auto includeRoot = includeDocument.RootElement();
-      if (includeRoot->ValueStr() == std::string{ "ignore_root" })
+      auto include_root = include_document.RootElement();
+      if (include_root->ValueStr() == std::string{ "ignore_root" })
       {
         // Merge all childs
-        for (auto childElement = includeRoot->FirstChildElement(); childElement != nullptr;
-             childElement = childElement->NextSiblingElement())
+        for (auto child_element = include_root->FirstChildElement(); child_element != nullptr;
+             child_element = child_element->NextSiblingElement())
         {
-          parent.ToElement()->LinkEndChild(new TiXmlElement(*childElement));
+          parent.ToElement()->LinkEndChild(new TiXmlElement(*child_element));
         }
       }
       else
       {
         // Merge root
-        parent.ToElement()->LinkEndChild(new TiXmlElement(*includeRoot));
+        parent.ToElement()->LinkEndChild(new TiXmlElement(*include_root));
       }
     }
     else
@@ -328,21 +328,22 @@ bool DocumentHandleXML::resolveIncludes()
   return true;
 }
 
-void DocumentHandleXML::findElements(std::vector<TiXmlHandle>& handles, TiXmlHandle tree, const std::string elementName)
+void DocumentHandleXML::findElements(std::vector<TiXmlHandle>& handles, const TiXmlHandle& tree,
+                                     const std::string& elementName)
 {
   // Recurse
-  for (TiXmlElement* childElement = tree.ToElement(); childElement != nullptr;
-       childElement = childElement->NextSiblingElement())
+  for (TiXmlElement* child_element = tree.ToElement(); child_element != nullptr;
+       child_element = child_element->NextSiblingElement())
   {
-    if (std::string(childElement->Value()) == elementName)
+    if (std::string(child_element->Value()) == elementName)
     {
-      handles.emplace_back(childElement);
+      handles.emplace_back(child_element);
     }
-    findElements(handles, childElement->FirstChild(), elementName);
+    findElements(handles, child_element->FirstChild(), elementName);
   }
 }
 
-bool DocumentHandleXML::mergeTrees(TiXmlHandle tree1, TiXmlHandle tree2, MergeMode mode)
+bool DocumentHandleXML::mergeTrees(const TiXmlHandle& tree1, const TiXmlHandle& tree2, MergeMode mode)
 {
   if (tree1.ToElement() == nullptr)
   {
@@ -350,33 +351,33 @@ bool DocumentHandleXML::mergeTrees(TiXmlHandle tree1, TiXmlHandle tree2, MergeMo
   }
 
   // Loop over tree2 childs
-  for (TiXmlElement* tree2ChildElement = tree2.FirstChild().ToElement(); tree2ChildElement != nullptr;
-       tree2ChildElement = tree2ChildElement->NextSiblingElement())
+  for (TiXmlElement* tree2_child_element = tree2.FirstChild().ToElement(); tree2_child_element != nullptr;
+       tree2_child_element = tree2_child_element->NextSiblingElement())
   {
     // Check structure
-    TiXmlElement* tree1ChildElement = tree1.FirstChild(tree2ChildElement->Value()).ToElement();
-    if (tree1ChildElement == nullptr)
+    TiXmlElement* tree1_child_element = tree1.FirstChild(tree2_child_element->Value()).ToElement();
+    if (tree1_child_element == nullptr)
     {
       if (mode == MergeMode::REPLACE_OVERWRITE)
       {
-        MELO_WARN_STREAM("[tinyxml_tools::DocumentHandle] Structure mismatch element " << tree2ChildElement->Value()
+        MELO_WARN_STREAM("[tinyxml_tools::DocumentHandle] Structure mismatch element " << tree2_child_element->Value()
                                                                                        << " does not exist!");
         return false;
       }
       else
       {
-        tree1.ToElement()->LinkEndChild(new TiXmlElement(*tree2ChildElement));
+        tree1.ToElement()->LinkEndChild(new TiXmlElement(*tree2_child_element));
         return true;
       }
     }
     else
     {
       // Set attributes
-      for (TiXmlAttribute* attribute = tree2ChildElement->FirstAttribute(); attribute != nullptr;
+      for (TiXmlAttribute* attribute = tree2_child_element->FirstAttribute(); attribute != nullptr;
            attribute = attribute->Next())
       {
         // Check attribute
-        if (tree1ChildElement->Attribute(attribute->Name()) == nullptr)
+        if (tree1_child_element->Attribute(attribute->Name()) == nullptr)
         {
           if (mode == MergeMode::REPLACE_OVERWRITE)
           {
@@ -386,20 +387,20 @@ bool DocumentHandleXML::mergeTrees(TiXmlHandle tree1, TiXmlHandle tree2, MergeMo
           }
           else
           {
-            tree1ChildElement->SetAttribute(attribute->Name(), attribute->ValueStr());
+            tree1_child_element->SetAttribute(attribute->Name(), attribute->ValueStr());
           }
         }
         else
         {
           if (mode == MergeMode::REPLACE_OVERWRITE || mode == MergeMode::MERGE_OVERWRITE)
           {
-            tree1ChildElement->SetAttribute(attribute->Name(), attribute->ValueStr());
+            tree1_child_element->SetAttribute(attribute->Name(), attribute->ValueStr());
           }
         }
       }
     }
 
-    if (!mergeTrees(tree1ChildElement, tree2ChildElement, mode))
+    if (!mergeTrees(tree1_child_element, tree2_child_element, mode))
     {
       return false;
     }

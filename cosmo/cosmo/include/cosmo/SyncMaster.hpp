@@ -13,15 +13,15 @@
 #include "any_worker/Worker.hpp"
 
 #include <condition_variable>
-#include <mutex>
 #include <memory>
+#include <mutex>
 
 namespace cosmo
 {
-class SyncMaster : virtual private Publisher<SyncMessage, DEFAULT_ALIGNMENT>
+class SyncMaster : virtual private Publisher<SyncMessage, DefaultAlignment>
 {
 public:
-  using BaseType = Publisher<SyncMessage, DEFAULT_ALIGNMENT>;
+  using BaseType = Publisher<SyncMessage, DefaultAlignment>;
 
   SyncMaster() = delete;
 
@@ -37,8 +37,6 @@ public:
    */
   SyncMaster(const std::string& topic, const double timeStep, const int syncThreadPriority = 79,
              const bool autoSync = true);
-
-  SyncMaster(SyncMaster&&) = default;
 
   ~SyncMaster() override;
 

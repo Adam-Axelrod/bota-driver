@@ -12,6 +12,7 @@ set(PACKAGE_DEPENDENCIES
 find_package(catkin REQUIRED
   COMPONENTS
     message_generation
+    message_runtime
     ${PACKAGE_DEPENDENCIES}
 )
 

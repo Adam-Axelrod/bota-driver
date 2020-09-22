@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include <string>
 #include <cstdint>
+#include <string>
 
 #include <ros/node_handle.h>
 #include <ros/publisher.h>
@@ -23,8 +23,6 @@
 
 namespace cosmo_ros
 {
-using namespace cosmo;
-
 inline void addNamespaceToTopicName(ros::NodeHandle& nh, std::string& topicName)
 {
   if (topicName.at(0) != '/')
@@ -36,9 +34,9 @@ inline void addNamespaceToTopicName(ros::NodeHandle& nh, std::string& topicName)
 inline std::string getNamespacedTopicName(ros::NodeHandle& nh, const std::string& paramName,
                                           const std::string& defaultTopic)
 {
-  std::string topic_name = param_io::param<std::string>(nh, paramName, defaultTopic);
-  addNamespaceToTopicName(nh, topic_name);
-  return topic_name;
+  std::string topicName = param_io::param<std::string>(nh, paramName, defaultTopic);
+  addNamespaceToTopicName(nh, topicName);
+  return topicName;
 }
 
 /*!
@@ -50,9 +48,10 @@ inline std::string getNamespacedTopicName(ros::NodeHandle& nh, const std::string
  * @return              Shared pointer containing the Publisher
  */
 template <typename Msg_>
-inline PublisherPtr<Msg_> advertiseShm(ros::NodeHandle& nh, const std::string& name, const std::string& defaultTopic)
+inline cosmo::PublisherPtr<Msg_> advertiseShm(ros::NodeHandle& nh, const std::string& name,
+                                              const std::string& defaultTopic)
 {
-  return advertiseShm<Msg_>(getNamespacedTopicName(nh, "publishers/" + name + "/topic", defaultTopic));
+  return cosmo::advertiseShm<Msg_>(getNamespacedTopicName(nh, "publishers/" + name + "/topic", defaultTopic));
 }
 
 /*!
@@ -140,14 +139,15 @@ inline PublisherRosPtr<Msg_, MsgRos_, Converter_> advertiseShmRos(const std::sha
  * @return              Shared pointer to the Subscriber
  */
 template <class Msg_, class Obj_>
-inline SubscriberPtr<Msg_> subscribeShm(ros::NodeHandle& nh, const std::string& name, const std::string& defaultTopic,
-                                        void (Obj_::*fp)(const Msg_&), Obj_* obj)
+inline cosmo::SubscriberPtr<Msg_> subscribeShm(ros::NodeHandle& nh, const std::string& name,
+                                               const std::string& defaultTopic, void (Obj_::*fp)(const Msg_&),
+                                               Obj_* obj)
 {
-  auto options =
-      std::make_shared<SubscriberOptions>(getNamespacedTopicName(nh, "subscribers/" + name + "/topic", defaultTopic),
-                                          std::bind(fp, obj, std::placeholders::_1));
+  auto options = std::make_shared<cosmo::SubscriberOptions>(
+      getNamespacedTopicName(nh, "subscribers/" + name + "/topic", defaultTopic),
+      std::bind(fp, obj, std::placeholders::_1));
   options->latch_ = param_io::param<bool>(nh, "subscribers/" + name + "/latch", options->latch_);
-  return subscribeShm<Msg_>(options);
+  return cosmo::subscribeShm<Msg_>(options);
 }
 
 /*!

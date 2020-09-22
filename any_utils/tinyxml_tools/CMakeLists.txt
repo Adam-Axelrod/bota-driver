@@ -25,8 +25,6 @@ catkin_package(
     ${PROJECT_NAME}
   CATKIN_DEPENDS
     message_logger
-  DEPENDS
-    tinyxml
 )
 
 include_directories(
@@ -65,20 +63,22 @@ endif(cmake_clang_tools_FOUND)
 #############
 ## Testing ##
 #############
-catkin_add_gtest(test_${PROJECT_NAME}
-  test/test_main.cpp
-  test/writeXMLTests.cpp
-  test/loadXMLTests.cpp
-  test/documentHandleXMLTests.cpp
-  WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/test
-)
-if(TARGET test_${PROJECT_NAME})
-  target_link_libraries(test_${PROJECT_NAME}
-    ${PROJECT_NAME}
-    ${catkin_LIBRARIES}
-  )
-endif()
 
+if(CATKIN_ENABLE_TESTING)
+  catkin_add_gtest(test_${PROJECT_NAME}
+    test/test_main.cpp
+    test/writeXMLTests.cpp
+    test/loadXMLTests.cpp
+    test/documentHandleXMLTests.cpp
+    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/test
+  )
+  if(TARGET test_${PROJECT_NAME})
+    target_link_libraries(test_${PROJECT_NAME}
+      ${PROJECT_NAME}
+      ${catkin_LIBRARIES}
+    )
+  endif()
+endif()
 
 install(DIRECTORY include/${PROJECT_NAME}/
   DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}

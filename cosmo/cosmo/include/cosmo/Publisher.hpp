@@ -27,7 +27,7 @@ namespace cosmo
  * @tparam     Alignment_    Alignment of the memory allocation, has to be a multiple of size of a SIMD memory read
  * instruction (128bits)
  */
-template <typename MessageType_, unsigned int Alignment_ = DEFAULT_ALIGNMENT>
+template <typename MessageType_, unsigned int Alignment_ = DefaultAlignment>
 class Publisher : public Communicator<MessageType_, true, Alignment_>
 {
 public:
@@ -35,15 +35,15 @@ public:
   using Options = PublisherOptions;
 
   Publisher() = delete;
-  Publisher(const std::string& topic) : Publisher(std::make_shared<Options>(topic))
+  explicit Publisher(const std::string& topic) : Publisher(std::make_shared<Options>(topic))
   {
   }
 
-  Publisher(const PublisherOptionsPtr& options) : BaseType(options), options_(options)
+  explicit Publisher(const PublisherOptionsPtr& options) : BaseType(options), options_(options)
   {
   }
 
-  Publisher(Publisher&&) = default;  // NOLINT(performance-noexcept-move-constructor)
+  Publisher(Publisher&&) = default;
   ~Publisher() override = default;
 
   /**
@@ -55,10 +55,9 @@ public:
    * @return     returns true if the message has been written to the shared
    *             memory within the maxLockTime
    */
-  virtual bool publish(const MessageType_& message,
-                       const std::chrono::microseconds& maxLockTime = std::chrono::microseconds{ 50 })
+  bool publish(const MessageType_& message, const std::chrono::microseconds& maxLockTime)
   {
-    bool send_successful = false;
+    bool sendSuccessful = false;
     {
       const boost::posix_time::ptime abs_time =
           boost::get_system_time() + boost::posix_time::microseconds(maxLockTime.count());
@@ -75,7 +74,7 @@ public:
           MELO_INFO("\e[1;36m<== Sent message over shm: Idx: %ld, Topic: %s \e[0m", *(this->smCounter_),
                     options_->topic_.c_str());
 #endif
-          send_successful = true;
+          sendSuccessful = true;
           this->smCnd_->notify_all();
         }
         else
@@ -89,14 +88,19 @@ public:
 
     // notify PoolSubscribers about new message
     this->smPoolCnd_->notify_all();
-    return send_successful;
+    return sendSuccessful;
+  }
+
+  inline bool publish(const MessageType_& message)
+  {
+    return publish(message, std::chrono::microseconds{ 50 });
   }
 
 protected:
   const std::shared_ptr<const Options> options_;
 };
 
-template <typename MessageType_, unsigned int Alignment_ = DEFAULT_ALIGNMENT>
+template <typename MessageType_, unsigned int Alignment_ = DefaultAlignment>
 using PublisherPtr = std::shared_ptr<Publisher<MessageType_, Alignment_>>;
 
 }  // namespace cosmo
