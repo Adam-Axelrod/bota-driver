@@ -908,7 +908,10 @@ bool RokubiminiSerialImpl::setSensorCalibration(const calibration::SensorCalibra
   int ret;
   for (uint32_t row = 0; row < 6; row++)
   {
-    ret = sprintf(buffer, "m%u,%f,%f,%f,%f,%f,%f", row, sensorCalibration.getCalibrationMatrix()(row, 0), sensorCalibration.getCalibrationMatrix()(row, 1), sensorCalibration.getCalibrationMatrix()(row, 2), sensorCalibration.getCalibrationMatrix()(row, 3), sensorCalibration.getCalibrationMatrix()(row, 4), sensorCalibration.getCalibrationMatrix()(row, 5));
+    ret = sprintf(buffer, "m%u,%12.6f,%12.6f,%12.6f,%12.6f,%12.6f,%12.6f", row,
+                  sensorCalibration.getCalibrationMatrix()(row, 0), sensorCalibration.getCalibrationMatrix()(row, 1),
+                  sensorCalibration.getCalibrationMatrix()(row, 2), sensorCalibration.getCalibrationMatrix()(row, 3),
+                  sensorCalibration.getCalibrationMatrix()(row, 4), sensorCalibration.getCalibrationMatrix()(row, 5));
 
     if (ret < 0)
     {
@@ -920,6 +923,8 @@ bool RokubiminiSerialImpl::setSensorCalibration(const calibration::SensorCalibra
     success &= writeSerial(str);
     lock.unlock();
     memset(buffer, 0, sizeof(buffer));
+    // Sleep for 10.0 milliseconds before sending the next chunk of data.
+    std::this_thread::sleep_for(std::chrono::microseconds(10000));
   }
   return success;
 }
@@ -1037,6 +1042,12 @@ bool RokubiminiSerialImpl::writeSerial(const std::string& str)
 {
   try
   {
+    // check that the string size doesn't exceed the serial input buffer's size (64) of the device.
+    if (str.size() > 64)
+    {
+      MELO_WARN("[%s] String's length exceeds permittable limit (64)", name_.c_str());
+      return false;
+    }
     MELO_DEBUG("[%s] Number of chars: %lu", name_.c_str(), str.size());
     MELO_DEBUG("[%s] String chars: %s", name_.c_str(), str.c_str());
     if (usbStreamIn_.is_open() && usbStreamOut_.is_open())
