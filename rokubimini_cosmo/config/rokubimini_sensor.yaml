@@ -11,16 +11,16 @@ imu_angular_rate_filter: 3
 force_torque_filter:
   sinc_filter_size: 512
   chop_enable:      false
-  fir_disable:      true
+  fir_disable:      false
   fast_enable:      false
 
 force_torque_offset:
-  Fx: 0.0
-  Fy: 0.0
-  Fz: 0.0
-  Tx: 0.0
-  Ty: 0.0
-  Tz: 0.0
+  Fx: 0.21
+  Fy: 23.26
+  Fz: 9.20
+  Tx: 0.43
+  Ty: -0.01
+  Tz: -0.02
 
 sensor_configuration:        
   calibration_matrix_active:            true
