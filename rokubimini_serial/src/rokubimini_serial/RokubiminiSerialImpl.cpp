@@ -908,7 +908,7 @@ bool RokubiminiSerialImpl::setSensorCalibration(const calibration::SensorCalibra
   int ret;
   for (uint32_t row = 0; row < 6; row++)
   {
-    ret = sprintf(buffer, "m%u,%12.6f,%12.6f,%12.6f,%12.6f,%12.6f,%12.6f", row,
+    ret = sprintf(buffer, "m%u,%9.6f,%9.6f,%9.6f,%9.6f,%9.6f,%9.6f", row,
                   sensorCalibration.getCalibrationMatrix()(row, 0), sensorCalibration.getCalibrationMatrix()(row, 1),
                   sensorCalibration.getCalibrationMatrix()(row, 2), sensorCalibration.getCalibrationMatrix()(row, 3),
                   sensorCalibration.getCalibrationMatrix()(row, 4), sensorCalibration.getCalibrationMatrix()(row, 5));
@@ -919,6 +919,7 @@ bool RokubiminiSerialImpl::setSensorCalibration(const calibration::SensorCalibra
       return false;
     }
     std::string str(buffer);
+    MELO_DEBUG_STREAM("[" << name_.c_str() << "] Calibration matrix line is: " << str << ". Size is " << str.size());
     std::unique_lock<std::recursive_mutex> lock(serialMutex_);
     success &= writeSerial(str);
     lock.unlock();
