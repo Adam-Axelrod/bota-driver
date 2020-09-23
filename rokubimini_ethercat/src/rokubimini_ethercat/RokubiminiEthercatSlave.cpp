@@ -94,7 +94,13 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.getImu().orientation_.w() = tx_pdo_a.estimatedOrientationW_;
 
         reading_.setStatusword(Statusword(tx_pdo_a.warningsErrorsFatals_));
-        reading_.setTemperature(tx_pdo_a.temperature_);
+
+        auto temp = sensor_msgs::Temperature();
+        temp.header.stamp = ros::Time::now();
+        temp.temperature = tx_pdo_a.temperature_;
+        temp.variance = 0; // unknown variance
+
+        reading_.setTemperature(temp);
       }
       break;
     case PdoTypeEnum::B:
@@ -122,7 +128,13 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.getImu().orientation_.w() = tx_pdo_b.estimatedOrientationW_;
 
         reading_.setStatusword(Statusword(tx_pdo_b.warningsErrorsFatals_));
-        reading_.setTemperature(tx_pdo_b.temperature_);
+
+        auto temp = sensor_msgs::Temperature();
+        temp.header.stamp = ros::Time::now();
+        temp.temperature = tx_pdo_b.temperature_;
+        temp.variance = 0; // unknown variance
+
+        reading_.setTemperature(temp);
       }
 
       break;
@@ -163,7 +175,13 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.getExternalImu().orientation_.w() = tx_pdo_c.externalEstimatedOrientationW_;
 
         reading_.setStatusword(Statusword(tx_pdo_c.warningsErrorsFatals_));
-        reading_.setTemperature(tx_pdo_c.temperature_);
+
+        auto temp = sensor_msgs::Temperature();
+        temp.header.stamp = ros::Time::now();
+        temp.temperature = tx_pdo_c.temperature_;
+        temp.variance = 0; // unknown variance
+
+        reading_.setTemperature(temp);
       }
 
       break;
@@ -206,7 +224,13 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.getExternalImu().orientation_.w() = tx_pdo_z.externalEstimatedOrientationW_;
 
         reading_.setStatusword(Statusword(tx_pdo_z.warningsErrorsFatals_));
-        reading_.setTemperature(tx_pdo_z.temperature_);
+
+        auto temp = sensor_msgs::Temperature();
+        temp.header.stamp = ros::Time::now();
+        temp.temperature = tx_pdo_z.temperature_;
+        temp.variance = 0; // unknown variance
+
+        reading_.setTemperature(temp);
       }
       break;
     default:

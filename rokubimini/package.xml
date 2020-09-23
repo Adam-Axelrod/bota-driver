@@ -17,4 +17,5 @@
   <depend>any_worker</depend>
   <depend>yaml_tools</depend>
   <depend>signal_handler</depend>
+  <depend>sensor_msgs</depend>
 </package>

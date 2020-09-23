@@ -30,6 +30,8 @@ public:
   using RokubiminiWrenchRos = geometry_msgs::WrenchStamped;
   using RokubiminiImuShm = Reading::ImuType;
   using RokubiminiImuRos = sensor_msgs::Imu;
+  using RokubiminiTemperatureRos = sensor_msgs::Temperature;
+
   template <typename Msg_, typename MsgRos_>
   using WrenchImuConversionTraits = any_measurements_ros::ConversionTraits<Msg_, MsgRos_>;
 
@@ -54,10 +56,12 @@ private:
     cosmo_ros::PublisherRosPtr<RokubiminiWrenchShm, RokubiminiWrenchRos, WrenchImuConversionTraits> wrenchPublisher_;
 
     cosmo_ros::PublisherRosPtr<RokubiminiImuShm, RokubiminiImuRos, WrenchImuConversionTraits> imuPublisher_;
+
+    std::shared_ptr<ros::Publisher> temperaturePublisher_;
     rokubimini::Reading reading_;
   };
   std::vector<RokubiminiPublisherData> rokubiminiPublishers_;
-
+  NodeHandlePtr nh_;
   RokubiminiPublisherData initRokubiminiPublisher(Rokubimini* rokubimini);
 };
 

@@ -35,6 +35,7 @@
 //! Class header file
 #include <rokubimini_serial/RokubiminiSerialImpl.hpp>
 
+
 namespace rokubimini
 {
 namespace serial
@@ -744,7 +745,13 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
       serialImplReading_.getWrench().wrench_.getTorque().y() = frame_.data.forces[4];
       serialImplReading_.getWrench().wrench_.getTorque().z() = frame_.data.forces[5];
 
-      serialImplReading_.setTemperature(frame_.data.temperature);
+      auto temp = sensor_msgs::Temperature();
+      temp.header.stamp = ros::Time::now();
+      temp.temperature = frame_.data.temperature;
+      temp.variance = 0; // unknown variance
+
+      serialImplReading_.setTemperature(temp);
+
       serialImplReading_.getImu().time_ = stamp;
       // serialImplReading_.getImu().angularVelocity_.x() = frame_.data.imu[0];
       // serialImplReading_.getImu().angularVelocity_.y() = frame_.data.imu[1];
