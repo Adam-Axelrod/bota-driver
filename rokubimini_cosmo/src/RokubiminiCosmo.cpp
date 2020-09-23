@@ -7,7 +7,7 @@
 
 namespace rokubimini_cosmo
 {
-RokubiminiCosmo::RokubiminiCosmo(any_node::Node::NodeHandlePtr nh) : any_node::Node(std::move(nh))
+RokubiminiCosmo::RokubiminiCosmo(any_node::Node::NodeHandlePtr nh) : nh_(nh), any_node::Node(nh)
 {
 }
 
@@ -108,6 +108,7 @@ bool RokubiminiCosmo::update(const any_worker::WorkerEvent& event)
     rokubimini_publisher.readingPublisher_->publish(rokubimini_publisher.reading_);
     rokubimini_publisher.wrenchPublisher_->publish(rokubimini_publisher.reading_.getWrench());
     rokubimini_publisher.imuPublisher_->publish(rokubimini_publisher.reading_.getImu());
+    rokubimini_publisher.temperaturePublisher_->publish(rokubimini_publisher.reading_.getTemperature());
   }
   return true;
 }
@@ -152,6 +153,8 @@ RokubiminiCosmo::RokubiminiPublisherData RokubiminiCosmo::initRokubiminiPublishe
   rokubimini_publisher.imuPublisher_ =
       cosmo_ros::advertiseShmRos<RokubiminiImuShm, RokubiminiImuRos, WrenchImuConversionTraits>(
           rokubimini->getName() + "/ft_sensor_imu", imu_pub_options);
+
+  rokubimini_publisher.temperaturePublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiTemperatureRos>(rokubimini->getName() + "/ft_sensor_readings/temperature", 10, true));
 
   return rokubimini_publisher;
 }

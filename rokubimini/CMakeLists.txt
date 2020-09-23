@@ -8,6 +8,7 @@ set(PACKAGE_DEPENDENCIES
     any_worker  
     yaml_tools
     signal_handler
+    sensor_msgs
 )
 
 find_package(catkin REQUIRED
