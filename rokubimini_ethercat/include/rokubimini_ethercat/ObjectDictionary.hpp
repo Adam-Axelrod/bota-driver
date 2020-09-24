@@ -62,6 +62,7 @@
 
 #define OD_CONTROL_ID (uint16_t(0x8030))
 #define OD_CONTROL_SID_COMMAND (uint8_t(0x01))
+#define OD_CONTROL_SID_STATUS (uint8_t(0x02))
 
 #define OD_SENSOR_CALIBRATION_ID (uint16_t(0x2000))
 #define OD_SENSOR_CALIBRATION_SID_PASSPHRASE (uint8_t(0x01))
