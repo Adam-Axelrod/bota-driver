@@ -86,6 +86,11 @@ bool RokubiminiSerialImpl::init()
     MELO_ERROR("[%s] Could not establish connection with device. Start-up failed.", name_.c_str());
     return false;
   }
+  if (!setSoftwareReset())
+  {
+    MELO_ERROR("[%s] Could not bring device to INIT mode.", name_.c_str());
+    return false;
+  }
   return true;
 }
 
