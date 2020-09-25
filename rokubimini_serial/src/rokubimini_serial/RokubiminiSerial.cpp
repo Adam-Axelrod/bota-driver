@@ -181,9 +181,9 @@ bool RokubiminiSerial::setHardwareReset()
   return implPtr_->setHardwareReset();
 }
 
-bool RokubiminiSerial::setSoftwareReset()
+bool RokubiminiSerial::setInitMode()
 {
-  return implPtr_->setSoftwareReset();
+  return implPtr_->setInitMode();
 }
 }  // namespace serial
 }  // namespace rokubimini

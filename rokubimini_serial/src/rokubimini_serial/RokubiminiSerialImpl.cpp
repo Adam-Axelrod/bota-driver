@@ -86,7 +86,7 @@ bool RokubiminiSerialImpl::init()
     MELO_ERROR("[%s] Could not establish connection with device. Start-up failed.", name_.c_str());
     return false;
   }
-  if (!setSoftwareReset())
+  if (!setInitMode())
   {
     MELO_ERROR("[%s] Could not bring device to INIT mode.", name_.c_str());
     return false;
@@ -828,7 +828,7 @@ bool RokubiminiSerialImpl::setHardwareReset()
   return success;
 }
 
-bool RokubiminiSerialImpl::setSoftwareReset()
+bool RokubiminiSerialImpl::setInitMode()
 {
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
   bool success = writeSerial("I");
