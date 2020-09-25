@@ -161,9 +161,9 @@ bool RokubiminiSerial::setCommunicationSetup(const configuration::SensorConfigur
   return implPtr_->setCommunicationSetup(sensorConfiguration, dataFormat, baudRate);
 }
 
-bool RokubiminiSerial::saveConfig()
+bool RokubiminiSerial::saveConfigParameter()
 {
-  return implPtr_->saveConfig();
+  return implPtr_->saveConfigParameter();
 }
 
 bool RokubiminiSerial::loadConfig()

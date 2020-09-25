@@ -321,14 +321,17 @@ public:
   */
   bool setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration, const uint8_t& dataFormat,
                              const uint32_t& baudRate);
+  
   /**
-   * @fn bool saveConfig()
+   * @fn bool saveConfigParameter()
    *
-   * @brief Sets the device in run mode.
+   * @brief Saves the current configuration to the device.
    *
-   * @return True if the operation was successful.
+   * @return True if the configuration was
+   * successfully saved in the device.
+   *
   */
-  bool saveConfig();
+  bool saveConfigParameter() override;
 
   /**
    * @fn bool loadConfig()

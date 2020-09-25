@@ -127,6 +127,15 @@ void Configuration::fromFile(const std::string& path)
     {
       hasSensorCalibration_ = false;
     }
+    if (yaml_node.hasKey("save_configuration"))
+    {
+      setSaveConfiguration(yaml_node["save_configuration"].as<bool>());
+      hasSaveConfiguration_ = true;
+    }
+    else
+    {
+      hasSaveConfiguration_ = false;
+    }
   }
 }
 
@@ -134,6 +143,7 @@ void Configuration::printConfiguration() const
 {
   MELO_INFO_STREAM("setReadingToNanOnDisconnect_: " << setReadingToNanOnDisconnect_);
   MELO_INFO_STREAM("useCustomCalibration_: " << useCustomCalibration_);
+  MELO_INFO_STREAM("saveConfiguration_: " << saveConfiguration_);
   MELO_INFO_STREAM("imuAccelerationRange_: " << imuAccelerationRange_);
   MELO_INFO_STREAM("imuAngularRateRange_: " << imuAngularRateRange_);
   MELO_INFO_STREAM("imuAccelerationFilter_: " << imuAccelerationFilter_);
@@ -150,6 +160,7 @@ Configuration& Configuration::operator=(const Configuration& other)
   forceTorqueFilter_ = other.getForceTorqueFilter();
   forceTorqueOffset_ = other.getForceTorqueOffset();
   useCustomCalibration_ = other.getUseCustomCalibration();
+  saveConfiguration_ = other.getSaveConfiguration();
   sensorCalibration_ = other.getSensorCalibration();
   imuAccelerationRange_ = other.imuAccelerationRange_;
   imuAngularRateRange_ = other.imuAngularRateRange_;
@@ -160,6 +171,7 @@ Configuration& Configuration::operator=(const Configuration& other)
   hasForceTorqueFilter_ = other.hasForceTorqueFilter();
   hasForceTorqueOffset_ = other.hasForceTorqueOffset();
   hasUseCustomCalibration_ = other.hasUseCustomCalibration();
+  hasSaveConfiguration_ =  other.hasSaveConfiguration();
   hasSensorCalibration_ = other.hasSensorCalibration();
   hasImuAccelerationRange_ = other.hasImuAccelerationRange();
   hasImuAngularRateRange_ = other.hasImuAngularRateRange();
@@ -202,6 +214,18 @@ bool Configuration::getUseCustomCalibration() const
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   return useCustomCalibration_;
+}
+
+void Configuration::setSaveConfiguration(const bool saveConfiguration)
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  saveConfiguration_ = saveConfiguration;
+}
+
+bool Configuration::getSaveConfiguration() const
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return saveConfiguration_;
 }
 
 void Configuration::setSetReadingToNanOnDisconnect(const bool setReadingToNanOnDisconnect)
@@ -322,6 +346,12 @@ bool Configuration::hasUseCustomCalibration() const
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   return hasUseCustomCalibration_;
+}
+
+bool Configuration::hasSaveConfiguration() const
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return hasSaveConfiguration_;
 }
 
 bool Configuration::hasSensorCalibration() const

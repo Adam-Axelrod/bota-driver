@@ -260,6 +260,17 @@ public:
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) override;
 
   /**
+   * @fn bool saveConfigParameter()
+   *
+   * @brief Saves the current configuration to the device.
+   *
+   * @return True if the configuration was
+   * successfully saved in the device.
+   *
+  */
+  bool saveConfigParameter() override;
+
+  /**
    * @fn template <typename Value>
   bool sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, Value &value)
    *

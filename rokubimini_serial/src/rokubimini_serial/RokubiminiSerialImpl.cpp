@@ -986,7 +986,7 @@ bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConf
   return success;
 }
 
-bool RokubiminiSerialImpl::saveConfig()
+bool RokubiminiSerialImpl::saveConfigParameter()
 {
   if (!isInConfigMode())
   {

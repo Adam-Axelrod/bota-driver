@@ -298,6 +298,17 @@ public:
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration);
 
   /**
+   * @fn bool saveConfigParameter()
+   *
+   * @brief Saves the current configuration to the device.
+   *
+   * @return True if the configuration was
+   * successfully saved in the device.
+   *
+  */
+  bool saveConfigParameter();
+
+  /**
    * @fn void getReading(rokubimini::Reading &reading)
    *
    * @brief Gets the internal reading variable.
