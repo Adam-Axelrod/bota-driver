@@ -434,14 +434,14 @@ public:
   bool setHardwareReset();
 
   /**
-   * @fn bool setSoftwareReset()
+   * @fn bool setInitMode()
    *
    * @brief Triggers a software reset of the sensor bringing it to a
    * known state.
    *
    * @return True if the operation was successful.
   */
-  bool setSoftwareReset();
+  bool setInitMode();
 
   /**
    * @fn bool setCommunicationSetup()
