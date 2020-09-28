@@ -127,27 +127,27 @@ void Rokubimini::deviceDisconnectedCb()
   // Set statusword and reading accordingly.
   //  statusword_.resetData();
   Reading reading;
-  const auto& stamp = any_measurements::Time::nowWallClock();
+  const auto& stamp = ros::Time::now();
   {
     std::lock_guard<std::recursive_mutex> lock(readingMutex_);
-    reading_.getWrench().time_ = stamp;
-    reading_.getImu().time_ = stamp;
+    reading_.getWrench().header.stamp = stamp;
+    reading_.getImu().header.stamp = stamp;
     reading_.setStatusword(statusword_);
     if (getConfiguration().getSetReadingToNanOnDisconnect())
     {
-      reading_.getWrench().wrench_.getForce().x() = NAN_VALUE;
-      reading_.getWrench().wrench_.getForce().y() = NAN_VALUE;
-      reading_.getWrench().wrench_.getForce().z() = NAN_VALUE;
-      reading_.getWrench().wrench_.getTorque().x() = NAN_VALUE;
-      reading_.getWrench().wrench_.getTorque().y() = NAN_VALUE;
-      reading_.getWrench().wrench_.getTorque().z() = NAN_VALUE;
+      reading_.getWrench().wrench.force.x = NAN_VALUE;
+      reading_.getWrench().wrench.force.y = NAN_VALUE;
+      reading_.getWrench().wrench.force.z = NAN_VALUE;
+      reading_.getWrench().wrench.torque.x = NAN_VALUE;
+      reading_.getWrench().wrench.torque.y = NAN_VALUE;
+      reading_.getWrench().wrench.torque.z = NAN_VALUE;
 
-      reading_.getImu().angularVelocity_.x() = NAN_VALUE;
-      reading_.getImu().angularVelocity_.y() = NAN_VALUE;
-      reading_.getImu().angularVelocity_.z() = NAN_VALUE;
-      reading_.getImu().linearAcceleration_.x() = NAN_VALUE;
-      reading_.getImu().linearAcceleration_.y() = NAN_VALUE;
-      reading_.getImu().linearAcceleration_.z() = NAN_VALUE;
+      reading_.getImu().angular_velocity.x = NAN_VALUE;
+      reading_.getImu().angular_velocity.y = NAN_VALUE;
+      reading_.getImu().angular_velocity.z = NAN_VALUE;
+      reading_.getImu().linear_acceleration.x = NAN_VALUE;
+      reading_.getImu().linear_acceleration.y = NAN_VALUE;
+      reading_.getImu().linear_acceleration.z = NAN_VALUE;
     }
     reading = reading_;
   }

@@ -7,7 +7,7 @@
 
 namespace rokubimini_cosmo
 {
-RokubiminiCosmo::RokubiminiCosmo(any_node::Node::NodeHandlePtr nh) : nh_(nh), any_node::Node(nh)
+RokubiminiCosmo::RokubiminiCosmo(const any_node::Node::NodeHandlePtr& nh) : nh_(nh), any_node::Node(nh)
 {
 }
 
@@ -105,7 +105,17 @@ bool RokubiminiCosmo::update(const any_worker::WorkerEvent& event)
   for (auto& rokubimini_publisher : rokubiminiPublishers_)
   {
     rokubimini_publisher.rokubimini_->getReading(rokubimini_publisher.reading_);
-    rokubimini_publisher.readingPublisher_->publish(rokubimini_publisher.reading_);
+
+    rokubimini_msgs::Reading reading;
+    reading.header.stamp = rokubimini_publisher.reading_.getWrench().header.stamp;
+    reading.statusword = rokubimini_publisher.reading_.getStatusword().getData();
+    reading.imu = rokubimini_publisher.reading_.getImu();
+    reading.wrench = rokubimini_publisher.reading_.getWrench();
+    reading.externalImu = rokubimini_publisher.reading_.getExternalImu();
+    reading.isForceTorqueSaturated = rokubimini_publisher.reading_.isForceTorqueSaturated();
+    reading.temperature = rokubimini_publisher.reading_.getTemperature();
+
+    rokubimini_publisher.readingPublisher_->publish(reading);
     rokubimini_publisher.wrenchPublisher_->publish(rokubimini_publisher.reading_.getWrench());
     rokubimini_publisher.imuPublisher_->publish(rokubimini_publisher.reading_.getImu());
     rokubimini_publisher.temperaturePublisher_->publish(rokubimini_publisher.reading_.getTemperature());
@@ -127,34 +137,17 @@ RokubiminiCosmo::RokubiminiPublisherData RokubiminiCosmo::initRokubiminiPublishe
   rokubimini->getSerialNumber(serial_number);
   MELO_DEBUG_STREAM("Sensor with config name: '" << rokubimini->getName() << "' has S/N: " << serial_number);
 
-  auto pub_options =
-      std::make_shared<cosmo_ros::PublisherRosOptions>(rokubimini->getName() + "/ft_sensor_readings", getNodeHandle());
-  pub_options->rosQueueSize_ = 10;
-  pub_options->rosLatch_ = false;
-  pub_options->autoPublishRos_ = true;
-  rokubimini_publisher.readingPublisher_ =
-      cosmo_ros::advertiseShmRos<RokubiminiReadingShm, RokubiminiReadingRos, rokubimini_ros::ConversionTraits>(
-          rokubimini->getName() + "/ft_sensor_readings", pub_options);
+  rokubimini_publisher.readingPublisher_ = std::make_shared<ros::Publisher>(
+      nh_->advertise<RokubiminiReadingRos>(rokubimini->getName() + "/ft_sensor_readings/reading", 10, false));
 
-  auto wrench_pub_options = std::make_shared<cosmo_ros::PublisherRosOptions>(
-      rokubimini->getName() + "/ft_sensor_readings/wrench", getNodeHandle());
-  wrench_pub_options->rosQueueSize_ = 10;
-  wrench_pub_options->rosLatch_ = false;
-  wrench_pub_options->autoPublishRos_ = true;
-  rokubimini_publisher.wrenchPublisher_ =
-      cosmo_ros::advertiseShmRos<RokubiminiWrenchShm, RokubiminiWrenchRos, WrenchImuConversionTraits>(
-          rokubimini->getName() + "/ft_sensor_wrench", wrench_pub_options);
+  rokubimini_publisher.wrenchPublisher_ = std::make_shared<ros::Publisher>(
+      nh_->advertise<RokubiminiWrenchRos>(rokubimini->getName() + "/ft_sensor_readings/wrench", 10, false));
 
-  auto imu_pub_options = std::make_shared<cosmo_ros::PublisherRosOptions>(
-      rokubimini->getName() + "/ft_sensor_readings/imu", getNodeHandle());
-  imu_pub_options->rosQueueSize_ = 10;
-  imu_pub_options->rosLatch_ = false;
-  imu_pub_options->autoPublishRos_ = true;
-  rokubimini_publisher.imuPublisher_ =
-      cosmo_ros::advertiseShmRos<RokubiminiImuShm, RokubiminiImuRos, WrenchImuConversionTraits>(
-          rokubimini->getName() + "/ft_sensor_imu", imu_pub_options);
+  rokubimini_publisher.imuPublisher_ = std::make_shared<ros::Publisher>(
+      nh_->advertise<RokubiminiImuRos>(rokubimini->getName() + "/ft_sensor_readings/imu", 10, false));
 
-  rokubimini_publisher.temperaturePublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiTemperatureRos>(rokubimini->getName() + "/ft_sensor_readings/temperature", 10, true));
+  rokubimini_publisher.temperaturePublisher_ = std::make_shared<ros::Publisher>(
+      nh_->advertise<RokubiminiTemperatureRos>(rokubimini->getName() + "/ft_sensor_readings/temperature", 10, false));
 
   return rokubimini_publisher;
 }

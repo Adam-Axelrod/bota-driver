@@ -8,10 +8,7 @@
   <arg name="launch_prefix_gdb"         default="gdb -ex run --args" />
   <arg name="rokubimini_setup_file"     default="$(find rokubimini_cosmo)/config/setup.yaml" />
   <arg name="sensor_config_name"        default="" />  
-  <arg name="ros_publishers_file"       default="$(find rokubimini_cosmo)/config/publishers.yaml"/>    
-
-  <rosparam command="load" ns="rokubimini" file="$(arg ros_publishers_file)"/>
-
+ 
   <node name="rokubimini" pkg="rokubimini_cosmo" type="rokubimini_cosmo_node"  output="screen" launch-prefix="$(arg launch_prefix)" >
     <param name="standalone"                                type="bool"     value="$(arg standalone)"/>
     <param name="num_spinners"                              type="int"      value="$(arg num_spinners)"/>

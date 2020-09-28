@@ -35,7 +35,6 @@
 //! Class header file
 #include <rokubimini_serial/RokubiminiSerialImpl.hpp>
 
-
 namespace rokubimini
 {
 namespace serial
@@ -740,24 +739,21 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
     {
       std::lock_guard<std::recursive_mutex> lock(readingMutex_);
 
-      const auto& stamp = any_measurements::Time::nowWallClock();
+      const auto& stamp = ros::Time::now();
 
-      serialImplReading_.getWrench().time_ = stamp;
-      serialImplReading_.getWrench().wrench_.getForce().x() = frame_.data.forces[0];
-      serialImplReading_.getWrench().wrench_.getForce().y() = frame_.data.forces[1];
-      serialImplReading_.getWrench().wrench_.getForce().z() = frame_.data.forces[2];
-      serialImplReading_.getWrench().wrench_.getTorque().x() = frame_.data.forces[3];
-      serialImplReading_.getWrench().wrench_.getTorque().y() = frame_.data.forces[4];
-      serialImplReading_.getWrench().wrench_.getTorque().z() = frame_.data.forces[5];
+      serialImplReading_.getWrench().header.stamp = stamp;
+      serialImplReading_.getWrench().wrench.force.x = frame_.data.forces[0];
+      serialImplReading_.getWrench().wrench.force.y = frame_.data.forces[1];
+      serialImplReading_.getWrench().wrench.force.z = frame_.data.forces[2];
+      serialImplReading_.getWrench().wrench.torque.x = frame_.data.forces[3];
+      serialImplReading_.getWrench().wrench.torque.y = frame_.data.forces[4];
+      serialImplReading_.getWrench().wrench.torque.z = frame_.data.forces[5];
 
-      auto temp = sensor_msgs::Temperature();
-      temp.header.stamp = ros::Time::now();
-      temp.temperature = frame_.data.temperature;
-      temp.variance = 0; // unknown variance
+      serialImplReading_.getTemperature().header.stamp = stamp;
+      serialImplReading_.getTemperature().temperature = frame_.data.temperature;
+      serialImplReading_.getTemperature().variance = 0;  // unknown variance
 
-      serialImplReading_.setTemperature(temp);
-
-      serialImplReading_.getImu().time_ = stamp;
+      serialImplReading_.getImu().header.stamp = stamp;
       // serialImplReading_.getImu().angularVelocity_.x() = frame_.data.imu[0] * DEG_TO_RAD;
       // serialImplReading_.getImu().angularVelocity_.y() = frame_.data.imu[1] * DEG_TO_RAD;
       // serialImplReading_.getImu().angularVelocity_.z() = frame_.data.imu[2] * DEG_TO_RAD;

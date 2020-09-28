@@ -1,7 +1,7 @@
 #pragma once
 
-#include <any_measurements/Imu.hpp>
-#include <any_measurements/Wrench.hpp>
+#include <sensor_msgs/Imu.h>
+#include <geometry_msgs/WrenchStamped.h>
 #include <sensor_msgs/Temperature.h>
 
 #include <rokubimini/Statusword.hpp>
@@ -9,7 +9,6 @@
 
 namespace rokubimini
 {
-
 /**
  * @var static constexpr double G_TO_METERS_PER_SECOND_SQUARED
  *
@@ -36,8 +35,8 @@ static constexpr double DEG_TO_RAD = boost::math::constants::pi<double>() / 180;
 class Reading
 {
 public:
-  using ImuType = any_measurements::Imu;
-  using WrenchType = any_measurements::Wrench;
+  using ImuType = sensor_msgs::Imu;
+  using WrenchType = geometry_msgs::WrenchStamped;
   using TempType = sensor_msgs::Temperature;
 
   /**
@@ -171,13 +170,25 @@ public:
   }
 
   /**
+   * @fn const TempType& getTemperature() const
+   *
+   * @brief Gets the \a temperature flag.
+   * @return The \a temperature value.
+   *
+  */
+  const TempType& getTemperature() const
+  {
+    return temperature_;
+  }
+
+  /**
    * @fn TempType getTemperature() const
    *
    * @brief Gets the \a temperature flag.
    * @return The \a temperature value.
    *
   */
-  TempType getTemperature() const
+  TempType& getTemperature()
   {
     return temperature_;
   }

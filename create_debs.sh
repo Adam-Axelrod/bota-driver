@@ -19,7 +19,7 @@ done
 
 mkdir $CATKIN_WS/packages
 
-packages=(kindr any_measurements message_logger any_worker signal_handler yaml_tools rokubimini rokubimini_bus_manager rokubimini_serial soem rokubimini_ethercat rokubimini_factory rokubimini_manager param_io any_node any_msgs cosmo cosmo_ros rokubimini_msgs kindr_ros any_measurements_ros rokubimini_ros rokubimini_cosmo rokubimini_sdk)
+packages=(message_logger any_worker signal_handler yaml_tools rokubimini rokubimini_bus_manager rokubimini_serial soem rokubimini_ethercat rokubimini_factory rokubimini_manager param_io any_node rokubimini_msgs rokubimini_cosmo rokubimini_sdk)
 
 rosdeps_file="/etc/ros/rosdep/sources.list.d/51-my-packages.list"
 sudo rm $rosdeps_file

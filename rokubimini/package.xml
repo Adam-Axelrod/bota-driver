@@ -13,9 +13,12 @@
   
   <buildtool_depend>catkin</buildtool_depend>
 
-  <depend>any_measurements</depend>
+  <!-- <depend>any_measurements</depend> -->
   <depend>any_worker</depend>
   <depend>yaml_tools</depend>
   <depend>signal_handler</depend>
   <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+
+  <build_export_depend>eigen</build_export_depend>
 </package>
