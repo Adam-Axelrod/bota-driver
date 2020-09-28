@@ -3,13 +3,9 @@ project(rokubimini_cosmo)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(PACKAGE_DEPENDENCIES
   any_node
-  any_msgs
-  cosmo
-  cosmo_ros
   rokubimini
   rokubimini_manager
   rokubimini_msgs
-  rokubimini_ros
 )
 
 find_package(catkin REQUIRED COMPONENTS

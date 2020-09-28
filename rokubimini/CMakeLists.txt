@@ -4,12 +4,14 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_definitions(-std=c++11 -Wall -Werror)
 
 set(PACKAGE_DEPENDENCIES
-    any_measurements
+    # any_measurements
     any_worker  
     yaml_tools
     signal_handler
     sensor_msgs
+    geometry_msgs
 )
+find_package(Eigen3 REQUIRED)
 
 find_package(catkin REQUIRED
   COMPONENTS
@@ -18,7 +20,7 @@ find_package(catkin REQUIRED
 
 catkin_package(
   INCLUDE_DIRS
-    include
+    include ${EIGEN3_INCLUDE_DIR}
   LIBRARIES
     ${PROJECT_NAME}
   CATKIN_DEPENDS

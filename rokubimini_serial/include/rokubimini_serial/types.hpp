@@ -11,8 +11,6 @@ namespace rokubimini
 {
 namespace serial
 {
-using Wrench = kindr::WrenchD;
-using WrenchRaw = kindr::Wrench6<int>;
 using Matrix6D = Eigen::Matrix<double, 6, 6>;
 
 }  // namespace serial

@@ -73,68 +73,62 @@ void RokubiminiEthercatSlave::updateRead()
       TxPdoA tx_pdo_a;
       bus_->readTxPdo(address_, tx_pdo_a);
       {
-        reading_.getWrench().time_ = update_stamp;
-        reading_.getWrench().wrench_.getForce().x() = tx_pdo_a.forceX_;
-        reading_.getWrench().wrench_.getForce().y() = tx_pdo_a.forceY_;
-        reading_.getWrench().wrench_.getForce().z() = tx_pdo_a.forceZ_;
-        reading_.getWrench().wrench_.getTorque().x() = tx_pdo_a.torqueX_;
-        reading_.getWrench().wrench_.getTorque().y() = tx_pdo_a.torqueY_;
-        reading_.getWrench().wrench_.getTorque().z() = tx_pdo_a.torqueZ_;
+        reading_.getWrench().header.stamp = update_stamp;
+        reading_.getWrench().wrench.force.x = tx_pdo_a.forceX_;
+        reading_.getWrench().wrench.force.y = tx_pdo_a.forceY_;
+        reading_.getWrench().wrench.force.z = tx_pdo_a.forceZ_;
+        reading_.getWrench().wrench.torque.x = tx_pdo_a.torqueX_;
+        reading_.getWrench().wrench.torque.y = tx_pdo_a.torqueY_;
+        reading_.getWrench().wrench.torque.z = tx_pdo_a.torqueZ_;
 
-        reading_.getImu().time_ = update_stamp;
-        reading_.getImu().angularVelocity_.x() = tx_pdo_a.angularRateX_ * DEG_TO_RAD;
-        reading_.getImu().angularVelocity_.y() = tx_pdo_a.angularRateY_ * DEG_TO_RAD;
-        reading_.getImu().angularVelocity_.z() = tx_pdo_a.angularRateZ_ * DEG_TO_RAD;
-        reading_.getImu().linearAcceleration_.x() = tx_pdo_a.accelerationX_ * G_TO_METERS_PER_SECOND_SQUARED;
-        reading_.getImu().linearAcceleration_.y() = tx_pdo_a.accelerationY_ * G_TO_METERS_PER_SECOND_SQUARED;
-        reading_.getImu().linearAcceleration_.z() = tx_pdo_a.accelerationZ_ * G_TO_METERS_PER_SECOND_SQUARED;
-        reading_.getImu().orientation_.x() = tx_pdo_a.estimatedOrientationX_;
-        reading_.getImu().orientation_.y() = tx_pdo_a.estimatedOrientationY_;
-        reading_.getImu().orientation_.z() = tx_pdo_a.estimatedOrientationZ_;
-        reading_.getImu().orientation_.w() = tx_pdo_a.estimatedOrientationW_;
+        reading_.getImu().header.stamp = update_stamp;
+        reading_.getImu().angular_velocity.x = tx_pdo_a.angularRateX_ * DEG_TO_RAD;
+        reading_.getImu().angular_velocity.y = tx_pdo_a.angularRateY_ * DEG_TO_RAD;
+        reading_.getImu().angular_velocity.z = tx_pdo_a.angularRateZ_ * DEG_TO_RAD;
+        reading_.getImu().linear_acceleration.x = tx_pdo_a.accelerationX_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().linear_acceleration.y = tx_pdo_a.accelerationY_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().linear_acceleration.z = tx_pdo_a.accelerationZ_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().orientation.x = tx_pdo_a.estimatedOrientationX_;
+        reading_.getImu().orientation.y = tx_pdo_a.estimatedOrientationY_;
+        reading_.getImu().orientation.z = tx_pdo_a.estimatedOrientationZ_;
+        reading_.getImu().orientation.w = tx_pdo_a.estimatedOrientationW_;
 
         reading_.setStatusword(Statusword(tx_pdo_a.warningsErrorsFatals_));
 
-        auto temp = sensor_msgs::Temperature();
-        temp.header.stamp = ros::Time::now();
-        temp.temperature = tx_pdo_a.temperature_;
-        temp.variance = 0; // unknown variance
-
-        reading_.setTemperature(temp);
+        reading_.getTemperature().header.stamp = update_stamp;
+        reading_.getTemperature().temperature = tx_pdo_a.temperature_;
+        reading_.getTemperature().variance = 0;  // unknown variance
       }
       break;
     case PdoTypeEnum::B:
       TxPdoB tx_pdo_b;
       bus_->readTxPdo(address_, tx_pdo_b);
       {
-        reading_.getWrench().time_ = update_stamp;
-        reading_.getWrench().wrench_.getForce().x() = tx_pdo_b.forceX_;
-        reading_.getWrench().wrench_.getForce().y() = tx_pdo_b.forceY_;
-        reading_.getWrench().wrench_.getForce().z() = tx_pdo_b.forceZ_;
-        reading_.getWrench().wrench_.getTorque().x() = tx_pdo_b.torqueX_;
-        reading_.getWrench().wrench_.getTorque().y() = tx_pdo_b.torqueY_;
-        reading_.getWrench().wrench_.getTorque().z() = tx_pdo_b.torqueZ_;
+        reading_.getWrench().header.stamp = update_stamp;
+        reading_.getWrench().wrench.force.x = tx_pdo_b.forceX_;
+        reading_.getWrench().wrench.force.y = tx_pdo_b.forceY_;
+        reading_.getWrench().wrench.force.z = tx_pdo_b.forceZ_;
+        reading_.getWrench().wrench.torque.x = tx_pdo_b.torqueX_;
+        reading_.getWrench().wrench.torque.y = tx_pdo_b.torqueY_;
+        reading_.getWrench().wrench.torque.z = tx_pdo_b.torqueZ_;
 
-        reading_.getImu().time_ = update_stamp;
-        reading_.getImu().angularVelocity_.x() = tx_pdo_b.angularRateX_ * DEG_TO_RAD;
-        reading_.getImu().angularVelocity_.y() = tx_pdo_b.angularRateY_ * DEG_TO_RAD;
-        reading_.getImu().angularVelocity_.z() = tx_pdo_b.angularRateZ_ * DEG_TO_RAD;
-        reading_.getImu().linearAcceleration_.x() = tx_pdo_b.accelerationX_ * G_TO_METERS_PER_SECOND_SQUARED;
-        reading_.getImu().linearAcceleration_.y() = tx_pdo_b.accelerationY_ * G_TO_METERS_PER_SECOND_SQUARED;
-        reading_.getImu().linearAcceleration_.z() = tx_pdo_b.accelerationZ_ * G_TO_METERS_PER_SECOND_SQUARED;
-        reading_.getImu().orientation_.x() = tx_pdo_b.estimatedOrientationX_;
-        reading_.getImu().orientation_.y() = tx_pdo_b.estimatedOrientationY_;
-        reading_.getImu().orientation_.z() = tx_pdo_b.estimatedOrientationZ_;
-        reading_.getImu().orientation_.w() = tx_pdo_b.estimatedOrientationW_;
+        reading_.getImu().header.stamp = update_stamp;
+        reading_.getImu().angular_velocity.x = tx_pdo_b.angularRateX_ * DEG_TO_RAD;
+        reading_.getImu().angular_velocity.y = tx_pdo_b.angularRateY_ * DEG_TO_RAD;
+        reading_.getImu().angular_velocity.z = tx_pdo_b.angularRateZ_ * DEG_TO_RAD;
+        reading_.getImu().linear_acceleration.x = tx_pdo_b.accelerationX_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().linear_acceleration.y = tx_pdo_b.accelerationY_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().linear_acceleration.z = tx_pdo_b.accelerationZ_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().orientation.x = tx_pdo_b.estimatedOrientationX_;
+        reading_.getImu().orientation.y = tx_pdo_b.estimatedOrientationY_;
+        reading_.getImu().orientation.z = tx_pdo_b.estimatedOrientationZ_;
+        reading_.getImu().orientation.w = tx_pdo_b.estimatedOrientationW_;
 
         reading_.setStatusword(Statusword(tx_pdo_b.warningsErrorsFatals_));
 
-        auto temp = sensor_msgs::Temperature();
-        temp.header.stamp = ros::Time::now();
-        temp.temperature = tx_pdo_b.temperature_;
-        temp.variance = 0; // unknown variance
-
-        reading_.setTemperature(temp);
+        reading_.getTemperature().header.stamp = update_stamp;
+        reading_.getTemperature().temperature = tx_pdo_b.temperature_;
+        reading_.getTemperature().variance = 0;  // unknown variance
       }
 
       break;
@@ -142,46 +136,46 @@ void RokubiminiEthercatSlave::updateRead()
       TxPdoC tx_pdo_c;
       bus_->readTxPdo(address_, tx_pdo_c);
       {
-        reading_.getWrench().time_ = update_stamp;
-        reading_.getWrench().wrench_.getForce().x() = tx_pdo_c.forceX_;
-        reading_.getWrench().wrench_.getForce().y() = tx_pdo_c.forceY_;
-        reading_.getWrench().wrench_.getForce().z() = tx_pdo_c.forceZ_;
-        reading_.getWrench().wrench_.getTorque().x() = tx_pdo_c.torqueX_;
-        reading_.getWrench().wrench_.getTorque().y() = tx_pdo_c.torqueY_;
-        reading_.getWrench().wrench_.getTorque().z() = tx_pdo_c.torqueZ_;
+        reading_.getWrench().header.stamp = update_stamp;
+        reading_.getWrench().wrench.force.x = tx_pdo_c.forceX_;
+        reading_.getWrench().wrench.force.y = tx_pdo_c.forceY_;
+        reading_.getWrench().wrench.force.z = tx_pdo_c.forceZ_;
+        reading_.getWrench().wrench.torque.x = tx_pdo_c.torqueX_;
+        reading_.getWrench().wrench.torque.y = tx_pdo_c.torqueY_;
+        reading_.getWrench().wrench.torque.z = tx_pdo_c.torqueZ_;
 
-        reading_.getImu().time_ = update_stamp;
-        reading_.getImu().angularVelocity_.x() = tx_pdo_c.angularRateX_ * DEG_TO_RAD;
-        reading_.getImu().angularVelocity_.y() = tx_pdo_c.angularRateY_ * DEG_TO_RAD;
-        reading_.getImu().angularVelocity_.z() = tx_pdo_c.angularRateZ_ * DEG_TO_RAD;
-        reading_.getImu().linearAcceleration_.x() = tx_pdo_c.accelerationX_ * G_TO_METERS_PER_SECOND_SQUARED;
-        reading_.getImu().linearAcceleration_.y() = tx_pdo_c.accelerationY_ * G_TO_METERS_PER_SECOND_SQUARED;
-        reading_.getImu().linearAcceleration_.z() = tx_pdo_c.accelerationZ_ * G_TO_METERS_PER_SECOND_SQUARED;
-        reading_.getImu().orientation_.x() = tx_pdo_c.estimatedOrientationX_;
-        reading_.getImu().orientation_.y() = tx_pdo_c.estimatedOrientationY_;
-        reading_.getImu().orientation_.z() = tx_pdo_c.estimatedOrientationZ_;
-        reading_.getImu().orientation_.w() = tx_pdo_c.estimatedOrientationW_;
+        reading_.getImu().header.stamp = update_stamp;
+        reading_.getImu().angular_velocity.x = tx_pdo_c.angularRateX_ * DEG_TO_RAD;
+        reading_.getImu().angular_velocity.y = tx_pdo_c.angularRateY_ * DEG_TO_RAD;
+        reading_.getImu().angular_velocity.z = tx_pdo_c.angularRateZ_ * DEG_TO_RAD;
+        reading_.getImu().linear_acceleration.x = tx_pdo_c.accelerationX_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().linear_acceleration.y = tx_pdo_c.accelerationY_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().linear_acceleration.z = tx_pdo_c.accelerationZ_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().orientation.x = tx_pdo_c.estimatedOrientationX_;
+        reading_.getImu().orientation.y = tx_pdo_c.estimatedOrientationY_;
+        reading_.getImu().orientation.z = tx_pdo_c.estimatedOrientationZ_;
+        reading_.getImu().orientation.w = tx_pdo_c.estimatedOrientationW_;
 
-        reading_.getExternalImu().time_ = update_stamp;
-        reading_.getExternalImu().angularVelocity_.x() = tx_pdo_c.externalAngularRateX_;
-        reading_.getExternalImu().angularVelocity_.y() = tx_pdo_c.externalAngularRateY_;
-        reading_.getExternalImu().angularVelocity_.z() = tx_pdo_c.externalAngularRateZ_;
-        reading_.getExternalImu().linearAcceleration_.x() = tx_pdo_c.externalAccelerationX_;
-        reading_.getExternalImu().linearAcceleration_.y() = tx_pdo_c.externalAccelerationY_;
-        reading_.getExternalImu().linearAcceleration_.z() = tx_pdo_c.externalAccelerationZ_;
-        reading_.getExternalImu().orientation_.x() = tx_pdo_c.externalEstimatedOrientationX_;
-        reading_.getExternalImu().orientation_.y() = tx_pdo_c.externalEstimatedOrientationY_;
-        reading_.getExternalImu().orientation_.z() = tx_pdo_c.externalEstimatedOrientationZ_;
-        reading_.getExternalImu().orientation_.w() = tx_pdo_c.externalEstimatedOrientationW_;
+        reading_.getExternalImu().header.stamp = update_stamp;
+        reading_.getExternalImu().angular_velocity.x = tx_pdo_c.externalAngularRateX_ * DEG_TO_RAD;
+        reading_.getExternalImu().angular_velocity.y = tx_pdo_c.externalAngularRateY_ * DEG_TO_RAD;
+        reading_.getExternalImu().angular_velocity.z = tx_pdo_c.externalAngularRateZ_ * DEG_TO_RAD;
+        reading_.getExternalImu().linear_acceleration.x =
+            tx_pdo_c.externalAccelerationX_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getExternalImu().linear_acceleration.y =
+            tx_pdo_c.externalAccelerationY_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getExternalImu().linear_acceleration.z =
+            tx_pdo_c.externalAccelerationZ_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getExternalImu().orientation.x = tx_pdo_c.externalEstimatedOrientationX_;
+        reading_.getExternalImu().orientation.y = tx_pdo_c.externalEstimatedOrientationY_;
+        reading_.getExternalImu().orientation.z = tx_pdo_c.externalEstimatedOrientationZ_;
+        reading_.getExternalImu().orientation.w = tx_pdo_c.externalEstimatedOrientationW_;
 
         reading_.setStatusword(Statusword(tx_pdo_c.warningsErrorsFatals_));
 
-        auto temp = sensor_msgs::Temperature();
-        temp.header.stamp = ros::Time::now();
-        temp.temperature = tx_pdo_c.temperature_;
-        temp.variance = 0; // unknown variance
-
-        reading_.setTemperature(temp);
+        reading_.getTemperature().header.stamp = update_stamp;
+        reading_.getTemperature().temperature = tx_pdo_c.temperature_;
+        reading_.getTemperature().variance = 0;  // unknown variance
       }
 
       break;
@@ -191,46 +185,46 @@ void RokubiminiEthercatSlave::updateRead()
       TxPdoZ tx_pdo_z;
       bus_->readTxPdo(address_, tx_pdo_z);
       {
-        reading_.getWrench().time_ = update_stamp;
-        reading_.getWrench().wrench_.getForce().x() = tx_pdo_z.forceX_;
-        reading_.getWrench().wrench_.getForce().y() = tx_pdo_z.forceY_;
-        reading_.getWrench().wrench_.getForce().z() = tx_pdo_z.forceZ_;
-        reading_.getWrench().wrench_.getTorque().x() = tx_pdo_z.torqueX_;
-        reading_.getWrench().wrench_.getTorque().y() = tx_pdo_z.torqueY_;
-        reading_.getWrench().wrench_.getTorque().z() = tx_pdo_z.torqueZ_;
+        reading_.getWrench().header.stamp = update_stamp;
+        reading_.getWrench().wrench.force.x = tx_pdo_z.forceX_;
+        reading_.getWrench().wrench.force.y = tx_pdo_z.forceY_;
+        reading_.getWrench().wrench.force.z = tx_pdo_z.forceZ_;
+        reading_.getWrench().wrench.torque.x = tx_pdo_z.torqueX_;
+        reading_.getWrench().wrench.torque.y = tx_pdo_z.torqueY_;
+        reading_.getWrench().wrench.torque.z = tx_pdo_z.torqueZ_;
 
-        reading_.getImu().time_ = update_stamp;
-        reading_.getImu().angularVelocity_.x() = tx_pdo_z.angularRateX_ * DEG_TO_RAD;
-        reading_.getImu().angularVelocity_.y() = tx_pdo_z.angularRateY_ * DEG_TO_RAD;
-        reading_.getImu().angularVelocity_.z() = tx_pdo_z.angularRateZ_ * DEG_TO_RAD;
-        reading_.getImu().linearAcceleration_.x() = tx_pdo_z.accelerationX_ * G_TO_METERS_PER_SECOND_SQUARED;
-        reading_.getImu().linearAcceleration_.y() = tx_pdo_z.accelerationY_ * G_TO_METERS_PER_SECOND_SQUARED;
-        reading_.getImu().linearAcceleration_.z() = tx_pdo_z.accelerationZ_ * G_TO_METERS_PER_SECOND_SQUARED;
-        reading_.getImu().orientation_.x() = tx_pdo_z.estimatedOrientationX_;
-        reading_.getImu().orientation_.y() = tx_pdo_z.estimatedOrientationY_;
-        reading_.getImu().orientation_.z() = tx_pdo_z.estimatedOrientationZ_;
-        reading_.getImu().orientation_.w() = tx_pdo_z.estimatedOrientationW_;
+        reading_.getImu().header.stamp = update_stamp;
+        reading_.getImu().angular_velocity.x = tx_pdo_z.angularRateX_ * DEG_TO_RAD;
+        reading_.getImu().angular_velocity.y = tx_pdo_z.angularRateY_ * DEG_TO_RAD;
+        reading_.getImu().angular_velocity.z = tx_pdo_z.angularRateZ_ * DEG_TO_RAD;
+        reading_.getImu().linear_acceleration.x = tx_pdo_z.accelerationX_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().linear_acceleration.y = tx_pdo_z.accelerationY_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().linear_acceleration.z = tx_pdo_z.accelerationZ_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().orientation.x = tx_pdo_z.estimatedOrientationX_;
+        reading_.getImu().orientation.y = tx_pdo_z.estimatedOrientationY_;
+        reading_.getImu().orientation.z = tx_pdo_z.estimatedOrientationZ_;
+        reading_.getImu().orientation.w = tx_pdo_z.estimatedOrientationW_;
 
-        reading_.getExternalImu().time_ = update_stamp;
-        reading_.getExternalImu().angularVelocity_.x() = tx_pdo_z.externalAngularRateX_;
-        reading_.getExternalImu().angularVelocity_.y() = tx_pdo_z.externalAngularRateY_;
-        reading_.getExternalImu().angularVelocity_.z() = tx_pdo_z.externalAngularRateZ_;
-        reading_.getExternalImu().linearAcceleration_.x() = tx_pdo_z.externalAccelerationX_;
-        reading_.getExternalImu().linearAcceleration_.y() = tx_pdo_z.externalAccelerationY_;
-        reading_.getExternalImu().linearAcceleration_.z() = tx_pdo_z.externalAccelerationZ_;
-        reading_.getExternalImu().orientation_.x() = tx_pdo_z.externalEstimatedOrientationX_;
-        reading_.getExternalImu().orientation_.y() = tx_pdo_z.externalEstimatedOrientationY_;
-        reading_.getExternalImu().orientation_.z() = tx_pdo_z.externalEstimatedOrientationZ_;
-        reading_.getExternalImu().orientation_.w() = tx_pdo_z.externalEstimatedOrientationW_;
+        reading_.getExternalImu().header.stamp = update_stamp;
+        reading_.getExternalImu().angular_velocity.x = tx_pdo_z.externalAngularRateX_ * DEG_TO_RAD;
+        reading_.getExternalImu().angular_velocity.y = tx_pdo_z.externalAngularRateY_ * DEG_TO_RAD;
+        reading_.getExternalImu().angular_velocity.z = tx_pdo_z.externalAngularRateZ_ * DEG_TO_RAD;
+        reading_.getExternalImu().linear_acceleration.x =
+            tx_pdo_z.externalAccelerationX_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getExternalImu().linear_acceleration.y =
+            tx_pdo_z.externalAccelerationY_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getExternalImu().linear_acceleration.z =
+            tx_pdo_z.externalAccelerationZ_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getExternalImu().orientation.x = tx_pdo_z.externalEstimatedOrientationX_;
+        reading_.getExternalImu().orientation.y = tx_pdo_z.externalEstimatedOrientationY_;
+        reading_.getExternalImu().orientation.z = tx_pdo_z.externalEstimatedOrientationZ_;
+        reading_.getExternalImu().orientation.w = tx_pdo_z.externalEstimatedOrientationW_;
 
         reading_.setStatusword(Statusword(tx_pdo_z.warningsErrorsFatals_));
 
-        auto temp = sensor_msgs::Temperature();
-        temp.header.stamp = ros::Time::now();
-        temp.temperature = tx_pdo_z.temperature_;
-        temp.variance = 0; // unknown variance
-
-        reading_.setTemperature(temp);
+        reading_.getTemperature().header.stamp = update_stamp;
+        reading_.getTemperature().temperature = tx_pdo_z.temperature_;
+        reading_.getTemperature().variance = 0;  // unknown variance
       }
       break;
     default:

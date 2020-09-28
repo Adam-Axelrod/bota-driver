@@ -11,7 +11,7 @@
 #include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
-#include <Eigen/Core>
+#include <eigen3/Eigen/Core>
 
 namespace rokubimini
 {

@@ -12,7 +12,6 @@
 #include <soem/soem/ethercat.h>
 
 // any measurements
-#include <any_measurements/Time.hpp>
 
 #include <message_logger/message_logger.hpp>
 
@@ -58,7 +57,7 @@ public:
    * Get the time of the last successful PDO reading.
    * @return Stamp.
    */
-  const any_measurements::Time& getUpdateReadStamp() const
+  const ros::Time& getUpdateReadStamp() const
   {
     return updateReadStamp_;
   }
@@ -67,7 +66,7 @@ public:
    * Get the time of the last successful PDO writing.
    * @return Stamp.
    */
-  const any_measurements::Time& getUpdateWriteStamp() const
+  const ros::Time& getUpdateWriteStamp() const
   {
     return updateWriteStamp_;
   }
@@ -324,9 +323,9 @@ protected:
   std::atomic<int> wkc_;
 
   //! Time of the last successful PDO reading.
-  any_measurements::Time updateReadStamp_;
+  ros::Time updateReadStamp_;
   //! Time of the last successful PDO writing.
-  any_measurements::Time updateWriteStamp_;
+  ros::Time updateWriteStamp_;
 
   //! Maximal number of retries to configure the EtherCAT bus.
   const unsigned int ecatConfigMaxRetries_{ 5 };

@@ -15,14 +15,14 @@ int main(int argc, char* argv[])
   rokubimini_flashloader::Flashloader flashloader;
   flashloader.enablePrint(true);
 
-  std::string interfaceName = "enxd8eb97bf8390";
+  std::string interface_name = "enxd8eb97bf8390";
   uint16_t slave = 1;
-  std::string filePath = "/home/markusta/rokubimini/rokubimini_ethercat_firmware/build/xmc4800-ecat-slave.bin";
+  std::string file_path = "/home/markusta/rokubimini/rokubimini_ethercat_firmware/build/xmc4800-ecat-slave.bin";
   // std::string filePath = "/home/markusta/git/rokubimini_ethercat_ros/rokubimini_flashloader/src/array.elf";
 
-  flashloader.setInterface(interfaceName);
+  flashloader.setInterface(interface_name);
   flashloader.setSlave(slave);
-  flashloader.setFilePath(filePath);
+  flashloader.setFilePath(file_path);
 
   // flashloader.setInterface(std::string(argv[1]));
   // flashloader.setSlave(atoi(argv[2]));

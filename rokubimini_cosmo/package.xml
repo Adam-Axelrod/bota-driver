@@ -12,12 +12,8 @@
 
   <buildtool_depend>catkin</buildtool_depend>
   <depend>any_node</depend>
-  <depend>any_msgs</depend>
-  <depend>cosmo</depend>
-  <depend>cosmo_ros</depend>
   <depend>rokubimini</depend>
   <depend>rokubimini_manager</depend>
   <depend>rokubimini_msgs</depend>
-  <depend>rokubimini_ros</depend>
 
 </package>

@@ -14,7 +14,7 @@
 
 namespace rokubimini_flashloader
 {
-struct firmwareInfo_t
+struct FirmwareInfoT
 {
   bool hasInfo = false;
   uint8_t infoVersion = 0;
@@ -69,7 +69,7 @@ public:
 
   bool getFirmwareInfo(uint16_t slaveId);
 
-  firmwareInfo_t getFirmwareInfo();
+  FirmwareInfoT getFirmwareInfo();
 
   void enablePrint(bool enable);
 
@@ -86,7 +86,7 @@ private:
   std::string binaryName_ = "";
 
   uint8_t firmwareInfoRaw_[128];
-  firmwareInfo_t firmwareInfo_;
+  FirmwareInfoT firmwareInfo_;
 
   // EtherCAT context data elements:
 
@@ -163,7 +163,7 @@ private:
 
   std::string getString(uint16_t slaveId, uint16_t index);
 
-  bool containsString(std::string str, std::string subStr)
+  bool containsString(const std::string& str, const std::string& subStr)
   {
     return str.find(subStr) != std::string::npos;
   }
@@ -171,4 +171,4 @@ private:
   bool getFirmwareInfo(uint16_t slaveId, uint16_t index);
 };
 
-}  // namespace
+}  // namespace rokubimini_flashloader

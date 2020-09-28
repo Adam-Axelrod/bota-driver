@@ -199,30 +199,30 @@ bool Flashloader::flash(std::string& message)
   {
     std::cout << "Flashing ..." << std::endl;
   }
-  std::string filenameTrunk = "";
-  std::string imageType = "";
-  int maxFileSize = 0;
+  std::string filename_trunk = "";
+  std::string image_type = "";
+  int max_file_size = 0;
   // Check file name.
   try
   {
     if (binaryName_.empty())
     {
-      std::string filename = filePath_.substr(filePath_.find_last_of("/") + 1);
+      std::string filename = filePath_.substr(filePath_.find_last_of('/') + 1);
       if (containsString(filename, "rokubimini_firmware") || containsString(filename, "firmware"))
       {
-        filenameTrunk = "firmware";
+        filename_trunk = "firmware";
       }
       else if (containsString(filename, "rokubimini_bootloader") || containsString(filename, "bootloader"))
       {
-        filenameTrunk = "bootloader";
+        filename_trunk = "bootloader";
       }
     }
     else
     {
-      filenameTrunk = binaryName_;
+      filename_trunk = binaryName_;
     }
-    imageType = "ecat_appl_ti";
-    maxFileSize = MAX_FILE_SIZE_FIRMWARE;
+    image_type = "ecat_appl_ti";
+    max_file_size = MAX_FILE_SIZE_FIRMWARE;
 
     // if (filenameTrunk.compare("firmware") == 0) {
     //   imageType = "ecat_appl_ti";
@@ -244,9 +244,9 @@ bool Flashloader::flash(std::string& message)
     return false;
   }
   // Check file size.
-  if (fileSize_ > maxFileSize)
+  if (fileSize_ > max_file_size)
   {
-    message = "File size is too large (" + std::to_string(fileSize_) + " > " + std::to_string(maxFileSize) + ").";
+    message = "File size is too large (" + std::to_string(fileSize_) + " > " + std::to_string(max_file_size) + ").";
     if (print_)
     {
       std::cout << message << std::endl;
@@ -260,7 +260,7 @@ bool Flashloader::flash(std::string& message)
   std::cout << "Writing file over ethercat" << std::endl;
   std::cout << "fileSize_: " << fileSize_ << std::endl;
 
-  int wkc = ecx_FOEwrite(&ecatContext_, slave_, &imageType[0], password, fileSize_, fileBuffer_, EC_TIMEOUTSTATE * 10);
+  int wkc = ecx_FOEwrite(&ecatContext_, slave_, &image_type[0], password, fileSize_, fileBuffer_, EC_TIMEOUTSTATE * 10);
   // Check work counter.
   if (wkc != 1)
   {
@@ -331,77 +331,77 @@ bool Flashloader::getFirmwareInfo(uint16_t slaveId)
   if (firmwareInfo_.infoVersion == 3)
   {
     // Get version.
-    std::stringstream versionStream;
+    std::stringstream version_stream;
     for (int i = 0; i < 3; ++i)
     {
-      versionStream << (int)firmwareInfoRaw_[1 + i];
+      version_stream << (int)firmwareInfoRaw_[1 + i];
       if (i < 2)
       {
-        versionStream << ".";
+        version_stream << ".";
       }
     }
-    firmwareInfo_.version = versionStream.str();
+    firmwareInfo_.version = version_stream.str();
 
     // Get fw hash.
-    std::stringstream hashStream;
+    std::stringstream hash_stream;
     for (int i = 0; i < 16; ++i)
     {
       if (firmwareInfoRaw_[4 + i] == '\0')
       {
         break;
       }
-      hashStream << std::setfill('0') << std::setw(sizeof(uint8_t) * 2) << std::hex << (int)firmwareInfoRaw_[4 + i];
+      hash_stream << std::setfill('0') << std::setw(sizeof(uint8_t) * 2) << std::hex << (int)firmwareInfoRaw_[4 + i];
     }
-    firmwareInfo_.fwHash = hashStream.str();
+    firmwareInfo_.fwHash = hash_stream.str();
 
     // Get channel id.
-    std::stringstream channelIdStream;
+    std::stringstream channel_id_stream;
     for (int i = 0; i < 16; ++i)
     {
       if (firmwareInfoRaw_[20 + i] == '\0')
       {
         break;
       }
-      channelIdStream << std::setfill('0') << std::setw(sizeof(uint8_t) * 2) << std::hex
-                      << (int)firmwareInfoRaw_[20 + i];
+      channel_id_stream << std::setfill('0') << std::setw(sizeof(uint8_t) * 2) << std::hex
+                        << (int)firmwareInfoRaw_[20 + i];
     }
-    firmwareInfo_.channelId = channelIdStream.str();
+    firmwareInfo_.channelId = channel_id_stream.str();
 
     // Get channel id.
-    std::stringstream channelTidStream;
+    std::stringstream channel_tid_stream;
     for (int i = 0; i < 16; ++i)
     {
       if (firmwareInfoRaw_[36 + i] == '\0')
       {
         break;
       }
-      channelTidStream << firmwareInfoRaw_[36 + i];
+      channel_tid_stream << firmwareInfoRaw_[36 + i];
     }
-    firmwareInfo_.channelTid = channelTidStream.str();
+    firmwareInfo_.channelTid = channel_tid_stream.str();
 
     // Get serial number.
-    std::stringstream serialNumberStream;
+    std::stringstream serial_number_stream;
     for (int i = 0; i < 16; ++i)
     {
       if (firmwareInfoRaw_[52 + i] == '\0')
       {
         break;
       }
-      serialNumberStream << firmwareInfoRaw_[52 + i];
+      serial_number_stream << firmwareInfoRaw_[52 + i];
     }
-    firmwareInfo_.serialNumber = serialNumberStream.str();
+    firmwareInfo_.serialNumber = serial_number_stream.str();
 
     // Get key id.
-    std::stringstream keyIdStream;
+    std::stringstream key_id_stream;
     for (int i = 0; i < 16; ++i)
     {
-      keyIdStream << std::setfill('0') << std::setw(sizeof(uint8_t) * 2) << std::hex << (int)firmwareInfoRaw_[68 + i];
+      key_id_stream << std::setfill('0') << std::setw(sizeof(uint8_t) * 2) << std::hex << (int)firmwareInfoRaw_[68 + i];
       if (i == 3 || i == 5 || i == 7 || i == 9)
       {
-        keyIdStream << "-";
+        key_id_stream << "-";
       }
     }
-    firmwareInfo_.keyId = keyIdStream.str();
+    firmwareInfo_.keyId = key_id_stream.str();
 
     // Print result.
     if (print_)
@@ -431,7 +431,7 @@ bool Flashloader::getFirmwareInfo(uint16_t slaveId)
   return true;
 }
 
-firmwareInfo_t Flashloader::getFirmwareInfo()
+FirmwareInfoT Flashloader::getFirmwareInfo()
 {
   return firmwareInfo_;
 }
@@ -535,8 +535,8 @@ void Flashloader::printEcatErrors()
 
 std::string Flashloader::getString(uint16_t slaveId, uint16_t index)
 {
-  const uint8_t lenSubindex = 0;
-  const uint8_t dataSubindex = 1;
+  const uint8_t len_subindex = 0;
+  const uint8_t data_subindex = 1;
 
   if (slaveId > ecatSlavecount_)
   {
@@ -548,31 +548,31 @@ std::string Flashloader::getString(uint16_t slaveId, uint16_t index)
   }
 
   // Read number of subindices.
-  uint8_t nSubindex = 0;
+  uint8_t n_subindex = 0;
   int size = sizeof(uint8_t);
-  int wkc_ = ecx_SDOread(&ecatContext_, slaveId, index, lenSubindex, false, &size, &nSubindex, EC_TIMEOUTRXM);
+  int wkc = ecx_SDOread(&ecatContext_, slaveId, index, len_subindex, false, &size, &n_subindex, EC_TIMEOUTRXM);
 
   // Read char casted as an uint32 array.
-  const uint8_t nChars = nSubindex * sizeof(uint32_t) / sizeof(char);
-  char arrayChar[nChars + 1];
+  const uint8_t n_chars = n_subindex * sizeof(uint32_t) / sizeof(char);
+  char array_char[n_chars + 1];
   size = sizeof(uint32_t);
-  for (uint8_t i = 0; i < nSubindex; i++)
+  for (uint8_t i = 0; i < n_subindex; i++)
   {
-    wkc_ = ecx_SDOread(&ecatContext_, slaveId, index, dataSubindex + i, false, &size, &((uint32_t*)arrayChar)[i],
-                       EC_TIMEOUTRXM);
+    wkc = ecx_SDOread(&ecatContext_, slaveId, index, data_subindex + i, false, &size, &((uint32_t*)array_char)[i],
+                      EC_TIMEOUTRXM);
   }
-  arrayChar[nChars] = '\0';
+  array_char[n_chars] = '\0';
 
   // Transform char array to string.
-  std::string str = std::string(arrayChar);
+  std::string str = std::string(array_char);
 
   return str;
 }
 
 bool Flashloader::getFirmwareInfo(uint16_t slaveId, uint16_t index)
 {
-  const uint8_t lenSubindex = 0;
-  const uint8_t dataSubindex = 1;
+  const uint8_t len_subindex = 0;
+  const uint8_t data_subindex = 1;
 
   if (slaveId > ecatSlavecount_)
   {
@@ -584,38 +584,38 @@ bool Flashloader::getFirmwareInfo(uint16_t slaveId, uint16_t index)
   }
 
   // Read number of subindices.
-  uint8_t nSubindex = 0;
+  uint8_t n_subindex = 0;
   int size = sizeof(uint8_t);
-  int wkc_ = ecx_SDOread(&ecatContext_, slaveId, index, lenSubindex, false, &size, &nSubindex, EC_TIMEOUTRXM);
-  if (wkc_ != 1)
+  int wkc = ecx_SDOread(&ecatContext_, slaveId, index, len_subindex, false, &size, &n_subindex, EC_TIMEOUTRXM);
+  if (wkc != 1)
   {
     if (print_)
     {
-      std::cout << "Working counter (" << wkc_ << ") too low." << std::endl;
+      std::cout << "Working counter (" << wkc << ") too low." << std::endl;
     }
     return false;
   }
 
   // Read char casted as an uint32 array.
-  const uint8_t nChars = nSubindex * sizeof(uint32_t) / sizeof(char);
-  if (nChars != 128)
+  const uint8_t n_chars = n_subindex * sizeof(uint32_t) / sizeof(char);
+  if (n_chars != 128)
   {
     if (print_)
     {
-      std::cout << "Firmware info array has the wrong length (" << (int)nChars << ")!" << std::endl;
+      std::cout << "Firmware info array has the wrong length (" << (int)n_chars << ")!" << std::endl;
     }
     return false;
   }
   size = sizeof(uint32_t);
-  for (uint8_t i = 0; i < nSubindex; i++)
+  for (uint8_t i = 0; i < n_subindex; i++)
   {
-    wkc_ = ecx_SDOread(&ecatContext_, slaveId, index, dataSubindex + i, false, &size, &((uint32_t*)firmwareInfoRaw_)[i],
-                       EC_TIMEOUTRXM);
-    if (wkc_ != 1)
+    wkc = ecx_SDOread(&ecatContext_, slaveId, index, data_subindex + i, false, &size, &((uint32_t*)firmwareInfoRaw_)[i],
+                      EC_TIMEOUTRXM);
+    if (wkc != 1)
     {
       if (print_)
       {
-        std::cout << "Working counter (" << wkc_ << ") too low." << std::endl;
+        std::cout << "Working counter (" << wkc << ") too low." << std::endl;
       }
       return false;
     }
@@ -624,4 +624,4 @@ bool Flashloader::getFirmwareInfo(uint16_t slaveId, uint16_t index)
   return true;
 }
 
-}  // namespace
+}  // namespace rokubimini_flashloader

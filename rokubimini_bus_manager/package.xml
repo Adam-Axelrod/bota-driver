@@ -13,8 +13,6 @@
   
   <buildtool_depend>catkin</buildtool_depend>
 
-  <depend>any_measurements</depend>
-  <depend>any_worker</depend>
   <depend>yaml_tools</depend>
   <depend>signal_handler</depend>
   <depend>rokubimini</depend>

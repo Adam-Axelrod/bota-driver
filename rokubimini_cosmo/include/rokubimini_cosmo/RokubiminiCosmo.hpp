@@ -3,18 +3,10 @@
 #include <memory>
 
 #include <any_node/any_node.hpp>
-#include <cosmo_ros/cosmo_ros.hpp>
 
 #include <rokubimini/Reading.hpp>
 #include <rokubimini_manager/Manager.hpp>
 #include <rokubimini_msgs/Reading.h>
-#include <rokubimini_ros/ConversionTraits.hpp>
-
-#include <any_measurements/Imu.hpp>
-#include <any_measurements/Wrench.hpp>
-#include "any_measurements_ros/ConversionTraits.hpp"
-
-#include <any_msgs/Toggle.h>
 
 namespace rokubimini_cosmo
 {
@@ -24,19 +16,13 @@ class RokubiminiCosmo : public any_node::Node
 {
 public:
   using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
-  using RokubiminiReadingShm = Reading;
   using RokubiminiReadingRos = rokubimini_msgs::Reading;
-  using RokubiminiWrenchShm = Reading::WrenchType;
   using RokubiminiWrenchRos = geometry_msgs::WrenchStamped;
-  using RokubiminiImuShm = Reading::ImuType;
   using RokubiminiImuRos = sensor_msgs::Imu;
   using RokubiminiTemperatureRos = sensor_msgs::Temperature;
 
-  template <typename Msg_, typename MsgRos_>
-  using WrenchImuConversionTraits = any_measurements_ros::ConversionTraits<Msg_, MsgRos_>;
-
   RokubiminiCosmo() = delete;
-  explicit RokubiminiCosmo(NodeHandlePtr nh);
+  explicit RokubiminiCosmo(const NodeHandlePtr& nh);
   ~RokubiminiCosmo() override = default;
 
   bool init() override;
@@ -50,12 +36,11 @@ private:
   using RokubiminiPublisherData = struct RokubiminiPublisherData
   {
     Rokubimini* rokubimini_;
-    cosmo_ros::PublisherRosPtr<RokubiminiReadingShm, RokubiminiReadingRos, rokubimini_ros::ConversionTraits>
-        readingPublisher_;
+    std::shared_ptr<ros::Publisher> readingPublisher_;
 
-    cosmo_ros::PublisherRosPtr<RokubiminiWrenchShm, RokubiminiWrenchRos, WrenchImuConversionTraits> wrenchPublisher_;
+    std::shared_ptr<ros::Publisher> wrenchPublisher_;
 
-    cosmo_ros::PublisherRosPtr<RokubiminiImuShm, RokubiminiImuRos, WrenchImuConversionTraits> imuPublisher_;
+    std::shared_ptr<ros::Publisher> imuPublisher_;
 
     std::shared_ptr<ros::Publisher> temperaturePublisher_;
     rokubimini::Reading reading_;
