@@ -4,10 +4,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_definitions(-std=c++11 -Wall -Werror)
 
 set(PACKAGE_DEPENDENCIES
-    # any_measurements
-    any_worker  
-    yaml_tools
-    signal_handler
+    message_logger
     sensor_msgs
     geometry_msgs
 )
@@ -23,6 +20,7 @@ catkin_package(
     include ${EIGEN3_INCLUDE_DIR}
   LIBRARIES
     ${PROJECT_NAME}
+    yaml-cpp
   CATKIN_DEPENDS
     ${PACKAGE_DEPENDENCIES}
 )
@@ -55,6 +53,7 @@ add_dependencies(
 target_link_libraries(
   ${PROJECT_NAME}
   ${catkin_LIBRARIES}
+  yaml-cpp
 )
 
 install(TARGETS ${PROJECT_NAME}

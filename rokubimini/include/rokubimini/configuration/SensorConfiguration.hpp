@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include <yaml_tools/YamlNode.hpp>
+#include <yaml-cpp/yaml.h>
 
 namespace rokubimini
 {
@@ -47,13 +47,13 @@ public:
   ~SensorConfiguration() = default;
 
   /**
-   * @fn void fromFile(const yaml_tools::YamlNode &yamlNode)
+   * @fn void fromFile(const YAML::Node &yamlNode)
    *
    * @brief Loads the sensor configuration settings from file.
    *
    * @param yamlNode The yaml node to parse.
   */
-  void fromFile(const yaml_tools::YamlNode& yamlNode);
+  void fromFile(const YAML::Node& yamlNode);
 
   /**
    * @fn uint8_t getCalibrationMatrixActive() const

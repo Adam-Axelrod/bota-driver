@@ -1,4 +1,5 @@
 #include <rokubimini/configuration/Configuration.hpp>
+#include <message_logger/message_logger.hpp>
 
 namespace rokubimini
 {
@@ -10,12 +11,12 @@ void Configuration::fromFile(const std::string& path)
   // Clear the configuration first.
   *this = Configuration();
 
-  yaml_tools::YamlNode yaml_node = yaml_tools::YamlNode::fromFile(path);
+  YAML::Node yaml_node = YAML::LoadFile(path);
   {
     // lock the mutex_ for accessing all the internal variables.
     std::lock_guard<std::recursive_mutex> lock(mutex_);
 
-    if (yaml_node.hasKey("set_reading_to_nan_on_disconnect"))
+    if (yaml_node["set_reading_to_nan_on_disconnect"])
     {
       setSetReadingToNanOnDisconnect(yaml_node["set_reading_to_nan_on_disconnect"].as<bool>());
       hasSetReadingToNanOnDisconnect_ = true;
@@ -25,7 +26,7 @@ void Configuration::fromFile(const std::string& path)
       hasSetReadingToNanOnDisconnect_ = false;
     }
 
-    if (yaml_node.hasKey("imu_acceleration_range"))
+    if (yaml_node["imu_acceleration_range"])
     {
       setImuAccelerationRange(yaml_node["imu_acceleration_range"].as<unsigned int>());
       hasImuAccelerationRange_ = true;
@@ -35,7 +36,7 @@ void Configuration::fromFile(const std::string& path)
       hasImuAccelerationRange_ = false;
     }
 
-    if (yaml_node.hasKey("imu_angular_rate_range"))
+    if (yaml_node["imu_angular_rate_range"])
     {
       setImuAngularRateRange(yaml_node["imu_angular_rate_range"].as<unsigned int>());
       hasImuAngularRateRange_ = true;
@@ -45,7 +46,7 @@ void Configuration::fromFile(const std::string& path)
       hasImuAngularRateRange_ = false;
     }
 
-    if (yaml_node.hasKey("force_torque_filter"))
+    if (yaml_node["force_torque_filter"])
     {
       ForceTorqueFilter filter;
       filter.fromFile(yaml_node);
@@ -57,7 +58,7 @@ void Configuration::fromFile(const std::string& path)
       hasForceTorqueFilter_ = false;
     }
 
-    if (yaml_node.hasKey("imu_acceleration_filter"))
+    if (yaml_node["imu_acceleration_filter"])
     {
       setImuAccelerationFilter(yaml_node["imu_acceleration_filter"].as<unsigned int>());
       hasImuAccelerationFilter_ = true;
@@ -67,7 +68,7 @@ void Configuration::fromFile(const std::string& path)
       hasImuAccelerationFilter_ = false;
     }
 
-    if (yaml_node.hasKey("imu_angular_rate_filter"))
+    if (yaml_node["imu_angular_rate_filter"])
     {
       setImuAngularRateFilter(yaml_node["imu_angular_rate_filter"].as<unsigned int>());
       hasImuAngularRateFilter_ = true;
@@ -77,7 +78,7 @@ void Configuration::fromFile(const std::string& path)
       hasImuAngularRateFilter_ = false;
     }
 
-    if (yaml_node.hasKey("force_torque_offset"))
+    if (yaml_node["force_torque_offset"])
     {
       Eigen::Matrix<double, 6, 1> offset;
       offset(0, 0) = yaml_node["force_torque_offset"]["Fx"].as<double>();
@@ -94,7 +95,7 @@ void Configuration::fromFile(const std::string& path)
       hasForceTorqueOffset_ = false;
     }
 
-    if (yaml_node.hasKey("sensor_configuration"))
+    if (yaml_node["sensor_configuration"])
     {
       SensorConfiguration configuration;
       configuration.fromFile(yaml_node);
@@ -106,7 +107,7 @@ void Configuration::fromFile(const std::string& path)
       hasSensorConfiguration_ = false;
     }
 
-    if (yaml_node.hasKey("use_custom_calibration"))
+    if (yaml_node["use_custom_calibration"])
     {
       setUseCustomCalibration(yaml_node["use_custom_calibration"].as<bool>());
       hasUseCustomCalibration_ = true;
@@ -116,7 +117,7 @@ void Configuration::fromFile(const std::string& path)
       hasUseCustomCalibration_ = false;
     }
 
-    if (yaml_node.hasKey("sensor_calibration"))
+    if (yaml_node["sensor_calibration"])
     {
       calibration::SensorCalibration calibration;
       calibration.fromFile(yaml_node);
@@ -127,7 +128,7 @@ void Configuration::fromFile(const std::string& path)
     {
       hasSensorCalibration_ = false;
     }
-    if (yaml_node.hasKey("save_configuration"))
+    if (yaml_node["save_configuration"])
     {
       setSaveConfiguration(yaml_node["save_configuration"].as<bool>());
       hasSaveConfiguration_ = true;
@@ -171,7 +172,7 @@ Configuration& Configuration::operator=(const Configuration& other)
   hasForceTorqueFilter_ = other.hasForceTorqueFilter();
   hasForceTorqueOffset_ = other.hasForceTorqueOffset();
   hasUseCustomCalibration_ = other.hasUseCustomCalibration();
-  hasSaveConfiguration_ =  other.hasSaveConfiguration();
+  hasSaveConfiguration_ = other.hasSaveConfiguration();
   hasSensorCalibration_ = other.hasSensorCalibration();
   hasImuAccelerationRange_ = other.hasImuAccelerationRange();
   hasImuAngularRateRange_ = other.hasImuAngularRateRange();

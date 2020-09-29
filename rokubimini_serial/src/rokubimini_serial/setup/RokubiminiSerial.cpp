@@ -9,14 +9,14 @@ namespace serial
 {
 namespace setup
 {
-void RokubiminiSerial::fromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile)
+void RokubiminiSerial::fromFile(const YAML::Node& yamlNode, const std::string& setupFile)
 {
   Rokubimini::fromFile(yamlNode, setupFile);
-  if (yamlNode.hasKey("port"))
+  if (yamlNode["port"])
   {
     serialPort_ = yamlNode["port"].as<std::string>();
   }
-  if (yamlNode.hasKey("baud_rate"))
+  if (yamlNode["baud_rate"])
   {
     baudRate_ = yamlNode["baud_rate"].as<uint32_t>();
   }

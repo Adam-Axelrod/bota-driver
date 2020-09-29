@@ -2,6 +2,7 @@
 #include <signal_handler/SignalHandler.hpp>
 #include <rokubimini_manager/Manager.hpp>
 #include <rokubimini_factory/RokubiminiFactory.hpp>
+#include <message_logger/message_logger.hpp>
 namespace rokubimini
 {
 RokubiminiManager::RokubiminiManager(const bool standalone, const bool installSignalHandler, const double timeStep)

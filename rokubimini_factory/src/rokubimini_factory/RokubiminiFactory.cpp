@@ -9,18 +9,19 @@
 #include <rokubimini_ethercat/RokubiminiEthercatBusManager.hpp>
 #include <utility>
 
+#include <yaml-cpp/yaml.h>
+
 using namespace std;
 using namespace rokubimini::ethercat;
 using namespace rokubimini::serial;
 namespace rokubimini
 {
-std::shared_ptr<rokubimini::setup::Rokubimini>
-createRokubiminiSetupFromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile,
-                              vector<unique_ptr<RokubiminiBusManager>>& busManagers)
+std::shared_ptr<rokubimini::setup::Rokubimini> createRokubiminiSetupFromFile(
+    const YAML::Node& yamlNode, const std::string& setupFile, vector<unique_ptr<RokubiminiBusManager>>& busManagers)
 {
   std::shared_ptr<rokubimini::setup::Rokubimini> rokubimini_setup;
   busType product_code;
-  if (yamlNode.hasKey("product_code"))
+  if (yamlNode["product_code"])
   {
     product_code = parseProductCodeFromYamlNode(yamlNode);
     switch (product_code)
@@ -94,7 +95,7 @@ createRokubiminiSetupFromFile(const yaml_tools::YamlNode& yamlNode, const std::s
   return rokubimini_setup;
 }
 
-busType parseProductCodeFromYamlNode(const yaml_tools::YamlNode& yamlNode)
+busType parseProductCodeFromYamlNode(const YAML::Node& yamlNode)
 {
   auto product_code = yamlNode["product_code"].as<std::uint32_t>();
   return (busType)product_code;
@@ -125,13 +126,13 @@ rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini
 void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
                           vector<unique_ptr<RokubiminiBusManager>>& busManagers)
 {
-  yaml_tools::YamlNode yaml_node = yaml_tools::YamlNode::fromFile(setupFile);
-  if (yaml_node.hasKey("rokubiminis"))
+  YAML::Node yaml_node = YAML::LoadFile(setupFile);
+  if (yaml_node["rokubiminis"])
   {
     // Clear the rokubiminis first.
     setup->rokubiminis_.clear();
 
-    const yaml_tools::YamlNode rokubiminis = yaml_node["rokubiminis"];
+    const YAML::Node rokubiminis = yaml_node["rokubiminis"];
 
     for (const auto& i : rokubiminis)
     {

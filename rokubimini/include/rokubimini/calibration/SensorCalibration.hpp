@@ -1,7 +1,7 @@
 #pragma once
 
 #include <eigen3/Eigen/Core>
-#include <yaml_tools/YamlNode.hpp>
+#include <yaml-cpp/yaml.h>
 
 namespace rokubimini
 {
@@ -28,12 +28,12 @@ public:
   ~SensorCalibration() = default;
 
   /**
-   * @fn void fromFile(const yaml_tools::YamlNode &yamlNode)
+   * @fn void fromFile(const YAML::Node &yamlNode)
    * @brief Loads the calibrations from the yaml node given.
    *
    * @param yamlNode The yaml node to load the calibrations from.
   */
-  void fromFile(const yaml_tools::YamlNode& yamlNode);
+  void fromFile(const YAML::Node& yamlNode);
 
   /**
    * @fn const uint32_t getPassPhrase() const
