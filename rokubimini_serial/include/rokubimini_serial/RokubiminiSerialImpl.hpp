@@ -26,7 +26,6 @@
 //! Device driver specific dependencies
 // #include "rokubimini_serial/RokubiminiSerialImplOptions.hpp"
 #include <rokubimini_serial/states.hpp>
-// #include <rokubimini_serial/types.hpp>
 
 #include <rokubimini/Reading.hpp>
 #include <rokubimini/configuration/Configuration.hpp>
