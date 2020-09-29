@@ -108,10 +108,6 @@ The factory that creates each implementation based on the configuration file `co
 
 Contains a ROS node that communicates with a manager that handles one or multiple rokubiminis (depends on the config file `setup.yaml`). This package contains config files `config/setup.yaml` and `config/rokubimini_sensor.yaml` to configure the communication and the sensor itself.
 
-#### rokubimini_flashloader
-
-The flashloader performs file over ethercat for firmware flashing.
-
 ### rokubimini_msgs
 
 Contains the definitions of the ROS messages and services used for communication over ROS.
