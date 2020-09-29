@@ -13,7 +13,5 @@
   
   <buildtool_depend>catkin</buildtool_depend>
 
-  <depend>yaml_tools</depend>
-  <depend>signal_handler</depend>
   <depend>rokubimini</depend>
 </package>

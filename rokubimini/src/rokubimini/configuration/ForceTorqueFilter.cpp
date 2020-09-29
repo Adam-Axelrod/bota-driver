@@ -1,4 +1,5 @@
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
+#include <message_logger/message_logger.hpp>
 
 namespace rokubimini
 {
@@ -10,7 +11,7 @@ ForceTorqueFilter::ForceTorqueFilter(const uint16_t sincFilterSize, const uint8_
 {
 }
 
-void ForceTorqueFilter::fromFile(const yaml_tools::YamlNode& yamlNode)
+void ForceTorqueFilter::fromFile(const YAML::Node& yamlNode)
 {
   sincFilterSize_ = static_cast<uint16_t>(yamlNode["force_torque_filter"]["sinc_filter_size"].as<int>());
   chopEnable_ = static_cast<uint8_t>(yamlNode["force_torque_filter"]["chop_enable"].as<bool>());

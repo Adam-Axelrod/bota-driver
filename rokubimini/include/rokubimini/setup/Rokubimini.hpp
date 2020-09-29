@@ -4,8 +4,8 @@
 #include <memory>
 #include <string>
 
-// yaml tools
-#include <yaml_tools/YamlNode.hpp>
+// yaml-cpp
+#include <yaml-cpp/yaml.h>
 
 // rokubimini
 #include "rokubimini/configuration/Configuration.hpp"
@@ -34,14 +34,14 @@ public:
   virtual ~Rokubimini() = default;
 
   /**
-   * @fn void fromFile(const yaml_tools::YamlNode &yamlNode, const std::string &setupFile)
+   * @fn void fromFile(const YAML::Node &yamlNode, const std::string &setupFile)
    *
    * @brief Loads the Rokubimini Setup found in the setup file.
    *
    * @param yamlNode The yaml node to be parsed, located in the setup file.
    * @param setupFile The name of the setup file.
   */
-  virtual void fromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile);
+  virtual void fromFile(const YAML::Node& yamlNode, const std::string& setupFile);
 
 public:
   /**

@@ -3,10 +3,8 @@ project(rokubimini_serial)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_definitions(-std=c++14 -Wall -Werror)
 
-set(PACKAGE_DEPENDENCIES
-  any_worker  
+set(PACKAGE_DEPENDENCIES 
   rokubimini
-  signal_handler
   rokubimini_bus_manager
 )
 

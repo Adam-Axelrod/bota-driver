@@ -38,7 +38,7 @@ public:
   ~RokubiminiSerial() override = default;
 
   /**
-   * @fn void fromFile(const yaml_tools::YamlNode &yamlNode, const std::string &setupFile)
+   * @fn void fromFile(const YAML::Node &yamlNode, const std::string &setupFile)
    *
    * @brief Parses the @param setupFile and gets the serial-specific information (port, baud rate) from it.
    *
@@ -46,7 +46,7 @@ public:
    * specifics.
    * @param setupFile The setup file.
   */
-  void fromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile) override;
+  void fromFile(const YAML::Node& yamlNode, const std::string& setupFile) override;
 
   /**
    * @var std::string serialPort_

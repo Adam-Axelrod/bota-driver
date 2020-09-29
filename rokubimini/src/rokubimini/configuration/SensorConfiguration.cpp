@@ -1,4 +1,5 @@
 #include <rokubimini/configuration/SensorConfiguration.hpp>
+#include <message_logger/message_logger.hpp>
 
 namespace rokubimini
 {
@@ -18,7 +19,7 @@ SensorConfiguration::SensorConfiguration(const uint8_t calibrationMatrixActive,
 {
 }
 
-void SensorConfiguration::fromFile(const yaml_tools::YamlNode& yamlNode)
+void SensorConfiguration::fromFile(const YAML::Node& yamlNode)
 {
   calibrationMatrixActive_ =
       static_cast<uint8_t>(yamlNode["sensor_configuration"]["calibration_matrix_active"].as<bool>());

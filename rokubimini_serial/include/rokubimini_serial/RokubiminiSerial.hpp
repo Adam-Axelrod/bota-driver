@@ -321,7 +321,7 @@ public:
   */
   bool setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration, const uint8_t& dataFormat,
                              const uint32_t& baudRate);
-  
+
   /**
    * @fn bool saveConfigParameter()
    *

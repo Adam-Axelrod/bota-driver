@@ -1,5 +1,6 @@
 
 #include <rokubimini_serial/RokubiminiSerialBusManager.hpp>
+#include <message_logger/message_logger.hpp>
 
 namespace rokubimini
 {

@@ -36,7 +36,7 @@ build_run_tests_check_lint:
     BUILDER: "catkin_tools"
     CATKIN_LINT: "true"
     CATKIN_LINT_ARGS: "--ignore unknown_depend --ignore unknown_package --ignore exported_pkg_config --ignore unconfigured_system_depend"
-    ROSDEP_SKIP_KEYS: "cmake_clang_tools cmake_code_coverage python-qtconsole python-pyside python-ipykernel ipython-qtconsole jupyter-qtconsole python-matplotlib python-numpy"
+    ROSDEP_SKIP_KEYS: "cmake_clang_tools cmake_code_coverage"
 
   before_script:
     - apk add --update bash coreutils tar py-pip

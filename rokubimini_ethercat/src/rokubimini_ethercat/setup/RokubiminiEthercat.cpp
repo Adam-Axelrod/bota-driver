@@ -9,14 +9,14 @@ namespace ethercat
 {
 namespace setup
 {
-void RokubiminiEthercat::fromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile)
+void RokubiminiEthercat::fromFile(const YAML::Node& yamlNode, const std::string& setupFile)
 {
   Rokubimini::fromFile(yamlNode, setupFile);
-  if (yamlNode.hasKey("ethercat_bus"))
+  if (yamlNode["ethercat_bus"])
   {
     ethercatBus_ = yamlNode["ethercat_bus"].as<std::string>();
   }
-  if (yamlNode.hasKey("ethercat_address"))
+  if (yamlNode["ethercat_address"])
   {
     const auto ethercat_address = yamlNode["ethercat_address"].as<uint32_t>();
     if (ethercat_address == 0)
@@ -25,7 +25,7 @@ void RokubiminiEthercat::fromFile(const yaml_tools::YamlNode& yamlNode, const st
     }
     ethercatAddress_ = ethercat_address;
   }
-  if (yamlNode.hasKey("ethercat_pdo_type"))
+  if (yamlNode["ethercat_pdo_type"])
   {
     const std::string pdo_type = yamlNode["ethercat_pdo_type"].as<std::string>();
     if (pdo_type == "A")

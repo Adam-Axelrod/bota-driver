@@ -5,7 +5,6 @@ add_definitions(-std=c++14 -Wall -Werror)
 
 set(PACKAGE_DEPENDENCIES
     any_worker  
-    yaml_tools
     signal_handler
     rokubimini
     rokubimini_bus_manager
@@ -22,6 +21,7 @@ catkin_package(
     include
   LIBRARIES
     ${PROJECT_NAME}
+    yaml-cpp
   CATKIN_DEPENDS
     ${PACKAGE_DEPENDENCIES}
 )
@@ -44,6 +44,7 @@ add_dependencies(
 target_link_libraries(
   ${PROJECT_NAME}
   ${catkin_LIBRARIES}
+  yaml-cpp
 )
 
 install(TARGETS ${PROJECT_NAME}

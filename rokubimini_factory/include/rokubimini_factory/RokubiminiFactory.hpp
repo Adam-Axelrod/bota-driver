@@ -24,14 +24,14 @@ rokubimini::setup::SetupPtr loadBusSetup(const std::string& configurationFile,
                                          std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
 
 /**
- * @fn busType parseProductCodeFromYamlNode(const yaml_tools::YamlNode &yamlNode)
+ * @fn busType parseProductCodeFromYamlNode(const YAML::Node &yamlNode)
  *
  * @brief Parses the Product Code from the yamlNode.
  *
  * @param yamlNode The Yaml Node to be parsed.
 */
 
-busType parseProductCodeFromYamlNode(const yaml_tools::YamlNode& yamlNode);
+busType parseProductCodeFromYamlNode(const YAML::Node& yamlNode);
 
 /**
  * @fn rokubimini::Rokubimini *createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>
@@ -97,7 +97,7 @@ void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::s
                           std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
 
 /**
- * @fn std::shared_ptr<rokubimini::setup::Rokubimini> createRokubiminiSetupFromFile(const yaml_tools::YamlNode
+ * @fn std::shared_ptr<rokubimini::setup::Rokubimini> createRokubiminiSetupFromFile(const YAML::Node
  * &yamlNode, const std::string &setupFile, std::vector<std::unique_ptr<RokubiminiBusManager>> &busManagers)
  *
  * @brief Creates a Rokubimini Setup and Bus Managers.
@@ -128,6 +128,6 @@ void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::s
 */
 
 std::shared_ptr<rokubimini::setup::Rokubimini>
-createRokubiminiSetupFromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile,
+createRokubiminiSetupFromFile(const YAML::Node& yamlNode, const std::string& setupFile,
                               std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
 }  // namespace rokubimini

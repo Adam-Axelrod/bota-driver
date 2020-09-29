@@ -4,7 +4,7 @@ namespace rokubimini
 {
 namespace calibration
 {
-void SensorCalibration::fromFile(const yaml_tools::YamlNode& yamlNode)
+void SensorCalibration::fromFile(const YAML::Node& yamlNode)
 {
   // Do something
   calibrationMatrix_(0, 0) = yamlNode["sensor_calibration"]["calibration_matrix"]["1_1"].as<double>();

@@ -6,17 +6,17 @@ namespace rokubimini
 {
 namespace setup
 {
-void Rokubimini::fromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile)
+void Rokubimini::fromFile(const YAML::Node& yamlNode, const std::string& setupFile)
 {
-  if (yamlNode.hasKey("name"))
+  if (yamlNode["name"])
   {
     name_ = yamlNode["name"].as<std::string>();
   }
-  if (yamlNode.hasKey("product_code"))
+  if (yamlNode["product_code"])
   {
     productCode_ = yamlNode["product_code"].as<std::uint32_t>();
   }
-  if (yamlNode.hasKey("configuration_file"))
+  if (yamlNode["configuration_file"])
   {
     std::string configuration_file = yamlNode["configuration_file"].as<std::string>();
     if (configuration_file.empty())

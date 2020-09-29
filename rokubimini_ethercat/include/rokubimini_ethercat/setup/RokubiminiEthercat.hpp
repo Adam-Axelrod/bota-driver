@@ -42,7 +42,7 @@ public:
   ~RokubiminiEthercat() override = default;
 
   /**
-   * @fn void fromFile(const yaml_tools::YamlNode &yamlNode, const std::string &setupFile)
+   * @fn void fromFile(const YAML::Node &yamlNode, const std::string &setupFile)
    *
    * @brief Parses the @param setupFile and gets the ethercat-specific information (ethercat bus, ethercat address,
    * etc.) from it.
@@ -52,7 +52,7 @@ public:
    * @param setupFile The setup file.
   */
 
-  void fromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile) override;
+  void fromFile(const YAML::Node& yamlNode, const std::string& setupFile) override;
 
   /**
    * @var std::string ethercatBus_

@@ -6,7 +6,7 @@
 
 // #define EIGEN_INITIALIZE_MATRICES_BY_NAN
 
-#include <yaml_tools/YamlNode.hpp>
+#include <yaml-cpp/yaml.h>
 
 #include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
