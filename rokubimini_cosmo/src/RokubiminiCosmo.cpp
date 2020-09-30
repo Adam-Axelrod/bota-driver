@@ -108,6 +108,7 @@ bool RokubiminiCosmo::update(const any_worker::WorkerEvent& event)
 
     rokubimini_msgs::Reading reading;
     reading.header.stamp = rokubimini_publisher.reading_.getWrench().header.stamp;
+    reading.header.frame_id = rokubimini_publisher.reading_.getWrench().header.frame_id;
     reading.statusword = rokubimini_publisher.reading_.getStatusword().getData();
     reading.imu = rokubimini_publisher.reading_.getImu();
     reading.wrench = rokubimini_publisher.reading_.getWrench();
