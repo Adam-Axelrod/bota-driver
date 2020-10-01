@@ -74,6 +74,7 @@ void RokubiminiEthercatSlave::updateRead()
       bus_->readTxPdo(address_, tx_pdo_a);
       {
         reading_.getWrench().header.stamp = update_stamp;
+        reading_.getWrench().header.frame_id = name_;
         reading_.getWrench().wrench.force.x = tx_pdo_a.forceX_;
         reading_.getWrench().wrench.force.y = tx_pdo_a.forceY_;
         reading_.getWrench().wrench.force.z = tx_pdo_a.forceZ_;
@@ -82,6 +83,7 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.getWrench().wrench.torque.z = tx_pdo_a.torqueZ_;
 
         reading_.getImu().header.stamp = update_stamp;
+        reading_.getImu().header.frame_id = name_;
         reading_.getImu().angular_velocity.x = tx_pdo_a.angularRateX_ * DEG_TO_RAD;
         reading_.getImu().angular_velocity.y = tx_pdo_a.angularRateY_ * DEG_TO_RAD;
         reading_.getImu().angular_velocity.z = tx_pdo_a.angularRateZ_ * DEG_TO_RAD;
@@ -96,6 +98,7 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.setStatusword(Statusword(tx_pdo_a.warningsErrorsFatals_));
 
         reading_.getTemperature().header.stamp = update_stamp;
+        reading_.getTemperature().header.frame_id = name_;
         reading_.getTemperature().temperature = tx_pdo_a.temperature_;
         reading_.getTemperature().variance = 0;  // unknown variance
       }
@@ -105,6 +108,7 @@ void RokubiminiEthercatSlave::updateRead()
       bus_->readTxPdo(address_, tx_pdo_b);
       {
         reading_.getWrench().header.stamp = update_stamp;
+        reading_.getWrench().header.frame_id = name_;
         reading_.getWrench().wrench.force.x = tx_pdo_b.forceX_;
         reading_.getWrench().wrench.force.y = tx_pdo_b.forceY_;
         reading_.getWrench().wrench.force.z = tx_pdo_b.forceZ_;
@@ -113,6 +117,7 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.getWrench().wrench.torque.z = tx_pdo_b.torqueZ_;
 
         reading_.getImu().header.stamp = update_stamp;
+        reading_.getImu().header.frame_id = name_;
         reading_.getImu().angular_velocity.x = tx_pdo_b.angularRateX_ * DEG_TO_RAD;
         reading_.getImu().angular_velocity.y = tx_pdo_b.angularRateY_ * DEG_TO_RAD;
         reading_.getImu().angular_velocity.z = tx_pdo_b.angularRateZ_ * DEG_TO_RAD;
@@ -127,6 +132,7 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.setStatusword(Statusword(tx_pdo_b.warningsErrorsFatals_));
 
         reading_.getTemperature().header.stamp = update_stamp;
+        reading_.getTemperature().header.frame_id = name_;
         reading_.getTemperature().temperature = tx_pdo_b.temperature_;
         reading_.getTemperature().variance = 0;  // unknown variance
       }
@@ -137,6 +143,7 @@ void RokubiminiEthercatSlave::updateRead()
       bus_->readTxPdo(address_, tx_pdo_c);
       {
         reading_.getWrench().header.stamp = update_stamp;
+        reading_.getWrench().header.frame_id = name_;
         reading_.getWrench().wrench.force.x = tx_pdo_c.forceX_;
         reading_.getWrench().wrench.force.y = tx_pdo_c.forceY_;
         reading_.getWrench().wrench.force.z = tx_pdo_c.forceZ_;
@@ -145,6 +152,7 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.getWrench().wrench.torque.z = tx_pdo_c.torqueZ_;
 
         reading_.getImu().header.stamp = update_stamp;
+        reading_.getImu().header.frame_id = name_;
         reading_.getImu().angular_velocity.x = tx_pdo_c.angularRateX_ * DEG_TO_RAD;
         reading_.getImu().angular_velocity.y = tx_pdo_c.angularRateY_ * DEG_TO_RAD;
         reading_.getImu().angular_velocity.z = tx_pdo_c.angularRateZ_ * DEG_TO_RAD;
@@ -157,6 +165,7 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.getImu().orientation.w = tx_pdo_c.estimatedOrientationW_;
 
         reading_.getExternalImu().header.stamp = update_stamp;
+        reading_.getExternalImu().header.frame_id = name_;
         reading_.getExternalImu().angular_velocity.x = tx_pdo_c.externalAngularRateX_ * DEG_TO_RAD;
         reading_.getExternalImu().angular_velocity.y = tx_pdo_c.externalAngularRateY_ * DEG_TO_RAD;
         reading_.getExternalImu().angular_velocity.z = tx_pdo_c.externalAngularRateZ_ * DEG_TO_RAD;
@@ -174,6 +183,7 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.setStatusword(Statusword(tx_pdo_c.warningsErrorsFatals_));
 
         reading_.getTemperature().header.stamp = update_stamp;
+        reading_.getTemperature().header.frame_id = name_;
         reading_.getTemperature().temperature = tx_pdo_c.temperature_;
         reading_.getTemperature().variance = 0;  // unknown variance
       }
@@ -186,6 +196,7 @@ void RokubiminiEthercatSlave::updateRead()
       bus_->readTxPdo(address_, tx_pdo_z);
       {
         reading_.getWrench().header.stamp = update_stamp;
+        reading_.getWrench().header.frame_id = name_;
         reading_.getWrench().wrench.force.x = tx_pdo_z.forceX_;
         reading_.getWrench().wrench.force.y = tx_pdo_z.forceY_;
         reading_.getWrench().wrench.force.z = tx_pdo_z.forceZ_;
@@ -194,6 +205,7 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.getWrench().wrench.torque.z = tx_pdo_z.torqueZ_;
 
         reading_.getImu().header.stamp = update_stamp;
+        reading_.getImu().header.frame_id = name_;
         reading_.getImu().angular_velocity.x = tx_pdo_z.angularRateX_ * DEG_TO_RAD;
         reading_.getImu().angular_velocity.y = tx_pdo_z.angularRateY_ * DEG_TO_RAD;
         reading_.getImu().angular_velocity.z = tx_pdo_z.angularRateZ_ * DEG_TO_RAD;
@@ -206,6 +218,7 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.getImu().orientation.w = tx_pdo_z.estimatedOrientationW_;
 
         reading_.getExternalImu().header.stamp = update_stamp;
+        reading_.getExternalImu().header.frame_id = name_;
         reading_.getExternalImu().angular_velocity.x = tx_pdo_z.externalAngularRateX_ * DEG_TO_RAD;
         reading_.getExternalImu().angular_velocity.y = tx_pdo_z.externalAngularRateY_ * DEG_TO_RAD;
         reading_.getExternalImu().angular_velocity.z = tx_pdo_z.externalAngularRateZ_ * DEG_TO_RAD;
@@ -223,6 +236,7 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.setStatusword(Statusword(tx_pdo_z.warningsErrorsFatals_));
 
         reading_.getTemperature().header.stamp = update_stamp;
+        reading_.getTemperature().header.frame_id = name_;
         reading_.getTemperature().temperature = tx_pdo_z.temperature_;
         reading_.getTemperature().variance = 0;  // unknown variance
       }
