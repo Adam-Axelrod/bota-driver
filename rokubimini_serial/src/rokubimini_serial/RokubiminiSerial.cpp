@@ -26,7 +26,7 @@ void RokubiminiSerial::updateProcessReading()
 {
   /* ATTENTION
   **
-  ** All of this is rokubimini_ethercat_sdk code
+  ** All of this is legacy code
   **
   */
   {

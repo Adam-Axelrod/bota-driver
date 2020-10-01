@@ -14,4 +14,4 @@ if grep -q "ethercat" "${5}"; then
     sudo ldconfig /opt/ros/$ROS_DISTRO/lib
 fi
 # launch the node
-roslaunch rokubimini_cosmo rokubimini.launch standalone:="${2}" time_step:="${3}" num_spinner:="${4}" rokubimini_setup_file:="${5}" sensor_config_name:="${6}" ros_publishers_file:="${7}"
+roslaunch bota_device_driver rokubimini.launch standalone:="${2}" time_step:="${3}" num_spinner:="${4}" rokubimini_setup_file:="${5}" sensor_config_name:="${6}" ros_publishers_file:="${7}"

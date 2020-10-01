@@ -22,7 +22,7 @@ And some utility ones:
 
 The previous packages constitute a library, that the following packages are interfacing with:
   
-  * The cosmo package
+  * The bota_device_driver package
   * The examples package
 
 
@@ -66,7 +66,7 @@ With these in mind, it's evident that there is a need for an implementation-awar
 
 ## Initialization process
 
-Therefore the complete initialization process is the following (used by cosmo and examples):
+Therefore the complete initialization process is the following (used by bota_device_driver and examples):
   
   * The *Manager* is created.
   * The method *loadSetup(setupFile)* of the *Manager* is called. This produces a multitude of method calls and object creations, via the *Rokubimini* Factory:

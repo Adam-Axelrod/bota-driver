@@ -8,7 +8,7 @@ stages:
 
 variables:
   ROS_DISTRO: "melodic"
-  UPSTREAM_WORKSPACE: "rokubimini_sdk.rosinstall"
+  UPSTREAM_WORKSPACE: "bota_driver.rosinstall"
   DOCKER_TEST_IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA"
 
 clang_format_check:
@@ -69,12 +69,12 @@ build_deb_packages:
   image: ros:$ROS_DISTRO-ros-base
   before_script:
     - apt update && apt install -y git build-essential python-catkin-tools dh-make fakeroot python-bloom python3-vcstool
-    - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/rokubimini_sdk/
+    - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/bota_driver/
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master && source .industrial_ci/industrial_ci/src/util.sh && source .industrial_ci/industrial_ci/src/env.sh
   script:
-    - cd /root/catkin_ws/src && vcs import < rokubimini_sdk/$UPSTREAM_WORKSPACE
-    - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y -r && apt-get clean && catkin build rokubimini_sdk
-    - cd /root/catkin_ws/src/rokubimini_sdk && ./create_debs.sh && mkdir -pv /builds/$CI_PROJECT_PATH/build && cp  /root/catkin_ws/packages/* /builds/$CI_PROJECT_PATH/build
+    - cd /root/catkin_ws/src && vcs import < bota_driver/$UPSTREAM_WORKSPACE
+    - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y -r && apt-get clean && catkin build bota_driver
+    - cd /root/catkin_ws/src/bota_driver && ./create_debs.sh && mkdir -pv /builds/$CI_PROJECT_PATH/build && cp  /root/catkin_ws/packages/* /builds/$CI_PROJECT_PATH/build
   # The files which are to be made available in GitLab
   artifacts:
     paths:

@@ -8,11 +8,11 @@
 #include <rokubimini_manager/Manager.hpp>
 #include <rokubimini_msgs/Reading.h>
 
-namespace rokubimini_cosmo
+namespace bota_device_driver
 {
 using namespace rokubimini;
 
-class RokubiminiCosmo : public any_node::Node
+class BotaDeviceDriver : public any_node::Node
 {
 public:
   using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
@@ -21,9 +21,9 @@ public:
   using RokubiminiImuRos = sensor_msgs::Imu;
   using RokubiminiTemperatureRos = sensor_msgs::Temperature;
 
-  RokubiminiCosmo() = delete;
-  explicit RokubiminiCosmo(const NodeHandlePtr& nh);
-  ~RokubiminiCosmo() override = default;
+  BotaDeviceDriver() = delete;
+  explicit BotaDeviceDriver(const NodeHandlePtr& nh);
+  ~BotaDeviceDriver() override = default;
 
   bool init() override;
   void cleanup() override;
@@ -50,4 +50,4 @@ private:
   RokubiminiPublisherData initRokubiminiPublisher(Rokubimini* rokubimini);
 };
 
-}  // namespace rokubimini_cosmo
+}  // namespace bota_device_driver
