@@ -9,7 +9,7 @@
   <license>Proprietary</license>
   <author email="markus.staeuble@mavt.ethz.ch">Markus Staeuble</author>
   <maintainer email="markus.staeuble@mavt.ethz.ch">Markus Staeuble</maintainer>
-  <url type="website">https://bitbucket.org/leggedrobotics/rokubimini_ethercat_sdk</url>
+  <url type="website">https://gitlab.com/botasys/bota_driver</url>
   
   <buildtool_depend>catkin</buildtool_depend>
 

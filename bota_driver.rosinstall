@@ -1,5 +1,5 @@
-# This file is intended for users who want to build rokubimini_sdk from source.
-# Used with wstool, users can download source of all packages of rokubimini_sdk.
+# This file is intended for users who want to build bota_driver from source.
+# Used with wstool, users can download source of all packages of bota_driver.
 - git:
     local-name: any_node
     uri: https://github.com/ANYbotics/any_node.git

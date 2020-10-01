@@ -1,17 +1,17 @@
-#include <rokubimini_cosmo/RokubiminiCosmo.hpp>
+#include <bota_device_driver/BotaDeviceDriver.hpp>
 
 #include <message_logger/message_logger.hpp>
 
 #include <string>
 #include <utility>
 
-namespace rokubimini_cosmo
+namespace bota_device_driver
 {
-RokubiminiCosmo::RokubiminiCosmo(const any_node::Node::NodeHandlePtr& nh) : nh_(nh), any_node::Node(nh)
+BotaDeviceDriver::BotaDeviceDriver(const any_node::Node::NodeHandlePtr& nh) : nh_(nh), any_node::Node(nh)
 {
 }
 
-bool RokubiminiCosmo::init()
+bool BotaDeviceDriver::init()
 {
   const bool is_standalone = false;
   const bool install_signal_handler = false;
@@ -59,9 +59,9 @@ bool RokubiminiCosmo::init()
   }
 
   any_worker::WorkerOptions options;
-  options.callback_ = std::bind(&RokubiminiCosmo::update, this, std::placeholders::_1);
+  options.callback_ = std::bind(&BotaDeviceDriver::update, this, std::placeholders::_1);
   options.defaultPriority_ = 10;  // this has high priority
-  options.name_ = "RokubiminiCosmo::updateWorker";
+  options.name_ = "BotaDeviceDriver::updateWorker";
 
   int minimumft_sampling_rate = std::numeric_limits<int>::max();
   /* the following function has to be after setting the filter in order Sampling rate Object to be updated.
@@ -87,16 +87,16 @@ bool RokubiminiCosmo::init()
 
   if (!this->addWorker(options))
   {
-    MELO_ERROR_STREAM("[RokubiminiCosmo] Worker " << options.name_ << "could not be added!");
+    MELO_ERROR_STREAM("[BotaDeviceDriver] Worker " << options.name_ << "could not be added!");
     return false;
   }
-  MELO_DEBUG("Finished initializing cosmo");
+  MELO_DEBUG("Finished initializing device driver");
   return true;
 }
 
-bool RokubiminiCosmo::update(const any_worker::WorkerEvent& event)
+bool BotaDeviceDriver::update(const any_worker::WorkerEvent& event)
 {
-  MELO_DEBUG("cosmo:update called");
+  MELO_DEBUG("[BotaDeviceDriver]: update called");
   rokubiminiManager_->updateCommunicationManagerReadMessages();
   rokubiminiManager_->updateProcessReadings();
 
@@ -123,12 +123,12 @@ bool RokubiminiCosmo::update(const any_worker::WorkerEvent& event)
   return true;
 }
 
-void RokubiminiCosmo::cleanup()
+void BotaDeviceDriver::cleanup()
 {
   rokubiminiManager_->shutdown();
 }
 
-RokubiminiCosmo::RokubiminiPublisherData RokubiminiCosmo::initRokubiminiPublisher(Rokubimini* rokubimini)
+BotaDeviceDriver::RokubiminiPublisherData BotaDeviceDriver::initRokubiminiPublisher(Rokubimini* rokubimini)
 {
   RokubiminiPublisherData rokubimini_publisher;
   rokubimini_publisher.rokubimini_ = rokubimini;
@@ -151,4 +151,4 @@ RokubiminiCosmo::RokubiminiPublisherData RokubiminiCosmo::initRokubiminiPublishe
 
   return rokubimini_publisher;
 }
-}  // namespace rokubimini_cosmo
+}  // namespace bota_device_driver

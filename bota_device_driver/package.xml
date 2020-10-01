@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <package format="2">
-  <name>rokubimini_cosmo</name>
+  <name>bota_device_driver</name>
   <version>0.0.1</version>
-  <description>Cosmo node for the serial version of the rokubimini sensor</description>
+  <description>ROS node for communicating with rokubimini sensors</description>
 
   <license>Proprietary</license>
   <author email="markus.staeuble@mavt.ethz.ch">Markus Staeuble</author>

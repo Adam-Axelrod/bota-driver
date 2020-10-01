@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8.3)
-project(rokubimini_cosmo)
+project(bota_device_driver)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(PACKAGE_DEPENDENCIES
   any_node
@@ -34,7 +34,7 @@ include_directories(${catkin_INCLUDE_DIRS}
 )
 
 
-add_library(${PROJECT_NAME} src/RokubiminiCosmo.cpp)
+add_library(${PROJECT_NAME} src/BotaDeviceDriver.cpp)
 add_dependencies(${PROJECT_NAME}  ${catkin_EXPORTED_TARGETS})
 target_link_libraries(${PROJECT_NAME}
    ${catkin_LIBRARIES}

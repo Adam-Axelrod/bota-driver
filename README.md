@@ -9,13 +9,13 @@ This is at the moment just a skeleton to connect to rokubi mini devices and supp
 
 ## Building
 
-[![pipeline status](https://gitlab.com/botasys/rokubimini_sdk/badges/master/pipeline.svg)](https://gitlab.com/botasys/rokubimini_sdk/-/commits/master)
+[![pipeline status](https://gitlab.com/botasys/bota_driver/badges/master/pipeline.svg)](https://gitlab.com/botasys/bota_driver/-/commits/master)
 
 ## Installation
 
 ### Building from Source
 
-In order to use the `rokubimini_sdk` package, you need to download first the following dependencies:
+In order to use the `bota_driver` package, you need to download first the following dependencies:
 
 #### Dependencies
 
@@ -27,9 +27,9 @@ In order to use the `rokubimini_sdk` package, you need to download first the fol
 The last three source dependencies can be downloaded manually, or can be downloaded with [`vcstool`](https://github.com/dirk-thomas/vcstool) with the following command:
 
 ```bash
-# you should have downloaded the rokubimini_sdk inside the catkin_workspace/src directory.
+# you should have downloaded the bota_driver inside the catkin_workspace/src directory.
 cd catkin_workspace/src
-vcs import < rokubimini_sdk/rokubimini_sdk.rosinstall
+vcs import < bota_driver/bota_driver.rosinstall
 ```
 
 Before building, you need to make sure that all the binary dependencies are installed. To do so, run in a terminal:
@@ -42,24 +42,24 @@ If you see warning messages about missing rosdep keys: `cmake_clang_tools` and `
 
 #### Building
 
-To build the rokubimini_sdk from source, clone the latest version from this repository into your catkin workspace and compile the package using:
+To build the bota_driver from source, clone the latest version from this repository into your catkin workspace and compile the package using:
 
 1. The `catkin_tools` package:
    
 	```bash
 	cd catkin_workspace/src
-	git clone https://gitlab.com/botasys/rokubimini_sdk.git
+	git clone https://gitlab.com/botasys/bota_driver.git
 	cd ../
-	catkin build rokubimini_sdk
+	catkin build bota_driver
 	```
 
 2. If you don't have the `catkin_tools` package, you can still build from source with `catkin_make`:
 
 	```bash
 	cd catkin_workspace/src
-	git clone https://gitlab.com/botasys/rokubimini_sdk.git
+	git clone https://gitlab.com/botasys/bota_driver.git
 	cd ../
-	catkin_make --only-pkg-with-deps rokubimini_sdk
+	catkin_make --only-pkg-with-deps bota_driver
 	# Don't forget to switch back to building all packages when you are done:
 	# catkin_make -DCATKIN_WHITELIST_PACKAGES=""
 	```
@@ -68,9 +68,9 @@ To build the rokubimini_sdk from source, clone the latest version from this repo
 
 	```bash
 	cd catkin_workspace/src
-	git clone https://gitlab.com/botasys/rokubimini_sdk.git
+	git clone https://gitlab.com/botasys/bota_driver.git
 	cd ../
-	catkin_make_isolated --pkg rokubimini_sdk
+	catkin_make_isolated --pkg bota_driver
 	```
 
 ### Unit Tests
@@ -104,7 +104,7 @@ An abstract class for managing a bus.
 
 The factory that creates each implementation based on the configuration file `config/setup.yaml`.
 
-#### rokubimini_cosmo
+#### bota_device_driver
 
 Contains a ROS node that communicates with a manager that handles one or multiple rokubiminis (depends on the config file `setup.yaml`). This package contains config files `config/setup.yaml` and `config/rokubimini_sensor.yaml` to configure the communication and the sensor itself.
 
@@ -117,13 +117,13 @@ Contains the definitions of the ROS messages and services used for communication
 You need to have sudo rights to the network card. Use the provided setcap launch files to achieve this:
 
 ```bash
-  roslaunch rokubimini_cosmo  rokubimini_wrapper.launch password:=<your_sudo_password>
+  roslaunch bota_device_driver  rokubimini_wrapper.launch password:=<your_sudo_password>
 ```
 
 or you could run it without using your password (and without accessing the network card with sudo credentials though), with:
 
 ```bash
-  roslaunch rokubimini_cosmo  rokubimini.launch
+  roslaunch bota_device_driver  rokubimini.launch
 ```
 **Note:** The above command should be combined with escalated privileges (e.g. `su root`) to work with the EtherCAT devices. If no EtherCAT device is present, the above command could work without `root` privileges provided that the user is in the `dialout` group. This can be done with:
 
@@ -147,7 +147,7 @@ The following parameters can be set in `setup.yaml`:
   - port: The serial port to connect to communicate with the serial sensor.
   - baud_rate: The baud rate used for the serial communication.
 
-The following parameters can be set in `setup.yaml`:
+The following parameters can be set in `rokubimini_sensor.yaml`:
 
 - set_reading_to_nan_on_disconnect: Sets the reading to nan when the sensor disconnects
 - imu_acceleration_range: 0 = ±2g, 1 = ±4g, 2 = ±8g, 3 = ±16g
@@ -171,9 +171,10 @@ None
 
 ### Published Topics
 
-* **`/rokubimini/<name>/ft_sensor_readings`** (`rokubimini_msgs/Reading`)
+* **`/rokubimini/<name>/ft_sensor_readings/reading`** (`rokubimini_msgs/Reading`)
 * **`/rokubimini/<name>/ft_sensor_readings/imu`** ([`sensor_msgs/Imu`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Imu.html))
 * **`/rokubimini/<name>/ft_sensor_readings/wrench`** ([`geometry_msgs/WrenchStamped`](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/WrenchStamped.html))
+* **`/rokubimini/<name>/ft_sensor_readings/temperature`** ([`sensor_msgs/Temperautre`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Temperature.html))
 
-The **`<name>`** is the configuration parameter `name` that is set from the [setup](rokubimini_cosmo/config/setup.yaml). The user can define its own name for the topics of each sensor using the [publishers](rokubimini_cosmo/config/publishers.yaml) file. Where the `name` of the sensor from [setup](rokubimini_cosmo/config/setup.yaml) is also used in the publishers
+The **`<name>`** is the configuration parameter `name` that is set from the [setup](bota_device_driver/config/setup.yaml).
 	
