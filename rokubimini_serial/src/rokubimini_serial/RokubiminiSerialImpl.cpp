@@ -1066,8 +1066,14 @@ bool RokubiminiSerialImpl::writeSerial(const std::string& str)
     if (usbStreamIn_.is_open() && usbStreamOut_.is_open())
     {
       usbStreamIn_.sync();
-      usbStreamOut_.write(str.c_str(), str.size());
-      usbStreamOut_.flush();
+      char cstr[str.size() + 1];
+      strcpy(cstr, str.c_str());
+      for (uint8_t i = 0; i < str.size(); i++)
+      {
+        usbStreamOut_.put(cstr[i]);
+        std::this_thread::sleep_for(std::chrono::microseconds(5000));
+        usbStreamOut_.flush();
+      }
       if ((usbStreamOut_.fail() | usbStreamIn_.fail()) != 0)
       {
         MELO_WARN("[%s] Serial Write or Read failed", name_.c_str());
