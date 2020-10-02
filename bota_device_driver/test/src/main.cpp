@@ -12,7 +12,7 @@ using ::testing::InitGoogleTest;
 int main(int argc, char** argv)
 {
   InitGoogleTest(&argc, argv);
-  ros::init(argc, argv, "rokubimini_cosmo_test");
+  ros::init(argc, argv, "bota_device_driver_test");
   ros::NodeHandle nh;
   return RUN_ALL_TESTS();
 }

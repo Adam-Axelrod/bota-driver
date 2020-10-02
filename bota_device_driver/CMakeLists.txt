@@ -91,13 +91,13 @@ include_directories(
     )
     add_rostest_gtest(
         test_${PROJECT_NAME}
-        test/launch/rokubimini_cosmo.test
+        test/launch/${PROJECT_NAME}_boot.test
         test/src/main.cpp
-        test/src/TestRokubiminiCosmo.cpp
+        test/src/TestBotaDeviceDriver.cpp
         )
         endif()
-    add_rostest(test/launch/rokubimini_cosmo_param.test)
-    add_rostest(test/launch/rokubimini_cosmo_hz.test)
+    add_rostest(test/launch/${PROJECT_NAME}_param.test)
+    add_rostest(test/launch/${PROJECT_NAME}_hz.test)
         if(TARGET test_${PROJECT_NAME})
         target_link_libraries(
             test_${PROJECT_NAME}

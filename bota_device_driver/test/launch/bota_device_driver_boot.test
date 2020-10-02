@@ -1,0 +1,4 @@
+<launch>
+  <include file="$(find bota_device_driver)/launch/rokubimini.launch"/>
+  <test test-name="test_bota_device_driver" pkg="bota_device_driver" type="test_bota_device_driver"/>
+</launch>
