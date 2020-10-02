@@ -372,10 +372,7 @@ public:
    *
   */
 
-  bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration)
-  {
-    return false;
-  }
+  bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration);
 
   /**
    * @fn bool setSensorCalibration(const calibration::SensorCalibration &sensorCalibration)

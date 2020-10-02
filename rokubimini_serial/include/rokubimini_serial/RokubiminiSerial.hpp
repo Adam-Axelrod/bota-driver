@@ -307,22 +307,6 @@ public:
   bool setInitMode();
 
   /**
-   * @fn bool setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration, const uint8_t&
-   dataFormat, const uint32_t& baudRate)
-   *
-   * @brief Sets communication setup for the device. This includes setting the temperature compensation, the matrix
-   * calibration, the data format and the baud rate.
-   *
-   * @param sensorConfiguration The sensor configuration to be set.
-   * @param dataFormat The data format (binary = 0, CSV = 1).
-   * @param baudRate The desired baud rate (see user manual).
-   *
-   * @return True if the operation was successful.
-  */
-  bool setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration, const uint8_t& dataFormat,
-                             const uint32_t& baudRate);
-
-  /**
    * @fn bool saveConfigParameter()
    *
    * @brief Saves the current configuration to the device.

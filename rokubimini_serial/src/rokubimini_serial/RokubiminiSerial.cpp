@@ -155,11 +155,6 @@ bool RokubiminiSerial::setRunMode()
 {
   return implPtr_->setRunMode();
 }
-bool RokubiminiSerial::setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration,
-                                             const uint8_t& dataFormat, const uint32_t& baudRate)
-{
-  return implPtr_->setCommunicationSetup(sensorConfiguration, dataFormat, baudRate);
-}
 
 bool RokubiminiSerial::saveConfigParameter()
 {
