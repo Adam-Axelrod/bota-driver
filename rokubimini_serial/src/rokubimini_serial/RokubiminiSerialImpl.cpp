@@ -783,8 +783,8 @@ bool RokubiminiSerialImpl::setConfigMode()
   {
     modeState_ = ModeState::CONFIG_MODE;
     lock.unlock();
-
-    std::this_thread::sleep_for(std::chrono::microseconds(500000));
+    // required delay for the sensor to load all the defaults
+    std::this_thread::sleep_for(std::chrono::microseconds(1500000));
     if (runInThreadedMode_ && pollingThread_.joinable())
     {
       pollingThread_.join();
@@ -942,15 +942,22 @@ bool RokubiminiSerialImpl::setSensorCalibration(const calibration::SensorCalibra
   return success;
 }
 
-bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration,
-                                                 const uint8_t& dataFormat, const uint32_t& baudRate)
+bool RokubiminiSerialImpl::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration)
 {
   if (!isInConfigMode())
   {
     return false;
   }
+  MELO_DEBUG("[%s] Setting sensor configuration", name_.c_str());
 
-  MELO_DEBUG("[%s] Setting sensor configuration & communication setup", name_.c_str());
+  uint32_t baud_rate = baudRate_;
+  uint8_t data_format = 0;
+  return setCommunicationSetup(sensorConfiguration, data_format, baud_rate);
+}
+bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration,
+                                                 const uint8_t& dataFormat, const uint32_t& baudRate)
+{
+  MELO_DEBUG("[%s] Setting communication setup", name_.c_str());
   uint8_t baud_rate;
   switch (baudRate)
   {
