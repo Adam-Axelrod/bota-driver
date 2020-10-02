@@ -20,6 +20,8 @@
 #include <rokubimini_ethercat/soem_interface/common/Macros.hpp>
 #include <rokubimini_ethercat/soem_interface/common/ThreadSleep.hpp>
 
+#include <ros/ros.h>
+
 namespace soem_interface
 {
 /**
