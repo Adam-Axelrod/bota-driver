@@ -14,5 +14,6 @@
 
   <depend>rokubimini</depend>
   <depend>rokubimini_bus_manager</depend>
+  <depend>rokubimini_msgs</depend>
   <depend>soem</depend>
 </package>
