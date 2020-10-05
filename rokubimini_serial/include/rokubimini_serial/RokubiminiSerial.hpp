@@ -344,7 +344,7 @@ public:
   void createRosPublishers() override;
 
   /**
-   * @fn void publishRosMessages() 
+   * @fn void publishRosMessages()
    *
    * @brief Publishes ROS messages with data from the rokubimini device.
    *
@@ -387,7 +387,6 @@ protected:
    *
   */
   RosPublisherPtr temperaturePublisher_;
-
 };
 
 }  // namespace serial

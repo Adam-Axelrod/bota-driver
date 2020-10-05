@@ -145,8 +145,8 @@ void RokubiminiEthercat::createRosPublishers()
   wrenchPublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiWrenchRos>(
       nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/wrench", 10, false));
 
-  imuPublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiImuRos>(
-      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/imu", 10, false));
+  imuPublisher_ = std::make_shared<ros::Publisher>(
+      nh_->advertise<RokubiminiImuRos>(nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/imu", 10, false));
 
   temperaturePublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiTemperatureRos>(
       nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/temperature", 10, false));

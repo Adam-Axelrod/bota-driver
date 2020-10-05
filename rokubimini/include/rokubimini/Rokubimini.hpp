@@ -495,7 +495,7 @@ public:
    * @fn void setNodeHandle(NodeHandlePtr& nh) const;
    *
    * @brief Sets the nodeHandle of the device.
-   * 
+   *
    * @param nh The nodeHanlde of the device.
    *
   */
@@ -505,7 +505,7 @@ public:
   }
 
   /**
-   * @fn void createRosPublishers() 
+   * @fn void createRosPublishers()
    *
    * @brief Creates ROS publishers for the rokubimini device. It's virtual because it's implementation specific.
    *
@@ -514,9 +514,10 @@ public:
   virtual void createRosPublishers() = 0;
 
   /**
-   * @fn void publishRosMessages() 
+   * @fn void publishRosMessages()
    *
-   * @brief Publishes ROS messages with data from the rokubimini device. It's virtual because it's implementation specific.
+   * @brief Publishes ROS messages with data from the rokubimini device. It's virtual because it's implementation
+   * specific.
    *
    *
   */

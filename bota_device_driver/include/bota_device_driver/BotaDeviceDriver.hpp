@@ -24,7 +24,6 @@ public:
   bool update(const any_worker::WorkerEvent& event);
 
 private:
-
   std::unique_ptr<RokubiminiManager> rokubiminiManager_;
   NodeHandlePtr nh_;
 };
