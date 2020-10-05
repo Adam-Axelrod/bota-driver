@@ -96,6 +96,7 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.getImu().orientation.w = tx_pdo_a.estimatedOrientationW_;
 
         reading_.setStatusword(Statusword(tx_pdo_a.warningsErrorsFatals_));
+        reading_.setForceTorqueSaturated(tx_pdo_a.forceTorqueSaturated_ != 0);
 
         reading_.getTemperature().header.stamp = update_stamp;
         reading_.getTemperature().header.frame_id = name_;
