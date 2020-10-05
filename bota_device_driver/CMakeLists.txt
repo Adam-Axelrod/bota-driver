@@ -5,7 +5,6 @@ set(PACKAGE_DEPENDENCIES
   any_node
   rokubimini
   rokubimini_manager
-  rokubimini_msgs
 )
 
 find_package(catkin REQUIRED COMPONENTS
