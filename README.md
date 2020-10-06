@@ -21,7 +21,6 @@ In order to use the `bota_driver` package, you need to download first the follow
 
 - [Robot Operating System (ROS)](http://wiki.ros.org) (middleware for robotics),
 - [any_node](https://github.com/ANYbotics/any_node)
-- [message_logger](https://github.com/ANYbotics/message_logger)
 - [openethercat_soem](https://github.com/ANYbotics/SOEM)
 
 The last three source dependencies can be downloaded manually, or can be downloaded with [`vcstool`](https://github.com/dirk-thomas/vcstool) with the following command:

@@ -5,7 +5,6 @@
 #include <memory>
 #include <mutex>
 
-// message_logger
 #include <ros/console.h>
 
 namespace soem_interface
