@@ -1,6 +1,6 @@
 #include <bota_device_driver/BotaDeviceDriver.hpp>
 
-#include <message_logger/message_logger.hpp>
+
 
 #include <string>
 #include <utility>
@@ -23,12 +23,12 @@ bool BotaDeviceDriver::init()
 
   if (!rokubiminiManager_->loadSetup(setup_file))
   {
-    MELO_ERROR_STREAM("Could not load setup file");
+    ROS_ERROR_STREAM("Could not load setup file");
   }
 
   if (!rokubiminiManager_->startup())
   {
-    MELO_WARN_STREAM("Manager could not startup");
+    ROS_WARN_STREAM("Manager could not startup");
     return false;
   }
 
@@ -39,7 +39,7 @@ bool BotaDeviceDriver::init()
     std::vector<Rokubimini*> rokubiminis = rokubiminiManager_->getRokubiminis();
     if (rokubiminis.empty())
     {
-      MELO_ERROR_STREAM("No rokubimini available")
+      ROS_ERROR_STREAM("No rokubimini available");
       return false;
     }
     for (auto rokubimini : rokubiminis)
@@ -52,7 +52,7 @@ bool BotaDeviceDriver::init()
     Rokubimini* rokubimini = rokubiminiManager_->getRokubimini(sensor_config_name);
     if (rokubimini == nullptr)
     {
-      MELO_ERROR_STREAM("No configuration found for Rokubimini with name '" << sensor_config_name << "'")
+      ROS_ERROR_STREAM("No configuration found for Rokubimini with name '" << sensor_config_name << "'");
       return false;
     }
     rokubiminiPublishers_.emplace_back(initRokubiminiPublisher(rokubimini));
@@ -77,26 +77,26 @@ bool BotaDeviceDriver::init()
   if (time_step <= 0.000001)
   {
     options.timeStep_ = 1.0 / static_cast<float>(minimumft_sampling_rate);
-    MELO_WARN_STREAM("Starting Worker at " << 1 / options.timeStep_ << " Hz, based on force/torque sampling rate.");
+    ROS_WARN_STREAM("Starting Worker at " << 1 / options.timeStep_ << " Hz, based on force/torque sampling rate.");
   }
   else
   {
     options.timeStep_ = time_step;
-    MELO_WARN_STREAM("Starting Worker at " << 1 / options.timeStep_ << " Hz, based on selected time step.");
+    ROS_WARN_STREAM("Starting Worker at " << 1 / options.timeStep_ << " Hz, based on selected time step.");
   }
 
   if (!this->addWorker(options))
   {
-    MELO_ERROR_STREAM("[BotaDeviceDriver] Worker " << options.name_ << "could not be added!");
+    ROS_ERROR_STREAM("[BotaDeviceDriver] Worker " << options.name_ << "could not be added!");
     return false;
   }
-  MELO_DEBUG("Finished initializing device driver");
+  ROS_DEBUG("Finished initializing device driver");
   return true;
 }
 
 bool BotaDeviceDriver::update(const any_worker::WorkerEvent& event)
 {
-  MELO_DEBUG("[BotaDeviceDriver]: update called");
+  ROS_DEBUG("[BotaDeviceDriver]: update called");
   rokubiminiManager_->updateCommunicationManagerReadMessages();
   rokubiminiManager_->updateProcessReadings();
 
@@ -136,7 +136,7 @@ BotaDeviceDriver::RokubiminiPublisherData BotaDeviceDriver::initRokubiminiPublis
 
   unsigned int serial_number;
   rokubimini->getSerialNumber(serial_number);
-  MELO_DEBUG_STREAM("Sensor with config name: '" << rokubimini->getName() << "' has S/N: " << serial_number);
+  ROS_DEBUG_STREAM("Sensor with config name: '" << rokubimini->getName() << "' has S/N: " << serial_number);
 
   rokubimini_publisher.readingPublisher_ = std::make_shared<ros::Publisher>(
       nh_->advertise<RokubiminiReadingRos>(rokubimini->getName() + "/ft_sensor_readings/reading", 10, false));

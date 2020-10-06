@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cstdint>
-
+#include <ros/console.h>
 #include <yaml-cpp/yaml.h>
 
 namespace rokubimini

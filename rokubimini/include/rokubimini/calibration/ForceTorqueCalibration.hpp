@@ -1,6 +1,6 @@
 #include <eigen3/Eigen/Core>
 #include <eigen3/Eigen/Dense>
-#include <message_logger/log/log_messages.hpp>
+#include <ros/console.h>
 
 namespace rokubimini
 {

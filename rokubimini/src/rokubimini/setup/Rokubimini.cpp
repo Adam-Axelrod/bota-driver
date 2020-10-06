@@ -1,6 +1,6 @@
 #include <rokubimini/setup/Rokubimini.hpp>
 
-#include <message_logger/message_logger.hpp>
+
 
 namespace rokubimini
 {
@@ -21,7 +21,7 @@ void Rokubimini::fromFile(const YAML::Node& yamlNode, const std::string& setupFi
     std::string configuration_file = yamlNode["configuration_file"].as<std::string>();
     if (configuration_file.empty())
     {
-      throw message_logger::log::melo_fatal("The path to the configuration file is empty.");
+      throw ros::Exception("The path to the configuration file is empty.");
     }
     else if (configuration_file.front() == '/')
     {
@@ -33,7 +33,7 @@ void Rokubimini::fromFile(const YAML::Node& yamlNode, const std::string& setupFi
       const char* home_directory = getenv("HOME");
       if (home_directory == nullptr)
       {
-        throw message_logger::log::melo_fatal("Environment variable 'HOME' could not be evaluated.");
+        throw ros::Exception("Environment variable 'HOME' could not be evaluated.");
       }
       configuration_file.erase(configuration_file.begin());
       configuration_file = home_directory + configuration_file;

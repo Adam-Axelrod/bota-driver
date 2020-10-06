@@ -1,6 +1,6 @@
 
 #include <rokubimini_serial/RokubiminiSerialBusManager.hpp>
-#include <message_logger/message_logger.hpp>
+
 
 namespace rokubimini
 {
@@ -16,7 +16,7 @@ bool RokubiminiSerialBusManager::loadSetup(std::vector<std::shared_ptr<rokubimin
     const std::string port = rokubimini_serial_setup->serialPort_;
     if (port.empty())
     {
-      MELO_ERROR("[%s] The name of the port is empty.", rokubimini_setup->name_.c_str());
+      ROS_ERROR("[%s] The name of the port is empty.", rokubimini_setup->name_.c_str());
       return false;
     }
 
@@ -56,7 +56,7 @@ bool RokubiminiSerialBusManager::startupCommunication()
   {
     if (!rokubimini_serial->init())
     {
-      MELO_ERROR("[%s] The Serial device could not initialize", rokubimini_serial->getName().c_str());
+      ROS_ERROR("[%s] The Serial device could not initialize", rokubimini_serial->getName().c_str());
       return false;
     }
   }
@@ -69,7 +69,7 @@ void RokubiminiSerialBusManager::setConfigMode()
   {
     if (!rokubimini_serial->setConfigMode())
     {
-      MELO_ERROR("[%s] The Serial device could not switch to configuration mode", rokubimini_serial->getName().c_str());
+      ROS_ERROR("[%s] The Serial device could not switch to configuration mode", rokubimini_serial->getName().c_str());
     }
   }
 }
@@ -79,7 +79,7 @@ void RokubiminiSerialBusManager::setRunMode()
   {
     if (!rokubimini_serial->setRunMode())
     {
-      MELO_ERROR("[%s] The Serial device could not switch to run mode", rokubimini_serial->getName().c_str());
+      ROS_ERROR("[%s] The Serial device could not switch to run mode", rokubimini_serial->getName().c_str());
     }
   }
 }

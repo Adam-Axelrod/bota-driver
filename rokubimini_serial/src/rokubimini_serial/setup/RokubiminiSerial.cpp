@@ -1,7 +1,7 @@
 // rokubimini
 #include <rokubimini_serial/setup/RokubiminiSerial.hpp>
 
-#include <message_logger/message_logger.hpp>
+
 
 namespace rokubimini
 {
