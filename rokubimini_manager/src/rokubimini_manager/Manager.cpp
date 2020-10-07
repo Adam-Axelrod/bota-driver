@@ -201,6 +201,10 @@ bool RokubiminiManager::initialDeviceCalibration()
       return false;
     }
   }
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    rokubimini->doStartupWithCommunication();
+  }
   for (const auto& bus_manager_ptr : busManagers_)
   {
     bus_manager_ptr->setRunMode();

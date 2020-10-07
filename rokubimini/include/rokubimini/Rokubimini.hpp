@@ -576,7 +576,6 @@ public:
    */
   virtual void publishRosMessages() = 0;
 
-protected:
   /**
    * @fn virtual void dostartupWithCommunication()
    *
@@ -586,6 +585,8 @@ protected:
    *
    */
   virtual void doStartupWithCommunication() = 0;
+
+protected:
 
   /**
    * @fn void setStatusword(Statusword &statusword)
