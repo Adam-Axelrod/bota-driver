@@ -193,13 +193,13 @@ public:
   void startupWithoutCommunication();
 
   /**
-   * @fn virtual void startupWithCommunication()
+   * @fn virtual void setCalibrations()
    *
-   * @brief Starts up a Rokubimini device after setting calibration filters
+   * @brief Starts up a Rokubimini device after setting calibrations
    *
    *
   */
-  bool setCalibrationFilters();
+  bool setCalibrations();
   
   /**
    * @fn virtual void startupWithCommunication()

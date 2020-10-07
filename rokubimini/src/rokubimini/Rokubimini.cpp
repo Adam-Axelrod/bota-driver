@@ -59,7 +59,7 @@ void Rokubimini::startupWithCommunication()
   doStartupWithCommunication();
 }
 
-bool Rokubimini::setCalibrationFilters()
+bool Rokubimini::setCalibrations()
 {
   if (configuration_.hasAdcRange())
   {

@@ -170,7 +170,7 @@ bool RokubiminiManager::initialDeviceCalibration()
 
   for (const auto& rokubimini : rokubiminis_)
   {
-    if (!rokubimini->setCalibrationFilters())
+    if (!rokubimini->setCalibrations())
     {
       return false;
     }
