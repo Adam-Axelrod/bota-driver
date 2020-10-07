@@ -52,12 +52,24 @@ target_link_libraries(${PROJECT_NAME}_node
    ${catkin_LIBRARIES}
 )
 
+add_library(bota_device_production src/BotaDeviceProduction.cpp)
+add_dependencies(bota_device_production  ${catkin_EXPORTED_TARGETS})
+target_link_libraries(bota_device_production
+   ${catkin_LIBRARIES}
+)
+
+add_executable(bota_device_production_node src/bota_device_production_node.cpp)
+add_dependencies(bota_device_production_node ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
+target_link_libraries(bota_device_production_node
+bota_device_production
+   ${catkin_LIBRARIES}
+)
 #############
 ## Install ##
 #############
 
 # Mark executables and/or libraries for installation
-install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_node
+install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_node bota_device_production_node bota_device_production
  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
