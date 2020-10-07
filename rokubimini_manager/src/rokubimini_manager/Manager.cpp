@@ -168,35 +168,58 @@ bool RokubiminiManager::initialDeviceCalibration()
     bus_manager_ptr->setConfigMode();
   }
 
-  bool success;
   for (const auto& rokubimini : rokubiminis_)
   {
-    success = true;
-    success &= rokubimini->dacOffsetCalibration();
-    success &= rokubimini->internalOffsetCalibration();
-    success &= rokubimini->internalGainCalibration();
-    success &= rokubimini->systemOffsetCalibration();
-    success &= rokubimini->saveConfigParameter();
-    if (!success)
+    if (!rokubimini->dacOffsetCalibration())
     {
-      ROS_ERROR_STREAM("RokubiminiManager: Failed to perform initial device calibration for device " << rokubimini->getName());
-      return success;
+      ROS_ERROR_STREAM("RokubiminiManager: Failed to perform DAC offset calibration for device "
+                       << rokubimini->getName());
+      return false;
     }
-  }
-
-  for (const auto& rokubimini : rokubiminis_)
-  {
-    rokubimini->shutdownWithCommunication();
+    if (!rokubimini->internalOffsetCalibration())
+    {
+      ROS_ERROR_STREAM("RokubiminiManager: Failed to perform internal offset calibration for device "
+                       << rokubimini->getName());
+      return false;
+    }
+    if (!rokubimini->internalGainCalibration())
+    {
+      ROS_ERROR_STREAM("RokubiminiManager: Failed to perform internal gain calibration for device "
+                       << rokubimini->getName());
+      return false;
+    }
+    if (!rokubimini->systemOffsetCalibration())
+    {
+      ROS_ERROR_STREAM("RokubiminiManager: Failed to perform system offset calibration for device "
+                       << rokubimini->getName());
+      return false;
+    }
+    if (!rokubimini->saveConfigParameter())
+    {
+      ROS_ERROR_STREAM("RokubiminiManager: Failed to save configuration parameters for device "
+                       << rokubimini->getName());
+      return false;
+    }
   }
   for (const auto& bus_manager_ptr : busManagers_)
   {
-    bus_manager_ptr->shutdownAllBuses();
+    bus_manager_ptr->setRunMode();
   }
-  for (const auto& rokubimini : rokubiminis_)
+  if (standalone_)
   {
-    rokubimini->shutdownWithoutCommunication();
+    any_worker::WorkerOptions update_worker_options;
+    update_worker_options.callback_ = std::bind(&RokubiminiManager::updateWorkerCb, this, std::placeholders::_1);
+    update_worker_options.defaultPriority_ = 90;
+    update_worker_options.name_ = "RokubiminiManager::updateWorker";
+    update_worker_options.timeStep_ = timeStep_;
+    update_worker_options.enforceRate_ = true;
+    updateWorker_.reset(new any_worker::Worker(update_worker_options));
+    if (!updateWorker_->start())
+    {
+      throw message_logger::log::melo_fatal("Update worker could not be started.");
+    }
   }
-  isRunning_ = false;
+  isRunning_ = true;
   return true;
 }
 
