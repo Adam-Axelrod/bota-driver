@@ -362,7 +362,7 @@ public:
   */
 
   bool systemOffsetCalibration() override;
-  
+
   /**
    * @fn bool loadConfig()
    *
