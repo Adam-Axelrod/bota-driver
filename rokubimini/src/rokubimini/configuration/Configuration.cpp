@@ -136,6 +136,15 @@ void Configuration::fromFile(const std::string& path)
     {
       hasSaveConfiguration_ = false;
     }
+    if (yaml_node["adc_range"])
+    {
+      setAdcRange(yaml_node["adc_range"].as<unsigned int>());
+      hasAdcRange_ = true;
+    }
+    else
+    {
+      hasAdcRange_ = false;
+    }
   }
 }
 
@@ -145,6 +154,7 @@ void Configuration::printConfiguration() const
   ROS_INFO_STREAM("useCustomCalibration_: " << useCustomCalibration_);
   ROS_INFO_STREAM("saveConfiguration_: " << saveConfiguration_);
   ROS_INFO_STREAM("imuAccelerationRange_: " << imuAccelerationRange_);
+  ROS_INFO_STREAM("adcRange_: " << adcRange_);
   ROS_INFO_STREAM("imuAngularRateRange_: " << imuAngularRateRange_);
   ROS_INFO_STREAM("imuAccelerationFilter_: " << imuAccelerationFilter_);
   ROS_INFO_STREAM("imuAngularRateFilter_: " << imuAngularRateFilter_);
@@ -166,6 +176,8 @@ Configuration& Configuration::operator=(const Configuration& other)
   imuAngularRateRange_ = other.imuAngularRateRange_;
   imuAccelerationFilter_ = other.imuAccelerationFilter_;
   imuAngularRateFilter_ = other.imuAngularRateFilter_;
+  adcRange_ = other.adcRange_;
+
   hasSetReadingToNanOnDisconnect_ = other.hasSetReadingToNanOnDisconnect();
   hasSensorConfiguration_ = other.hasSensorConfiguration();
   hasForceTorqueFilter_ = other.hasForceTorqueFilter();
@@ -177,6 +189,7 @@ Configuration& Configuration::operator=(const Configuration& other)
   hasImuAngularRateRange_ = other.hasImuAngularRateRange();
   hasImuAccelerationFilter_ = other.hasImuAccelerationFilter();
   hasImuAngularRateFilter_ = other.hasImuAngularRateFilter();
+  hasAdcRange_ = other.hasAdcRange();
   return *this;
 }
 
@@ -312,6 +325,18 @@ uint8_t Configuration::getImuAngularRateRange() const
   return imuAngularRateRange_;
 }
 
+void Configuration::setAdcRange(const uint8_t adcRange)
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  adcRange_ = adcRange;
+}
+
+uint8_t Configuration::getAdcRange() const
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return adcRange_;
+}
+
 bool Configuration::hasImuAngularRateRange() const
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
@@ -376,6 +401,12 @@ bool Configuration::hasImuAngularRateFilter() const
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   return hasImuAngularRateFilter_;
+}
+
+bool Configuration::hasAdcRange() const
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  return hasAdcRange_;
 }
 }  // namespace configuration
 }  // namespace rokubimini

@@ -58,6 +58,52 @@ void Rokubimini::startupWithCommunication()
   }
   doStartupWithCommunication();
 }
+
+bool Rokubimini::setCalibrationFilters()
+{
+  if (configuration_.hasAdcRange())
+  {
+    if (!setAdcRange(configuration_.getAdcRange()))
+    {
+      ROS_ERROR_STREAM("Failed to set ADC range for device " << getName());
+      return false;
+    }
+  }
+  else
+  {
+    ROS_ERROR_STREAM("Could not find ADC range in yaml for device " << getName());
+    return false;
+  }
+
+  if (!dacOffsetCalibration())
+  {
+    ROS_ERROR_STREAM("Failed to perform DAC offset calibration for device " << getName());
+    return false;
+  }
+  if (!internalOffsetCalibration())
+  {
+    ROS_ERROR_STREAM("Failed to perform internal offset calibration for device " << getName());
+    return false;
+  }
+  if (!internalGainCalibration())
+  {
+    ROS_ERROR_STREAM("Failed to perform internal gain calibration for device " << getName());
+    return false;
+  }
+  if (!systemOffsetCalibration())
+  {
+    ROS_ERROR_STREAM("Failed to perform system offset calibration for device " << getName());
+    return false;
+  }
+  if (!saveConfigParameter())
+  {
+    ROS_ERROR_STREAM("Failed to save configuration parameters for device " << getName());
+    return false;
+  }
+  doStartupWithCommunication();
+  return true;
+}
+
 void Rokubimini::startupWithoutCommunication()
 {
 }
