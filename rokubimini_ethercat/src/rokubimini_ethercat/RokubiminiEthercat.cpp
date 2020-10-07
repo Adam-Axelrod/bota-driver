@@ -251,6 +251,26 @@ void RokubiminiEthercat::createRosServices()
   resetWrenchService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
                                               &RokubiminiEthercat::resetWrenchCallback, this);
 }
+bool RokubiminiEthercat::dacOffsetCalibration()
+{
+  return slavePtr_->dacOffsetCalibration();
+}
+
+bool RokubiminiEthercat::internalOffsetCalibration()
+{
+  return slavePtr_->internalOffsetCalibration();
+}
+
+bool RokubiminiEthercat::internalGainCalibration()
+{
+  return slavePtr_->internalGainCalibration();
+}
+
+bool RokubiminiEthercat::systemOffsetCalibration()
+{
+  return slavePtr_->systemOffsetCalibration();
+}
+
 bool RokubiminiEthercat::sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString,
                                             const std::string& valueTypeString, std::string& valueString)
 {

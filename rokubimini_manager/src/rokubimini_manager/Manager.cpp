@@ -133,6 +133,72 @@ void RokubiminiManager::publishRosMessages() const
     rokubimini->publishRosMessages();
   }
 }
+bool RokubiminiManager::initialDeviceCalibration()
+{
+  if (isRunning_)
+  {
+    ROS_WARN_STREAM("Cannot start up, Rokubimini Manager is already running.");
+    return false;
+  }
+  ROS_DEBUG_STREAM("Starting up Rokubimini Manager ...");
+  if (busManagers_.empty())
+  {
+    throw ros::Exception("Cannot start up, a communication manager has not been set.");
+  }
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    rokubimini->startupWithoutCommunication();
+  }
+  for (const auto& bus_manager_ptr : busManagers_)
+  {
+    if (!bus_manager_ptr->startupCommunication())
+    {
+      // auto rokubiminis = mapOfRokubiminisToBusManagers_.find(move(busManagerPtr))->second;
+      // search for the rokubiminis of the failed busManager
+      for (const auto& rokubimini_setup : bus_manager_ptr->getRokubiminiSetups())
+      {
+        auto rokubimini = getRokubimini(rokubimini_setup->name_);
+        rokubimini->shutdownWithoutCommunication();
+      }
+      return false;
+    }
+  }
+  for (const auto& bus_manager_ptr : busManagers_)
+  {
+    bus_manager_ptr->setConfigMode();
+  }
+
+  bool success;
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    success = true;
+    success &= rokubimini->dacOffsetCalibration();
+    success &= rokubimini->internalOffsetCalibration();
+    success &= rokubimini->internalGainCalibration();
+    success &= rokubimini->systemOffsetCalibration();
+    success &= rokubimini->saveConfigParameter();
+    if (!success)
+    {
+      ROS_ERROR_STREAM("RokubiminiManager: Failed to perform initial device calibration for device " << rokubimini->getName());
+      return success;
+    }
+  }
+
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    rokubimini->shutdownWithCommunication();
+  }
+  for (const auto& bus_manager_ptr : busManagers_)
+  {
+    bus_manager_ptr->shutdownAllBuses();
+  }
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    rokubimini->shutdownWithoutCommunication();
+  }
+  isRunning_ = false;
+  return true;
+}
 
 bool RokubiminiManager::startup()
 {

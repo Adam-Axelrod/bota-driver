@@ -319,6 +319,51 @@ public:
   bool saveConfigParameter() override;
 
   /**
+   * @fn bool dacOffsetCalibration()()
+   *
+   * @brief Calibrates the DAC Offset of the device.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+  */
+  bool dacOffsetCalibration() override;
+
+  /**
+   * @fn bool internalOffsetCalibration()
+   *
+   * @brief Calibrates the internal Offset of the device.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+  */
+  bool internalOffsetCalibration() override;
+
+  /**
+   * @fn bool internalGainCalibration()
+   *
+   * @brief Calibrates the internal Gain of the device.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+  */
+  bool internalGainCalibration() override;
+
+  /**
+   * @fn bool systemOffsetCalibration()
+   *
+   * @brief Calibrates the system Offset of the device.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+  */
+
+  bool systemOffsetCalibration() override;
+  
+  /**
    * @fn bool loadConfig()
    *
    * @brief Loads the configuration of the device.

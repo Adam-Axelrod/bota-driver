@@ -999,6 +999,59 @@ bool RokubiminiSerialImpl::saveConfigParameter()
   lock.unlock();
   return success;
 }
+
+bool RokubiminiSerialImpl::dacOffsetCalibration()
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeSerial("A");
+  lock.unlock();
+  return success;
+}
+
+bool RokubiminiSerialImpl::internalOffsetCalibration()
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeSerial("o");
+  lock.unlock();
+  return success;
+}
+
+bool RokubiminiSerialImpl::internalGainCalibration()
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeSerial("g");
+  lock.unlock();
+  return success;
+}
+
+bool RokubiminiSerialImpl::systemOffsetCalibration()
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeSerial("o");
+  lock.unlock();
+  return success;
+}
+
 bool RokubiminiSerialImpl::loadConfig()
 {
   if (!isInConfigMode())

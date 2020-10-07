@@ -468,6 +468,51 @@ public:
   virtual bool saveConfigParameter() = 0;
 
   /**
+   * @fn bool dacOffsetCalibration()()
+   *
+   * @brief Calibrates the DAC Offset of the device. It's virtual since it's implementation-specific.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+  */
+  virtual bool dacOffsetCalibration() = 0;
+
+  /**
+   * @fn bool internalOffsetCalibration()
+   *
+   * @brief Calibrates the internal Offset of the device. It's virtual since it's implementation-specific.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+  */
+  virtual bool internalOffsetCalibration() = 0;
+
+  /**
+   * @fn bool internalGainCalibration()
+   *
+   * @brief Calibrates the internal Gain of the device. It's virtual since it's implementation-specific.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+  */
+  virtual bool internalGainCalibration() = 0;
+
+  /**
+   * @fn bool systemOffsetCalibration()
+   *
+   * @brief Calibrates the system Offset of the device. It's virtual since it's implementation-specific.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+  */
+
+  virtual bool systemOffsetCalibration() = 0;
+
+  /**
    * @fn Reading getReading() const
    *
    * @brief Gets the \a reading from the Rokubimini device.

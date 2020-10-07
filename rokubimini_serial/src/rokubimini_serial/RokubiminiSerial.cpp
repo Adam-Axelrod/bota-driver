@@ -163,6 +163,26 @@ bool RokubiminiSerial::saveConfigParameter()
   return implPtr_->saveConfigParameter();
 }
 
+bool RokubiminiSerial::dacOffsetCalibration()
+{
+  return implPtr_->dacOffsetCalibration();
+}
+
+bool RokubiminiSerial::internalOffsetCalibration()
+{
+  return implPtr_->internalOffsetCalibration();
+}
+
+bool RokubiminiSerial::internalGainCalibration()
+{
+  return implPtr_->internalGainCalibration();
+}
+
+bool RokubiminiSerial::systemOffsetCalibration()
+{
+  return implPtr_->systemOffsetCalibration();
+}
+
 bool RokubiminiSerial::loadConfig()
 {
   return implPtr_->loadConfig();

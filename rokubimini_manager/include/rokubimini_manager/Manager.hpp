@@ -182,6 +182,15 @@ public:
   bool loadSetup(const std::string& setupFile = "") override;
 
   /**
+   * @fn bool initialDeviceCalibration()
+   *
+   * @brief Performs initial Device Calibration.
+   *
+  */
+
+  bool initialDeviceCalibration();
+
+  /**
    * @fn bool startup()
    *
    * @brief Starts the communication with all the Rokubimini devices.
