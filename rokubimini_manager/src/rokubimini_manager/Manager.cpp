@@ -170,40 +170,10 @@ bool RokubiminiManager::initialDeviceCalibration()
 
   for (const auto& rokubimini : rokubiminis_)
   {
-    if (!rokubimini->dacOffsetCalibration())
+    if (!rokubimini->setCalibrationFilters())
     {
-      ROS_ERROR_STREAM("RokubiminiManager: Failed to perform DAC offset calibration for device "
-                       << rokubimini->getName());
       return false;
     }
-    if (!rokubimini->internalOffsetCalibration())
-    {
-      ROS_ERROR_STREAM("RokubiminiManager: Failed to perform internal offset calibration for device "
-                       << rokubimini->getName());
-      return false;
-    }
-    if (!rokubimini->internalGainCalibration())
-    {
-      ROS_ERROR_STREAM("RokubiminiManager: Failed to perform internal gain calibration for device "
-                       << rokubimini->getName());
-      return false;
-    }
-    if (!rokubimini->systemOffsetCalibration())
-    {
-      ROS_ERROR_STREAM("RokubiminiManager: Failed to perform system offset calibration for device "
-                       << rokubimini->getName());
-      return false;
-    }
-    if (!rokubimini->saveConfigParameter())
-    {
-      ROS_ERROR_STREAM("RokubiminiManager: Failed to save configuration parameters for device "
-                       << rokubimini->getName());
-      return false;
-    }
-  }
-  for (const auto& rokubimini : rokubiminis_)
-  {
-    rokubimini->doStartupWithCommunication();
   }
   for (const auto& bus_manager_ptr : busManagers_)
   {
@@ -211,13 +181,13 @@ bool RokubiminiManager::initialDeviceCalibration()
   }
   if (standalone_)
   {
-    any_worker::WorkerOptions update_worker_options;
+    bota_worker::WorkerOptions update_worker_options;
     update_worker_options.callback_ = std::bind(&RokubiminiManager::updateWorkerCb, this, std::placeholders::_1);
     update_worker_options.defaultPriority_ = 90;
     update_worker_options.name_ = "RokubiminiManager::updateWorker";
     update_worker_options.timeStep_ = timeStep_;
     update_worker_options.enforceRate_ = true;
-    updateWorker_.reset(new any_worker::Worker(update_worker_options));
+    updateWorker_.reset(new bota_worker::Worker(update_worker_options));
     if (!updateWorker_->start())
     {
       throw message_logger::log::melo_fatal("Update worker could not be started.");

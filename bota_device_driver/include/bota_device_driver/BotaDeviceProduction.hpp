@@ -12,7 +12,7 @@ namespace bota_device_driver
 {
 using namespace rokubimini;
 
-class BotaDeviceProduction : public any_node::Node
+class BotaDeviceProduction : public bota_node::Node
 {
 public:
   using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
@@ -27,7 +27,7 @@ public:
 
   bool init() override;
   void cleanup() override;
-  bool update(const any_worker::WorkerEvent& event);
+  bool update(const bota_worker::WorkerEvent& event);
 
 private:
   std::unique_ptr<RokubiminiManager> rokubiminiManager_;

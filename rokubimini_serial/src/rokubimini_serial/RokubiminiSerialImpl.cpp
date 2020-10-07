@@ -1000,6 +1000,28 @@ bool RokubiminiSerialImpl::saveConfigParameter()
   return success;
 }
 
+bool RokubiminiSerialImpl::setAdcRange(const unsigned int range)
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+  ROS_DEBUG("[%s] Setting ADC range: %u", name_.c_str(), range);
+  char buffer[100];
+  int ret = sprintf(buffer, "j,%u", range);
+
+  if (ret < 0)
+  {
+    ROS_ERROR("[%s] sprintf failed to write data", name_.c_str());
+    return false;
+  }
+  std::string str(buffer);
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeSerial(str);
+  lock.unlock();
+  return success;
+}
+
 bool RokubiminiSerialImpl::dacOffsetCalibration()
 {
   if (!isInConfigMode())

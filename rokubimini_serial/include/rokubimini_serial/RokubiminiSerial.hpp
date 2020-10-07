@@ -319,6 +319,18 @@ public:
   bool saveConfigParameter() override;
 
   /**
+   * @fn bool setAdcRange(const unsigned int range)
+   *
+   * @brief Sets an ADC range to the device.
+   *
+   * @param range The range to be set.
+   * @return True if the ADC range was
+   * successfully set.
+   *
+  */
+  bool setAdcRange(const unsigned int range) override;
+
+  /**
    * @fn bool dacOffsetCalibration()()
    *
    * @brief Calibrates the DAC Offset of the device.

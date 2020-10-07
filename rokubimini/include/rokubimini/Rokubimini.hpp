@@ -468,7 +468,19 @@ public:
   virtual bool saveConfigParameter() = 0;
 
   /**
-   * @fn bool dacOffsetCalibration()()
+   * @fn bool setAdcRange(const unsigned int range)
+   *
+   * @brief Set the ADC range of the device
+   *
+   * @param range the range index 0-3
+   * @return True if the range was set
+   * successfully done in the device.
+   *
+  */
+  virtual bool setAdcRange(const unsigned int range) = 0;
+
+  /**
+   * @fn bool dacOffsetCalibration()
    *
    * @brief Calibrates the DAC Offset of the device. It's virtual since it's implementation-specific.
    *

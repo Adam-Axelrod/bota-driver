@@ -251,6 +251,12 @@ void RokubiminiEthercat::createRosServices()
   resetWrenchService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
                                               &RokubiminiEthercat::resetWrenchCallback, this);
 }
+
+bool RokubiminiEthercat::setAdcRange(const unsigned int range)
+{
+  return slavePtr_->setAdcRange(range);
+}
+
 bool RokubiminiEthercat::dacOffsetCalibration()
 {
   return slavePtr_->dacOffsetCalibration();

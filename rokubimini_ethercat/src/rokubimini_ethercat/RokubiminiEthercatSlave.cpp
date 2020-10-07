@@ -164,6 +164,15 @@ bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range)
   return success;
 }
 
+bool RokubiminiEthercatSlave::setAdcRange(const unsigned int range)
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  ROS_DEBUG("[%s] Setting ADC range: %u", name_.c_str(), range);
+  bool success = true;
+  success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_ADC_RANGE, false, static_cast<uint8_t>(range));
+  return success;
+}
+
 bool RokubiminiEthercatSlave::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
@@ -313,7 +322,8 @@ bool RokubiminiEthercatSlave::internalOffsetCalibration()
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   ROS_DEBUG("[%s] Calibrating internal Offset", name_.c_str());
   bool success = true;
-  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_INTERNAL_OFFSET_CALIBRATION);
+  success &=
+      sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_INTERNAL_OFFSET_CALIBRATION);
   uint8_t status;
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
   if (status != 0)
@@ -329,7 +339,8 @@ bool RokubiminiEthercatSlave::internalGainCalibration()
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   ROS_DEBUG("[%s] Calibrating internal Gain", name_.c_str());
   bool success = true;
-  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_INTERNAL_GAIN_CALIBRATION);
+  success &=
+      sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_INTERNAL_GAIN_CALIBRATION);
   uint8_t status;
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
   if (status != 0)
@@ -345,7 +356,8 @@ bool RokubiminiEthercatSlave::systemOffsetCalibration()
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   ROS_DEBUG("[%s] Calibrating System Offset", name_.c_str());
   bool success = true;
-  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_SYSTEM_OFFSET_CALIBRATION);
+  success &=
+      sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_SYSTEM_OFFSET_CALIBRATION);
   uint8_t status;
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
   if (status != 0)
