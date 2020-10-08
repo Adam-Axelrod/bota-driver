@@ -82,14 +82,14 @@ std::shared_ptr<rokubimini::setup::Rokubimini> createRokubiminiSetupFromFile(
         break;
       }
       default:
-        MELO_ERROR("Wrongly typed product code in a rokubimini setup!");
+        ROS_ERROR("Wrongly typed product code in a rokubimini setup!");
         rokubimini_setup = nullptr;
         break;
     }
   }
   else
   {
-    MELO_ERROR("Could not find product code of one Rokubimini in the Bus Setup file!");
+    ROS_ERROR("Could not find product code of one Rokubimini in the Bus Setup file!");
     rokubimini_setup = nullptr;
   }
   return rokubimini_setup;
@@ -118,7 +118,7 @@ rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini
       break;
     }
     default:
-      MELO_ERROR("Wrongly typed product code in a rokubimini setup!");
+      ROS_ERROR("Wrongly typed product code in a rokubimini setup!");
       break;
   }
   return (rokubimini::Rokubimini*)rokubimini;
@@ -139,8 +139,8 @@ void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::s
       auto rokubimini = createRokubiminiSetupFromFile(i, setupFile, busManagers);
       setup->rokubiminis_.push_back(rokubimini);
     }
-    MELO_DEBUG("Number of bus managers: %lu", busManagers.size());
-    MELO_DEBUG("Number of RokubiminiSetups: %lu", setup->rokubiminis_.size());
+    ROS_DEBUG("Number of bus managers: %lu", busManagers.size());
+    ROS_DEBUG("Number of RokubiminiSetups: %lu", setup->rokubiminis_.size());
   }
 }
 
@@ -151,15 +151,15 @@ bool checkAndLoadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, cons
   // In this case, the default setup is used.
   if (!setupFile.empty())
   {
-    MELO_INFO("Loading setup file");
+    ROS_INFO("Loading setup file");
     try
     {
       loadBusSetupFromFile(setup, setupFile, busManagers);
       // setup->fromFile(setupFile);
     }
-    catch (const message_logger::log::melo_fatal& exception)
+    catch (const ros::Exception& exception)
     {
-      MELO_ERROR_STREAM("Caught an exception while loading the setup: " << exception.what());
+      ROS_ERROR_STREAM("Caught an exception while loading the setup: " << exception.what());
       return false;
     }
   }
@@ -175,7 +175,7 @@ rokubimini::setup::SetupPtr loadBusSetup(const std::string& configurationFile,
   auto setup = createSetup();
   if (!checkAndLoadBusSetupFromFile(setup, configurationFile, busManagers))
   {
-    MELO_ERROR("Could not load Bus Setup from file!");
+    ROS_ERROR("Could not load Bus Setup from file!");
     return nullptr;
   }
   return setup;

@@ -5,7 +5,7 @@ set(PACKAGE_DEPENDENCIES
   sensor_msgs
   std_msgs
   xacro
-  message_logger
+  
 )
 
 find_package(catkin REQUIRED

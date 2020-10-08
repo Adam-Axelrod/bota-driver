@@ -51,7 +51,7 @@ void RokubiminiEthercat::updateProcessReading()
 
   // const fsm::StateEnum activeState = statusword_.getStateEnum();
   // if (activeState == fsm::StateEnum::NA) {
-  //   MELO_WARN_STREAM("The FSM state is not available.");
+  //   ROS_WARN_STREAM("The FSM state is not available.");
   //   return;
   // }
   // stateMachine_.updateActiveState(activeState);

@@ -11,16 +11,13 @@
 // soem
 #include <soem/soem/ethercat.h>
 
-// any measurements
-
-#include <message_logger/message_logger.hpp>
 
 // soem_interface
 #include <rokubimini_ethercat/soem_interface/EthercatSlaveBase.hpp>
-#include <rokubimini_ethercat/soem_interface/common/Macros.hpp>
 #include <rokubimini_ethercat/soem_interface/common/ThreadSleep.hpp>
 
 #include <ros/ros.h>
+#include <ros/console.h>
 
 namespace soem_interface
 {
@@ -221,7 +218,7 @@ public:
     }
     if (wkc <= 0)
     {
-      MELO_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for writing SDO (ID: 0x"
+      ROS_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for writing SDO (ID: 0x"
                                  << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
                                  << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
                                  << ").");
@@ -253,7 +250,7 @@ public:
     }
     if (wkc <= 0)
     {
-      MELO_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for reading SDO (ID: 0x"
+      ROS_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for reading SDO (ID: 0x"
                                  << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
                                  << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
                                  << ").");
@@ -261,7 +258,7 @@ public:
     }
     if (size != sizeof(Value))
     {
-      MELO_ERROR_STREAM("Slave " << slave << ": Size mismatch (expected " << sizeof(Value) << " bytes, read " << size
+      ROS_ERROR_STREAM("Slave " << slave << ": Size mismatch (expected " << sizeof(Value) << " bytes, read " << size
                                  << " bytes) for reading SDO (ID: 0x" << std::setfill('0') << std::setw(4) << std::hex
                                  << index << ", SID 0x" << std::setfill('0') << std::setw(2) << std::hex
                                  << static_cast<uint16_t>(subindex) << ").");

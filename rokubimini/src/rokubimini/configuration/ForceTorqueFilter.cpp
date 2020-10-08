@@ -1,5 +1,5 @@
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
-#include <message_logger/message_logger.hpp>
+
 
 namespace rokubimini
 {
@@ -21,10 +21,10 @@ void ForceTorqueFilter::fromFile(const YAML::Node& yamlNode)
 
 void ForceTorqueFilter::print() const
 {
-  MELO_INFO_STREAM("sinc_filter_size_: " << static_cast<unsigned int>(sincFilterSize_));
-  MELO_INFO_STREAM("chopEnable_: " << static_cast<unsigned int>(chopEnable_));
-  MELO_INFO_STREAM("skipEnable_: " << static_cast<unsigned int>(skipEnable_));
-  MELO_INFO_STREAM("fastEnable_: " << static_cast<unsigned int>(fastEnable_));
+  ROS_INFO_STREAM("sinc_filter_size_: " << static_cast<unsigned int>(sincFilterSize_));
+  ROS_INFO_STREAM("chopEnable_: " << static_cast<unsigned int>(chopEnable_));
+  ROS_INFO_STREAM("skipEnable_: " << static_cast<unsigned int>(skipEnable_));
+  ROS_INFO_STREAM("fastEnable_: " << static_cast<unsigned int>(fastEnable_));
 }
 
 }  // namespace configuration

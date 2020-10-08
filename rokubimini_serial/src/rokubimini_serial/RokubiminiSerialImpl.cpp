@@ -30,7 +30,7 @@
 
 #include "ros/ros.h"
 //! Library dependencies
-#include <message_logger/message_logger.hpp>
+
 
 //! Class header file
 #include <rokubimini_serial/RokubiminiSerialImpl.hpp>
@@ -65,29 +65,29 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , frameSyncErrorCounter_(0)
   , maxFrameSyncErrorCounts_(10000)
 {
-  MELO_DEBUG("[%s] Device connected to serial port: %s with baudrate: %u \n", name_.c_str(), port_.c_str(), baudRate_);
+  ROS_DEBUG("[%s] Device connected to serial port: %s with baudrate: %u \n", name_.c_str(), port_.c_str(), baudRate_);
   ros::Time::init();
 }
 
 bool RokubiminiSerialImpl::init()
 {
-  MELO_DEBUG("[%s] Attempting to start-up device.", name_.c_str());
+  ROS_DEBUG("[%s] Attempting to start-up device.", name_.c_str());
 
   // Connect to serial port
   if (connect())
   {
     // Sleep for 3.0 seconds for the sensor to boot and start sending data.
     std::this_thread::sleep_for(std::chrono::microseconds(3000000));
-    MELO_INFO("[%s] Start-up successful.", name_.c_str());
+    ROS_INFO("[%s] Start-up successful.", name_.c_str());
   }
   else
   {
-    MELO_ERROR("[%s] Could not establish connection with device. Start-up failed.", name_.c_str());
+    ROS_ERROR("[%s] Could not establish connection with device. Start-up failed.", name_.c_str());
     return false;
   }
   if (!setInitMode())
   {
-    MELO_ERROR("[%s] Could not bring device to INIT mode.", name_.c_str());
+    ROS_ERROR("[%s] Could not bring device to INIT mode.", name_.c_str());
     return false;
   }
   return true;
@@ -99,7 +99,7 @@ bool RokubiminiSerialImpl::startPollingThread()
   // the polling thread is not already running
   if (runInThreadedMode_ && !pollingThread_.joinable())
   {
-    MELO_INFO("[%s] Launching polling thread.", name_.c_str());
+    ROS_INFO("[%s] Launching polling thread.", name_.c_str());
     pollingThread_ = boost::thread{ &RokubiminiSerialImpl::pollingWorker, this };
   }
   return true;
@@ -112,7 +112,7 @@ bool RokubiminiSerialImpl::startup()
 
 void RokubiminiSerialImpl::shutdown()
 {
-  MELO_INFO("[%s] Driver will attempt to shut-down", name_.c_str());
+  ROS_INFO("[%s] Driver will attempt to shut-down", name_.c_str());
 
   // Signal for termination (all background thread)
   isRunning_ = false;
@@ -132,17 +132,17 @@ void RokubiminiSerialImpl::shutdown()
   // Close the serial-port file descriptior
   if (usbFileDescriptor_ != -1)
   {
-    MELO_INFO("[%s] Closing Serial Communication", name_.c_str());
+    ROS_INFO("[%s] Closing Serial Communication", name_.c_str());
     close(usbFileDescriptor_);
   }
   usbStreamIn_.close();
   usbStreamOut_.close();
   if (((usbStreamIn_.fail() | usbStreamOut_.fail()) != 0))
   {
-    MELO_ERROR("[%s] Failed to close file streams.", name_.c_str());
+    ROS_ERROR("[%s] Failed to close file streams.", name_.c_str());
   }
 
-  MELO_INFO("[%s] Shut-down successful", name_.c_str());
+  ROS_INFO("[%s] Shut-down successful", name_.c_str());
 }
 
 bool RokubiminiSerialImpl::connect()
@@ -210,7 +210,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
         usbStreamIn_.read((char*)&frame.bytes[sizeof(frame.header)], sizeof(frame) - sizeof(frame.header));
         if (frame.crc16_ccitt == calcCrc16X25(frame.data.bytes, sizeof(frame.data)))
         {
-          MELO_INFO("[%s] Frame synced with 0x%X header", name_.c_str(), frameHeader);
+          ROS_INFO("[%s] Frame synced with 0x%X header", name_.c_str(), frameHeader);
           frameSync_ = true;
         }
         else
@@ -226,7 +226,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
           char dummy;
           // usbStreamIn_.read((char*)&dummy, sizeof(dummy));
           usbStreamIn_.read((char*)&dummy, sizeof(dummy));
-          MELO_WARN("[%s] Skipping incomplete frame", name_.c_str());
+          ROS_WARN("[%s] Skipping incomplete frame", name_.c_str());
         }
       }
     }
@@ -237,7 +237,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
     }
     catch (std::exception& e)
     {
-      MELO_ERROR("[%s] Error while reading a packet, %s", name_.c_str(), e.what());
+      ROS_ERROR("[%s] Error while reading a packet, %s", name_.c_str(), e.what());
       errorState_ = ErrorState::PACKET_READING_ERROR;
       return false;
     }
@@ -248,11 +248,11 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
       frameSync_ = false;
       // char buf[200];
       // usbStreamIn_.read(buf, 1); //consume the peeked charachters
-      // MELO_WARN(buf);
+      // ROS_WARN(buf);
       /* keep some statistics */
       if (++frameSyncErrorCounter_ >= maxFrameSyncErrorCounts_)
       {
-        MELO_WARN("[%s] Reached max syncing errors. Disconnecting sensor.", name_.c_str());
+        ROS_WARN("[%s] Reached max syncing errors. Disconnecting sensor.", name_.c_str());
         errorState_ = ErrorState::SYNC_ERROR;
         connectionState_ = ConnectionState::DISCONNECTED;
       }
@@ -266,32 +266,32 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
       if (crc_received != crc_computed)
       {
         frameCrcErrorCounter_++;
-        MELO_WARN("[%s] CRC missmatch received: 0x%04x calculated: 0x%04x", name_.c_str(), crc_received, crc_computed);
+        ROS_WARN("[%s] CRC missmatch received: 0x%04x calculated: 0x%04x", name_.c_str(), crc_received, crc_computed);
         return false;
       }
     }
     catch (std::exception& e)
     {
-      MELO_ERROR("[%s] Error while reading a packet, %s", name_.c_str(), e.what());
+      ROS_ERROR("[%s] Error while reading a packet, %s", name_.c_str(), e.what());
       errorState_ = ErrorState::PACKET_READING_ERROR;
       return false;
     }
 
     if (frame.data.status.app_took_too_long)
     {
-      MELO_WARN("[%s] Warning force sensor is skipping measurements, Increase sinc length", name_.c_str());
+      ROS_WARN("[%s] Warning force sensor is skipping measurements, Increase sinc length", name_.c_str());
     }
     if (frame.data.status.overrange)
     {
-      MELO_WARN("[%s] Warning measuring range exceeded", name_.c_str());
+      ROS_WARN("[%s] Warning measuring range exceeded", name_.c_str());
     }
     if (frame.data.status.invalid_measurements)
     {
-      MELO_ERROR("[%s] Warning force torque measurements are invalid, Permanent damage may occur", name_.c_str());
+      ROS_ERROR("[%s] Warning force torque measurements are invalid, Permanent damage may occur", name_.c_str());
     }
     if (frame.data.status.raw_measurements)
     {
-      MELO_WARN_THROTTLE(1.0, "[%s] Warning raw force torque measurements from gages", name_.c_str());
+      ROS_WARN_THROTTLE(1.0, "[%s] Warning raw force torque measurements from gages", name_.c_str());
     }
 
     // sample.getForce().x() = frame.data.forces[0];
@@ -368,7 +368,7 @@ std::string RokubiminiSerialImpl::getErrorString() const
 
 bool RokubiminiSerialImpl::initSensorCommunication(bool keepConnecting)
 {
-  MELO_INFO("[%s] Initializing serial-port at: %s", name_.c_str(), port_.c_str());
+  ROS_INFO("[%s] Initializing serial-port at: %s", name_.c_str(), port_.c_str());
 
   // Block, continuously trying to connect to the serial-port, until
   // signaled to stop or connection is established
@@ -382,7 +382,7 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepConnecting)
   if (!isRunning_)
   {
     // connection process was cancelled from somewhere else
-    MELO_ERROR("[%s] Sensor is disconnected.", name_.c_str());
+    ROS_ERROR("[%s] Sensor is disconnected.", name_.c_str());
     connectionState_ = ConnectionState::DISCONNECTED;
     return false;
   }
@@ -456,7 +456,7 @@ uint32_t RokubiminiSerialImpl::getBaudRateDefinition(const uint32_t& baudRate)
     case 4000000:
       return B4000000;
     default:
-      MELO_ERROR("[%s] Baud rate %u is not supported, setting it 0\n", name_.c_str(), baudRate);
+      ROS_ERROR("[%s] Baud rate %u is not supported, setting it 0\n", name_.c_str(), baudRate);
       return B0;
   }
 }
@@ -470,14 +470,14 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
   usbFileDescriptor_ = open(port.c_str(), O_RDWR | O_NOCTTY);
   if (usbFileDescriptor_ < 0)
   {
-    MELO_ERROR("[%s] Failed to open serial-port: '%s'", name_.c_str(), port.c_str());
+    ROS_ERROR("[%s] Failed to open serial-port: '%s'", name_.c_str(), port.c_str());
     return false;
   }
 
   // Get the Serial Descriptor Flags
   if (tcgetattr(usbFileDescriptor_, &newtio) < 0)
   {
-    MELO_ERROR("[%s] Failed to get connection attributes.", name_.c_str());
+    ROS_ERROR("[%s] Failed to get connection attributes.", name_.c_str());
     return false;
   }
 
@@ -489,14 +489,14 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
   // Set the Serial Connection Attributes (SCA)
   if (tcsetattr(usbFileDescriptor_, TCSAFLUSH, &newtio) < 0)
   {
-    MELO_ERROR("[%s] Failed to set connection attributes.", name_.c_str());
+    ROS_ERROR("[%s] Failed to set connection attributes.", name_.c_str());
     return false;
   }
 
   // Flush the input and output streams
   if (tcflush(usbFileDescriptor_, TCIOFLUSH) < 0)
   {
-    MELO_ERROR("[%s] Failed to flush the input and output streams.", name_.c_str());
+    ROS_ERROR("[%s] Failed to flush the input and output streams.", name_.c_str());
     return false;
   }
 
@@ -508,7 +508,7 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
   // Get the Serial Descriptor Flags
   if (fcntl(usbFileDescriptor_, F_GETFL) < 0)
   {
-    MELO_ERROR("[%s] Failed to set the descriptor flags.", name_.c_str());
+    ROS_ERROR("[%s] Failed to set the descriptor flags.", name_.c_str());
     return false;
   }
 
@@ -517,7 +517,7 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
   usbStreamOut_.open(port.c_str(), std::ofstream::out);
   if (((usbStreamIn_.fail() | usbStreamOut_.fail()) != 0))
   {
-    MELO_ERROR("[%s] Failed to open file streams.", name_.c_str());
+    ROS_ERROR("[%s] Failed to open file streams.", name_.c_str());
     return false;
   }
   // usbStreamIn_.rdbuf()->pubsetbuf(Buffer, N);
@@ -588,7 +588,7 @@ void RokubiminiSerialImpl::pollingWorker()
   params.sched_priority = priority;
   if (sched_setscheduler(getpid(), SCHED_FIFO, &params) != 0)
   {
-    MELO_WARN("[%s] Failed to set thread priority to %d: %s.", name_.c_str(), priority, std::strerror(errno));
+    ROS_WARN("[%s] Failed to set thread priority to %d: %s.", name_.c_str(), priority, std::strerror(errno));
   }
 
   // Wait for connection to be established before starting to poll
@@ -598,7 +598,7 @@ void RokubiminiSerialImpl::pollingWorker()
     while (!isConnected() && isRunning_)
     {
       usleep(1000);
-      MELO_WARN_THROTTLE(4.0, "[%s] Polling thread waiting for connection. ", name_.c_str());
+      ROS_WARN_THROTTLE(4.0, "[%s] Polling thread waiting for connection. ", name_.c_str());
     }
   }
   // Declare and initialize buffers
@@ -647,7 +647,7 @@ void RokubiminiSerialImpl::pollingWorker()
     if (fabs(time_delta) > 5e-3)
     {
       pollingSyncErrorCounter_++;
-      MELO_WARN("[%s] Polling is out of sync! TimeDelta=%f", name_.c_str(), time_delta);
+      ROS_WARN("[%s] Polling is out of sync! TimeDelta=%f", name_.c_str(), time_delta);
     }
 
     // Poll the serial device, skipping processing in current iteration if no valid data has been received
@@ -669,7 +669,7 @@ void RokubiminiSerialImpl::pollingWorker()
 
       /* 2. Multiply with calibration matrix */
       // measuredWrench = Wrench(calibrationMatrix_ * measuredWrenchRaw.getVector().cast<double>());
-      // MELO_WARN_THROTTLE_STREAM(0.1,"\n\nMatrix:\n" << calibrationMatrix_);
+      // ROS_WARN_STREAM_THROTTLE(0.1,"\n\nMatrix:\n" << calibrationMatrix_);
       /* 3. Correct for system-specific biases */
       // measuredWrench -= biasWrench_;
       /* 4. Perform low-pass filtering */
@@ -717,17 +717,17 @@ void RokubiminiSerialImpl::pollingWorker()
   // Show error statistics if errors have been detected
   if ((pollingSyncErrorCounter_ > 0) || (frameSyncErrorCounter_ > 0) || (frameCrcErrorCounter_ > 0))
   {
-    MELO_WARN("[%s] Sensor polling thread error report:", name_.c_str());
-    MELO_WARN("[%s]   Total iterations:    %lu", name_.c_str(), loop_counter);
-    MELO_WARN("[%s]   Frames received:     %lu, (%f%%)", name_.c_str(), frameReceivedCounter_,
+    ROS_WARN("[%s] Sensor polling thread error report:", name_.c_str());
+    ROS_WARN("[%s]   Total iterations:    %lu", name_.c_str(), loop_counter);
+    ROS_WARN("[%s]   Frames received:     %lu, (%f%%)", name_.c_str(), frameReceivedCounter_,
               100.0 * ((double)frameReceivedCounter_ / (double)loop_counter));
-    MELO_WARN("[%s]   Correct frames:      %lu, (%f%%)", name_.c_str(), frameSuccessCounter_,
+    ROS_WARN("[%s]   Correct frames:      %lu, (%f%%)", name_.c_str(), frameSuccessCounter_,
               100.0 * ((double)frameSuccessCounter_ / (double)frameReceivedCounter_));
-    MELO_WARN("[%s]   Polling sync errors: %lu, (%f%%)", name_.c_str(), pollingSyncErrorCounter_,
+    ROS_WARN("[%s]   Polling sync errors: %lu, (%f%%)", name_.c_str(), pollingSyncErrorCounter_,
               100.0 * ((double)pollingSyncErrorCounter_ / (double)loop_counter));
-    MELO_WARN("[%s]   Frame CRC errors:    %lu, (%f%%)", name_.c_str(), frameCrcErrorCounter_,
+    ROS_WARN("[%s]   Frame CRC errors:    %lu, (%f%%)", name_.c_str(), frameCrcErrorCounter_,
               100.0 * ((double)frameCrcErrorCounter_ / (double)frameReceivedCounter_));
-    MELO_WARN("[%s]   Frame sync errors:   %d", name_.c_str(), frameSyncErrorCounter_);
+    ROS_WARN("[%s]   Frame sync errors:   %d", name_.c_str(), frameSyncErrorCounter_);
   }
 }
 
@@ -813,7 +813,7 @@ bool RokubiminiSerialImpl::setRunMode()
   modeState_ = ModeState::RUN_MODE;
   if (runInThreadedMode_ && !pollingThread_.joinable())
   {
-    MELO_INFO("[%s] Launching polling thread.", name_.c_str());
+    ROS_INFO("[%s] Launching polling thread.", name_.c_str());
     pollingThread_ = boost::thread{ &RokubiminiSerialImpl::pollingWorker, this };
   }
   return true;
@@ -863,11 +863,11 @@ bool RokubiminiSerialImpl::setForceTorqueFilter(const configuration::ForceTorque
     return false;
   }
 
-  MELO_DEBUG("[%s] Setting force/torque filter", name_.c_str());
-  MELO_DEBUG("[%s] \tsize: %u", name_.c_str(), filter.getSincFilterSize());
-  MELO_DEBUG("[%s] \tchop: %u", name_.c_str(), filter.getChopEnable());
-  MELO_DEBUG("[%s] \tfast: %u", name_.c_str(), filter.getFastEnable());
-  MELO_DEBUG("[%s] \tskip: %u", name_.c_str(), filter.getSkipEnable());
+  ROS_DEBUG("[%s] Setting force/torque filter", name_.c_str());
+  ROS_DEBUG("[%s] \tsize: %u", name_.c_str(), filter.getSincFilterSize());
+  ROS_DEBUG("[%s] \tchop: %u", name_.c_str(), filter.getChopEnable());
+  ROS_DEBUG("[%s] \tfast: %u", name_.c_str(), filter.getFastEnable());
+  ROS_DEBUG("[%s] \tskip: %u", name_.c_str(), filter.getSkipEnable());
 
   char buffer[100];
   int ret = sprintf(buffer, "f,%u,%u,%u,%u", filter.getSincFilterSize(), filter.getChopEnable(), filter.getFastEnable(),
@@ -875,7 +875,7 @@ bool RokubiminiSerialImpl::setForceTorqueFilter(const configuration::ForceTorque
 
   if (ret < 0)
   {
-    MELO_ERROR("[%s] sprintf failed to write data", name_.c_str());
+    ROS_ERROR("[%s] sprintf failed to write data", name_.c_str());
     return false;
   }
   std::string str(buffer);
@@ -892,14 +892,14 @@ bool RokubiminiSerialImpl::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1
     return false;
   }
 
-  MELO_DEBUG_STREAM("[" << name_.c_str() << "] Setting Force/Torque offset: " << forceTorqueOffset << std::endl);
+  ROS_DEBUG_STREAM("[" << name_.c_str() << "] Setting Force/Torque offset: " << forceTorqueOffset << std::endl);
   char buffer[100];
   int ret = sprintf(buffer, "b,%f,%f,%f,%f,%f,%f", forceTorqueOffset(0, 0), forceTorqueOffset(1, 0),
                     forceTorqueOffset(2, 0), forceTorqueOffset(3, 0), forceTorqueOffset(4, 0), forceTorqueOffset(5, 0));
 
   if (ret < 0)
   {
-    MELO_ERROR("[%s] sprintf failed to write data", name_.c_str());
+    ROS_ERROR("[%s] sprintf failed to write data", name_.c_str());
     return false;
   }
   std::string str(buffer);
@@ -927,11 +927,11 @@ bool RokubiminiSerialImpl::setSensorCalibration(const calibration::SensorCalibra
 
     if (ret < 0)
     {
-      MELO_ERROR("[%s] sprintf failed to write data", name_.c_str());
+      ROS_ERROR("[%s] sprintf failed to write data", name_.c_str());
       return false;
     }
     std::string str(buffer);
-    MELO_DEBUG_STREAM("[" << name_.c_str() << "] Calibration matrix line is: " << str << ". Size is " << str.size());
+    ROS_DEBUG_STREAM("[" << name_.c_str() << "] Calibration matrix line is: " << str << ". Size is " << str.size());
     std::unique_lock<std::recursive_mutex> lock(serialMutex_);
     success &= writeSerial(str);
     lock.unlock();
@@ -948,7 +948,7 @@ bool RokubiminiSerialImpl::setSensorConfiguration(const configuration::SensorCon
   {
     return false;
   }
-  MELO_DEBUG("[%s] Setting sensor configuration", name_.c_str());
+  ROS_DEBUG("[%s] Setting sensor configuration", name_.c_str());
 
   uint32_t baud_rate = baudRate_;
   uint8_t data_format = 0;
@@ -957,7 +957,7 @@ bool RokubiminiSerialImpl::setSensorConfiguration(const configuration::SensorCon
 bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration,
                                                  const uint8_t& dataFormat, const uint32_t& baudRate)
 {
-  MELO_DEBUG("[%s] Setting communication setup", name_.c_str());
+  ROS_DEBUG("[%s] Setting communication setup", name_.c_str());
   uint8_t baud_rate;
   switch (baudRate)
   {
@@ -977,7 +977,7 @@ bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConf
       baud_rate = 4;
       break;
     default:
-      MELO_ERROR("[%s] The baud rate %u is not supported\n", name_.c_str(), baudRate);
+      ROS_ERROR("[%s] The baud rate %u is not supported\n", name_.c_str(), baudRate);
       return false;
   }
 
@@ -987,7 +987,7 @@ bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConf
 
   if (ret < 0)
   {
-    MELO_ERROR("[%s] sprintf failed to write data", name_.c_str());
+    ROS_ERROR("[%s] sprintf failed to write data", name_.c_str());
     return false;
   }
   std::string str(buffer);
@@ -1041,7 +1041,7 @@ bool RokubiminiSerialImpl::printUserConfig()
   clock_gettime(CLOCK_MONOTONIC_RAW, &tnow);
   tloop = tnow;
   lock.lock();
-  MELO_INFO("[%s] Printing user configuration:", name_.c_str());
+  ROS_INFO("[%s] Printing user configuration:", name_.c_str());
   do
   {
     /* run the next readsome() only if there are available bytes in the input buffer.*/
@@ -1065,11 +1065,11 @@ bool RokubiminiSerialImpl::writeSerial(const std::string& str)
     // check that the string size doesn't exceed the serial input buffer's size (64) of the device.
     if (str.size() > 64)
     {
-      MELO_WARN("[%s] String's length exceeds permittable limit (64)", name_.c_str());
+      ROS_WARN("[%s] String's length exceeds permittable limit (64)", name_.c_str());
       return false;
     }
-    MELO_DEBUG("[%s] Number of chars: %lu", name_.c_str(), str.size());
-    MELO_DEBUG("[%s] String chars: %s", name_.c_str(), str.c_str());
+    ROS_DEBUG("[%s] Number of chars: %lu", name_.c_str(), str.size());
+    ROS_DEBUG("[%s] String chars: %s", name_.c_str(), str.c_str());
     if (usbStreamIn_.is_open() && usbStreamOut_.is_open())
     {
       usbStreamIn_.sync();
@@ -1083,19 +1083,19 @@ bool RokubiminiSerialImpl::writeSerial(const std::string& str)
       }
       if ((usbStreamOut_.fail() | usbStreamIn_.fail()) != 0)
       {
-        MELO_WARN("[%s] Serial Write or Read failed", name_.c_str());
+        ROS_WARN("[%s] Serial Write or Read failed", name_.c_str());
         return false;
       }
     }
     else
     {
-      MELO_WARN("[%s] Streams are not yet open.", name_.c_str());
+      ROS_WARN("[%s] Streams are not yet open.", name_.c_str());
       return false;
     }
   }
   catch (const std::exception& e)
   {
-    MELO_ERROR("[%s] %s", name_.c_str(), e.what());
+    ROS_ERROR("[%s] %s", name_.c_str(), e.what());
     return false;
   }
   return true;

@@ -1,5 +1,5 @@
 #include <rokubimini/configuration/Configuration.hpp>
-#include <message_logger/message_logger.hpp>
+
 
 namespace rokubimini
 {
@@ -142,14 +142,14 @@ void Configuration::fromFile(const std::string& path)
 
 void Configuration::printConfiguration() const
 {
-  MELO_INFO_STREAM("setReadingToNanOnDisconnect_: " << setReadingToNanOnDisconnect_);
-  MELO_INFO_STREAM("useCustomCalibration_: " << useCustomCalibration_);
-  MELO_INFO_STREAM("saveConfiguration_: " << saveConfiguration_);
-  MELO_INFO_STREAM("imuAccelerationRange_: " << imuAccelerationRange_);
-  MELO_INFO_STREAM("imuAngularRateRange_: " << imuAngularRateRange_);
-  MELO_INFO_STREAM("imuAccelerationFilter_: " << imuAccelerationFilter_);
-  MELO_INFO_STREAM("imuAngularRateFilter_: " << imuAngularRateFilter_);
-  MELO_INFO_STREAM("forceTorqueOffset_:\n" << forceTorqueOffset_);
+  ROS_INFO_STREAM("setReadingToNanOnDisconnect_: " << setReadingToNanOnDisconnect_);
+  ROS_INFO_STREAM("useCustomCalibration_: " << useCustomCalibration_);
+  ROS_INFO_STREAM("saveConfiguration_: " << saveConfiguration_);
+  ROS_INFO_STREAM("imuAccelerationRange_: " << imuAccelerationRange_);
+  ROS_INFO_STREAM("imuAngularRateRange_: " << imuAngularRateRange_);
+  ROS_INFO_STREAM("imuAccelerationFilter_: " << imuAccelerationFilter_);
+  ROS_INFO_STREAM("imuAngularRateFilter_: " << imuAngularRateFilter_);
+  ROS_INFO_STREAM("forceTorqueOffset_:\n" << forceTorqueOffset_);
   forceTorqueFilter_.print();
   sensorConfiguration_.print();
 }

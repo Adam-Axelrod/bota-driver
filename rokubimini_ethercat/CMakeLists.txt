@@ -36,7 +36,6 @@ add_library(
   src/${PROJECT_NAME}/RokubiminiEthercatSlave.cpp
   src/${PROJECT_NAME}/soem_interface/EthercatBusBase.cpp
   src/${PROJECT_NAME}/soem_interface/EthercatSlaveBase.cpp
-  src/${PROJECT_NAME}/soem_interface/common/Macros.cpp
   src/${PROJECT_NAME}/soem_interface/common/ThreadSleep.cpp
   src/${PROJECT_NAME}/soem_interface/examples/ExampleSlave.cpp
 )

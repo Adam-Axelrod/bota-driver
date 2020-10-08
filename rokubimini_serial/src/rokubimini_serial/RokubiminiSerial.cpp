@@ -1,6 +1,6 @@
 #include <rokubimini_serial/RokubiminiSerial.hpp>
 
-#include <message_logger/message_logger.hpp>
+
 namespace rokubimini
 {
 namespace serial
@@ -11,7 +11,7 @@ void RokubiminiSerial::doStartupWithCommunication()
   ** Print configurations of the sensor
   */
   // configuration_.printConfiguration();
-  MELO_DEBUG_STREAM("[" << name_.c_str() << "] Calibration Matrix of the sensor: "
+  ROS_DEBUG_STREAM("[" << name_.c_str() << "] Calibration Matrix of the sensor: "
                         << configuration_.getSensorCalibration().getCalibrationMatrix() << std::endl);
 
   implPtr_->startup();
@@ -70,7 +70,7 @@ void RokubiminiSerial::updateProcessReading()
 
   // const fsm::StateEnum activeState = statusword_.getStateEnum();
   // if (activeState == fsm::StateEnum::NA) {
-  //   MELO_WARN_STREAM("The FSM state is not available.");
+  //   ROS_WARN_STREAM("The FSM state is not available.");
   //   return;
   // }
   // stateMachine_.updateActiveState(activeState);

@@ -1,7 +1,7 @@
 // rokubimini
 #include <rokubimini_ethercat/setup/RokubiminiEthercat.hpp>
 
-#include <message_logger/message_logger.hpp>
+
 
 namespace rokubimini
 {
@@ -21,7 +21,7 @@ void RokubiminiEthercat::fromFile(const YAML::Node& yamlNode, const std::string&
     const auto ethercat_address = yamlNode["ethercat_address"].as<uint32_t>();
     if (ethercat_address == 0)
     {
-      throw message_logger::log::melo_fatal("The EtherCAT address is 0.");
+      throw ros::Exception("The EtherCAT address is 0.");
     }
     ethercatAddress_ = ethercat_address;
   }
@@ -50,7 +50,7 @@ void RokubiminiEthercat::fromFile(const YAML::Node& yamlNode, const std::string&
     }
     else
     {
-      throw message_logger::log::melo_fatal("EtherCAT PDO Type '" + pdo_type + "' could not be parsed.");
+      throw ros::Exception("EtherCAT PDO Type '" + pdo_type + "' could not be parsed.");
     }
   }
 }

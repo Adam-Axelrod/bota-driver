@@ -14,7 +14,7 @@
   <buildtool_depend>catkin</buildtool_depend>
   
   <depend>yaml-cpp</depend>
-  <depend>message_logger</depend>
+  <depend>roscpp</depend>
   <depend>sensor_msgs</depend>
   <depend>geometry_msgs</depend>
 

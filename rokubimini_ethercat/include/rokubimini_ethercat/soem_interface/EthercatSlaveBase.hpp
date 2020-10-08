@@ -5,8 +5,7 @@
 #include <memory>
 #include <mutex>
 
-// message_logger
-#include <message_logger/message_logger.hpp>
+#include <ros/console.h>
 
 namespace soem_interface
 {
@@ -233,7 +232,7 @@ protected:
    */
   void printWarnNotImplemented()
   {
-    MELO_WARN_STREAM("Functionality is not implemented.");
+    ROS_WARN_STREAM("Functionality is not implemented.");
   }
 
   // Mutex prohibiting simultaneous access to EtherCAT slave.
