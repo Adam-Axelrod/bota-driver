@@ -304,7 +304,7 @@ bool RokubiminiEthercatSlave::saveConfigParameter()
 bool RokubiminiEthercatSlave::saveCalibParameter()
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG("[%s] Saving calibration parameters", name_.c_str());
+  ROS_DEBUG("[%s] Saving calibration parameters", name_.c_str());
   bool success = true;
   /* to save calibration parameters the calibration passphrase needed to be set */
   success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_PASSPHRASE, false, 0x87654321);
@@ -313,14 +313,14 @@ bool RokubiminiEthercatSlave::saveCalibParameter()
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
   if (status != 0)
   {
-    MELO_ERROR("[%s] Could not save calibration parameters on device. Status value is: %u", name_.c_str(), status);
+    ROS_ERROR("[%s] Could not save calibration parameters on device. Status value is: %u", name_.c_str(), status);
     return false;
   }
   uint32_t passPhrase;
   sendSdoRead(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_PASSPHRASE, false, passPhrase);
   if (passPhrase != 0)
   {
-    MELO_ERROR("[%s] Could not save calibration parameters on device. Passphrase did not resetted, %u", name_.c_str(), passPhrase);
+    ROS_ERROR("[%s] Could not save calibration parameters on device. Passphrase did not resetted, %u", name_.c_str(), passPhrase);
     return false;
   }
   return success;
@@ -333,7 +333,7 @@ bool RokubiminiEthercatSlave::dacOffsetCalibration()
   bool success = true;
   uint8_t adc_range;
   success &= sendSdoRead(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_ADC_RANGE, false, adc_range);
-  MELO_INFO("[%s] Performing DAC calib with adc_range: %u", name_.c_str(), adc_range);
+  ROS_INFO("[%s] Performing DAC calib with adc_range: %u", name_.c_str(), adc_range);
   success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_DAC_OFFSET_CALIBRATION);
   sleep(1.0);
   uint8_t status;

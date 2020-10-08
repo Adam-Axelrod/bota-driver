@@ -137,13 +137,13 @@ bool RokubiminiManager::prepInitialDeviceCalibration()
 {
   if (isRunning_)
   {
-    MELO_WARN_STREAM("Cannot start up, Rokubimini Manager is already running.");
+    ROS_WARN_STREAM("Cannot start up, Rokubimini Manager is already running.");
     return false;
   }
-  MELO_DEBUG_STREAM("Starting up Rokubimini Manager ...");
+  ROS_DEBUG_STREAM("Starting up Rokubimini Manager ...");
   if (busManagers_.empty())
   {
-    throw message_logger::log::melo_fatal("Cannot start up, a communication manager has not been set.");
+    throw ros::Exception("Cannot start up, a communication manager has not been set.");
   }
   for (const auto& rokubimini : rokubiminis_)
   {
@@ -243,7 +243,7 @@ bool RokubiminiManager::initialDeviceCalibration()
     updateWorker_.reset(new bota_worker::Worker(update_worker_options));
     if (!updateWorker_->start())
     {
-      throw message_logger::log::melo_fatal("Update worker could not be started.");
+      throw ros::Exception("Update worker could not be started.");
     }
   }
   isRunning_ = true;

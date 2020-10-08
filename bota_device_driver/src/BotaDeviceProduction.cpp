@@ -28,7 +28,7 @@ bool BotaDeviceProduction::init()
 
   if (!rokubiminiManager_->prepInitialDeviceCalibration())
   {
-    MELO_ERROR("Manager could not perform initial Device Calibration");
+    ROS_ERROR("Manager could not perform initial Device Calibration");
     return false;
   }
 

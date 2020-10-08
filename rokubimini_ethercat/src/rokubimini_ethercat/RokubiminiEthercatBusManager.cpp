@@ -68,7 +68,7 @@ bool RokubiminiEthercatBusManager::addRokubiminiToBus(
 
 void RokubiminiEthercatBusManager::setInitMode()
 {
-  MELO_WARN_STREAM("setting to INIT");
+  ROS_WARN_STREAM("setting to INIT");
   setBussesInit();
   // Sleep for some time to give the slave time to execute the init to pre-op cb
   soem_interface::threadSleep(0.5);
