@@ -15,5 +15,6 @@
   <depend>rokubimini</depend>
   <depend>rokubimini_manager</depend>
   <depend>rokubimini_msgs</depend>
+  <exec_depend>rqt_multiplot</exec_depend>
 
 </package>
