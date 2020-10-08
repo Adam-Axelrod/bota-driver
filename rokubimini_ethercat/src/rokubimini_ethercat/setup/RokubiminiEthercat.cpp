@@ -25,34 +25,6 @@ void RokubiminiEthercat::fromFile(const YAML::Node& yamlNode, const std::string&
     }
     ethercatAddress_ = ethercat_address;
   }
-  if (yamlNode["ethercat_pdo_type"])
-  {
-    const std::string pdo_type = yamlNode["ethercat_pdo_type"].as<std::string>();
-    if (pdo_type == "A")
-    {
-      ethercatPdoTypeEnum_ = PdoTypeEnum::A;
-    }
-    else if (pdo_type == "B")
-    {
-      ethercatPdoTypeEnum_ = PdoTypeEnum::B;
-    }
-    else if (pdo_type == "C")
-    {
-      ethercatPdoTypeEnum_ = PdoTypeEnum::C;
-    }
-    else if (pdo_type == "Z")
-    {
-      ethercatPdoTypeEnum_ = PdoTypeEnum::Z;
-    }
-    else if (pdo_type == "EXTIMU")
-    {
-      ethercatPdoTypeEnum_ = PdoTypeEnum::EXTIMU;
-    }
-    else
-    {
-      throw ros::Exception("EtherCAT PDO Type '" + pdo_type + "' could not be parsed.");
-    }
-  }
 }
 
 }  // namespace setup
