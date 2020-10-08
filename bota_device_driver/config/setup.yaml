@@ -9,6 +9,5 @@ rokubiminis:
     product_code:             2
     ethercat_bus:             enx3c8cf8ea282c
     ethercat_address:         1
-    ethercat_pdo_type:        A #EXTIMU
 
 
