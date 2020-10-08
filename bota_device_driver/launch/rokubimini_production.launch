@@ -6,7 +6,8 @@
   <arg name="num_spinners"              default="1" />
   <arg name="launch_prefix"             default="nice -n -10" />
   <arg name="launch_prefix_gdb"         default="gdb -ex run --args" />
-  <arg name="rokubimini_setup_file"     default="$(find bota_device_driver)/config/setup.yaml" />
+  <arg name="rokubimini_setup_file"     default="$(find bota_device_driver)/config/setup_production.yaml" />
+  <arg name="multiplot_config"          default="$(find bota_device_driver)/config/multiplot_ft_sensor0.xml" />
   <arg name="sensor_config_name"        default="" />  
  
   <node name="rokubimini" pkg="bota_device_driver" type="bota_device_production_node"  output="screen" launch-prefix="$(arg launch_prefix)" >

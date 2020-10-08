@@ -163,6 +163,11 @@ bool RokubiminiSerial::saveConfigParameter()
   return implPtr_->saveConfigParameter();
 }
 
+bool RokubiminiSerial::saveCalibParameter()
+{
+  return implPtr_->saveCalibParameter();
+}
+
 bool RokubiminiSerial::setAdcRange(const unsigned int range)
 {
   return implPtr_->setAdcRange(range);

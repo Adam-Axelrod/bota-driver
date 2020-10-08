@@ -26,6 +26,12 @@ bool BotaDeviceProduction::init()
     ROS_ERROR_STREAM("Could not load setup file");
   }
 
+  if (!rokubiminiManager_->prepInitialDeviceCalibration())
+  {
+    MELO_ERROR("Manager could not perform initial Device Calibration");
+    return false;
+  }
+
   if (!rokubiminiManager_->initialDeviceCalibration())
   {
     ROS_ERROR("Manager could not perform initial Device Calibration");

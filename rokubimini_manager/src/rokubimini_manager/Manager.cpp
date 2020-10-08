@@ -133,6 +133,59 @@ void RokubiminiManager::publishRosMessages() const
     rokubimini->publishRosMessages();
   }
 }
+bool RokubiminiManager::prepInitialDeviceCalibration()
+{
+  if (isRunning_)
+  {
+    MELO_WARN_STREAM("Cannot start up, Rokubimini Manager is already running.");
+    return false;
+  }
+  MELO_DEBUG_STREAM("Starting up Rokubimini Manager ...");
+  if (busManagers_.empty())
+  {
+    throw message_logger::log::melo_fatal("Cannot start up, a communication manager has not been set.");
+  }
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    rokubimini->startupWithoutCommunication();
+  }
+  for (const auto& bus_manager_ptr : busManagers_)
+  {
+    if (!bus_manager_ptr->startupCommunication())
+    {
+      // auto rokubiminis = mapOfRokubiminisToBusManagers_.find(move(busManagerPtr))->second;
+      // search for the rokubiminis of the failed busManager
+      for (const auto& rokubimini_setup : bus_manager_ptr->getRokubiminiSetups())
+      {
+        auto rokubimini = getRokubimini(rokubimini_setup->name_);
+        rokubimini->shutdownWithoutCommunication();
+      }
+      return false;
+    }
+  }
+  for (const auto& bus_manager_ptr : busManagers_)
+  {
+    bus_manager_ptr->setConfigMode();
+  }
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    rokubimini->setAdcRange(0);
+  }
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    rokubimini->saveCalibParameter();
+  }
+  for (const auto& bus_manager_ptr : busManagers_)
+  {
+    bus_manager_ptr->setInitMode();
+  }
+  for (const auto& bus_manager_ptr : busManagers_)
+  {
+    bus_manager_ptr->setConfigMode();
+  }
+  return true;
+}
+
 bool RokubiminiManager::initialDeviceCalibration()
 {
   if (isRunning_)

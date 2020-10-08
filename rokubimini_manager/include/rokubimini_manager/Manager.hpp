@@ -180,6 +180,15 @@ public:
    */
 
   bool loadSetup(const std::string& setupFile = "") override;
+ 
+  /**
+   * @fn bool prepInitialDeviceCalibration()
+   *
+   * @brief Performs all the stuff need  before the initial Device Calibration. etc adc range
+   *
+  */
+
+  bool prepInitialDeviceCalibration();
 
   /**
    * @fn bool initialDeviceCalibration()

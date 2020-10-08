@@ -488,6 +488,17 @@ public:
    */
   virtual bool saveConfigParameter() = 0;
 
+    /**
+   * @fn virtual bool saveCalibParameter()
+   *
+   * @brief Saves the current calibration to the device. It's virtual since it's implementation-specific.
+   *
+   * @return True if the calibration was
+   * successfully saved in the device.
+   *
+  */
+  virtual bool saveCalibParameter() = 0;
+
   /**
    * @fn bool setAdcRange(const unsigned int range)
    *

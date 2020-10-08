@@ -329,6 +329,17 @@ public:
   bool saveConfigParameter();
 
   /**
+   * @fn bool saveCalibParameter()
+   *
+   * @brief Saves the current Calibration to the device.
+   *
+   * @return True if the Calibration was
+   * successfully saved in the device.
+   *
+  */
+  bool saveCalibParameter();
+
+  /**
    * @fn bool setAdcRange(const unsigned int range)
    *
    * @brief Sets an ADC range to the device.

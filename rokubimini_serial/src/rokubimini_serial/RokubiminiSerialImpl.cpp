@@ -1000,6 +1000,19 @@ bool RokubiminiSerialImpl::saveConfigParameter()
   return success;
 }
 
+bool RokubiminiSerialImpl::saveCalibParameter()
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = writeSerial("s");
+  lock.unlock();
+  return success;
+}
+
 bool RokubiminiSerialImpl::setAdcRange(const unsigned int range)
 {
   if (!isInConfigMode())

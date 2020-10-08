@@ -148,6 +148,8 @@ public:
    *
    */
 
+  virtual void setInitMode(){};
+
   virtual void setConfigMode(){};
 
   /**

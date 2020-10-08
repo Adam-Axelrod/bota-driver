@@ -61,20 +61,20 @@ void Rokubimini::startupWithCommunication()
 
 bool Rokubimini::setCalibrations()
 {
-  if (configuration_.hasAdcRange())
+  if (configuration_.hasForceTorqueFilter())
   {
-    if (!setAdcRange(configuration_.getAdcRange()))
-    {
-      ROS_ERROR_STREAM("Failed to set ADC range for device " << getName());
-      return false;
-    }
+    setForceTorqueFilter(configuration_.getForceTorqueFilter());
   }
   else
   {
-    ROS_ERROR_STREAM("Could not find ADC range in yaml for device " << getName());
+    ROS_ERROR_STREAM("To perform calibration you need to setup filters");
+  }
+  if (!saveConfigParameter())
+  {
+    ROS_ERROR_STREAM("Failed to save configuration parameters for device " << getName());
     return false;
   }
-
+  
   if (!dacOffsetCalibration())
   {
     ROS_ERROR_STREAM("Failed to perform DAC offset calibration for device " << getName());
@@ -95,9 +95,9 @@ bool Rokubimini::setCalibrations()
     ROS_ERROR_STREAM("Failed to perform system offset calibration for device " << getName());
     return false;
   }
-  if (!saveConfigParameter())
+  if (!saveCalibParameter())
   {
-    ROS_ERROR_STREAM("Failed to save configuration parameters for device " << getName());
+    ROS_ERROR_STREAM("Failed to save calibration parameters for device " << getName());
     return false;
   }
   doStartupWithCommunication();

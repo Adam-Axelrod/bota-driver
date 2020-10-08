@@ -76,6 +76,11 @@ public:
    */
   void setBussesSafeOperational();
 
+    /**
+*@brief      Sets all busses to init state
+*/
+  void setBussesInit();
+
   /**
    *@brief      Sets all busses to pre operational state
    */
@@ -199,6 +204,8 @@ public:
    *
    */
   void setConfigMode() override;
+
+  void setInitMode() override;
 
   /**
    *@fn virtual void doPostStartupActions()

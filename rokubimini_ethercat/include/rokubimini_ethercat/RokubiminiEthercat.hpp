@@ -348,6 +348,17 @@ public:
   void publishRosMessages() override;
 
   /**
+   * @fn bool saveCalibParameter()
+   *
+   * @brief Saves the current calibration to the device.
+   *
+   * @return True if the calibration was
+   * successfully saved in the device.
+   *
+  */
+  bool saveCalibParameter() override;
+
+  /**
    * @fn bool setAdcRange(const unsigned int range)
    *
    * @brief Sets an ADC range to the device.

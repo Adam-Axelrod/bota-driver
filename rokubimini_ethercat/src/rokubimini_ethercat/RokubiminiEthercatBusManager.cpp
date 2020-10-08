@@ -66,6 +66,13 @@ bool RokubiminiEthercatBusManager::addRokubiminiToBus(
   return true;
 }
 
+void RokubiminiEthercatBusManager::setInitMode()
+{
+  MELO_WARN_STREAM("setting to INIT");
+  setBussesInit();
+  // Sleep for some time to give the slave time to execute the init to pre-op cb
+  soem_interface::threadSleep(0.5);
+}
 void RokubiminiEthercatBusManager::setConfigMode()
 {
   setBussesPreOperational();
@@ -133,6 +140,16 @@ void RokubiminiEthercatBusManager::setBussesOperational()
   for (auto& bus : buses_)
   {
     bus.second->setState(EC_STATE_OPERATIONAL);
+  }
+}
+
+void RokubiminiEthercatBusManager::setBussesInit()
+{
+  std::lock_guard<std::recursive_mutex> lock(busMutex_);
+  // Only set the state but do not wait for it, since some devices (e.g. junctions) might not be able to reach it.
+  for (auto& bus : buses_)
+  {
+    bus.second->setState(EC_STATE_INIT);
   }
 }
 
