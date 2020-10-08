@@ -12,6 +12,7 @@
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
 #include <rokubimini/setup/Rokubimini.hpp>
 
+#include <ros/node_handle.h>
 namespace rokubimini
 {
 /**
@@ -23,6 +24,7 @@ namespace rokubimini
 class Rokubimini
 {
 public:
+  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
   using ReadingCb = std::function<void(const std::string&, const Reading&)>;
   using ErrorCb = std::function<void(const std::string&)>;
   using ErrorRecoveredCb = std::function<void(const std::string&)>;
@@ -489,6 +491,38 @@ public:
    *
   */
 
+  /**
+   * @fn void setNodeHandle(NodeHandlePtr& nh) const;
+   *
+   * @brief Sets the nodeHandle of the device.
+   *
+   * @param nh The nodeHanlde of the device.
+   *
+  */
+  void setNodeHandle(const NodeHandlePtr& nh)
+  {
+    nh_ = nh;
+  }
+
+  /**
+   * @fn void createRosPublishers()
+   *
+   * @brief Creates ROS publishers for the rokubimini device. It's virtual because it's implementation specific.
+   *
+   *
+  */
+  virtual void createRosPublishers() = 0;
+
+  /**
+   * @fn void publishRosMessages()
+   *
+   * @brief Publishes ROS messages with data from the rokubimini device. It's virtual because it's implementation
+   * specific.
+   *
+   *
+  */
+  virtual void publishRosMessages() = 0;
+
 protected:
   /**
    * @fn virtual void dostartupWithCommunication()
@@ -567,6 +601,14 @@ protected:
    *
   */
   Reading reading_;
+
+  /**
+   * @var std::shared_ptr<ros::NodeHandle> nh_
+   *
+   * @brief The node handle of the ROS node, used by the publishers.
+   *
+  */
+  NodeHandlePtr nh_;
 
   /**
    * @var std::multimap<int, ReadingCb, std::greater<int>> readingCbs_

@@ -735,7 +735,6 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
 {
   if (isConnected())
   {
-    // My implementation: Ilias please review/change at your will
     {
       std::lock_guard<std::recursive_mutex> lock(readingMutex_);
 
@@ -754,17 +753,6 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
       serialImplReading_.getTemperature().header.frame_id = name_;
       serialImplReading_.getTemperature().temperature = frame_.data.temperature;
       serialImplReading_.getTemperature().variance = 0;  // unknown variance
-
-      serialImplReading_.getImu().header.stamp = stamp;
-      serialImplReading_.getImu().header.frame_id = name_;
-      // serialImplReading_.getImu().angularVelocity_.x() = frame_.data.imu[0] * DEG_TO_RAD;
-      // serialImplReading_.getImu().angularVelocity_.y() = frame_.data.imu[1] * DEG_TO_RAD;
-      // serialImplReading_.getImu().angularVelocity_.z() = frame_.data.imu[2] * DEG_TO_RAD;
-      // serialImplReading_.getImu().linearAcceleration_.x() = frame_.data.imu[3] * G_TO_METERS_PER_SECOND_SQUARED;
-      // serialImplReading_.getImu().linearAcceleration_.y() = frame_.data.imu[4] * G_TO_METERS_PER_SECOND_SQUARED;
-      // serialImplReading_.getImu().linearAcceleration_.z() = frame_.data.imu[5] * G_TO_METERS_PER_SECOND_SQUARED;
-
-      // serialImplReading_.setStatusword(Statusword(txPdoA.warningsErrorsFatals_));
       reading = serialImplReading_;
     }
   }

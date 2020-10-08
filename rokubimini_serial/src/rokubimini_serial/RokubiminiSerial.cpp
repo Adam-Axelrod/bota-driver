@@ -1,4 +1,5 @@
 #include <rokubimini_serial/RokubiminiSerial.hpp>
+#include <rokubimini_msgs/Reading.h>
 
 
 namespace rokubimini
@@ -180,5 +181,37 @@ bool RokubiminiSerial::setInitMode()
 {
   return implPtr_->setInitMode();
 }
+
+using RokubiminiReadingRos = rokubimini_msgs::Reading;
+using RokubiminiWrenchRos = geometry_msgs::WrenchStamped;
+using RokubiminiTemperatureRos = sensor_msgs::Temperature;
+void RokubiminiSerial::createRosPublishers()
+{
+  readingPublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiReadingRos>(
+      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/reading", 10, false));
+
+  wrenchPublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiWrenchRos>(
+      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/wrench", 10, false));
+
+  temperaturePublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiTemperatureRos>(
+      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/temperature", 10, false));
+}
+
+void RokubiminiSerial::publishRosMessages()
+{
+  auto reading = getReading();
+  rokubimini_msgs::Reading reading_msg;
+  reading_msg.header.stamp = reading.getWrench().header.stamp;
+  reading_msg.header.frame_id = reading.getWrench().header.frame_id;
+  reading_msg.statusword = reading.getStatusword().getData();
+  reading_msg.wrench = reading.getWrench();
+  reading_msg.isForceTorqueSaturated = reading.isForceTorqueSaturated();
+  reading_msg.temperature = reading.getTemperature();
+
+  readingPublisher_->publish(reading_msg);
+  wrenchPublisher_->publish(reading.getWrench());
+  temperaturePublisher_->publish(reading.getTemperature());
+}
+
 }  // namespace serial
 }  // namespace rokubimini

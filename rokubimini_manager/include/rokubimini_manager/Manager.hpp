@@ -257,6 +257,22 @@ public:
 
   void updateCommunicationManagerReadMessages();
 
+  /**
+   * @fn void createRokubiminiRosPublishers(const std::shared_ptr<ros::NodeHandle>& nh) const
+   *
+   * @brief Creates ROS Publishers for each attached rokubimini.
+   *
+  */
+  void createRokubiminiRosPublishers(const std::shared_ptr<ros::NodeHandle>& nh) const;
+
+  /**
+   * @fn void publishRosMessages() const
+   *
+   * @brief Publishes the ROS messages for each attached rokubimini.
+   *
+  */
+  void publishRosMessages() const;
+
 protected:
   /**
    * @fn bool addRokubimini(Rokubimini *rokubimini)

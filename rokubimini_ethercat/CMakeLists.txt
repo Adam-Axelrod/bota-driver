@@ -6,6 +6,7 @@ add_definitions(-std=c++14 -Wall -Werror)
 set(PACKAGE_DEPENDENCIES
   rokubimini
   rokubimini_bus_manager
+  rokubimini_msgs
   soem
 )
 

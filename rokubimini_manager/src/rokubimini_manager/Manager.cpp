@@ -104,6 +104,24 @@ bool RokubiminiManager::rokubiminiExists(const std::string& name) const
   }
   return false;
 }
+
+void RokubiminiManager::createRokubiminiRosPublishers(const std::shared_ptr<ros::NodeHandle>& nh) const
+{
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    rokubimini->setNodeHandle(nh);
+    rokubimini->createRosPublishers();
+  }
+}
+
+void RokubiminiManager::publishRosMessages() const
+{
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    rokubimini->publishRosMessages();
+  }
+}
+
 bool RokubiminiManager::startup()
 {
   if (isRunning_)

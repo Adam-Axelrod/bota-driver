@@ -335,6 +335,23 @@ public:
   */
   bool printUserConfig();
 
+  /**
+   * @fn void createRosPublishers()
+   *
+   * @brief Adds ROS publishers related to the device.
+   *
+  */
+  void createRosPublishers() override;
+
+  /**
+   * @fn void publishRosMessages()
+   *
+   * @brief Publishes ROS messages with data from the rokubimini device.
+   *
+   *
+  */
+  void publishRosMessages() override;
+
 protected:
   /**
    * @var RokubiminiSerialImplPtr implPtr_
@@ -344,6 +361,32 @@ protected:
   */
 
   RokubiminiSerialImplPtr implPtr_{ nullptr };
+
+  using RosPublisherPtr = std::shared_ptr<ros::Publisher>;
+  /**
+   * @var RosPublisherPtr readingPublisher_
+   *
+   * @brief The rokubimini_msgs::Reading publisher.
+   *
+  */
+
+  RosPublisherPtr readingPublisher_;
+
+  /**
+   * @var RosPublisherPtr wrenchPublisher_
+   *
+   * @brief The sensor_msgs::Wrench publisher.
+   *
+  */
+  RosPublisherPtr wrenchPublisher_;
+
+  /**
+   * @var RosPublisherPtr temperaturePublisher_
+   *
+   * @brief The sensor_msgs::Temperature publisher.
+   *
+  */
+  RosPublisherPtr temperaturePublisher_;
 };
 
 }  // namespace serial

@@ -1,4 +1,5 @@
 #include <rokubimini_ethercat/RokubiminiEthercat.hpp>
+#include <rokubimini_msgs/Reading.h>
 
 namespace rokubimini
 {
@@ -130,6 +131,44 @@ bool RokubiminiEthercat::setSensorCalibration(const calibration::SensorCalibrati
 bool RokubiminiEthercat::saveConfigParameter()
 {
   return slavePtr_->saveConfigParameter();
+}
+
+using RokubiminiReadingRos = rokubimini_msgs::Reading;
+using RokubiminiWrenchRos = geometry_msgs::WrenchStamped;
+using RokubiminiImuRos = sensor_msgs::Imu;
+using RokubiminiTemperatureRos = sensor_msgs::Temperature;
+void RokubiminiEthercat::createRosPublishers()
+{
+  readingPublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiReadingRos>(
+      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/reading", 10, false));
+
+  wrenchPublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiWrenchRos>(
+      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/wrench", 10, false));
+
+  imuPublisher_ = std::make_shared<ros::Publisher>(
+      nh_->advertise<RokubiminiImuRos>(nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/imu", 10, false));
+
+  temperaturePublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiTemperatureRos>(
+      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/temperature", 10, false));
+}
+
+void RokubiminiEthercat::publishRosMessages()
+{
+  auto reading = getReading();
+  rokubimini_msgs::Reading reading_msg;
+  reading_msg.header.stamp = reading.getWrench().header.stamp;
+  reading_msg.header.frame_id = reading.getWrench().header.frame_id;
+  reading_msg.statusword = reading.getStatusword().getData();
+  reading_msg.imu = reading.getImu();
+  reading_msg.wrench = reading.getWrench();
+  reading_msg.externalImu = reading.getExternalImu();
+  reading_msg.isForceTorqueSaturated = reading.isForceTorqueSaturated();
+  reading_msg.temperature = reading.getTemperature();
+
+  readingPublisher_->publish(reading_msg);
+  wrenchPublisher_->publish(reading.getWrench());
+  imuPublisher_->publish(reading.getImu());
+  temperaturePublisher_->publish(reading.getTemperature());
 }
 
 bool RokubiminiEthercat::sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString,
