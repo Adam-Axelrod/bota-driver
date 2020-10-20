@@ -1,7 +1,5 @@
 #include <bota_device_driver/BotaDeviceDriver.hpp>
 
-
-
 #include <string>
 #include <utility>
 

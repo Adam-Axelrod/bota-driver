@@ -1,6 +1,5 @@
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 
-
 namespace rokubimini
 {
 namespace configuration

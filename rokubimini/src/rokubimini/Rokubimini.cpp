@@ -4,8 +4,6 @@
 // rokubimini
 #include <rokubimini/Rokubimini.hpp>
 
-
-
 namespace rokubimini
 {
 bool Rokubimini::loadRokubiminiSetup(const setup::Rokubimini* setup)

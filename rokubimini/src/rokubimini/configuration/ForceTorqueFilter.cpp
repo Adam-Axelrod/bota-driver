@@ -1,6 +1,5 @@
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
 
-
 namespace rokubimini
 {
 namespace configuration

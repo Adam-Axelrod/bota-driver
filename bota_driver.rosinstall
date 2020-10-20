@@ -5,6 +5,10 @@
     uri: https://github.com/ANYbotics/any_node.git
     version: master
 - git:
+    local-name: message_logger
+    uri: https://github.com/ANYbotics/message_logger.git
+    version: master
+- git:
     local-name: soem
     uri: https://github.com/ANYbotics/soem.git
     version: master

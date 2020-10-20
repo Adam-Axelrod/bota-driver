@@ -1,13 +1,14 @@
 
 #include <rokubimini_serial/RokubiminiSerialBusManager.hpp>
 
-
 namespace rokubimini
 {
 namespace serial
 {
 bool RokubiminiSerialBusManager::loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>>& rokubiminis)
 {
+  // clear the existing list
+  attachedRokubiminiSerials_.clear();
   // Loop through all Rokubiminis and create their buses.
   for (const auto& rokubimini_setup : attachedRokubiminiSetups_)
   {
@@ -20,14 +21,12 @@ bool RokubiminiSerialBusManager::loadSetup(std::vector<std::shared_ptr<rokubimin
       return false;
     }
 
-    // clear the existing list
-    attachedRokubiminiSerials_.clear();
     for (const auto& rokubimini : rokubiminis)
     {
       if (rokubimini->getName() == rokubimini_serial_setup->name_)
       {
         // save each RokubiminiSerial for future operations.
-        attachedRokubiminiSerials_.push_back(std::dynamic_pointer_cast<RokubiminiSerial>(rokubimini));
+        attachedRokubiminiSerials_.emplace_back(std::dynamic_pointer_cast<RokubiminiSerial>(rokubimini));
         auto rokubimini_serial = (RokubiminiSerial*)(rokubimini.get());
         if (!addRokubiminiToBus(rokubimini_serial, rokubimini_serial_setup))
         {

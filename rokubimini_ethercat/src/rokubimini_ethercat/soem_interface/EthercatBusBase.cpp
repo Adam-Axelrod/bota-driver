@@ -63,8 +63,8 @@ bool EthercatBusBase::addSlave(const EthercatSlaveBasePtr& slave)
     if (slave->getAddress() == existing_slave->getAddress())
     {
       ROS_ERROR_STREAM("[" << getName() << "] "
-                            << "Slave '" << existing_slave->getName() << "' and slave '" << slave->getName()
-                            << "' have identical addresses (" << slave->getAddress() << ").");
+                           << "Slave '" << existing_slave->getName() << "' and slave '" << slave->getName()
+                           << "' have identical addresses (" << slave->getAddress() << ").");
       return false;
     }
   }
@@ -86,14 +86,14 @@ bool EthercatBusBase::startup(const bool sizeCheck)
   if (!busIsAvailable())
   {
     ROS_ERROR_STREAM("[" << getName() << "] "
-                          << "Bus is not available.");
+                         << "Bus is not available.");
     printAvailableBusses();
     return false;
   }
   if (ecx_init(&ecatContext_, name_.c_str()) <= 0)
   {
     ROS_ERROR_STREAM("[" << getName() << "] "
-                          << "No socket connection. Execute as root.");
+                         << "No socket connection. Execute as root.");
     return false;
   }
 
@@ -110,24 +110,24 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     {
       // Too many failed attempts.
       ROS_ERROR_STREAM("[" << getName() << "] "
-                            << "No slaves have been found.");
+                           << "No slaves have been found.");
       return false;
     }
     // Sleep and retry.
     soem_interface::threadSleep(ecatConfigRetrySleep_);
     ROS_INFO_STREAM("[" << getName() << "] "
-                         << "No slaves have been found, retrying " << retry + 1 << "/" << ecatConfigMaxRetries_
-                         << " ...");
+                        << "No slaves have been found, retrying " << retry + 1 << "/" << ecatConfigMaxRetries_
+                        << " ...");
   }
 
   // Print the slaves which have been detected.
   ROS_INFO_STREAM("[" << getName() << "] "
-                       << "The following " << getNumberOfSlaves() << " slaves have been found and configured:");
+                      << "The following " << getNumberOfSlaves() << " slaves have been found and configured:");
   for (int slave = 1; slave <= getNumberOfSlaves(); slave++)
   {
     ROS_INFO_STREAM("[" << getName() << "] "
-                         << "Address: " << slave << " - Name: '" << std::string(ecatContext_.slavelist[slave].name)
-                         << "'");
+                        << "Address: " << slave << " - Name: '" << std::string(ecatContext_.slavelist[slave].name)
+                        << "'");
   }
 
   // Check if the given slave addresses are valid.
@@ -138,14 +138,14 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     if (address == 0)
     {
       ROS_ERROR_STREAM("[" << getName() << "] "
-                            << "Slave '" << slave->getName() << "': Invalid address " << address << ".");
+                           << "Slave '" << slave->getName() << "': Invalid address " << address << ".");
       slave_addresses_are_ok = false;
     }
     if (address > getNumberOfSlaves())
     {
       ROS_ERROR_STREAM("[" << getName() << "] "
-                            << "Slave '" << slave->getName() << "': Invalid address " << address << ", "
-                            << "only " << getNumberOfSlaves() << " slave(s) found.");
+                           << "Slave '" << slave->getName() << "': Invalid address " << address << ", "
+                           << "only " << getNumberOfSlaves() << " slave(s) found.");
       slave_addresses_are_ok = false;
     }
   }
@@ -163,7 +163,7 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     if (!slave->startup())
     {
       ROS_ERROR_STREAM("[" << getName() << "] "
-                            << "Slave '" << slave->getName() << "' was not initialized successfully.");
+                           << "Slave '" << slave->getName() << "' was not initialized successfully.");
       return false;
     }
   }
@@ -183,19 +183,19 @@ bool EthercatBusBase::startup(const bool sizeCheck)
       if (pdo_info.rxPdoSize_ != ecatContext_.slavelist[slave->getAddress()].Obytes)
       {
         ROS_ERROR_STREAM("[" << getName() << "] "
-                              << "RxPDO size mismatch: The slave '" << slave->getName() << "' expects a size of "
-                              << pdo_info.rxPdoSize_ << " bytes but the slave found at its address "
-                              << slave->getAddress() << " requests "
-                              << ecatContext_.slavelist[slave->getAddress()].Obytes << " bytes).");
+                             << "RxPDO size mismatch: The slave '" << slave->getName() << "' expects a size of "
+                             << pdo_info.rxPdoSize_ << " bytes but the slave found at its address "
+                             << slave->getAddress() << " requests "
+                             << ecatContext_.slavelist[slave->getAddress()].Obytes << " bytes).");
         io_map_is_ok = false;
       }
       if (pdo_info.txPdoSize_ != ecatContext_.slavelist[slave->getAddress()].Ibytes)
       {
         ROS_ERROR_STREAM("[" << getName() << "] "
-                              << "TxPDO size mismatch: The slave '" << slave->getName() << "' expects a size of "
-                              << pdo_info.txPdoSize_ << " bytes but the slave found at its address "
-                              << slave->getAddress() << " requests "
-                              << ecatContext_.slavelist[slave->getAddress()].Ibytes << " bytes).");
+                             << "TxPDO size mismatch: The slave '" << slave->getName() << "' expects a size of "
+                             << pdo_info.txPdoSize_ << " bytes but the slave found at its address "
+                             << slave->getAddress() << " requests "
+                             << ecatContext_.slavelist[slave->getAddress()].Ibytes << " bytes).");
         io_map_is_ok = false;
       }
     }
@@ -220,7 +220,7 @@ void EthercatBusBase::updateRead()
   if (!sentProcessData_)
   {
     ROS_DEBUG_STREAM("[" << getName() << "] "
-                          << "No process data to read.");
+                         << "No process data to read.");
     return;
   }
 
@@ -236,10 +236,10 @@ void EthercatBusBase::updateRead()
   if (!workingCounterIsOk())
   {
     ROS_WARN_STREAM_THROTTLE(1.0, "[" << getName() << "] "
-                                       << "Update Read:" << this);
+                                      << "Update Read:" << this);
     ROS_WARN_STREAM_THROTTLE(1.0, "[" << getName() << "] "
-                                       << "Working counter is too low: " << wkc_.load() << " < "
-                                       << getExpectedWorkingCounter());
+                                      << "Working counter is too low: " << wkc_.load() << " < "
+                                      << getExpectedWorkingCounter());
     return;
   }
 
@@ -255,7 +255,7 @@ void EthercatBusBase::updateWrite()
   if (sentProcessData_)
   {
     ROS_DEBUG_STREAM("[" << getName() << "] "
-                          << "Sending new process data without reading the previous one.");
+                         << "Sending new process data without reading the previous one.");
   }
 
   //! Each slave attached to this bus write its data to the buffer.
@@ -290,7 +290,7 @@ void EthercatBusBase::shutdown()
   if (ecatContext_.port != nullptr)
   {
     ROS_INFO_STREAM("[" << getName() << "] "
-                         << "Closing socket ...");
+                        << "Closing socket ...");
     ecx_close(&ecatContext_);
     // Sleep to make sure the socket is closed, because ecx_close is non-blocking.
     soem_interface::threadSleep(0.5);
@@ -386,8 +386,8 @@ void EthercatBusBase::printALStatus(const uint16_t slave)
   assert(static_cast<int>(slave) <= getNumberOfSlaves());
 
   ROS_INFO_STREAM(" slave: " << slave << " alStatusCode: 0x" << std::setfill('0') << std::setw(8) << std::hex
-                              << ecatContext_.slavelist[slave].ALstatuscode << " "
-                              << ec_ALstatuscode2string(ecatContext_.slavelist[slave].ALstatuscode));
+                             << ecatContext_.slavelist[slave].ALstatuscode << " "
+                             << ec_ALstatuscode2string(ecatContext_.slavelist[slave].ALstatuscode));
 }
 
 bool EthercatBusBase::checkForSdoErrors(const uint16_t slave, const uint16_t index)
@@ -401,7 +401,8 @@ bool EthercatBusBase::checkForSdoErrors(const uint16_t slave, const uint16_t ind
       ROS_ERROR_STREAM(error_str);
       if (error.Slave == slave && error.Index == index)
       {
-        ROS_ERROR_STREAM("Error in index " << index  << slave << "of slave " << slave << ". Error string: " << error_str);
+        ROS_ERROR_STREAM("Error in index " << index << slave << "of slave " << slave
+                                           << ". Error string: " << error_str);
         return true;
       }
     }
@@ -418,13 +419,13 @@ void EthercatBusBase::syncDistributedClock0(const uint16_t slave, const bool act
                                             const double cycleShift)
 {
   ROS_INFO_STREAM("Bus '" << name_ << "', slave " << slave << ":  " << (activate ? "Activating" : "Deactivating")
-                           << " distributed clock synchronization...");
+                          << " distributed clock synchronization...");
 
   ecx_dcsync0(&ecatContext_, slave, static_cast<uint8_t>(activate), static_cast<uint32_t>(cycleTime * 1e9),
               static_cast<int32_t>(1e9 * cycleShift));
 
   ROS_INFO_STREAM("Bus '" << name_ << "', slave " << slave << ":  " << (activate ? "Activated" : "Deactivated")
-                           << " distributed clock synchronization.");
+                          << " distributed clock synchronization.");
 }
 
 EthercatBusBase::PdoSizeMap EthercatBusBase::getHardwarePdoSizes()
