@@ -6,8 +6,6 @@
 
 #include <rokubimini_manager/Manager.hpp>
 
-
-
 using namespace rokubimini;
 
 int main(int argc, char** argv)

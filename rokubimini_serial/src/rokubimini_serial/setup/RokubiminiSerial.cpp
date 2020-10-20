@@ -1,8 +1,6 @@
 // rokubimini
 #include <rokubimini_serial/setup/RokubiminiSerial.hpp>
 
-
-
 namespace rokubimini
 {
 namespace serial

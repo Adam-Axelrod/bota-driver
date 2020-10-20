@@ -1,7 +1,6 @@
 #include <rokubimini_serial/RokubiminiSerial.hpp>
 #include <rokubimini_msgs/Reading.h>
 
-
 namespace rokubimini
 {
 namespace serial
@@ -13,7 +12,7 @@ void RokubiminiSerial::doStartupWithCommunication()
   */
   // configuration_.printConfiguration();
   ROS_DEBUG_STREAM("[" << name_.c_str() << "] Calibration Matrix of the sensor: "
-                        << configuration_.getSensorCalibration().getCalibrationMatrix() << std::endl);
+                       << configuration_.getSensorCalibration().getCalibrationMatrix() << std::endl);
 
   implPtr_->startup();
 }

@@ -1,7 +1,5 @@
 #include <rokubimini/setup/Rokubimini.hpp>
 
-
-
 namespace rokubimini
 {
 namespace setup

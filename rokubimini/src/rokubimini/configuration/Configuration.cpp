@@ -1,6 +1,5 @@
 #include <rokubimini/configuration/Configuration.hpp>
 
-
 namespace rokubimini
 {
 namespace configuration

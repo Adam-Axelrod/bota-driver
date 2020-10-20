@@ -31,7 +31,6 @@
 #include "ros/ros.h"
 //! Library dependencies
 
-
 //! Class header file
 #include <rokubimini_serial/RokubiminiSerialImpl.hpp>
 
@@ -456,7 +455,7 @@ uint32_t RokubiminiSerialImpl::getBaudRateDefinition(const uint32_t& baudRate)
     case 4000000:
       return B4000000;
     default:
-      ROS_ERROR("[%s] Baud rate %u is not supported, setting it 0\n", name_.c_str(), baudRate);
+      ROS_ERROR("[%s] Baud rate %u is not supported\n", name_.c_str(), baudRate);
       return B0;
   }
 }
@@ -482,8 +481,16 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
   }
 
   // Set the Serial Speed
-  cfsetispeed(&newtio, getBaudRateDefinition(baudRate_));
-  cfsetospeed(&newtio, getBaudRateDefinition(baudRate_));
+  uint32_t baud_rate_definition = getBaudRateDefinition(baudRate_);
+  if (baud_rate_definition != 0)
+  {
+    cfsetispeed(&newtio, baud_rate_definition);
+    cfsetospeed(&newtio, baud_rate_definition);
+  }
+  else
+  {
+    return false;
+  }
   cfmakeraw(&newtio);
 
   // Set the Serial Connection Attributes (SCA)
@@ -720,13 +727,13 @@ void RokubiminiSerialImpl::pollingWorker()
     ROS_WARN("[%s] Sensor polling thread error report:", name_.c_str());
     ROS_WARN("[%s]   Total iterations:    %lu", name_.c_str(), loop_counter);
     ROS_WARN("[%s]   Frames received:     %lu, (%f%%)", name_.c_str(), frameReceivedCounter_,
-              100.0 * ((double)frameReceivedCounter_ / (double)loop_counter));
+             100.0 * ((double)frameReceivedCounter_ / (double)loop_counter));
     ROS_WARN("[%s]   Correct frames:      %lu, (%f%%)", name_.c_str(), frameSuccessCounter_,
-              100.0 * ((double)frameSuccessCounter_ / (double)frameReceivedCounter_));
+             100.0 * ((double)frameSuccessCounter_ / (double)frameReceivedCounter_));
     ROS_WARN("[%s]   Polling sync errors: %lu, (%f%%)", name_.c_str(), pollingSyncErrorCounter_,
-              100.0 * ((double)pollingSyncErrorCounter_ / (double)loop_counter));
+             100.0 * ((double)pollingSyncErrorCounter_ / (double)loop_counter));
     ROS_WARN("[%s]   Frame CRC errors:    %lu, (%f%%)", name_.c_str(), frameCrcErrorCounter_,
-              100.0 * ((double)frameCrcErrorCounter_ / (double)frameReceivedCounter_));
+             100.0 * ((double)frameCrcErrorCounter_ / (double)frameReceivedCounter_));
     ROS_WARN("[%s]   Frame sync errors:   %d", name_.c_str(), frameSyncErrorCounter_);
   }
 }

@@ -1,8 +1,6 @@
 // rokubimini
 #include <rokubimini_ethercat/setup/RokubiminiEthercat.hpp>
 
-
-
 namespace rokubimini
 {
 namespace ethercat

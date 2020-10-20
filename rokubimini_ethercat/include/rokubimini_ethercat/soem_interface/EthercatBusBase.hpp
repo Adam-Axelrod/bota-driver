@@ -11,7 +11,6 @@
 // soem
 #include <soem/soem/ethercat.h>
 
-
 // soem_interface
 #include <rokubimini_ethercat/soem_interface/EthercatSlaveBase.hpp>
 #include <rokubimini_ethercat/soem_interface/common/ThreadSleep.hpp>
@@ -219,9 +218,9 @@ public:
     if (wkc <= 0)
     {
       ROS_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for writing SDO (ID: 0x"
-                                 << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
-                                 << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
-                                 << ").");
+                                << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
+                                << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
+                                << ").");
       return false;
     }
     return true;
@@ -251,17 +250,17 @@ public:
     if (wkc <= 0)
     {
       ROS_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for reading SDO (ID: 0x"
-                                 << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
-                                 << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
-                                 << ").");
+                                << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
+                                << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
+                                << ").");
       return false;
     }
     if (size != sizeof(Value))
     {
       ROS_ERROR_STREAM("Slave " << slave << ": Size mismatch (expected " << sizeof(Value) << " bytes, read " << size
-                                 << " bytes) for reading SDO (ID: 0x" << std::setfill('0') << std::setw(4) << std::hex
-                                 << index << ", SID 0x" << std::setfill('0') << std::setw(2) << std::hex
-                                 << static_cast<uint16_t>(subindex) << ").");
+                                << " bytes) for reading SDO (ID: 0x" << std::setfill('0') << std::setw(4) << std::hex
+                                << index << ", SID 0x" << std::setfill('0') << std::setw(2) << std::hex
+                                << static_cast<uint16_t>(subindex) << ").");
       return false;
     }
     return true;
