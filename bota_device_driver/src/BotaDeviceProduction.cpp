@@ -45,7 +45,7 @@ bool BotaDeviceProduction::init()
     std::vector<Rokubimini*> rokubiminis = rokubiminiManager_->getRokubiminis();
     if (rokubiminis.empty())
     {
-      ROS_ERROR_STREAM("No rokubimini available")
+      ROS_ERROR_STREAM("No rokubimini available");
       return false;
     }
     for (auto rokubimini : rokubiminis)
@@ -58,7 +58,7 @@ bool BotaDeviceProduction::init()
     Rokubimini* rokubimini = rokubiminiManager_->getRokubimini(sensor_config_name);
     if (rokubimini == nullptr)
     {
-      ROS_ERROR_STREAM("No configuration found for Rokubimini with name '" << sensor_config_name << "'")
+      ROS_ERROR_STREAM("No configuration found for Rokubimini with name '" << sensor_config_name << "'");
       return false;
     }
     rokubiminiPublishers_.emplace_back(initRokubiminiPublisher(rokubimini));
