@@ -19,7 +19,7 @@ done
 
 mkdir $CATKIN_WS/packages
 
-packages=(any_worker signal_handler rokubimini rokubimini_bus_manager rokubimini_serial soem rokubimini_ethercat rokubimini_factory rokubimini_manager param_io any_node rokubimini_msgs bota_device_driver bota_driver)
+packages=(message_logger any_worker param_io rokubimini rokubimini_bus_manager rokubimini_msgs rokubimini_serial signal_handler any_node soem rokubimini_ethercat rokubimini_factory rokubimini_manager bota_device_driver bota_driver)
 
 rosdeps_file="/etc/ros/rosdep/sources.list.d/51-my-packages.list"
 sudo rm $rosdeps_file
