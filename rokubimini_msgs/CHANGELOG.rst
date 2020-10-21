@@ -1,0 +1,21 @@
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Changelog for package rokubimini_msgs
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+0.5.0 (2020-10-20)
+------------------
+* Merge branch 'feature/add-temperature-serial'
+* add temperature publishing functionality. tested locally
+* Merge branch 'feature/try-industrial-ci' into 'master'
+  Utilize industrial-ci for implementing Continuous Integration.
+* add proper build path for non-master branches. master branch CI needs to change. change Dockerfile and gitlab-ci.yml to use .rosinstall file
+* Merge branch 'feature/remove-command-from-repo' into 'master'
+  remove Command from repo. Tested locally
+* Merge branch 'add-linter-test' into 'feature/rokubimini_serial'
+  Add linter testing step in CI
+* first abstracted try
+* Merged in feature/manager (pull request #3)
+  Feature/manager
+* Added ros conversion trait for reading and command
+* Started to adapt cosmo example
+* Contributors: Ilias Patsiaouras, Mike Karamousadakis

@@ -1,0 +1,29 @@
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Changelog for package rokubimini_manager
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+0.5.0 (2020-10-20)
+------------------
+* Merge branch 'feature/move-publishers-to-instances'
+* Merge branch 'feature/remove-message-logger-dependency'
+* Merge branch 'feature/rename-project' into 'master'
+  Rename project to bota_driver
+* Merge branch 'feature/remove-yaml-tools-dep' into 'master'
+  Remove yaml tools dependency
+* Merge branch 'feature/remove-cosmo-dependency' into 'master'
+  Remove all dependencies apart from yaml_tools
+* Merge branch 'feature/remove-command-from-repo' into 'master'
+  remove Command from repo. Tested locally
+* Merge branch 'add-abstract-filters' into 'master'
+  Add configuration support in serial devices
+* fix bug in assignment operation of Configuration. replace INIT_MODE with ConnectionState in RokubiminiSerialImpl code
+* Merge branch 'change-info-to-debug' into 'master'
+  change some INFO to DEBUG
+* Merge branch 'add-linter-test' into 'feature/rokubimini_serial'
+  Add linter testing step in CI
+* add clang-formated code. add support for multiple devices in rokubimini_cosmo
+* add doxygen documentation
+* better error reporting
+* fix CI build
+* first abstracted try
+* Contributors: Ilias Patsiaouras, Mike Karamousadakis
