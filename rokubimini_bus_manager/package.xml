@@ -3,12 +3,11 @@
 <package format="2">
 
   <name>rokubimini_bus_manager</name>
-  <version>0.4.0</version>
+  <version>0.5.0</version>
   <description>C++ library deriving the abstract communication interface classes in the rokubimini library for EtherCAT.</description>
   
-  <license>Proprietary</license>
-  <author email="markus.staeuble@mavt.ethz.ch">Markus Staeuble</author>
-  <maintainer email="markus.staeuble@mavt.ethz.ch">Markus Staeuble</maintainer>
+  <license>Apache 2.0</license>
+  <maintainer email="info@botasys.com">Bota Systems AG</maintainer>
   <url type="website">https://gitlab.com/botasys/bota_driver</url>
   
   <buildtool_depend>catkin</buildtool_depend>

@@ -1,14 +1,11 @@
 <?xml version="1.0"?>
 <package format="2">
   <name>bota_device_driver</name>
-  <version>0.0.1</version>
+  <version>0.5.0</version>
   <description>ROS node for communicating with rokubimini sensors</description>
 
-  <license>Proprietary</license>
-  <author email="markus.staeuble@mavt.ethz.ch">Markus Staeuble</author>
-  <author email="pagmarco@ethz.ch">Marco Pagnamenta</author>
-  <maintainer email="markus.staeuble@mavt.ethz.ch">Markus Staeuble</maintainer>
-  <maintainer email="pagmarco@ethz.ch">Marco Pagnamenta</maintainer>
+  <license>Apache 2.0</license>
+  <maintainer email="info@botasys.com">Bota Systems AG</maintainer>
 
   <buildtool_depend>catkin</buildtool_depend>
   <depend>any_node</depend>
