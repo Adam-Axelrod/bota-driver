@@ -5,7 +5,7 @@
   <description>ROS node for communicating with rokubimini sensors</description>
 
   <license>Apache 2.0</license>
-  <maintainer email="info@botasys.com">Bota Systems AG</maintainer>
+  <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
 
   <buildtool_depend>catkin</buildtool_depend>
   <depend>any_node</depend>

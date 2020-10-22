@@ -5,7 +5,7 @@
 This software package will provide a driver and a ROS interface for the ethercat and serial version of the rokubi mini force-torque sensor.
 This is at the moment just a skeleton to connect to rokubi mini devices and support the driver development of its firmware. 
 
-**Authors(s):** Marco Pagnamenta, Markus Staeuble, Mike Karamousadakis
+**Authors(s):** Ilias Patsiaouras, Mike Karamousadakis
 
 ## Building
 
@@ -177,3 +177,6 @@ None
 
 The **`<name>`** is the configuration parameter `name` that is set from the [setup](bota_device_driver/config/setup.yaml).
 	
+## Support
+
+For any queries or problems found with the software provided, please contact us at `sw-support@botasys.com`
