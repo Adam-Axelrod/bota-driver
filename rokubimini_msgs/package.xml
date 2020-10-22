@@ -7,7 +7,7 @@
   <description>ROS message and service definitions.</description>
   
   <license>Apache 2.0</license>
-  <maintainer email="info@botasys.com">Bota Systems AG</maintainer>
+  <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
   <url type="website">https://gitlab.com/botasys/bota_driver</url>
   
   <buildtool_depend>catkin</buildtool_depend>
