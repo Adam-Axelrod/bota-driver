@@ -2,6 +2,14 @@
 Changelog for package rokubimini_manager
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Merge branch 'feature/remove-any-node-dep' into 'master'
+  Remove any_node dependency
+  See merge request botasys/bota_driver!47
+* Remove any_node dependency
+* Contributors: Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/move-publishers-to-instances'

@@ -4,6 +4,7 @@ Changelog for package bota_worker
 
 Forthcoming
 -----------
+* add changelog for bota_node packages
 * Merge branch 'feature/remove-any-node-dep' into 'master'
 * Remove any_node dependency
 * Contributors: Mike Karamousadakis
