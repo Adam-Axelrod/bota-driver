@@ -1,5 +1,5 @@
 // signal handler
-#include <signal_handler/SignalHandler.hpp>
+#include <bota_signal_handler/SignalHandler.hpp>
 #include <rokubimini_manager/Manager.hpp>
 #include <rokubimini_factory/RokubiminiFactory.hpp>
 
@@ -166,13 +166,13 @@ bool RokubiminiManager::startup()
   }
   if (standalone_)
   {
-    any_worker::WorkerOptions update_worker_options;
+    bota_worker::WorkerOptions update_worker_options;
     update_worker_options.callback_ = std::bind(&RokubiminiManager::updateWorkerCb, this, std::placeholders::_1);
     update_worker_options.defaultPriority_ = 90;
     update_worker_options.name_ = "RokubiminiManager::updateWorker";
     update_worker_options.timeStep_ = timeStep_;
     update_worker_options.enforceRate_ = true;
-    updateWorker_.reset(new any_worker::Worker(update_worker_options));
+    updateWorker_.reset(new bota_worker::Worker(update_worker_options));
     if (!updateWorker_->start())
     {
       throw ros::Exception("Update worker could not be started.");
@@ -221,13 +221,13 @@ void RokubiminiManager::shutdown()
   // For this reason, a temporary worker has to take over the job.
   if (!standalone_)
   {
-    any_worker::WorkerOptions update_worker_options;
+    bota_worker::WorkerOptions update_worker_options;
     update_worker_options.callback_ = std::bind(&RokubiminiManager::updateWorkerCb, this, std::placeholders::_1);
     update_worker_options.defaultPriority_ = 90;
     update_worker_options.name_ = "RokubiminiManager::updateWorker (shutdown)";
     update_worker_options.timeStep_ = timeStep_;
     update_worker_options.enforceRate_ = true;
-    updateWorker_.reset(new any_worker::Worker(update_worker_options));
+    updateWorker_.reset(new bota_worker::Worker(update_worker_options));
     if (!updateWorker_->start())
     {
       ROS_ERROR_STREAM("Update worker (shutdown) could not be started.");
@@ -250,11 +250,11 @@ void RokubiminiManager::shutdown()
   isRunning_ = false;
 }
 
-bool RokubiminiManager::updateWorkerCb(const any_worker::WorkerEvent& event)
+bool RokubiminiManager::updateWorkerCb(const bota_worker::WorkerEvent& event)
 {
   return update();
 }
-void RokubiminiManager::RokubiminiManager::requestShutdown()
+void RokubiminiManager::requestShutdown()
 {
   shutdownRequested_ = true;
   // shutdown processes which take a longer period of time

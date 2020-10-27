@@ -8,7 +8,7 @@
   <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
 
   <buildtool_depend>catkin</buildtool_depend>
-  <depend>any_node</depend>
+  <depend>bota_node</depend>
   <depend>rokubimini</depend>
   <depend>rokubimini_manager</depend>
 

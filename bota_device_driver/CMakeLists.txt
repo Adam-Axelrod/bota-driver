@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 2.8.3)
 project(bota_device_driver)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(PACKAGE_DEPENDENCIES
-  any_node
+  bota_node
   rokubimini
   rokubimini_manager
 )

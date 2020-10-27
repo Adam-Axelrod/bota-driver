@@ -20,24 +20,13 @@ In order to use the `bota_driver` package, you need to download first the follow
 #### Dependencies
 
 - [Robot Operating System (ROS)](http://wiki.ros.org) (middleware for robotics),
-- [any_node](https://github.com/ANYbotics/any_node)
-- [openethercat_soem](https://github.com/ANYbotics/SOEM)
-
-The last three source dependencies can be downloaded manually, or can be downloaded with [`vcstool`](https://github.com/dirk-thomas/vcstool) with the following command:
-
-```bash
-# you should have downloaded the bota_driver inside the catkin_workspace/src directory.
-cd catkin_workspace/src
-vcs import < bota_driver/bota_driver.rosinstall
-```
+- [soem](https://github.com/mgruhler/soem)
 
 Before building, you need to make sure that all the binary dependencies are installed. To do so, run in a terminal:
 
 ```bash
 cd catkin_workspace/ && rosdep update && rosdep install --from-path src --ignore-src -y -r
 ```
-
-If you see warning messages about missing rosdep keys: `cmake_clang_tools` and `cmake_code_coverage`, please ignore them. 
 
 #### Building
 
@@ -107,7 +96,19 @@ The factory that creates each implementation based on the configuration file `co
 
 Contains a ROS node that communicates with a manager that handles one or multiple rokubiminis (depends on the config file `setup.yaml`). This package contains config files `config/setup.yaml` and `config/rokubimini_sensor.yaml` to configure the communication and the sensor itself.
 
-### rokubimini_msgs
+#### bota_node
+
+ROS node wrapper with some convenience functions using *bota_worker*.
+
+#### bota_worker
+
+High resolution and threaded version of the ROS rate class.
+
+#### bota_signal_handler
+
+Contains a static signal handling helper class.
+
+#### rokubimini_msgs
 
 Contains the definitions of the ROS messages and services used for communication over ROS.
 
