@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="2">
   <name>rokubimini_description</name>
-  <version>0.5.0</version>
+  <version>0.5.1</version>
   <description>The rokubimini_description package</description>
 
   <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>

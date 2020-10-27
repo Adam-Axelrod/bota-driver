@@ -2,8 +2,8 @@
 Changelog for package rokubimini_ethercat
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.5.1 (2020-10-27)
+------------------
 * Merge branch 'feature/remove-any-node-dep' into 'master'
   Remove any_node dependency
   See merge request botasys/bota_driver!47
