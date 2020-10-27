@@ -3,7 +3,7 @@
 #include <vector>
 #include <mutex>
 #include <unordered_map>
-#include <any_worker/Worker.hpp>
+#include <bota_worker/Worker.hpp>
 
 #include <rokubimini/setup/Setup.hpp>
 #include <rokubimini/setup/Rokubimini.hpp>
@@ -296,7 +296,7 @@ protected:
   bool rokubiminiExists(const std::string& name) const;
 
   /**
-   * @fn bool updateWorkerCb(const any_worker::WorkerEvent &event)
+   * @fn bool updateWorkerCb(const bota_worker::WorkerEvent &event)
    *
    * @brief Callback method which when triggered calls the
    * \a update() method.
@@ -306,7 +306,7 @@ protected:
    *
   */
 
-  bool updateWorkerCb(const any_worker::WorkerEvent& event);
+  bool updateWorkerCb(const bota_worker::WorkerEvent& event);
 
   /**
    * @fn void requestShutdown()
@@ -353,14 +353,14 @@ protected:
   bool createAndConfigureRokubimini(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup);
 
   /**
-   * @var std::shared_ptr<any_worker::Worker> updateWorker_
+   * @var std::shared_ptr<bota_worker::Worker> updateWorker_
    *
    * @brief A \a Worker instance that handles the update process.
    *
    *
   */
 
-  std::shared_ptr<any_worker::Worker> updateWorker_{ nullptr };
+  std::shared_ptr<bota_worker::Worker> updateWorker_{ nullptr };
 
   /**
    * @var std::atomic<bool> isRunning_

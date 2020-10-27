@@ -4,8 +4,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_definitions(-std=c++14 -Wall -Werror)
 
 set(PACKAGE_DEPENDENCIES
-    any_worker  
-    signal_handler
+    bota_worker  
+    bota_signal_handler
     rokubimini
     rokubimini_bus_manager
     rokubimini_factory

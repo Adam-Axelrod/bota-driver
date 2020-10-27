@@ -9,7 +9,7 @@
 #include <vector>
 
 // soem
-#include <soem/soem/ethercat.h>
+#include <soem/ethercat.h>
 
 // soem_interface
 #include <rokubimini_ethercat/soem_interface/EthercatSlaveBase.hpp>

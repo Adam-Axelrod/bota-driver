@@ -12,8 +12,8 @@
   
   <buildtool_depend>catkin</buildtool_depend>
 
-  <depend>any_worker</depend>
-  <depend>signal_handler</depend>
+  <depend>bota_worker</depend>
+  <depend>bota_signal_handler</depend>
   <depend>yaml-cpp</depend>
   <depend>rokubimini</depend>
   <depend>rokubimini_bus_manager</depend>

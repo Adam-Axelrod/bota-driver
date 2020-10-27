@@ -2,7 +2,7 @@
 
 #include <memory>
 
-#include <any_node/any_node.hpp>
+#include <bota_node/bota_node.hpp>
 
 #include <rokubimini_manager/Manager.hpp>
 
@@ -10,7 +10,7 @@ namespace bota_device_driver
 {
 using namespace rokubimini;
 
-class BotaDeviceDriver : public any_node::Node
+class BotaDeviceDriver : public bota_node::Node
 {
 public:
   using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
@@ -21,7 +21,7 @@ public:
 
   bool init() override;
   void cleanup() override;
-  bool update(const any_worker::WorkerEvent& event);
+  bool update(const bota_worker::WorkerEvent& event);
 
 private:
   std::unique_ptr<RokubiminiManager> rokubiminiManager_;
