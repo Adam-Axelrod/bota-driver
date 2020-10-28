@@ -16,6 +16,7 @@
   <depend>roscpp</depend>
   <depend>sensor_msgs</depend>
   <depend>geometry_msgs</depend>
+  <depend>cmake_modules</depend>
 
   <build_export_depend>eigen</build_export_depend>
 </package>
