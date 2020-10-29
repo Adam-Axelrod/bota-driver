@@ -1,12 +1,30 @@
 #pragma once
 
-#include <any_measurements/Imu.hpp>
-#include <any_measurements/Wrench.hpp>
+#include <sensor_msgs/Imu.h>
+#include <geometry_msgs/WrenchStamped.h>
+#include <sensor_msgs/Temperature.h>
 
 #include <rokubimini/Statusword.hpp>
+#include <boost/math/constants/constants.hpp>
 
 namespace rokubimini
 {
+/**
+ * @var static constexpr double G_TO_METERS_PER_SECOND_SQUARED
+ *
+ * @brief g to m/s^2 abbreviation for convenience.
+ *
+*/
+static constexpr double G_TO_METERS_PER_SECOND_SQUARED = 9.80665;
+
+/**
+ * @var static constexpr double DEG_TO_RAD
+ *
+ * @brief degrees to rad abbreviation for convenience.
+ *
+*/
+static constexpr double DEG_TO_RAD = boost::math::constants::pi<double>() / 180;
+
 /**
  * @class Reading
  *
@@ -17,11 +35,12 @@ namespace rokubimini
 class Reading
 {
 public:
-  using ImuType = any_measurements::Imu;
-  using WrenchType = any_measurements::Wrench;
+  using ImuType = sensor_msgs::Imu;
+  using WrenchType = geometry_msgs::WrenchStamped;
+  using TempType = sensor_msgs::Temperature;
 
   /**
-   * @fn Command()
+   * @fn Reading()
    *
    * @brief Default constructor.
    *
@@ -151,25 +170,37 @@ public:
   }
 
   /**
-   * @fn float getTemperature() const
+   * @fn const TempType& getTemperature() const
    *
    * @brief Gets the \a temperature flag.
    * @return The \a temperature value.
    *
   */
-  float getTemperature() const
+  const TempType& getTemperature() const
   {
     return temperature_;
   }
 
   /**
-   * @fn void setTemperature(const float temperature)
+   * @fn TempType getTemperature() const
+   *
+   * @brief Gets the \a temperature flag.
+   * @return The \a temperature value.
+   *
+  */
+  TempType& getTemperature()
+  {
+    return temperature_;
+  }
+
+  /**
+   * @fn void setTemperature(const TempType& temperature)
    *
    * @brief Sets the \a temperature variable.
    * @param temperature The value to set.
    *
   */
-  void setTemperature(const float temperature)
+  void setTemperature(const TempType& temperature)
   {
     temperature_ = temperature;
   }
@@ -208,12 +239,12 @@ protected:
   bool isForceTorqueSaturated_{ false };
 
   /**
-   * @var float temperature_
+   * @var TempType temperature_
    *
    * @brief The temperature variable.
    *
   */
-  float temperature_;
+  TempType temperature_;
 
   /**
    * @var float statusword_

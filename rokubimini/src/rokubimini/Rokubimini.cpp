@@ -4,8 +4,6 @@
 // rokubimini
 #include <rokubimini/Rokubimini.hpp>
 
-#include <message_logger/message_logger.hpp>
-
 namespace rokubimini
 {
 bool Rokubimini::loadRokubiminiSetup(const setup::Rokubimini* setup)
@@ -49,6 +47,14 @@ void Rokubimini::startupWithCommunication()
   if (configuration_.getUseCustomCalibration() && configuration_.hasSensorCalibration())
   {
     setSensorCalibration(configuration_.getSensorCalibration());
+  }
+
+  if (configuration_.hasSaveConfiguration())
+  {
+    if (configuration_.getSaveConfiguration())
+    {
+      saveConfigParameter();
+    }
   }
   doStartupWithCommunication();
 }
@@ -119,27 +125,27 @@ void Rokubimini::deviceDisconnectedCb()
   // Set statusword and reading accordingly.
   //  statusword_.resetData();
   Reading reading;
-  const auto& stamp = any_measurements::Time::nowWallClock();
+  const auto& stamp = ros::Time::now();
   {
     std::lock_guard<std::recursive_mutex> lock(readingMutex_);
-    reading_.getWrench().time_ = stamp;
-    reading_.getImu().time_ = stamp;
+    reading_.getWrench().header.stamp = stamp;
+    reading_.getImu().header.stamp = stamp;
     reading_.setStatusword(statusword_);
     if (getConfiguration().getSetReadingToNanOnDisconnect())
     {
-      reading_.getWrench().wrench_.getForce().x() = NAN_VALUE;
-      reading_.getWrench().wrench_.getForce().y() = NAN_VALUE;
-      reading_.getWrench().wrench_.getForce().z() = NAN_VALUE;
-      reading_.getWrench().wrench_.getTorque().x() = NAN_VALUE;
-      reading_.getWrench().wrench_.getTorque().y() = NAN_VALUE;
-      reading_.getWrench().wrench_.getTorque().z() = NAN_VALUE;
+      reading_.getWrench().wrench.force.x = NAN_VALUE;
+      reading_.getWrench().wrench.force.y = NAN_VALUE;
+      reading_.getWrench().wrench.force.z = NAN_VALUE;
+      reading_.getWrench().wrench.torque.x = NAN_VALUE;
+      reading_.getWrench().wrench.torque.y = NAN_VALUE;
+      reading_.getWrench().wrench.torque.z = NAN_VALUE;
 
-      reading_.getImu().angularVelocity_.x() = NAN_VALUE;
-      reading_.getImu().angularVelocity_.y() = NAN_VALUE;
-      reading_.getImu().angularVelocity_.z() = NAN_VALUE;
-      reading_.getImu().linearAcceleration_.x() = NAN_VALUE;
-      reading_.getImu().linearAcceleration_.y() = NAN_VALUE;
-      reading_.getImu().linearAcceleration_.z() = NAN_VALUE;
+      reading_.getImu().angular_velocity.x = NAN_VALUE;
+      reading_.getImu().angular_velocity.y = NAN_VALUE;
+      reading_.getImu().angular_velocity.z = NAN_VALUE;
+      reading_.getImu().linear_acceleration.x = NAN_VALUE;
+      reading_.getImu().linear_acceleration.y = NAN_VALUE;
+      reading_.getImu().linear_acceleration.z = NAN_VALUE;
     }
     reading = reading_;
   }
@@ -158,13 +164,6 @@ void Rokubimini::deviceReconnectedCb()
   {
     device_reconnected_cb.second(getName());
   }
-}
-
-void Rokubimini::stageCommand(const Command& command)
-{
-  std::lock_guard<std::recursive_mutex> lock(stagedCommandMutex_);
-  stagedCommand_ = command;
-  commandIsStaged_ = true;
 }
 
 Reading Rokubimini::getReading() const
@@ -190,7 +189,7 @@ void Rokubimini::setStatusword(Statusword& statusword)
   // Check if statusword contains new data.
   if (statusword_.isEmpty() || statusword.getData() != statusword_.getData())
   {
-    MELO_DEBUG_STREAM("Received new statusword (" << statusword << ").");
+    ROS_DEBUG_STREAM("Received new statusword (" << statusword << ").");
     std::vector<std::string> infos;
     std::vector<std::string> warnings;
     std::vector<std::string> errors;
@@ -198,19 +197,19 @@ void Rokubimini::setStatusword(Statusword& statusword)
     statusword.getMessagesDiff(statusword_, infos, warnings, errors, fatals);
     for (const std::string& info : infos)
     {
-      MELO_INFO_STREAM("[" << name_.c_str() << "] " << info);
+      ROS_INFO_STREAM("[" << name_.c_str() << "] " << info);
     }
     for (const std::string& warning : warnings)
     {
-      MELO_WARN_STREAM("[" << name_.c_str() << "] " << warning);
+      ROS_WARN_STREAM("[" << name_.c_str() << "] " << warning);
     }
     for (const std::string& error : errors)
     {
-      MELO_ERROR_STREAM("[" << name_.c_str() << "] " << error);
+      ROS_ERROR_STREAM("[" << name_.c_str() << "] " << error);
     }
     for (const std::string& fatal : fatals)
     {
-      MELO_ERROR_STREAM("[" << name_.c_str() << "] " << fatal);
+      ROS_ERROR_STREAM("[" << name_.c_str() << "] " << fatal);
     }
   }
 

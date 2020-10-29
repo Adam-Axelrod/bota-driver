@@ -1,7 +1,8 @@
 // signal handler
-#include <signal_handler/SignalHandler.hpp>
+#include <bota_signal_handler/SignalHandler.hpp>
 #include <rokubimini_manager/Manager.hpp>
 #include <rokubimini_factory/RokubiminiFactory.hpp>
+
 namespace rokubimini
 {
 RokubiminiManager::RokubiminiManager(const bool standalone, const bool installSignalHandler, const double timeStep)
@@ -21,7 +22,7 @@ Rokubimini* RokubiminiManager::getRokubimini(const std::string& name) const
       return static_cast<Rokubimini*>(rokubimini.get());
     }
   }
-  MELO_ERROR_STREAM("Could not find Rokubimini with the name: " << name);
+  ROS_ERROR_STREAM("Could not find Rokubimini with the name: " << name);
   return nullptr;
 }
 std::vector<Rokubimini*> RokubiminiManager::getRokubiminis() const
@@ -39,7 +40,7 @@ bool RokubiminiManager::loadSetup(const std::string& configurationFile)
   auto setup = rokubimini::loadBusSetup(configurationFile, busManagers_);
   if (setup == nullptr)
   {
-    MELO_ERROR_STREAM("Could not load Bus Setup from file: " << configurationFile);
+    ROS_ERROR_STREAM("Could not load Bus Setup from file: " << configurationFile);
     return false;
   }
   return createRokubiminisFromSetup(setup);
@@ -86,7 +87,7 @@ bool RokubiminiManager::addRokubimini(Rokubimini* rokubimini)
   const std::string name = rokubimini->getName();
   if (rokubiminiExists(name))
   {
-    MELO_ERROR_STREAM("Cannot add Rokubimini with name '" << name << "', because it already exists.");
+    ROS_ERROR_STREAM("Cannot add Rokubimini with name '" << name << "', because it already exists.");
     return false;
   }
   rokubiminis_.push_back(std::shared_ptr<Rokubimini>(rokubimini));
@@ -103,17 +104,35 @@ bool RokubiminiManager::rokubiminiExists(const std::string& name) const
   }
   return false;
 }
+
+void RokubiminiManager::createRokubiminiRosPublishers(const std::shared_ptr<ros::NodeHandle>& nh) const
+{
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    rokubimini->setNodeHandle(nh);
+    rokubimini->createRosPublishers();
+  }
+}
+
+void RokubiminiManager::publishRosMessages() const
+{
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    rokubimini->publishRosMessages();
+  }
+}
+
 bool RokubiminiManager::startup()
 {
   if (isRunning_)
   {
-    MELO_WARN_STREAM("Cannot start up, Rokubimini Manager is already running.");
+    ROS_WARN_STREAM("Cannot start up, Rokubimini Manager is already running.");
     return false;
   }
-  MELO_DEBUG_STREAM("Starting up Rokubimini Manager ...");
+  ROS_DEBUG_STREAM("Starting up Rokubimini Manager ...");
   if (busManagers_.empty())
   {
-    throw message_logger::log::melo_fatal("Cannot start up, a communication manager has not been set.");
+    throw ros::Exception("Cannot start up, a communication manager has not been set.");
   }
   for (const auto& rokubimini : rokubiminis_)
   {
@@ -147,16 +166,16 @@ bool RokubiminiManager::startup()
   }
   if (standalone_)
   {
-    any_worker::WorkerOptions update_worker_options;
+    bota_worker::WorkerOptions update_worker_options;
     update_worker_options.callback_ = std::bind(&RokubiminiManager::updateWorkerCb, this, std::placeholders::_1);
     update_worker_options.defaultPriority_ = 90;
     update_worker_options.name_ = "RokubiminiManager::updateWorker";
     update_worker_options.timeStep_ = timeStep_;
     update_worker_options.enforceRate_ = true;
-    updateWorker_.reset(new any_worker::Worker(update_worker_options));
+    updateWorker_.reset(new bota_worker::Worker(update_worker_options));
     if (!updateWorker_->start())
     {
-      throw message_logger::log::melo_fatal("Update worker could not be started.");
+      throw ros::Exception("Update worker could not be started.");
     }
   }
   isRunning_ = true;
@@ -166,7 +185,6 @@ bool RokubiminiManager::update()
 {
   updateCommunicationManagerReadMessages();
   updateProcessReadings();
-  updateSendStagedCommands();
   updateCommunicationManagerWriteMessages();
   return true;
 }
@@ -184,13 +202,7 @@ void RokubiminiManager::updateProcessReadings()
     rokubimini->updateProcessReading();
   }
 }
-void RokubiminiManager::updateSendStagedCommands()
-{
-  for (const auto& rokubimini : rokubiminis_)
-  {
-    rokubimini->updateSendStagedCommand();
-  }
-}
+
 void RokubiminiManager::updateCommunicationManagerWriteMessages()
 {
   for (const auto& bus_manager_ptr : busManagers_)
@@ -202,23 +214,23 @@ void RokubiminiManager::shutdown()
 {
   if (!isRunning_)
   {
-    MELO_WARN_STREAM("Cannot shut down, Rokubimini Manager is not running.");
+    ROS_WARN_STREAM("Cannot shut down, Rokubimini Manager is not running.");
     return;
   }
   // If not in standalone mode, the exterior worker is already shutdown at this point.
   // For this reason, a temporary worker has to take over the job.
   if (!standalone_)
   {
-    any_worker::WorkerOptions update_worker_options;
+    bota_worker::WorkerOptions update_worker_options;
     update_worker_options.callback_ = std::bind(&RokubiminiManager::updateWorkerCb, this, std::placeholders::_1);
     update_worker_options.defaultPriority_ = 90;
     update_worker_options.name_ = "RokubiminiManager::updateWorker (shutdown)";
     update_worker_options.timeStep_ = timeStep_;
     update_worker_options.enforceRate_ = true;
-    updateWorker_.reset(new any_worker::Worker(update_worker_options));
+    updateWorker_.reset(new bota_worker::Worker(update_worker_options));
     if (!updateWorker_->start())
     {
-      MELO_ERROR_STREAM("Update worker (shutdown) could not be started.");
+      ROS_ERROR_STREAM("Update worker (shutdown) could not be started.");
     }
   }
   for (const auto& rokubimini : rokubiminis_)
@@ -238,18 +250,18 @@ void RokubiminiManager::shutdown()
   isRunning_ = false;
 }
 
-bool RokubiminiManager::updateWorkerCb(const any_worker::WorkerEvent& event)
+bool RokubiminiManager::updateWorkerCb(const bota_worker::WorkerEvent& event)
 {
   return update();
 }
-void RokubiminiManager::RokubiminiManager::requestShutdown()
+void RokubiminiManager::requestShutdown()
 {
   shutdownRequested_ = true;
   // shutdown processes which take a longer period of time
 }
 void RokubiminiManager::handleSignal(const int signum)
 {
-  MELO_INFO_STREAM("Received signal (" << signum << "), requesting shutdown ...");
+  ROS_INFO_STREAM("Received signal (" << signum << "), requesting shutdown ...");
   requestShutdown();
   if (signum == SIGSEGV)
   {

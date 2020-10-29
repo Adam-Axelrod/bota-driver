@@ -7,8 +7,9 @@ stages:
   - docs
 
 variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
   ROS_DISTRO: "melodic"
-  UPSTREAM_WORKSPACE: "rokubimini_sdk.rosinstall"
   DOCKER_TEST_IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA"
 
 clang_format_check:
@@ -23,7 +24,10 @@ clang_format_check:
     - apk add --update bash coreutils tar py-pip
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
   script:
-    - .industrial_ci/gitlab.sh ROS_DISTRO=$ROS_DISTRO CLANG_FORMAT_CHECK=$CLANG_FORMAT_CHECK CLANG_FORMAT_VERSION=$CLANG_FORMAT_VERSION
+    - >
+        .industrial_ci/gitlab.sh ROS_DISTRO=$ROS_DISTRO 
+        CLANG_FORMAT_CHECK=$CLANG_FORMAT_CHECK 
+        CLANG_FORMAT_VERSION=$CLANG_FORMAT_VERSION
 
 build_run_tests_check_lint:
   stage: build-test-lint
@@ -35,14 +39,17 @@ build_run_tests_check_lint:
     CLANG_TIDY: "true"
     BUILDER: "catkin_tools"
     CATKIN_LINT: "true"
-    CATKIN_LINT_ARGS: "--ignore unknown_depend --ignore unknown_package --ignore exported_pkg_config --ignore unconfigured_system_depend"
-    ROSDEP_SKIP_KEYS: "cmake_clang_tools cmake_code_coverage basic_filters soem_rsl romo python-qtconsole python-pyside python-ipykernel ipython-qtconsole jupyter-qtconsole python-matplotlib python-numpy"
-    BEFORE_BUILD_TARGET_WORKSPACE: "rm -rf /root/target_ws/src/rokubimini_sdk/rokubimini_gazebo_plugin /root/target_ws/src/rokubimini_sdk/rokubimini_flashloader /root/target_ws/src/rokubimini_sdk/any_common/any_state_estimator"
   before_script:
     - apk add --update bash coreutils tar py-pip
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
   script:
-    - .industrial_ci/gitlab.sh ROS_DISTRO=$ROS_DISTRO  UPSTREAM_WORKSPACE=$UPSTREAM_WORKSPACE CLANG_TIDY=$CLANG_TIDY ROSDEP_SKIP_KEYS="$ROSDEP_SKIP_KEYS" PRERELEASE=$PRERELEASE BUILDER=$BUILDER CATKIN_LINT=$CATKIN_LINT CATKIN_LINT_ARGS="$CATKIN_LINT_ARGS" BEFORE_BUILD_TARGET_WORKSPACE="$BEFORE_BUILD_TARGET_WORKSPACE" DOCKER_COMMIT="$DOCKER_TEST_IMAGE"
+    - >
+        .industrial_ci/gitlab.sh ROS_DISTRO=$ROS_DISTRO
+        CLANG_TIDY=$CLANG_TIDY  
+        PRERELEASE=$PRERELEASE 
+        BUILDER=$BUILDER 
+        CATKIN_LINT=$CATKIN_LINT 
+        DOCKER_COMMIT="$DOCKER_TEST_IMAGE"
     - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
     - docker push $DOCKER_TEST_IMAGE
 
@@ -69,12 +76,11 @@ build_deb_packages:
   image: ros:$ROS_DISTRO-ros-base
   before_script:
     - apt update && apt install -y git build-essential python-catkin-tools dh-make fakeroot python-bloom python3-vcstool
-    - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/rokubimini_sdk/
+    - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/bota_driver/
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master && source .industrial_ci/industrial_ci/src/util.sh && source .industrial_ci/industrial_ci/src/env.sh
   script:
-    - cd /root/catkin_ws/src && vcs import < rokubimini_sdk/$UPSTREAM_WORKSPACE
-    - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y -r && apt-get clean && catkin build rokubimini_sdk
-    - cd /root/catkin_ws/src/rokubimini_sdk && ./create_debs.sh && mkdir -pv /builds/$CI_PROJECT_PATH/build && cp  /root/catkin_ws/packages/* /builds/$CI_PROJECT_PATH/build
+    - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y -r && apt-get clean && catkin build bota_driver
+    - cd /root/catkin_ws/src/bota_driver && ./create_debs.sh && mkdir -pv /builds/$CI_PROJECT_PATH/build && cp  /root/catkin_ws/packages/* /builds/$CI_PROJECT_PATH/build
   # The files which are to be made available in GitLab
   artifacts:
     paths:

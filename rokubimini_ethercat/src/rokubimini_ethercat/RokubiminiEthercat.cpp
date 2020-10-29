@@ -1,4 +1,5 @@
 #include <rokubimini_ethercat/RokubiminiEthercat.hpp>
+#include <rokubimini_msgs/Reading.h>
 
 namespace rokubimini
 {
@@ -51,44 +52,10 @@ void RokubiminiEthercat::updateProcessReading()
 
   // const fsm::StateEnum activeState = statusword_.getStateEnum();
   // if (activeState == fsm::StateEnum::NA) {
-  //   MELO_WARN_STREAM("The FSM state is not available.");
+  //   ROS_WARN_STREAM("The FSM state is not available.");
   //   return;
   // }
   // stateMachine_.updateActiveState(activeState);
-}
-
-void RokubiminiEthercat::updateSendStagedCommand()
-{
-  if (!commandIsStaged_)
-  {
-    return;
-  }
-
-  // Lock the staged command for the entire duration of this function, so that a potential
-  // external stage command always overwrites the auto-staged command.
-  std::lock_guard<std::recursive_mutex> lock(stagedCommandMutex_);
-
-  // Check the age of the command.
-  const double command_age = stagedCommand_.getStamp().getElapsedTime().toSeconds();
-  const double max_command_age = getConfiguration().getMaxCommandAge();
-  if (command_age > max_command_age)
-  {
-    MELO_ERROR_STREAM("[" << name_.c_str() << "] "
-                          << "Command is older than max age (" << command_age << " s > " << max_command_age << " s).");
-    return;
-  }
-
-  // Send the command.
-  slavePtr_->setCommand(stagedCommand_);
-  commandIsStaged_ = false;
-
-  // Auto-stage the last command if configured to do so.
-  if (getConfiguration().getAutoStageLastCommand())
-  {
-    Command next_command = stagedCommand_;
-    next_command.setStamp(any_measurements::Time::nowWallClock());
-    stageCommand(next_command);
-  }
 }
 
 void RokubiminiEthercat::shutdownWithCommunication()
@@ -159,6 +126,49 @@ bool RokubiminiEthercat::setSensorCalibration(const calibration::SensorCalibrati
   }
   getConfiguration().setSensorCalibration(sensorCalibration);
   return true;
+}
+
+bool RokubiminiEthercat::saveConfigParameter()
+{
+  return slavePtr_->saveConfigParameter();
+}
+
+using RokubiminiReadingRos = rokubimini_msgs::Reading;
+using RokubiminiWrenchRos = geometry_msgs::WrenchStamped;
+using RokubiminiImuRos = sensor_msgs::Imu;
+using RokubiminiTemperatureRos = sensor_msgs::Temperature;
+void RokubiminiEthercat::createRosPublishers()
+{
+  readingPublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiReadingRos>(
+      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/reading", 10, false));
+
+  wrenchPublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiWrenchRos>(
+      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/wrench", 10, false));
+
+  imuPublisher_ = std::make_shared<ros::Publisher>(
+      nh_->advertise<RokubiminiImuRos>(nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/imu", 10, false));
+
+  temperaturePublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiTemperatureRos>(
+      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/temperature", 10, false));
+}
+
+void RokubiminiEthercat::publishRosMessages()
+{
+  auto reading = getReading();
+  rokubimini_msgs::Reading reading_msg;
+  reading_msg.header.stamp = reading.getWrench().header.stamp;
+  reading_msg.header.frame_id = reading.getWrench().header.frame_id;
+  reading_msg.statusword = reading.getStatusword().getData();
+  reading_msg.imu = reading.getImu();
+  reading_msg.wrench = reading.getWrench();
+  reading_msg.externalImu = reading.getExternalImu();
+  reading_msg.isForceTorqueSaturated = reading.isForceTorqueSaturated();
+  reading_msg.temperature = reading.getTemperature();
+
+  readingPublisher_->publish(reading_msg);
+  wrenchPublisher_->publish(reading.getWrench());
+  imuPublisher_->publish(reading.getImu());
+  temperaturePublisher_->publish(reading.getTemperature());
 }
 
 bool RokubiminiEthercat::sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString,

@@ -57,18 +57,6 @@ public:
   void updateProcessReading() override;
 
   /**
-   * @fn void updateSendStagedCommand()
-   *
-   * @brief Sends a staged Command to the device.
-   *
-   * This method sends a staged (from the RokubiminiEthercatBusManager) Command to
-   * the device.
-   *
-  */
-
-  void updateSendStagedCommand() override;
-
-  /**
    * @fn bool deviceIsMissing()
    *
    * @brief Checks if the device is missing.
@@ -272,6 +260,34 @@ public:
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) override;
 
   /**
+   * @fn bool saveConfigParameter()
+   *
+   * @brief Saves the current configuration to the device.
+   *
+   * @return True if the configuration was
+   * successfully saved in the device.
+   *
+  */
+  bool saveConfigParameter() override;
+
+  /**
+   * @fn void createRosPublishers()
+   *
+   * @brief Adds ROS publishers related to the device.
+   *
+  */
+  void createRosPublishers() override;
+
+  /**
+   * @fn void publishRosMessages()
+   *
+   * @brief Publishes ROS messages with data from the rokubimini device.
+   *
+   *
+  */
+  void publishRosMessages() override;
+
+  /**
    * @fn template <typename Value>
   bool sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, Value &value)
    *
@@ -346,6 +362,41 @@ protected:
   */
 
   RokubiminiEthercatSlavePtr slavePtr_{ nullptr };
+
+  using RosPublisherPtr = std::shared_ptr<ros::Publisher>;
+
+  /**
+   * @var RosPublisherPtr readingPublisher_
+   *
+   * @brief The rokubimini_msgs::Reading publisher.
+   *
+  */
+
+  RosPublisherPtr readingPublisher_;
+
+  /**
+   * @var RosPublisherPtr wrenchPublisher_
+   *
+   * @brief The sensor_msgs::Wrench publisher.
+   *
+  */
+  RosPublisherPtr wrenchPublisher_;
+
+  /**
+   * @var RosPublisherPtr imuPublisher_
+   *
+   * @brief The sensor_msgs::Imu publisher.
+   *
+  */
+  RosPublisherPtr imuPublisher_;
+
+  /**
+   * @var RosPublisherPtr temperaturePublisher_
+   *
+   * @brief The sensor_msgs::Temperature publisher.
+   *
+  */
+  RosPublisherPtr temperaturePublisher_;
 };
 
 template <>

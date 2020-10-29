@@ -7,7 +7,7 @@ namespace calibration
 {
 ForceTorqueCalibration::ForceTorqueCalibration()
 {
-  MELO_INFO("[rokubimini][ForceTorqueCalibration][constructor]")
+  ROS_INFO("[rokubimini][ForceTorqueCalibration][constructor]");
 }
 
 ForceTorqueCalibration::~ForceTorqueCalibration()
@@ -92,7 +92,7 @@ Eigen::Matrix3d ForceTorqueCalibration::skewMatrix(Eigen::Vector3d inVec)
 
 Eigen::VectorXd ForceTorqueCalibration::getCalibParams()
 {
-  MELO_INFO("[rokubimini::ForceTorqueCalibration][getCalibParams] solve LS problem")
+  ROS_INFO("[rokubimini::ForceTorqueCalibration][getCalibParams] solve LS problem");
   Eigen::VectorXd calib_params = Eigen::VectorXd::Zero(6);
 
   calib_params = measurementMat_.bdcSvd(Eigen::ComputeThinU | Eigen::ComputeThinV).solve(ftReadings_);
@@ -102,7 +102,7 @@ Eigen::VectorXd ForceTorqueCalibration::getCalibParams()
 
 void ForceTorqueCalibration::resetCalibration()
 {
-  MELO_INFO("[rokubimini::ForceTorqueCalibration][resetCalibration]")
+  ROS_INFO("[rokubimini::ForceTorqueCalibration][resetCalibration]");
   numMeasurements_ = 0;
 }
 }  // namespace calibration

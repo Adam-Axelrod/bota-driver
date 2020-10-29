@@ -11,14 +11,14 @@ echo "Running clang-tidy check"
 i=0
 for file in $(find $CATKIN_WS/build -name compile_commands.json); do
     fixes_file="fixes-$i.yaml"
-    run-clang-tidy -header-filter="$CATKIN_WS/src/rokubimini_sdk/.*" -export-fixes $fixes_file -p $(dirname $file)
+    run-clang-tidy -header-filter="$CATKIN_WS/src/bota_driver/.*" -export-fixes $fixes_file -p $(dirname $file)
     i=$((i + 1))
 done
 
 linting_passed=true
-for file in $(ls $CATKIN_WS/src/rokubimini_sdk/fixes-*.yaml); do
+for file in $(ls $CATKIN_WS/src/bota_driver/fixes-*.yaml); do
     if [ -s $file ]; then
-        if (cat $file | grep "rokubimini_sdk"); then
+        if (cat $file | grep "bota_driver"); then
 
             echo "The fixes file $file has some linting issues:"
             cat $file

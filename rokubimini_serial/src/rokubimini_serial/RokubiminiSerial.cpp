@@ -1,6 +1,6 @@
 #include <rokubimini_serial/RokubiminiSerial.hpp>
+#include <rokubimini_msgs/Reading.h>
 
-#include <message_logger/message_logger.hpp>
 namespace rokubimini
 {
 namespace serial
@@ -11,8 +11,8 @@ void RokubiminiSerial::doStartupWithCommunication()
   ** Print configurations of the sensor
   */
   // configuration_.printConfiguration();
-  MELO_DEBUG_STREAM("[" << name_.c_str() << "] Calibration Matrix of the sensor: "
-                        << configuration_.getSensorCalibration().getCalibrationMatrix() << std::endl);
+  ROS_DEBUG_STREAM("[" << name_.c_str() << "] Calibration Matrix of the sensor: "
+                       << configuration_.getSensorCalibration().getCalibrationMatrix() << std::endl);
 
   implPtr_->startup();
 }
@@ -26,7 +26,7 @@ void RokubiminiSerial::updateProcessReading()
 {
   /* ATTENTION
   **
-  ** All of this is rokubimini_ethercat_sdk code
+  ** All of this is legacy code
   **
   */
   {
@@ -70,15 +70,10 @@ void RokubiminiSerial::updateProcessReading()
 
   // const fsm::StateEnum activeState = statusword_.getStateEnum();
   // if (activeState == fsm::StateEnum::NA) {
-  //   MELO_WARN_STREAM("The FSM state is not available.");
+  //   ROS_WARN_STREAM("The FSM state is not available.");
   //   return;
   // }
   // stateMachine_.updateActiveState(activeState);
-}
-
-void RokubiminiSerial::updateSendStagedCommand()
-{
-  return;
 }
 
 void RokubiminiSerial::shutdownWithCommunication()
@@ -160,15 +155,10 @@ bool RokubiminiSerial::setRunMode()
 {
   return implPtr_->setRunMode();
 }
-bool RokubiminiSerial::setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration,
-                                             const uint8_t& dataFormat, const uint32_t& baudRate)
-{
-  return implPtr_->setCommunicationSetup(sensorConfiguration, dataFormat, baudRate);
-}
 
-bool RokubiminiSerial::saveConfig()
+bool RokubiminiSerial::saveConfigParameter()
 {
-  return implPtr_->saveConfig();
+  return implPtr_->saveConfigParameter();
 }
 
 bool RokubiminiSerial::loadConfig()
@@ -186,9 +176,41 @@ bool RokubiminiSerial::setHardwareReset()
   return implPtr_->setHardwareReset();
 }
 
-bool RokubiminiSerial::setSoftwareReset()
+bool RokubiminiSerial::setInitMode()
 {
-  return implPtr_->setSoftwareReset();
+  return implPtr_->setInitMode();
 }
+
+using RokubiminiReadingRos = rokubimini_msgs::Reading;
+using RokubiminiWrenchRos = geometry_msgs::WrenchStamped;
+using RokubiminiTemperatureRos = sensor_msgs::Temperature;
+void RokubiminiSerial::createRosPublishers()
+{
+  readingPublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiReadingRos>(
+      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/reading", 10, false));
+
+  wrenchPublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiWrenchRos>(
+      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/wrench", 10, false));
+
+  temperaturePublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiTemperatureRos>(
+      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/temperature", 10, false));
+}
+
+void RokubiminiSerial::publishRosMessages()
+{
+  auto reading = getReading();
+  rokubimini_msgs::Reading reading_msg;
+  reading_msg.header.stamp = reading.getWrench().header.stamp;
+  reading_msg.header.frame_id = reading.getWrench().header.frame_id;
+  reading_msg.statusword = reading.getStatusword().getData();
+  reading_msg.wrench = reading.getWrench();
+  reading_msg.isForceTorqueSaturated = reading.isForceTorqueSaturated();
+  reading_msg.temperature = reading.getTemperature();
+
+  readingPublisher_->publish(reading_msg);
+  wrenchPublisher_->publish(reading.getWrench());
+  temperaturePublisher_->publish(reading.getTemperature());
+}
+
 }  // namespace serial
 }  // namespace rokubimini

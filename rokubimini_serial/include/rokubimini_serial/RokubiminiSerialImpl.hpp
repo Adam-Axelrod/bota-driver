@@ -23,15 +23,10 @@
 #include <fstream>
 #include <string>
 
-//! Defines geometric/physical data types
-#include <kindr/Core>
-
 //! Device driver specific dependencies
 // #include "rokubimini_serial/RokubiminiSerialImplOptions.hpp"
 #include <rokubimini_serial/states.hpp>
-#include <rokubimini_serial/types.hpp>
 
-#include <rokubimini/Command.hpp>
 #include <rokubimini/Reading.hpp>
 #include <rokubimini/configuration/Configuration.hpp>
 #include <rokubimini/calibration/SensorCalibration.hpp>
@@ -377,10 +372,7 @@ public:
    *
   */
 
-  bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration)
-  {
-    return false;
-  }
+  bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration);
 
   /**
    * @fn bool setSensorCalibration(const calibration::SensorCalibration &sensorCalibration)
@@ -393,21 +385,7 @@ public:
    *
   */
 
-  bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration)
-  {
-    return false;
-  }
-
-  /**
-   * @fn void setCommand(const Command &command)
-   *
-   * @brief Sets the internal command variable to @param command.
-   *
-   * @param command The command to be set.
-   *
-  */
-
-  void setCommand(const Command& command){};
+  bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration);
 
   /**
    * @fn void getReading(rokubimini::Reading &reading)
@@ -449,14 +427,14 @@ public:
   bool setHardwareReset();
 
   /**
-   * @fn bool setSoftwareReset()
+   * @fn bool setInitMode()
    *
    * @brief Triggers a software reset of the sensor bringing it to a
    * known state.
    *
    * @return True if the operation was successful.
   */
-  bool setSoftwareReset();
+  bool setInitMode();
 
   /**
    * @fn bool setCommunicationSetup()
@@ -473,13 +451,15 @@ public:
   bool setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration, const uint8_t& dataFormat,
                              const uint32_t& baudRate);
   /**
-   * @fn bool saveConfig()
+   * @fn bool saveConfigParameter()
    *
-   * @brief Sets the device in run mode.
+   * @brief Saves the current configuration to the device.
    *
-   * @return True if the operation was successful.
+   * @return True if the configuration was
+   * successfully saved in the device.
+   *
   */
-  bool saveConfig();
+  bool saveConfigParameter();
 
   /**
    * @fn bool loadConfig()
@@ -513,7 +493,7 @@ private:
   bool startPollingThread();
 
   /**
-   * @fn bool writeCommand(const std::string& str)
+   * @fn bool writeSerial(const std::string& str)
    *
    * @brief Writes an Ascii string to the serial device.
    *
@@ -521,7 +501,7 @@ private:
    *
    * @return True if the operation was successful.
   */
-  bool writeCommand(const std::string& str);
+  bool writeSerial(const std::string& str);
 
   /**
    * @fn bool sendCalibrationMatrixEntry(const uint8_t subId, const double entry)
@@ -779,15 +759,6 @@ private:
   */
 
   Reading serialImplReading_;
-
-  /**
-   * @var Command command_
-   *
-   * @brief Internal command variable.
-   *
-  */
-
-  Command command_;
 
   /**
    * @var std::string port_

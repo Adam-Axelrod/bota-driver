@@ -2,19 +2,17 @@
 
 <package format="2">
   <name>rokubimini_ethercat</name>
-  <version>0.4.0</version>
+  <version>0.5.2</version>
   <description>Rokubimini Ethercat implementation.</description>
   
-  <license>Proprietary</license>
-  <author email="markus.staeuble@mavt.ethz.ch">Markus Staeuble</author>
-  <maintainer email="markus.staeuble@mavt.ethz.ch">Markus Staeuble</maintainer>
-  <url type="website">https://bitbucket.org/leggedrobotics/rokubimini_ethercat_sdk</url>
+  <license>Apache 2.0</license>
+  <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
+  <url type="website">https://gitlab.com/botasys/bota_driver</url>
   
   <buildtool_depend>catkin</buildtool_depend>
 
-  <depend>any_worker</depend>
-  <depend>signal_handler</depend>
   <depend>rokubimini</depend>
   <depend>rokubimini_bus_manager</depend>
+  <depend>rokubimini_msgs</depend>
   <depend>soem</depend>
 </package>

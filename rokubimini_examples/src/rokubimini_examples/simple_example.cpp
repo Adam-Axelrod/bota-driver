@@ -2,12 +2,9 @@
 #include <unistd.h>
 #include <string>
 
-#include <rokubimini/Command.hpp>
 #include <rokubimini/Reading.hpp>
 
 #include <rokubimini_manager/Manager.hpp>
-
-#include <message_logger/message_logger.hpp>
 
 using namespace rokubimini;
 
@@ -24,8 +21,8 @@ int main(int argc, char** argv)
   }
   else
   {
-    MELO_WARN_STREAM("No config file specified");
-    MELO_ERROR_STREAM(
+    ROS_WARN_STREAM("No config file specified");
+    ROS_ERROR_STREAM(
         "Correct usage 'rosrun rokubimini_ethercat rokubimini_ethercat_ethercat_example path_to_setup_file'");
   }
 
@@ -35,7 +32,6 @@ int main(int argc, char** argv)
 
   auto rokubiminis = rokubimini_manager.getRokubiminis();
 
-  const rokubimini::Command command;
   rokubimini::Reading reading;
 
   while (true)

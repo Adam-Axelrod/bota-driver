@@ -4,9 +4,8 @@
 #include <memory>
 #include <vector>
 
-// yaml tools
-#include <yaml_tools/YamlNode.hpp>
-#include <yaml_tools/ConstIterator.hpp>
+// yaml-cpp
+#include <yaml-cpp/yaml.h>
 
 // rokubimini
 #include "rokubimini/configuration/Configuration.hpp"

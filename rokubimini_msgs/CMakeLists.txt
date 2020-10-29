@@ -18,7 +18,6 @@ find_package(catkin REQUIRED
 
 add_message_files(
   FILES
-    Command.msg
     Reading.msg
 )
 

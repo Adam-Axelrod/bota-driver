@@ -9,17 +9,14 @@
 #include <vector>
 
 // soem
-#include <soem/soem/ethercat.h>
-
-// any measurements
-#include <any_measurements/Time.hpp>
-
-#include <message_logger/message_logger.hpp>
+#include <soem/ethercat.h>
 
 // soem_interface
 #include <rokubimini_ethercat/soem_interface/EthercatSlaveBase.hpp>
-#include <rokubimini_ethercat/soem_interface/common/Macros.hpp>
 #include <rokubimini_ethercat/soem_interface/common/ThreadSleep.hpp>
+
+#include <ros/ros.h>
+#include <ros/console.h>
 
 namespace soem_interface
 {
@@ -58,7 +55,7 @@ public:
    * Get the time of the last successful PDO reading.
    * @return Stamp.
    */
-  const any_measurements::Time& getUpdateReadStamp() const
+  const ros::Time& getUpdateReadStamp() const
   {
     return updateReadStamp_;
   }
@@ -67,7 +64,7 @@ public:
    * Get the time of the last successful PDO writing.
    * @return Stamp.
    */
-  const any_measurements::Time& getUpdateWriteStamp() const
+  const ros::Time& getUpdateWriteStamp() const
   {
     return updateWriteStamp_;
   }
@@ -220,10 +217,10 @@ public:
     }
     if (wkc <= 0)
     {
-      MELO_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for writing SDO (ID: 0x"
-                                 << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
-                                 << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
-                                 << ").");
+      ROS_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for writing SDO (ID: 0x"
+                                << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
+                                << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
+                                << ").");
       return false;
     }
     return true;
@@ -252,18 +249,18 @@ public:
     }
     if (wkc <= 0)
     {
-      MELO_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for reading SDO (ID: 0x"
-                                 << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
-                                 << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
-                                 << ").");
+      ROS_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for reading SDO (ID: 0x"
+                                << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
+                                << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
+                                << ").");
       return false;
     }
     if (size != sizeof(Value))
     {
-      MELO_ERROR_STREAM("Slave " << slave << ": Size mismatch (expected " << sizeof(Value) << " bytes, read " << size
-                                 << " bytes) for reading SDO (ID: 0x" << std::setfill('0') << std::setw(4) << std::hex
-                                 << index << ", SID 0x" << std::setfill('0') << std::setw(2) << std::hex
-                                 << static_cast<uint16_t>(subindex) << ").");
+      ROS_ERROR_STREAM("Slave " << slave << ": Size mismatch (expected " << sizeof(Value) << " bytes, read " << size
+                                << " bytes) for reading SDO (ID: 0x" << std::setfill('0') << std::setw(4) << std::hex
+                                << index << ", SID 0x" << std::setfill('0') << std::setw(2) << std::hex
+                                << static_cast<uint16_t>(subindex) << ").");
       return false;
     }
     return true;
@@ -324,9 +321,9 @@ protected:
   std::atomic<int> wkc_;
 
   //! Time of the last successful PDO reading.
-  any_measurements::Time updateReadStamp_;
+  ros::Time updateReadStamp_;
   //! Time of the last successful PDO writing.
-  any_measurements::Time updateWriteStamp_;
+  ros::Time updateWriteStamp_;
 
   //! Maximal number of retries to configure the EtherCAT bus.
   const unsigned int ecatConfigMaxRetries_{ 5 };

@@ -1,0 +1,25 @@
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Changelog for package bota_node
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+0.5.1 (2020-10-27)
+------------------
+* add changelog for bota_node packages
+* Merge branch 'feature/remove-any-node-dep' into 'master'
+* Remove any_node dependency
+* Contributors: Mike Karamousadakis
+
+0.5.2 (2020-10-29)
+------------------
+* Merge branch 'feature/increment-patch-version' into 'master'
+  Increment patch version
+  See merge request `botasys/bota_driver!48 <https://gitlab.com/botasys/bota_driver/-/merge_requests/48>`_
+* Increment patch version
+* Merge branch 'feature/remove-any-node-dep' into 'master'
+  Remove any_node dependency
+  See merge request `botasys/bota_driver!47 <https://gitlab.com/botasys/bota_driver/-/merge_requests/47>`_
+* Remove any_node dependency
+* Contributors: Mike Karamousadakis
+
+0.5.0 (2020-10-22)
+------------------

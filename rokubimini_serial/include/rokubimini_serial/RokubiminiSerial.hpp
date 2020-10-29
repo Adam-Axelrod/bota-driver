@@ -66,17 +66,6 @@ public:
   void updateProcessReading() override;
 
   /**
-   * @fn void updateSendStagedCommand()
-   *
-   * @brief Sends a staged Command to the device.
-   *
-   * This method sends a staged (from the BusManager) Command to
-   * the device.
-   *
-  */
-  void updateSendStagedCommand() override;
-
-  /**
    * @fn bool deviceIsMissing()
    *
    * @brief Checks if the device is missing.
@@ -308,38 +297,25 @@ public:
   bool setHardwareReset();
 
   /**
-   * @fn bool setSoftwareReset()
+   * @fn bool setInitMode()
    *
    * @brief Triggers a software reset of the sensor bringing it to a
    * known state.
    *
    * @return True if the operation was successful.
   */
-  bool setSoftwareReset();
+  bool setInitMode();
 
   /**
-   * @fn bool setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration, const uint8_t&
-   dataFormat, const uint32_t& baudRate)
+   * @fn bool saveConfigParameter()
    *
-   * @brief Sets communication setup for the device. This includes setting the temperature compensation, the matrix
-   * calibration, the data format and the baud rate.
+   * @brief Saves the current configuration to the device.
    *
-   * @param sensorConfiguration The sensor configuration to be set.
-   * @param dataFormat The data format (binary = 0, CSV = 1).
-   * @param baudRate The desired baud rate (see user manual).
+   * @return True if the configuration was
+   * successfully saved in the device.
    *
-   * @return True if the operation was successful.
   */
-  bool setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration, const uint8_t& dataFormat,
-                             const uint32_t& baudRate);
-  /**
-   * @fn bool saveConfig()
-   *
-   * @brief Sets the device in run mode.
-   *
-   * @return True if the operation was successful.
-  */
-  bool saveConfig();
+  bool saveConfigParameter() override;
 
   /**
    * @fn bool loadConfig()
@@ -359,6 +335,23 @@ public:
   */
   bool printUserConfig();
 
+  /**
+   * @fn void createRosPublishers()
+   *
+   * @brief Adds ROS publishers related to the device.
+   *
+  */
+  void createRosPublishers() override;
+
+  /**
+   * @fn void publishRosMessages()
+   *
+   * @brief Publishes ROS messages with data from the rokubimini device.
+   *
+   *
+  */
+  void publishRosMessages() override;
+
 protected:
   /**
    * @var RokubiminiSerialImplPtr implPtr_
@@ -368,6 +361,32 @@ protected:
   */
 
   RokubiminiSerialImplPtr implPtr_{ nullptr };
+
+  using RosPublisherPtr = std::shared_ptr<ros::Publisher>;
+  /**
+   * @var RosPublisherPtr readingPublisher_
+   *
+   * @brief The rokubimini_msgs::Reading publisher.
+   *
+  */
+
+  RosPublisherPtr readingPublisher_;
+
+  /**
+   * @var RosPublisherPtr wrenchPublisher_
+   *
+   * @brief The sensor_msgs::Wrench publisher.
+   *
+  */
+  RosPublisherPtr wrenchPublisher_;
+
+  /**
+   * @var RosPublisherPtr temperaturePublisher_
+   *
+   * @brief The sensor_msgs::Temperature publisher.
+   *
+  */
+  RosPublisherPtr temperaturePublisher_;
 };
 
 }  // namespace serial

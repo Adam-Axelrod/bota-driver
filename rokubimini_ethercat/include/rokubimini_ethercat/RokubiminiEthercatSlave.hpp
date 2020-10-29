@@ -4,7 +4,6 @@
 #include <rokubimini_ethercat/soem_interface/EthercatBusBase.hpp>
 #include <rokubimini_ethercat/soem_interface/EthercatSlaveBase.hpp>
 
-#include <rokubimini/Command.hpp>
 #include <rokubimini/Reading.hpp>
 #include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
@@ -299,15 +298,15 @@ public:
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration);
 
   /**
-   * @fn void setCommand(const Command &command)
+   * @fn bool saveConfigParameter()
    *
-   * @brief Sets the internal command variable to @param command.
+   * @brief Saves the current configuration to the device.
    *
-   * @param command The command to be set.
+   * @return True if the configuration was
+   * successfully saved in the device.
    *
   */
-
-  void setCommand(const Command& command);
+  bool saveConfigParameter();
 
   /**
    * @fn void getReading(rokubimini::Reading &reading)
@@ -393,15 +392,6 @@ private:
   */
 
   Reading reading_;
-
-  /**
-   * @var Command command_
-   *
-   * @brief Internal command variable.
-   *
-  */
-
-  Command command_;
 };
 
 using RokubiminiEthercatSlavePtr = std::shared_ptr<RokubiminiEthercatSlave>;

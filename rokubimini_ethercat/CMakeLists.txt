@@ -4,10 +4,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_definitions(-std=c++14 -Wall -Werror)
 
 set(PACKAGE_DEPENDENCIES
-  any_worker  
   rokubimini
   rokubimini_bus_manager
-  signal_handler
+  rokubimini_msgs
   soem
 )
 
@@ -38,7 +37,6 @@ add_library(
   src/${PROJECT_NAME}/RokubiminiEthercatSlave.cpp
   src/${PROJECT_NAME}/soem_interface/EthercatBusBase.cpp
   src/${PROJECT_NAME}/soem_interface/EthercatSlaveBase.cpp
-  src/${PROJECT_NAME}/soem_interface/common/Macros.cpp
   src/${PROJECT_NAME}/soem_interface/common/ThreadSleep.cpp
   src/${PROJECT_NAME}/soem_interface/examples/ExampleSlave.cpp
 )

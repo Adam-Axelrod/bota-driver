@@ -1,0 +1,32 @@
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Changelog for package rokubimini_bus_manager
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+0.5.1 (2020-10-27)
+------------------
+
+0.5.2 (2020-10-29)
+------------------
+* Merge branch 'feature/increment-patch-version' into 'master'
+  Increment patch version
+  See merge request `botasys/bota_driver!48 <https://gitlab.com/botasys/bota_driver/-/merge_requests/48>`_
+* Increment patch version
+* Contributors: Mike Karamousadakis
+
+0.5.0 (2020-10-20)
+------------------
+* Merge branch 'feature/rename-project' into 'master'
+  Rename project to bota_driver
+* Merge branch 'feature/remove-yaml-tools-dep' into 'master'
+  Remove yaml tools dependency
+* Merge branch 'feature/remove-cosmo-dependency' into 'master'
+  Remove all dependencies apart from yaml_tools
+* Merge branch 'add-abstract-filters' into 'master'
+  Add configuration support in serial devices
+* fix bug in assignment operation of Configuration. replace INIT_MODE with ConnectionState in RokubiminiSerialImpl code
+* Merge branch 'add-linter-test' into 'feature/rokubimini_serial'
+  Add linter testing step in CI
+* add clang-formated code. add support for multiple devices in rokubimini_cosmo
+* add doxygen documentation
+* first abstracted try
+* Contributors: Ilias Patsiaouras, Mike Karamousadakis

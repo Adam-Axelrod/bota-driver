@@ -5,7 +5,6 @@
 #include <mutex>
 #include <string>
 
-#include <rokubimini/Command.hpp>
 #include <rokubimini/Reading.hpp>
 #include <rokubimini/Statusword.hpp>
 #include <rokubimini/configuration/Configuration.hpp>
@@ -13,6 +12,7 @@
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
 #include <rokubimini/setup/Rokubimini.hpp>
 
+#include <ros/node_handle.h>
 namespace rokubimini
 {
 /**
@@ -24,6 +24,7 @@ namespace rokubimini
 class Rokubimini
 {
 public:
+  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
   using ReadingCb = std::function<void(const std::string&, const Reading&)>;
   using ErrorCb = std::function<void(const std::string&)>;
   using ErrorRecoveredCb = std::function<void(const std::string&)>;
@@ -211,17 +212,6 @@ public:
    * implementation. It's virtual since it's implementation-specific.
   */
   virtual void updateProcessReading() = 0;
-
-  /**
-   * @fn virtual void updateSendStagedCommand()
-   *
-   * @brief Sends a staged Command to the device.
-   *
-   * This method sends a staged (from the BusManager) \a Command to
-   * the device. It's virtual since it's implementation-specific.
-   *
-  */
-  virtual void updateSendStagedCommand() = 0;
 
   /**
    * @fn void shutdownWithCommunication()
@@ -467,25 +457,15 @@ public:
   virtual bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) = 0;
 
   /**
-   * @fn void stageCommand(const Command &command)
+   * @fn virtual bool saveConfigParameter()
    *
-   * @brief Stages a command for the Rokubimini device.
+   * @brief Saves the current configuration to the device. It's virtual since it's implementation-specific.
    *
-   * @param command The command to stage.
+   * @return True if the configuration was
+   * successfully saved in the device.
    *
   */
-  void stageCommand(const Command& command);
-
-  /**
-   * @fn bool commandIsStaged() const
-   *
-   * @brief Checks if the \a Command is staged.
-   * @return True if the \a Command is staged.
-  */
-  bool commandIsStaged() const
-  {
-    return commandIsStaged_;
-  }
+  virtual bool saveConfigParameter() = 0;
 
   /**
    * @fn Reading getReading() const
@@ -510,6 +490,38 @@ public:
    * @todo Methods for logging.
    *
   */
+
+  /**
+   * @fn void setNodeHandle(NodeHandlePtr& nh) const;
+   *
+   * @brief Sets the nodeHandle of the device.
+   *
+   * @param nh The nodeHanlde of the device.
+   *
+  */
+  void setNodeHandle(const NodeHandlePtr& nh)
+  {
+    nh_ = nh;
+  }
+
+  /**
+   * @fn void createRosPublishers()
+   *
+   * @brief Creates ROS publishers for the rokubimini device. It's virtual because it's implementation specific.
+   *
+   *
+  */
+  virtual void createRosPublishers() = 0;
+
+  /**
+   * @fn void publishRosMessages()
+   *
+   * @brief Publishes ROS messages with data from the rokubimini device. It's virtual because it's implementation
+   * specific.
+   *
+   *
+  */
+  virtual void publishRosMessages() = 0;
 
 protected:
   /**
@@ -591,28 +603,12 @@ protected:
   Reading reading_;
 
   /**
-   * @var mutable std::recursive_mutex stagedCommandMutex_
+   * @var std::shared_ptr<ros::NodeHandle> nh_
    *
-   * @brief The mutex for accesing the staged command.
-   *
-  */
-  mutable std::recursive_mutex stagedCommandMutex_;
-
-  /**
-   * @var Command stagedCommand_
-   *
-   * @brief The staged command.
+   * @brief The node handle of the ROS node, used by the publishers.
    *
   */
-  Command stagedCommand_;
-
-  /**
-   * @var std::atomic<bool> commandIsStaged_
-   *
-   * @brief Flag indicating if the command is staged.
-   *
-  */
-  std::atomic<bool> commandIsStaged_{ false };
+  NodeHandlePtr nh_;
 
   /**
    * @var std::multimap<int, ReadingCb, std::greater<int>> readingCbs_

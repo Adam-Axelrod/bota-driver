@@ -3,7 +3,7 @@
 #include <vector>
 #include <mutex>
 #include <unordered_map>
-#include <any_worker/Worker.hpp>
+#include <bota_worker/Worker.hpp>
 
 #include <rokubimini/setup/Setup.hpp>
 #include <rokubimini/setup/Rokubimini.hpp>
@@ -67,7 +67,7 @@ public:
   /**
    * @fn virtual bool update()
    *
-   * @brief Updates (Readings and Commands) the communication  with the devices.
+   * @brief Updates (Readings) the communication  with the devices.
    *
    * This pure virtual method is used as a reference for future
    * implementations.
@@ -200,9 +200,7 @@ public:
    * @brief Updates with new values from/to the Rokubiminis.
    *
    * This method updates the Manager with new values
-   * (\a Readings) from the Rokubimini devices and
-   * updates the Rokubimini devices with new \a Commands
-   * if there are any. Also there are calls to
+   * (\a Readings) from the Rokubimini devices. Also there are calls to
    * optional implementation of \a readAllBuses and
    * \a writeToAllBuses of each \a BusManager implementation.
    *
@@ -237,19 +235,6 @@ public:
   void updateProcessReadings();
 
   /**
-   * @fn void updateSendStagedCommands()
-   *
-   * @brief Sends Staged Commands to each Rokubimini device.
-   *
-   * This method gets the Readings from each Rokubimini device.
-   * It calls the \a updateSendStagedCommand method of each Rokubimini
-   * instance.
-   *
-  */
-
-  void updateSendStagedCommands();
-
-  /**
    * @fn void updateCommunicationManagerWriteMessages()
    *
    * @brief Instructs each \a BusManager to write the messages.
@@ -271,6 +256,22 @@ public:
   */
 
   void updateCommunicationManagerReadMessages();
+
+  /**
+   * @fn void createRokubiminiRosPublishers(const std::shared_ptr<ros::NodeHandle>& nh) const
+   *
+   * @brief Creates ROS Publishers for each attached rokubimini.
+   *
+  */
+  void createRokubiminiRosPublishers(const std::shared_ptr<ros::NodeHandle>& nh) const;
+
+  /**
+   * @fn void publishRosMessages() const
+   *
+   * @brief Publishes the ROS messages for each attached rokubimini.
+   *
+  */
+  void publishRosMessages() const;
 
 protected:
   /**
@@ -295,7 +296,7 @@ protected:
   bool rokubiminiExists(const std::string& name) const;
 
   /**
-   * @fn bool updateWorkerCb(const any_worker::WorkerEvent &event)
+   * @fn bool updateWorkerCb(const bota_worker::WorkerEvent &event)
    *
    * @brief Callback method which when triggered calls the
    * \a update() method.
@@ -305,7 +306,7 @@ protected:
    *
   */
 
-  bool updateWorkerCb(const any_worker::WorkerEvent& event);
+  bool updateWorkerCb(const bota_worker::WorkerEvent& event);
 
   /**
    * @fn void requestShutdown()
@@ -352,14 +353,14 @@ protected:
   bool createAndConfigureRokubimini(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup);
 
   /**
-   * @var std::shared_ptr<any_worker::Worker> updateWorker_
+   * @var std::shared_ptr<bota_worker::Worker> updateWorker_
    *
    * @brief A \a Worker instance that handles the update process.
    *
    *
   */
 
-  std::shared_ptr<any_worker::Worker> updateWorker_{ nullptr };
+  std::shared_ptr<bota_worker::Worker> updateWorker_{ nullptr };
 
   /**
    * @var std::atomic<bool> isRunning_

@@ -9,18 +9,19 @@
 #include <rokubimini_ethercat/RokubiminiEthercatBusManager.hpp>
 #include <utility>
 
+#include <yaml-cpp/yaml.h>
+
 using namespace std;
 using namespace rokubimini::ethercat;
 using namespace rokubimini::serial;
 namespace rokubimini
 {
-std::shared_ptr<rokubimini::setup::Rokubimini>
-createRokubiminiSetupFromFile(const yaml_tools::YamlNode& yamlNode, const std::string& setupFile,
-                              vector<unique_ptr<RokubiminiBusManager>>& busManagers)
+std::shared_ptr<rokubimini::setup::Rokubimini> createRokubiminiSetupFromFile(
+    const YAML::Node& yamlNode, const std::string& setupFile, vector<unique_ptr<RokubiminiBusManager>>& busManagers)
 {
   std::shared_ptr<rokubimini::setup::Rokubimini> rokubimini_setup;
   busType product_code;
-  if (yamlNode.hasKey("product_code"))
+  if (yamlNode["product_code"])
   {
     product_code = parseProductCodeFromYamlNode(yamlNode);
     switch (product_code)
@@ -81,20 +82,20 @@ createRokubiminiSetupFromFile(const yaml_tools::YamlNode& yamlNode, const std::s
         break;
       }
       default:
-        MELO_ERROR("Wrongly typed product code in a rokubimini setup!");
+        ROS_ERROR("Wrongly typed product code in a rokubimini setup!");
         rokubimini_setup = nullptr;
         break;
     }
   }
   else
   {
-    MELO_ERROR("Could not find product code of one Rokubimini in the Bus Setup file!");
+    ROS_ERROR("Could not find product code of one Rokubimini in the Bus Setup file!");
     rokubimini_setup = nullptr;
   }
   return rokubimini_setup;
 }
 
-busType parseProductCodeFromYamlNode(const yaml_tools::YamlNode& yamlNode)
+busType parseProductCodeFromYamlNode(const YAML::Node& yamlNode)
 {
   auto product_code = yamlNode["product_code"].as<std::uint32_t>();
   return (busType)product_code;
@@ -117,7 +118,7 @@ rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini
       break;
     }
     default:
-      MELO_ERROR("Wrongly typed product code in a rokubimini setup!");
+      ROS_ERROR("Wrongly typed product code in a rokubimini setup!");
       break;
   }
   return (rokubimini::Rokubimini*)rokubimini;
@@ -125,21 +126,21 @@ rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini
 void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
                           vector<unique_ptr<RokubiminiBusManager>>& busManagers)
 {
-  yaml_tools::YamlNode yaml_node = yaml_tools::YamlNode::fromFile(setupFile);
-  if (yaml_node.hasKey("rokubiminis"))
+  YAML::Node yaml_node = YAML::LoadFile(setupFile);
+  if (yaml_node["rokubiminis"])
   {
     // Clear the rokubiminis first.
     setup->rokubiminis_.clear();
 
-    const yaml_tools::YamlNode rokubiminis = yaml_node["rokubiminis"];
+    const YAML::Node rokubiminis = yaml_node["rokubiminis"];
 
     for (const auto& i : rokubiminis)
     {
       auto rokubimini = createRokubiminiSetupFromFile(i, setupFile, busManagers);
       setup->rokubiminis_.push_back(rokubimini);
     }
-    MELO_DEBUG("Number of bus managers: %lu", busManagers.size());
-    MELO_DEBUG("Number of RokubiminiSetups: %lu", setup->rokubiminis_.size());
+    ROS_DEBUG("Number of bus managers: %lu", busManagers.size());
+    ROS_DEBUG("Number of RokubiminiSetups: %lu", setup->rokubiminis_.size());
   }
 }
 
@@ -150,15 +151,15 @@ bool checkAndLoadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, cons
   // In this case, the default setup is used.
   if (!setupFile.empty())
   {
-    MELO_INFO("Loading setup file");
+    ROS_INFO("Loading setup file");
     try
     {
       loadBusSetupFromFile(setup, setupFile, busManagers);
       // setup->fromFile(setupFile);
     }
-    catch (const message_logger::log::melo_fatal& exception)
+    catch (const ros::Exception& exception)
     {
-      MELO_ERROR_STREAM("Caught an exception while loading the setup: " << exception.what());
+      ROS_ERROR_STREAM("Caught an exception while loading the setup: " << exception.what());
       return false;
     }
   }
@@ -174,7 +175,7 @@ rokubimini::setup::SetupPtr loadBusSetup(const std::string& configurationFile,
   auto setup = createSetup();
   if (!checkAndLoadBusSetupFromFile(setup, configurationFile, busManagers))
   {
-    MELO_ERROR("Could not load Bus Setup from file!");
+    ROS_ERROR("Could not load Bus Setup from file!");
     return nullptr;
   }
   return setup;

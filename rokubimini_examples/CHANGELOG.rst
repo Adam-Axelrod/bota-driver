@@ -1,0 +1,31 @@
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Changelog for package rokubimini_examples
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+0.5.1 (2020-10-27)
+------------------
+
+0.5.2 (2020-10-29)
+------------------
+* Merge branch 'feature/increment-patch-version' into 'master'
+  Increment patch version
+  See merge request `botasys/bota_driver!48 <https://gitlab.com/botasys/bota_driver/-/merge_requests/48>`_
+* Increment patch version
+* Contributors: Mike Karamousadakis
+
+0.5.0 (2020-10-20)
+------------------
+* Merge branch 'feature/remove-message-logger-dependency'
+* Merge branch 'feature/rename-project' into 'master'
+  Rename project to bota_driver
+* Merge branch 'feature/try-industrial-ci' into 'master'
+  Utilize industrial-ci for implementing Continuous Integration.
+* add proper build path for non-master branches. master branch CI needs to change. change Dockerfile and gitlab-ci.yml to use .rosinstall file
+* Merge branch 'feature/remove-command-from-repo' into 'master'
+  remove Command from repo. Tested locally
+* Merge branch 'add-linter-test' into 'feature/rokubimini_serial'
+  Add linter testing step in CI
+* add clang-formated code. add support for multiple devices in rokubimini_cosmo
+* fix CI build
+* first abstracted try
+* Contributors: Ilias Patsiaouras, Mike Karamousadakis

@@ -6,12 +6,12 @@
 
 // #define EIGEN_INITIALIZE_MATRICES_BY_NAN
 
-#include <yaml_tools/YamlNode.hpp>
+#include <yaml-cpp/yaml.h>
 
 #include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
-#include <Eigen/Core>
+#include <eigen3/Eigen/Core>
 
 namespace rokubimini
 {
@@ -78,42 +78,6 @@ public:
   */
 
   bool getSetReadingToNanOnDisconnect() const;
-
-  /**
-   * @fn void setMaxCommandAge(const double maxCommandAge)
-   *
-   * @brief Sets the \a maxCommandAge variable.
-   * @param maxCommandAge The value to set.
-   *
-  */
-  void setMaxCommandAge(const double maxCommandAge);
-
-  /**
-   * @fn double getMaxCommandAge() const
-   *
-   * @brief Gets the \a maxCommandAge variable.
-   * @return The value of \a maxCommandAge to get.
-   *
-  */
-  double getMaxCommandAge() const;
-
-  /**
-   * @fn void setAutoStageLastCommand(const bool keepSendingLastCommand)
-   *
-   * @brief Sets the \a autoStageLastCommand variable.
-   * @param keepSendingLastCommand The value to set.
-   *
-  */
-  void setAutoStageLastCommand(const bool keepSendingLastCommand);
-
-  /**
-   * @fn bool getAutoStageLastCommand() const
-   *
-   * @brief Gets the \a autoStageLastCommand variable.
-   * @return The value of \a autoStageLastCommand to get.
-   *
-  */
-  bool getAutoStageLastCommand() const;
 
   /**
    * @fn void setForceTorqueFilter(const ForceTorqueFilter &forceTorqueFilter)
@@ -278,6 +242,24 @@ public:
   uint8_t getImuAngularRateRange() const;
 
   /**
+   * @fn void setSaveConfiguration(const bool saveConfiguration)
+   *
+   * @brief Sets the \a saveConfiguration variable.
+   * @param saveConfiguration The value to set.
+   *
+  */
+  void setSaveConfiguration(const bool saveConfiguration);
+
+  /**
+   * @fn bool getSaveConfiguration() const
+   *
+   * @brief Gets the \a saveConfiguration variable.
+   * @return The value of \a saveConfiguration to get.
+   *
+  */
+  bool getSaveConfiguration() const;
+
+  /**
    * @fn bool hasImuAngularRateRange() const
    *
    * @brief Checks if the value of the \a imuAngularRateRange_ variable has been set by the user in the configuration
@@ -287,28 +269,6 @@ public:
    *
   */
   bool hasImuAngularRateRange() const;
-
-  /**
-   * @fn bool hasMaxCommandAge() const
-   *
-   * @brief Checks if the value of the \a maxCommandAge_ variable has been set by the user in the configuration file.
-   *
-   * @return True If the variable has been set by the user.
-   *
-  */
-  bool hasMaxCommandAge() const;
-
-  /**
-   * @fn bool hasAutoStageLastCommand() const
-   *
-   * @brief Checks if the value of the \a autoStageLastCommand_ variable has been set by the user in the configuration
-   * file.
-   *
-   * @return True If the variable has been set by the user.
-   *
-  */
-
-  bool hasAutoStageLastCommand() const;
 
   /**
    * @fn bool hasSetReadingToNanOnDisconnect() const
@@ -417,6 +377,17 @@ public:
   bool hasImuAngularRateFilter() const;
 
   /**
+   * @fn bool hasSaveConfiguration() const
+   *
+   * @brief Checks if the value of the \a saveConfiguration_ variable has been set by the user in the configuration
+   * file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+  */
+
+  bool hasSaveConfiguration() const;
+  /**
    * @fn void printConfiguration() const
    *
    * @brief Prints the existing Configuration.
@@ -432,39 +403,6 @@ protected:
    *
   */
   mutable std::recursive_mutex mutex_;
-
-  /**
-   * @var double maxCommandAge_
-   *
-   * @brief The maxCommandAge variable.
-   * LEGACY COMMENT: No idea what to put here.
-   *
-  */
-  double maxCommandAge_;
-
-  /**
-   * @var bool hasMaxCommandAge_
-   *
-   * @brief Flag indicating if \a maxCommandAge_ is set.
-   *
-  */
-  bool hasMaxCommandAge_;
-
-  /**
-   * @var bool autoStageLastCommand_
-   *
-   * @brief The autoStageLastCommand variable.
-   *
-  */
-  bool autoStageLastCommand_;
-
-  /**
-   * @var bool hasAutoStageLastCommand_
-   *
-   * @brief Flag indicating if \a autoStageLastCommand_ is set.
-   *
-  */
-  bool hasAutoStageLastCommand_;
 
   /**
    * @var bool setReadingToNanOnDisconnect_
@@ -625,6 +563,22 @@ protected:
    *
   */
   bool hasForceTorqueOffset_;
+
+  /**
+   * @var bool saveConfiguration_
+   *
+   * @brief The saveConfiguration_ variable.
+   *
+  */
+  bool saveConfiguration_;
+
+  /**
+   * @var bool hasSaveConfiguration_
+   *
+   * @brief Flag indicating if \a saveConfiguration_ is set.
+   *
+  */
+  bool hasSaveConfiguration_;
 };
 
 }  // namespace configuration

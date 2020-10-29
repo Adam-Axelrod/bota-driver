@@ -18,7 +18,7 @@ SensorConfiguration::SensorConfiguration(const uint8_t calibrationMatrixActive,
 {
 }
 
-void SensorConfiguration::fromFile(const yaml_tools::YamlNode& yamlNode)
+void SensorConfiguration::fromFile(const YAML::Node& yamlNode)
 {
   calibrationMatrixActive_ =
       static_cast<uint8_t>(yamlNode["sensor_configuration"]["calibration_matrix_active"].as<bool>());
@@ -35,13 +35,13 @@ void SensorConfiguration::fromFile(const yaml_tools::YamlNode& yamlNode)
 
 void SensorConfiguration::print() const
 {
-  MELO_INFO_STREAM("calibrationMatrixActive_: " << static_cast<unsigned int>(calibrationMatrixActive_));
-  MELO_INFO_STREAM("temperatureCompensationActive_: " << static_cast<unsigned int>(temperatureCompensationActive_));
-  MELO_INFO_STREAM("imuActive_: " << static_cast<unsigned int>(imuActive_));
-  MELO_INFO_STREAM(
+  ROS_INFO_STREAM("calibrationMatrixActive_: " << static_cast<unsigned int>(calibrationMatrixActive_));
+  ROS_INFO_STREAM("temperatureCompensationActive_: " << static_cast<unsigned int>(temperatureCompensationActive_));
+  ROS_INFO_STREAM("imuActive_: " << static_cast<unsigned int>(imuActive_));
+  ROS_INFO_STREAM(
       "coordinateSystemConfigurationActive_: " << static_cast<unsigned int>(coordinateSystemConfigurationActive_));
-  MELO_INFO_STREAM("inertiaCompensationActive_: " << static_cast<unsigned int>(inertiaCompensationActive_));
-  MELO_INFO_STREAM("orientationEstimationActive_: " << static_cast<unsigned int>(orientationEstimationActive_));
+  ROS_INFO_STREAM("inertiaCompensationActive_: " << static_cast<unsigned int>(inertiaCompensationActive_));
+  ROS_INFO_STREAM("orientationEstimationActive_: " << static_cast<unsigned int>(orientationEstimationActive_));
 }
 
 }  // namespace configuration

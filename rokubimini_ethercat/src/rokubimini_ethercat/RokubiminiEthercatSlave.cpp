@@ -26,34 +26,6 @@ RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, soem_i
   pdo_info.txPdoSize_ = sizeof(TxPdoA);
   pdo_info.moduleId_ = 0x00119800;
   pdoInfos_.insert({ PdoTypeEnum::A, pdo_info });
-
-  pdo_info.rxPdoId_ = OD_RX_PDO_ID_VAL_B;
-  pdo_info.txPdoId_ = OD_TX_PDO_ID_VAL_B;
-  pdo_info.rxPdoSize_ = sizeof(RxPdo);
-  pdo_info.txPdoSize_ = sizeof(TxPdoB);
-  pdo_info.moduleId_ = 0x00219800;
-  pdoInfos_.insert({ PdoTypeEnum::B, pdo_info });
-
-  pdo_info.rxPdoId_ = OD_RX_PDO_ID_VAL_C;
-  pdo_info.txPdoId_ = OD_TX_PDO_ID_VAL_C;
-  pdo_info.rxPdoSize_ = sizeof(RxPdo);
-  pdo_info.txPdoSize_ = sizeof(TxPdoC);
-  pdo_info.moduleId_ = 0x00319800;
-  pdoInfos_.insert({ PdoTypeEnum::C, pdo_info });
-
-  pdo_info.rxPdoId_ = OD_RX_PDO_ID_VAL_A;
-  pdo_info.txPdoId_ = OD_TX_PDO_ID_VAL_A;
-  pdo_info.rxPdoSize_ = sizeof(RxPdo);
-  pdo_info.txPdoSize_ = sizeof(TxPdoZ);
-  pdo_info.moduleId_ = 0x00419800;
-  pdoInfos_.insert({ PdoTypeEnum::Z, pdo_info });
-
-  pdo_info.rxPdoId_ = OD_RX_PDO_ID_VAL_A;
-  pdo_info.txPdoId_ = OD_TX_PDO_ID_VAL_A;
-  pdo_info.rxPdoSize_ = sizeof(RxPdo);
-  pdo_info.txPdoSize_ = sizeof(TxPdoZ);
-  pdo_info.moduleId_ = 0x00519800;
-  pdoInfos_.insert({ PdoTypeEnum::EXTIMU, pdo_info });
 }
 
 bool RokubiminiEthercatSlave::startup()
@@ -73,140 +45,35 @@ void RokubiminiEthercatSlave::updateRead()
       TxPdoA tx_pdo_a;
       bus_->readTxPdo(address_, tx_pdo_a);
       {
-        reading_.getWrench().time_ = update_stamp;
-        reading_.getWrench().wrench_.getForce().x() = tx_pdo_a.forceX_;
-        reading_.getWrench().wrench_.getForce().y() = tx_pdo_a.forceY_;
-        reading_.getWrench().wrench_.getForce().z() = tx_pdo_a.forceZ_;
-        reading_.getWrench().wrench_.getTorque().x() = tx_pdo_a.torqueX_;
-        reading_.getWrench().wrench_.getTorque().y() = tx_pdo_a.torqueY_;
-        reading_.getWrench().wrench_.getTorque().z() = tx_pdo_a.torqueZ_;
+        reading_.getWrench().header.stamp = update_stamp;
+        reading_.getWrench().header.frame_id = name_;
+        reading_.getWrench().wrench.force.x = tx_pdo_a.forceX_;
+        reading_.getWrench().wrench.force.y = tx_pdo_a.forceY_;
+        reading_.getWrench().wrench.force.z = tx_pdo_a.forceZ_;
+        reading_.getWrench().wrench.torque.x = tx_pdo_a.torqueX_;
+        reading_.getWrench().wrench.torque.y = tx_pdo_a.torqueY_;
+        reading_.getWrench().wrench.torque.z = tx_pdo_a.torqueZ_;
 
-        reading_.getImu().time_ = update_stamp;
-        reading_.getImu().angularVelocity_.x() = tx_pdo_a.angularRateX_;
-        reading_.getImu().angularVelocity_.y() = tx_pdo_a.angularRateY_;
-        reading_.getImu().angularVelocity_.z() = tx_pdo_a.angularRateZ_;
-        reading_.getImu().linearAcceleration_.x() = tx_pdo_a.accelerationX_;
-        reading_.getImu().linearAcceleration_.y() = tx_pdo_a.accelerationY_;
-        reading_.getImu().linearAcceleration_.z() = tx_pdo_a.accelerationZ_;
-        reading_.getImu().orientation_.x() = tx_pdo_a.estimatedOrientationX_;
-        reading_.getImu().orientation_.y() = tx_pdo_a.estimatedOrientationY_;
-        reading_.getImu().orientation_.z() = tx_pdo_a.estimatedOrientationZ_;
-        reading_.getImu().orientation_.w() = tx_pdo_a.estimatedOrientationW_;
+        reading_.getImu().header.stamp = update_stamp;
+        reading_.getImu().header.frame_id = name_;
+        reading_.getImu().angular_velocity.x = tx_pdo_a.angularRateX_ * DEG_TO_RAD;
+        reading_.getImu().angular_velocity.y = tx_pdo_a.angularRateY_ * DEG_TO_RAD;
+        reading_.getImu().angular_velocity.z = tx_pdo_a.angularRateZ_ * DEG_TO_RAD;
+        reading_.getImu().linear_acceleration.x = tx_pdo_a.accelerationX_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().linear_acceleration.y = tx_pdo_a.accelerationY_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().linear_acceleration.z = tx_pdo_a.accelerationZ_ * G_TO_METERS_PER_SECOND_SQUARED;
+        reading_.getImu().orientation.x = tx_pdo_a.estimatedOrientationX_;
+        reading_.getImu().orientation.y = tx_pdo_a.estimatedOrientationY_;
+        reading_.getImu().orientation.z = tx_pdo_a.estimatedOrientationZ_;
+        reading_.getImu().orientation.w = tx_pdo_a.estimatedOrientationW_;
 
         reading_.setStatusword(Statusword(tx_pdo_a.warningsErrorsFatals_));
-        reading_.setTemperature(tx_pdo_a.temperature_);
-      }
-      break;
-    case PdoTypeEnum::B:
-      TxPdoB tx_pdo_b;
-      bus_->readTxPdo(address_, tx_pdo_b);
-      {
-        reading_.getWrench().time_ = update_stamp;
-        reading_.getWrench().wrench_.getForce().x() = tx_pdo_b.forceX_;
-        reading_.getWrench().wrench_.getForce().y() = tx_pdo_b.forceY_;
-        reading_.getWrench().wrench_.getForce().z() = tx_pdo_b.forceZ_;
-        reading_.getWrench().wrench_.getTorque().x() = tx_pdo_b.torqueX_;
-        reading_.getWrench().wrench_.getTorque().y() = tx_pdo_b.torqueY_;
-        reading_.getWrench().wrench_.getTorque().z() = tx_pdo_b.torqueZ_;
+        reading_.setForceTorqueSaturated(tx_pdo_a.forceTorqueSaturated_ != 0);
 
-        reading_.getImu().time_ = update_stamp;
-        reading_.getImu().angularVelocity_.x() = tx_pdo_b.angularRateX_;
-        reading_.getImu().angularVelocity_.y() = tx_pdo_b.angularRateY_;
-        reading_.getImu().angularVelocity_.z() = tx_pdo_b.angularRateZ_;
-        reading_.getImu().linearAcceleration_.x() = tx_pdo_b.accelerationX_;
-        reading_.getImu().linearAcceleration_.y() = tx_pdo_b.accelerationY_;
-        reading_.getImu().linearAcceleration_.z() = tx_pdo_b.accelerationZ_;
-        reading_.getImu().orientation_.x() = tx_pdo_b.estimatedOrientationX_;
-        reading_.getImu().orientation_.y() = tx_pdo_b.estimatedOrientationY_;
-        reading_.getImu().orientation_.z() = tx_pdo_b.estimatedOrientationZ_;
-        reading_.getImu().orientation_.w() = tx_pdo_b.estimatedOrientationW_;
-
-        reading_.setStatusword(Statusword(tx_pdo_b.warningsErrorsFatals_));
-        reading_.setTemperature(tx_pdo_b.temperature_);
-      }
-
-      break;
-    case PdoTypeEnum::C:
-      TxPdoC tx_pdo_c;
-      bus_->readTxPdo(address_, tx_pdo_c);
-      {
-        reading_.getWrench().time_ = update_stamp;
-        reading_.getWrench().wrench_.getForce().x() = tx_pdo_c.forceX_;
-        reading_.getWrench().wrench_.getForce().y() = tx_pdo_c.forceY_;
-        reading_.getWrench().wrench_.getForce().z() = tx_pdo_c.forceZ_;
-        reading_.getWrench().wrench_.getTorque().x() = tx_pdo_c.torqueX_;
-        reading_.getWrench().wrench_.getTorque().y() = tx_pdo_c.torqueY_;
-        reading_.getWrench().wrench_.getTorque().z() = tx_pdo_c.torqueZ_;
-
-        reading_.getImu().time_ = update_stamp;
-        reading_.getImu().angularVelocity_.x() = tx_pdo_c.angularRateX_;
-        reading_.getImu().angularVelocity_.y() = tx_pdo_c.angularRateY_;
-        reading_.getImu().angularVelocity_.z() = tx_pdo_c.angularRateZ_;
-        reading_.getImu().linearAcceleration_.x() = tx_pdo_c.accelerationX_;
-        reading_.getImu().linearAcceleration_.y() = tx_pdo_c.accelerationY_;
-        reading_.getImu().linearAcceleration_.z() = tx_pdo_c.accelerationZ_;
-        reading_.getImu().orientation_.x() = tx_pdo_c.estimatedOrientationX_;
-        reading_.getImu().orientation_.y() = tx_pdo_c.estimatedOrientationY_;
-        reading_.getImu().orientation_.z() = tx_pdo_c.estimatedOrientationZ_;
-        reading_.getImu().orientation_.w() = tx_pdo_c.estimatedOrientationW_;
-
-        reading_.getExternalImu().time_ = update_stamp;
-        reading_.getExternalImu().angularVelocity_.x() = tx_pdo_c.externalAngularRateX_;
-        reading_.getExternalImu().angularVelocity_.y() = tx_pdo_c.externalAngularRateY_;
-        reading_.getExternalImu().angularVelocity_.z() = tx_pdo_c.externalAngularRateZ_;
-        reading_.getExternalImu().linearAcceleration_.x() = tx_pdo_c.externalAccelerationX_;
-        reading_.getExternalImu().linearAcceleration_.y() = tx_pdo_c.externalAccelerationY_;
-        reading_.getExternalImu().linearAcceleration_.z() = tx_pdo_c.externalAccelerationZ_;
-        reading_.getExternalImu().orientation_.x() = tx_pdo_c.externalEstimatedOrientationX_;
-        reading_.getExternalImu().orientation_.y() = tx_pdo_c.externalEstimatedOrientationY_;
-        reading_.getExternalImu().orientation_.z() = tx_pdo_c.externalEstimatedOrientationZ_;
-        reading_.getExternalImu().orientation_.w() = tx_pdo_c.externalEstimatedOrientationW_;
-
-        reading_.setStatusword(Statusword(tx_pdo_c.warningsErrorsFatals_));
-        reading_.setTemperature(tx_pdo_c.temperature_);
-      }
-
-      break;
-    case PdoTypeEnum::Z:
-    /* dont use break to go to case EXTIMU as it is the same */
-    case PdoTypeEnum::EXTIMU:
-      TxPdoZ tx_pdo_z;
-      bus_->readTxPdo(address_, tx_pdo_z);
-      {
-        reading_.getWrench().time_ = update_stamp;
-        reading_.getWrench().wrench_.getForce().x() = tx_pdo_z.forceX_;
-        reading_.getWrench().wrench_.getForce().y() = tx_pdo_z.forceY_;
-        reading_.getWrench().wrench_.getForce().z() = tx_pdo_z.forceZ_;
-        reading_.getWrench().wrench_.getTorque().x() = tx_pdo_z.torqueX_;
-        reading_.getWrench().wrench_.getTorque().y() = tx_pdo_z.torqueY_;
-        reading_.getWrench().wrench_.getTorque().z() = tx_pdo_z.torqueZ_;
-
-        reading_.getImu().time_ = update_stamp;
-        reading_.getImu().angularVelocity_.x() = tx_pdo_z.angularRateX_;
-        reading_.getImu().angularVelocity_.y() = tx_pdo_z.angularRateY_;
-        reading_.getImu().angularVelocity_.z() = tx_pdo_z.angularRateZ_;
-        reading_.getImu().linearAcceleration_.x() = tx_pdo_z.accelerationX_;
-        reading_.getImu().linearAcceleration_.y() = tx_pdo_z.accelerationY_;
-        reading_.getImu().linearAcceleration_.z() = tx_pdo_z.accelerationZ_;
-        reading_.getImu().orientation_.x() = tx_pdo_z.estimatedOrientationX_;
-        reading_.getImu().orientation_.y() = tx_pdo_z.estimatedOrientationY_;
-        reading_.getImu().orientation_.z() = tx_pdo_z.estimatedOrientationZ_;
-        reading_.getImu().orientation_.w() = tx_pdo_z.estimatedOrientationW_;
-
-        reading_.getExternalImu().time_ = update_stamp;
-        reading_.getExternalImu().angularVelocity_.x() = tx_pdo_z.externalAngularRateX_;
-        reading_.getExternalImu().angularVelocity_.y() = tx_pdo_z.externalAngularRateY_;
-        reading_.getExternalImu().angularVelocity_.z() = tx_pdo_z.externalAngularRateZ_;
-        reading_.getExternalImu().linearAcceleration_.x() = tx_pdo_z.externalAccelerationX_;
-        reading_.getExternalImu().linearAcceleration_.y() = tx_pdo_z.externalAccelerationY_;
-        reading_.getExternalImu().linearAcceleration_.z() = tx_pdo_z.externalAccelerationZ_;
-        reading_.getExternalImu().orientation_.x() = tx_pdo_z.externalEstimatedOrientationX_;
-        reading_.getExternalImu().orientation_.y() = tx_pdo_z.externalEstimatedOrientationY_;
-        reading_.getExternalImu().orientation_.z() = tx_pdo_z.externalEstimatedOrientationZ_;
-        reading_.getExternalImu().orientation_.w() = tx_pdo_z.externalEstimatedOrientationW_;
-
-        reading_.setStatusword(Statusword(tx_pdo_z.warningsErrorsFatals_));
-        reading_.setTemperature(tx_pdo_z.temperature_);
+        reading_.getTemperature().header.stamp = update_stamp;
+        reading_.getTemperature().header.frame_id = name_;
+        reading_.getTemperature().temperature = tx_pdo_a.temperature_;
+        reading_.getTemperature().variance = 0;  // unknown variance
       }
       break;
     default:
@@ -221,7 +88,7 @@ bool RokubiminiEthercatSlave::getSerialNumber(unsigned int& serialNumber)
   uint32_t serial_number;
   success &= sendSdoRead(OD_IDENTITY_ID, OD_IDENTITY_SID_SERIAL_NUMBER, false, serial_number);
   serialNumber = static_cast<unsigned int>(serial_number);
-  MELO_DEBUG("[%s] Reading serial number: %u", name_.c_str(), serialNumber);
+  ROS_DEBUG("[%s] Reading serial number: %u", name_.c_str(), serialNumber);
   return success;
 }
 
@@ -232,18 +99,18 @@ bool RokubiminiEthercatSlave::getForceTorqueSamplingRate(int& samplingRate)
   int16_t sampling_rate;
   success &= sendSdoRead(OD_SAMPLING_RATE_ID, 0x00, false, sampling_rate);
   samplingRate = static_cast<int>(sampling_rate);
-  MELO_DEBUG("[%s] Force/Torque sampling rate: %d Hz", name_.c_str(), samplingRate);
+  ROS_DEBUG("[%s] Force/Torque sampling rate: %d Hz", name_.c_str(), samplingRate);
   return success;
 }
 
 bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTorqueFilter& filter)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG("[%s] Setting force/torque filter", name_.c_str());
-  MELO_DEBUG("[%s] \tchop: %u", name_.c_str(), filter.getChopEnable());
-  MELO_DEBUG("[%s] \tfast: %u", name_.c_str(), filter.getFastEnable());
-  MELO_DEBUG("[%s] \tskip: %u", name_.c_str(), filter.getSkipEnable());
-  MELO_DEBUG("[%s] \tsize: %u", name_.c_str(), filter.getSincFilterSize());
+  ROS_DEBUG("[%s] Setting force/torque filter", name_.c_str());
+  ROS_DEBUG("[%s] \tchop: %u", name_.c_str(), filter.getChopEnable());
+  ROS_DEBUG("[%s] \tfast: %u", name_.c_str(), filter.getFastEnable());
+  ROS_DEBUG("[%s] \tskip: %u", name_.c_str(), filter.getSkipEnable());
+  ROS_DEBUG("[%s] \tsize: %u", name_.c_str(), filter.getSincFilterSize());
   bool success = true;
   /* the following order is mandatory as the sinc filter size range is depending on the other values.
    * Thats why has to be the last one to be changed */
@@ -261,7 +128,7 @@ bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTor
 bool RokubiminiEthercatSlave::setAccelerationFilter(const unsigned int filter)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG("[%s] Setting acceleration filter: %u", name_.c_str(), filter);
+  ROS_DEBUG("[%s] Setting acceleration filter: %u", name_.c_str(), filter);
   bool success = true;
   success &= sendSdoWrite(OD_ACCELERATION_FILTER_ID, 0x00, false, static_cast<uint8_t>(filter));
   return success;
@@ -270,7 +137,7 @@ bool RokubiminiEthercatSlave::setAccelerationFilter(const unsigned int filter)
 bool RokubiminiEthercatSlave::setAngularRateFilter(const unsigned int filter)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG("[%s] Setting angular rate filter: %u", name_.c_str(), filter);
+  ROS_DEBUG("[%s] Setting angular rate filter: %u", name_.c_str(), filter);
   bool success = true;
   success &= sendSdoWrite(OD_ANGULAR_RATE_FILTER_ID, 0x00, false, static_cast<uint8_t>(filter));
   return success;
@@ -279,7 +146,7 @@ bool RokubiminiEthercatSlave::setAngularRateFilter(const unsigned int filter)
 bool RokubiminiEthercatSlave::setAccelerationRange(const unsigned int range)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG("[%s] Setting acceleration range: %u", name_.c_str(), range);
+  ROS_DEBUG("[%s] Setting acceleration range: %u", name_.c_str(), range);
   bool success = true;
   success &= sendSdoWrite(OD_ACCELERATION_RANGE_ID, 0x00, false, static_cast<uint8_t>(range));
   return success;
@@ -288,7 +155,7 @@ bool RokubiminiEthercatSlave::setAccelerationRange(const unsigned int range)
 bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG("[%s] Setting angular rate range: %u", name_.c_str(), range);
+  ROS_DEBUG("[%s] Setting angular rate range: %u", name_.c_str(), range);
   bool success = true;
   success &= sendSdoWrite(OD_ANGULAR_RATE_RANGE_ID, 0x00, false, static_cast<uint8_t>(range));
   return success;
@@ -297,7 +164,7 @@ bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range)
 bool RokubiminiEthercatSlave::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG_STREAM("[" << name_.c_str() << "] Setting Force/Torque offset: " << forceTorqueOffset << std::endl);
+  ROS_DEBUG_STREAM("[" << name_.c_str() << "] Setting Force/Torque offset: " << forceTorqueOffset << std::endl);
   bool success = true;
   success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_1, false,
                           static_cast<float>(forceTorqueOffset(0, 0)));
@@ -317,7 +184,7 @@ bool RokubiminiEthercatSlave::setForceTorqueOffset(const Eigen::Matrix<double, 6
 bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  MELO_DEBUG("[%s] Setting sensor configuration", name_.c_str());
+  ROS_DEBUG("[%s] Setting sensor configuration", name_.c_str());
   bool success = true;
 
   success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX_ACTIVE, false,
@@ -387,10 +254,21 @@ bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCali
   return success;
 }
 
-void RokubiminiEthercatSlave::setCommand(const Command& command)
+bool RokubiminiEthercatSlave::saveConfigParameter()
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  command_ = command;
+  ROS_DEBUG("[%s] Saving configuration parameters", name_.c_str());
+  bool success = true;
+  uint8_t retain_configuration = 0x01;
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, retain_configuration);
+  uint8_t status;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
+  if (status != 0)
+  {
+    ROS_ERROR("[%s] Could not save configuration parameters on device. Status value is: %u", name_.c_str(), status);
+    return false;
+  }
+  return success;
 }
 
 void RokubiminiEthercatSlave::getReading(rokubimini::Reading& reading) const
@@ -436,7 +314,7 @@ bool RokubiminiEthercatSlave::configurePdo(const PdoTypeEnum pdoTypeEnum)
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   if (pdoTypeEnum == PdoTypeEnum::NA)
   {
-    MELO_ERROR("[%s] Invalid EtherCAT PDO Type.", name_.c_str());
+    ROS_ERROR("[%s] Invalid EtherCAT PDO Type.", name_.c_str());
     return false;
   }
 
