@@ -5,6 +5,18 @@ Changelog for package rokubimini
 0.5.1 (2020-10-27)
 ------------------
 
+Forthcoming
+-----------
+* Merge branch 'fix/cmake-eigen3-error' into 'master'
+  Fix eigen3 cmake error on ROS buildfarm
+  See merge request `botasys/bota_driver!49 <https://gitlab.com/botasys/bota_driver/-/merge_requests/49>`_
+* fix eigen3 cmake error on ROS buildfarm
+* Merge branch 'feature/increment-patch-version' into 'master'
+  Increment patch version
+  See merge request `botasys/bota_driver!48 <https://gitlab.com/botasys/bota_driver/-/merge_requests/48>`_
+* Increment patch version
+* Contributors: Mike Karam, Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/move-publishers-to-instances'

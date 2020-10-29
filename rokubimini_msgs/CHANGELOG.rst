@@ -5,6 +5,14 @@ Changelog for package rokubimini_msgs
 0.5.1 (2020-10-27)
 ------------------
 
+Forthcoming
+-----------
+* Merge branch 'feature/increment-patch-version' into 'master'
+  Increment patch version
+  See merge request `botasys/bota_driver!48 <https://gitlab.com/botasys/bota_driver/-/merge_requests/48>`_
+* Increment patch version
+* Contributors: Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/add-temperature-serial'
