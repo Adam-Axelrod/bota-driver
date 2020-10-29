@@ -9,8 +9,8 @@ Changelog for package bota_signal_handler
 * Remove any_node dependency
 * Contributors: Mike Karamousadakis
 
-Forthcoming
------------
+0.5.2 (2020-10-29)
+------------------
 * Merge branch 'feature/increment-patch-version' into 'master'
   Increment patch version
   See merge request `botasys/bota_driver!48 <https://gitlab.com/botasys/bota_driver/-/merge_requests/48>`_

@@ -5,8 +5,8 @@ Changelog for package rokubimini
 0.5.1 (2020-10-27)
 ------------------
 
-Forthcoming
------------
+0.5.2 (2020-10-29)
+------------------
 * Merge branch 'fix/cmake-eigen3-error' into 'master'
   Fix eigen3 cmake error on ROS buildfarm
   See merge request `botasys/bota_driver!49 <https://gitlab.com/botasys/bota_driver/-/merge_requests/49>`_

@@ -3,7 +3,7 @@
 <package format="2">
 
   <name>rokubimini_manager</name>
-  <version>0.5.1</version>
+  <version>0.5.2</version>
   <description>C++ library deriving the abstract communication interface classes in the rokubimini library for EtherCAT.</description>
   
   <license>Apache 2.0</license>

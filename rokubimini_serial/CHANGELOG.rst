@@ -5,8 +5,8 @@ Changelog for package rokubimini_serial
 0.5.1 (2020-10-27)
 ------------------
 
-Forthcoming
------------
+0.5.2 (2020-10-29)
+------------------
 * Merge branch 'feature/increment-patch-version' into 'master'
   Increment patch version
   See merge request `botasys/bota_driver!48 <https://gitlab.com/botasys/bota_driver/-/merge_requests/48>`_
