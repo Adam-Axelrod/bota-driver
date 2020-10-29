@@ -39,6 +39,7 @@ build_run_tests_check_lint:
     CLANG_TIDY: "true"
     BUILDER: "catkin_tools"
     CATKIN_LINT: "true"
+
   before_script:
     - apk add --update bash coreutils tar py-pip
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
