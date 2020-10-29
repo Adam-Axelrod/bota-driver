@@ -8,7 +8,16 @@ set(PACKAGE_DEPENDENCIES
     sensor_msgs
     geometry_msgs
 )
-find_package(Eigen3 REQUIRED)
+# found in:http://wiki.ros.org/jade/Migration#Eigen_CMake_Module_in_cmake_modules
+find_package(Eigen3)
+if(NOT EIGEN3_FOUND)
+  # Fallback to cmake_modules
+  find_package(cmake_modules REQUIRED)
+  find_package(Eigen REQUIRED)
+  set(EIGEN3_INCLUDE_DIRS ${EIGEN_INCLUDE_DIRS})
+else()
+  set(EIGEN3_INCLUDE_DIRS ${EIGEN3_INCLUDE_DIR})
+endif()
 
 find_package(catkin REQUIRED
   COMPONENTS
@@ -17,7 +26,7 @@ find_package(catkin REQUIRED
 
 catkin_package(
   INCLUDE_DIRS
-    include ${EIGEN3_INCLUDE_DIR}
+    include ${EIGEN3_INCLUDE_DIRS}
   LIBRARIES
     ${PROJECT_NAME}
     yaml-cpp
@@ -28,6 +37,7 @@ catkin_package(
 include_directories(
   include
   ${catkin_INCLUDE_DIRS}
+  ${EIGEN3_INCLUDE_DIRS}
 )
 
 add_library(
