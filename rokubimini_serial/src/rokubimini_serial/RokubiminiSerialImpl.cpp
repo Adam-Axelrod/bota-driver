@@ -1063,7 +1063,7 @@ bool RokubiminiSerialImpl::writeSerial(const std::string& str)
       ROS_WARN("[%s] String's length exceeds permittable limit (64)", name_.c_str());
       return false;
     }
-    ROS_DEBUG("[%s] Number of chars: %lu", name_.c_str(), str.size());
+    ROS_DEBUG("[%s] Number of chars: %zu", name_.c_str(), str.size());
     ROS_DEBUG("[%s] String chars: %s", name_.c_str(), str.c_str());
     if (usbStreamIn_.is_open() && usbStreamOut_.is_open())
     {
