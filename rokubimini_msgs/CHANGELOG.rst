@@ -5,6 +5,12 @@ Changelog for package rokubimini_msgs
 0.5.1 (2020-10-27)
 ------------------
 
+Forthcoming
+-----------
+* merge release 0.5.2 into melodic-devel
+* fix errors from catkin_lint
+* Contributors: Mike Karam, Mike Karamousadakis
+
 0.5.2 (2020-10-29)
 ------------------
 * Merge branch 'feature/increment-patch-version' into 'master'
