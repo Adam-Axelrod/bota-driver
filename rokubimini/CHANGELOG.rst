@@ -5,8 +5,8 @@ Changelog for package rokubimini
 0.5.1 (2020-10-27)
 ------------------
 
-Forthcoming
------------
+0.5.3 (2020-10-30)
+------------------
 * Merge branch 'fix/cmake-eigen3-error' into 'melodic-devel'
   Try to fix cmake Eigen3 error on ROS buildfarm again
   See merge request `botasys/bota_driver!51 <https://gitlab.com/botasys/bota_driver/-/merge_requests/51>`_

@@ -5,8 +5,8 @@ Changelog for package rokubimini_factory
 0.5.1 (2020-10-27)
 ------------------
 
-Forthcoming
------------
+0.5.3 (2020-10-30)
+------------------
 * merge release 0.5.2 into melodic-devel
 * Contributors: Mike Karam
 
