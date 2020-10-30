@@ -5,6 +5,11 @@ Changelog for package rokubimini_bus_manager
 0.5.1 (2020-10-27)
 ------------------
 
+0.5.3 (2020-10-30)
+------------------
+* merge release 0.5.2 into melodic-devel
+* Contributors: Mike Karam
+
 0.5.2 (2020-10-29)
 ------------------
 * Merge branch 'feature/increment-patch-version' into 'master'
