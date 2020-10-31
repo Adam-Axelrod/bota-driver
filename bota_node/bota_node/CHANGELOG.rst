@@ -2,8 +2,8 @@
 Changelog for package bota_node
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.5.4 (2020-10-31)
+------------------
 * Merge branch 'release/0.5.3' into 'melodic-devel'
   Release 0.5.3
   See merge request `botasys/bota_driver!52 <https://gitlab.com/botasys/bota_driver/-/merge_requests/52>`_

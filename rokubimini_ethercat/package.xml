@@ -2,7 +2,7 @@
 
 <package format="2">
   <name>rokubimini_ethercat</name>
-  <version>0.5.3</version>
+  <version>0.5.4</version>
   <description>Rokubimini Ethercat implementation.</description>
   
   <license>Apache 2.0</license>

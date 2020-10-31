@@ -2,8 +2,8 @@
 Changelog for package rokubimini_serial
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.5.4 (2020-10-31)
+------------------
 * Merge branch 'fix/printf-breaks-build-arm' into 'melodic-devel'
   Fix ROS_DEBUG() breaking ARM build on ROS buildfarm
   See merge request `botasys/bota_driver!53 <https://gitlab.com/botasys/bota_driver/-/merge_requests/53>`_

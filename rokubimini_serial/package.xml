@@ -2,7 +2,7 @@
 
 <package format="2">
   <name>rokubimini_serial</name>
-  <version>0.5.3</version>
+  <version>0.5.4</version>
   <description>Rokubimini Serial implementation.</description>
   
   <license>Apache 2.0</license>
