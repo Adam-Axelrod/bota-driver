@@ -2,13 +2,14 @@
 Changelog for package rokubimini_ethercat
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.5.1 (2020-10-27)
+0.5.4 (2020-10-31)
 ------------------
-* Merge branch 'feature/remove-any-node-dep' into 'master'
-  Remove any_node dependency
-  See merge request botasys/bota_driver!47
-* Remove any_node dependency
-* Contributors: Mike Karamousadakis
+* Merge branch 'release/0.5.3' into 'melodic-devel'
+  Release 0.5.3
+  See merge request `botasys/bota_driver!52 <https://gitlab.com/botasys/bota_driver/-/merge_requests/52>`_
+* Release 0.5.3
+* merge release 0.5.2 into melodic-devel
+* Contributors: Mike Karam, Mike Karamousadakis
 
 0.5.3 (2020-10-30)
 ------------------
@@ -24,6 +25,14 @@ Changelog for package rokubimini_ethercat
 * Merge branch 'feature/remove-any-node-dep' into 'master'
   Remove any_node dependency
   See merge request `botasys/bota_driver!47 <https://gitlab.com/botasys/bota_driver/-/merge_requests/47>`_
+* Remove any_node dependency
+* Contributors: Mike Karamousadakis
+
+0.5.1 (2020-10-27)
+------------------
+* Merge branch 'feature/remove-any-node-dep' into 'master'
+  Remove any_node dependency
+  See merge request botasys/bota_driver!47
 * Remove any_node dependency
 * Contributors: Mike Karamousadakis
 
