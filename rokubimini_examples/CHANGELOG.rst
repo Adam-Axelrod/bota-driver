@@ -2,8 +2,15 @@
 Changelog for package rokubimini_examples
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.5.1 (2020-10-27)
-------------------
+Forthcoming
+-----------
+* Merge branch 'release/0.5.3' into 'melodic-devel'
+  Release 0.5.3
+  See merge request `botasys/bota_driver!52 <https://gitlab.com/botasys/bota_driver/-/merge_requests/52>`_
+* Release 0.5.3
+* merge release 0.5.2 into melodic-devel
+* run clang-tidy -fix after building ALL packages under rokubimini_sdk
+* Contributors: Mike Karam, Mike Karamousadakis
 
 0.5.3 (2020-10-30)
 ------------------
@@ -18,6 +25,9 @@ Changelog for package rokubimini_examples
   See merge request `botasys/bota_driver!48 <https://gitlab.com/botasys/bota_driver/-/merge_requests/48>`_
 * Increment patch version
 * Contributors: Mike Karamousadakis
+
+0.5.1 (2020-10-27)
+------------------
 
 0.5.0 (2020-10-20)
 ------------------

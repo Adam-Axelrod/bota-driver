@@ -2,8 +2,18 @@
 Changelog for package rokubimini_serial
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.5.1 (2020-10-27)
-------------------
+Forthcoming
+-----------
+* Merge branch 'fix/printf-breaks-build-arm' into 'melodic-devel'
+  Fix ROS_DEBUG() breaking ARM build on ROS buildfarm
+  See merge request `botasys/bota_driver!53 <https://gitlab.com/botasys/bota_driver/-/merge_requests/53>`_
+* change %lu to %zu
+* Merge branch 'release/0.5.3' into 'melodic-devel'
+  Release 0.5.3
+  See merge request `botasys/bota_driver!52 <https://gitlab.com/botasys/bota_driver/-/merge_requests/52>`_
+* Release 0.5.3
+* merge release 0.5.2 into melodic-devel
+* Contributors: Mike Karam, Mike Karamousadakis
 
 0.5.3 (2020-10-30)
 ------------------
@@ -17,6 +27,9 @@ Changelog for package rokubimini_serial
   See merge request `botasys/bota_driver!48 <https://gitlab.com/botasys/bota_driver/-/merge_requests/48>`_
 * Increment patch version
 * Contributors: Mike Karamousadakis
+
+0.5.1 (2020-10-27)
+------------------
 
 0.5.0 (2020-10-20)
 ------------------
