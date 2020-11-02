@@ -16,6 +16,19 @@ Changelog for package rokubimini_description
 * merge release 0.5.2 into melodic-devel
 * Contributors: Mike Karam
 
+Forthcoming
+-----------
+* Merge branch 'release/0.5.4' into 'melodic-devel'
+  Release 0.5.4
+  See merge request botasys/bota_driver!54
+* Release 0.5.4
+* Merge branch 'release/0.5.3' into 'melodic-devel'
+  Release 0.5.3
+  See merge request botasys/bota_driver!52
+* Release 0.5.3
+* merge release 0.5.2 into melodic-devel
+* Contributors: Mike Karam, Mike Karamousadakis
+
 0.5.2 (2020-10-29)
 ------------------
 * Merge branch 'feature/increment-patch-version' into 'master'
