@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 2.8.3)
+cmake_minimum_required(VERSION 3.1.3)
 project(rokubimini)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_definitions(-std=c++11 -Wall -Werror)
@@ -8,16 +8,7 @@ set(PACKAGE_DEPENDENCIES
     sensor_msgs
     geometry_msgs
 )
-# found in:http://wiki.ros.org/jade/Migration#Eigen_CMake_Module_in_cmake_modules
-find_package(Eigen3)
-if(NOT EIGEN3_FOUND)
-  # Fallback to cmake_modules
-  find_package(cmake_modules REQUIRED)
-  find_package(Eigen REQUIRED)
-  set(EIGEN3_INCLUDE_DIRS ${EIGEN_INCLUDE_DIRS})
-else()
-  set(EIGEN3_INCLUDE_DIRS ${EIGEN3_INCLUDE_DIR})
-endif()
+find_package(Eigen3 REQUIRED)
 
 find_package(catkin REQUIRED
   COMPONENTS
@@ -26,18 +17,21 @@ find_package(catkin REQUIRED
 
 catkin_package(
   INCLUDE_DIRS
-    include ${EIGEN3_INCLUDE_DIRS}
+    include
   LIBRARIES
     ${PROJECT_NAME}
     yaml-cpp
   CATKIN_DEPENDS
     ${PACKAGE_DEPENDENCIES}
+  DEPENDS
+    EIGEN3
 )
 
 include_directories(
+  SYSTEM
   include
   ${catkin_INCLUDE_DIRS}
-  ${EIGEN3_INCLUDE_DIRS}
+  ${EIGEN3_INCLUDE_DIR}
 )
 
 add_library(
