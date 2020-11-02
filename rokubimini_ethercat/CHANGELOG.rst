@@ -16,8 +16,8 @@ Changelog for package rokubimini_ethercat
 * merge release 0.5.2 into melodic-devel
 * Contributors: Mike Karam
 
-Forthcoming
------------
+0.5.5 (2020-11-02)
+------------------
 * Merge branch 'release/0.5.4' into 'melodic-devel'
   Release 0.5.4
   See merge request botasys/bota_driver!54

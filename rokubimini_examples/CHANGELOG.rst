@@ -18,8 +18,8 @@ Changelog for package rokubimini_examples
 * run clang-tidy -fix after building ALL packages under rokubimini_sdk
 * Contributors: Mike Karam, Mike Karamousadakis
 
-Forthcoming
------------
+0.5.5 (2020-11-02)
+------------------
 * Merge branch 'release/0.5.4' into 'melodic-devel'
   Release 0.5.4
   See merge request botasys/bota_driver!54

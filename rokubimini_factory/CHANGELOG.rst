@@ -16,8 +16,8 @@ Changelog for package rokubimini_factory
 * merge release 0.5.2 into melodic-devel
 * Contributors: Mike Karam
 
-Forthcoming
------------
+0.5.5 (2020-11-02)
+------------------
 * Merge branch 'fix/ros-logging-fail' into 'melodic-devel'
   Fix ROS_DEBUG() breaking ARM build on ROS buildfarm
   See merge request botasys/bota_driver!58
