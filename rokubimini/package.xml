@@ -3,7 +3,7 @@
 <package format="2">
 
   <name>rokubimini</name>
-  <version>0.5.1</version>
+  <version>0.5.4</version>
   <description>C++ library deriving the abstract communication interface classes in the rokubimini library for EtherCAT.</description>
   
   <license>Apache 2.0</license>
@@ -16,7 +16,5 @@
   <depend>roscpp</depend>
   <depend>sensor_msgs</depend>
   <depend>geometry_msgs</depend>
-  <depend>cmake_modules</depend>
-
-  <build_export_depend>eigen</build_export_depend>
+  <depend>eigen</depend>
 </package>
