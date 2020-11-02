@@ -12,7 +12,7 @@ stages:
 variables:
   DOCKER_HOST: tcp://docker:2375
   DOCKER_TLS_CERTDIR: ""
-  ROS_DISTRO: "melodic"
+  ROS_DISTRO: "noetic"
   DOCKER_TEST_IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA"
 
 clang_format_check:
@@ -42,7 +42,7 @@ build_run_tests_check_lint:
   variables:
     PRERELEASE: "false"
     CLANG_TIDY: "true"
-    BUILDER: "catkin_tools"
+    BUILDER: "colcon"
     CATKIN_LINT: "true"
 
   before_script:
@@ -82,7 +82,7 @@ build_deb_packages:
   stage: release
   image: ros:$ROS_DISTRO-ros-base
   before_script:
-    - apt update && apt install -y git build-essential python-catkin-tools dh-make fakeroot python-bloom python3-vcstool
+    - apt update && apt install -y git build-essential python3-osrf-pycommon python3-catkin-tools dh-make fakeroot python3-bloom python3-vcstool
     - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/bota_driver/
   script:
     - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y && apt-get clean && catkin build bota_driver
