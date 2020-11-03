@@ -20,7 +20,7 @@ namespace setup
  *
  * @brief Class represting the setup loaded from a setup file.
  *
-*/
+ */
 class Setup
 {
 public:
@@ -29,7 +29,7 @@ public:
    *
    * @brief Default constructor. Initializes the list by adding one Rokubimini Setup.
    *
-  */
+   */
   Setup();
   virtual ~Setup() = default;
 
@@ -39,7 +39,7 @@ public:
    * @brief Loads the Setup found in the setup file.
    *
    * @param setupFile The name of the setup file.
-  */
+   */
   void fromFile(const std::string& setupFile);
 
   /**
@@ -48,7 +48,7 @@ public:
    * @brief Creates a Rokubimini Setup instance.
    * @return The pointer to the newly created Rokubimini Setup instance.
    *
-  */
+   */
   virtual std::shared_ptr<Rokubimini> createRokubimini() const;
 
   /**
@@ -56,7 +56,7 @@ public:
    *
    * @brief The list with all the Rokubimini Setups.
    *
-  */
+   */
   std::vector<std::shared_ptr<Rokubimini>> rokubiminis_;
 };
 

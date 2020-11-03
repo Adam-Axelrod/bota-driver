@@ -16,7 +16,7 @@ namespace rokubimini
  *
  * @brief Class representing the different states the communication or the sensors can be in.
  *
-*/
+ */
 class Statusword
 {
 public:
@@ -25,7 +25,7 @@ public:
    *
    * @brief Bits representing errors.
    *
-  */
+   */
   struct DataBits
   {
     uint32_t errorAdcSaturated_ : 1;
@@ -47,7 +47,7 @@ public:
    *
    * @brief Data associated with a Status Word.
    *
-  */
+   */
   union Data
   {
     /**
@@ -55,7 +55,7 @@ public:
      *
      * @brief The bits of the data.
      *
-    */
+     */
     DataBits bits_;
 
     /**
@@ -63,7 +63,7 @@ public:
      *
      * @brief All the bits in a "raw" uint32_t format.
      *
-    */
+     */
     uint32_t all_ = 0;
 
     /**
@@ -71,7 +71,7 @@ public:
      *
      * @brief Default constructor.
      *
-    */
+     */
     Data() = default;
 
     /**
@@ -81,7 +81,7 @@ public:
      *
      * @param data The data saved in the \a all variable.
      *
-    */
+     */
     explicit Data(const uint32_t data);
 
     /**
@@ -91,7 +91,7 @@ public:
      *
      * @param other The second Data to compare with.
      * @return True if the two Data are equal.
-    */
+     */
     bool operator==(const Data& other);
 
     /**
@@ -101,7 +101,7 @@ public:
      *
      * @param other The second Data to compare with.
      * @return True if the two Data are not equal.
-    */
+     */
     bool operator!=(const Data& other);
   };
 
@@ -114,7 +114,7 @@ protected:
    *
    * @brief Mutex enabling synchronization.
    *
-  */
+   */
   mutable std::recursive_mutex mutex_;
 
   /**
@@ -122,7 +122,7 @@ protected:
    *
    * @brief Timestamp associated with the Data.
    *
-  */
+   */
   TimePoint stamp_;
 
   /**
@@ -130,7 +130,7 @@ protected:
    *
    * @brief The data variable.
    *
-  */
+   */
   Data data_;
 
 public:
@@ -139,7 +139,7 @@ public:
    *
    * @brief Default constructor.
    *
-  */
+   */
   Statusword() = default;
 
   /**
@@ -149,7 +149,7 @@ public:
    *
    * @param statusword The statusword to copy from.
    *
-  */
+   */
   Statusword(const Statusword& statusword);
 
   /**
@@ -158,7 +158,7 @@ public:
    * @brief Explicit constructor.
    *
    * @param data Data to be copied to the internal \data variable.
-  */
+   */
   explicit Statusword(const uint32_t data);
   virtual ~Statusword() = default;
 
@@ -170,7 +170,7 @@ public:
    * @param statusword The statusword to assign.
    *
    * @return A reference to the existing statusword.
-  */
+   */
   Statusword& operator=(const Statusword& statusword);
 
   /**
@@ -180,7 +180,7 @@ public:
    *
    * @return True if it's empty.
    *
-  */
+   */
   bool isEmpty() const;
 
   /**
@@ -189,7 +189,7 @@ public:
    * @brief Gets the \a age variable.
    * @return The \a age value.
    *
-  */
+   */
   double getAge() const;
 
   /**
@@ -198,7 +198,7 @@ public:
    * @brief Gets the \a stamp variable.
    * @return The \a stamp value.
    *
-  */
+   */
   TimePoint getStamp() const;
 
   /**
@@ -207,7 +207,7 @@ public:
    * @brief Sets the \a data variable.
    * @param data The value to set.
    *
-  */
+   */
   void setData(const uint32_t data);
 
   /**
@@ -216,7 +216,7 @@ public:
    * @brief Gets the \a data variable.
    * @return The \a data value.
    *
-  */
+   */
   uint32_t getData() const;
 
   // fsm::StateEnum getStateEnum() const;
@@ -233,7 +233,7 @@ public:
    * @param errors The error messages list.
    * @param fatals The fatal messages list.
    *
-  */
+   */
   void getMessages(std::vector<std::string>& infos, std::vector<std::string>& warnings,
                    std::vector<std::string>& errors, std::vector<std::string>& fatals) const;
 
@@ -261,7 +261,7 @@ public:
    * @brief Checks if the statusword has error ADC saturated.
    * @return True if the statusword has error ADC saturated.
    *
-  */
+   */
   bool hasErrorAdcSaturated() const;
 
   /**
@@ -270,7 +270,7 @@ public:
    * @brief Checks if the statusword has error ACC saturated.
    * @return True if the statusword has error ACC saturated.
    *
-  */
+   */
   bool hasErrorAccSaturated() const;
 
   /**
@@ -279,7 +279,7 @@ public:
    * @brief Checks if the statusword has error gyro saturated.
    * @return True if the statusword has error gyro saturated.
    *
-  */
+   */
   bool hasErrorGyroSaturated() const;
 
   /**
@@ -288,7 +288,7 @@ public:
    * @brief Checks if the statusword has error ADC out-of-sync.
    * @return True if the statusword has error ADC out-of-sync.
    *
-  */
+   */
   bool hasErrorAdcOutOfSync() const;
 
   /**
@@ -297,7 +297,7 @@ public:
    * @brief Checks if the statusword has error sensing range exceeded.
    * @return True if the statusword has error sensing range exceeded.
    *
-  */
+   */
   bool hasErrorSensingRangeExceeded() const;
 
   /**
@@ -306,7 +306,7 @@ public:
    * @brief Checks if the statusword has warning over temperature.
    * @return True if the statusword has warning over temperature.
    *
-  */
+   */
   bool hasWarningOvertemperature() const;
 
   /**
@@ -315,7 +315,7 @@ public:
    * @brief Checks if the statusword has fatal supply voltage.
    * @return True if the statusword has fatal supply voltage.
    *
-  */
+   */
   bool hasFatalSupplyVoltage() const;
 };
 
@@ -326,7 +326,7 @@ public:
  * @param os The output stream.
  * @param statusword The statusword.
  * @return The output stream with the statusword streamed to it.
-*/
+ */
 std::ostream& operator<<(std::ostream& os, const Statusword& statusword);
 
 }  // namespace rokubimini

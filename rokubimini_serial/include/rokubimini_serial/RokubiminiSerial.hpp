@@ -8,16 +8,16 @@ namespace rokubimini
 namespace serial
 {
 /**
-*@class RokubiminiSerial
-*
-*@brief The Rokubimini Serial class.
-*
-*Inherits from the Rokubimini class. It's the interface
-*in the BRIDGE pattern used. It provides the API to be called by
-*client code and is used for interfacing with the implementation
-*class called RokubiminiSerialImpl.
-*
-*/
+ *@class RokubiminiSerial
+ *
+ *@brief The Rokubimini Serial class.
+ *
+ *Inherits from the Rokubimini class. It's the interface
+ *in the BRIDGE pattern used. It provides the API to be called by
+ *client code and is used for interfacing with the implementation
+ *class called RokubiminiSerialImpl.
+ *
+ */
 
 class RokubiminiSerial : public Rokubimini
 {
@@ -28,7 +28,7 @@ public:
    * @brief Default constructor.
    *
    * The default constructor of the RokubiminiSerial class.
-  */
+   */
   RokubiminiSerial() = default;
   ~RokubiminiSerial() override = default;
 
@@ -40,7 +40,7 @@ public:
    * This method starts up a Rokubimini Serial device after the
    * SerialBusManager has established communication with the device.
    *
-  */
+   */
   void doStartupWithCommunication() override;
 
   /**
@@ -51,7 +51,7 @@ public:
    * This method is called by the
    * SerialBusManager to establish communication with the device.
    *
-  */
+   */
   bool init();
 
   /**
@@ -62,7 +62,7 @@ public:
    * This method updates the internal \a Reading variable of \a
    * RokubiminiSerial, by getting the new values from its
    * implementation \a RokubiminiSerialImpl.
-  */
+   */
   void updateProcessReading() override;
 
   /**
@@ -70,7 +70,7 @@ public:
    *
    * @brief Checks if the device is missing.
    *
-  */
+   */
 
   bool deviceIsMissing() const override;
 
@@ -83,7 +83,7 @@ public:
    * This method shuts down a Rokubimini Serial device before the
    * SerialBusManager has terminated communication with the device.
    *
-  */
+   */
 
   void shutdownWithCommunication() override;
 
@@ -99,7 +99,7 @@ public:
    * @param implPtr The pointer to the RokubiminiSerialImpl
    * implementation.
    *
-  */
+   */
 
   void setImplPointer(const RokubiminiSerialImplPtr& implPtr)
   {
@@ -114,7 +114,7 @@ public:
    *
    * @param state Desired state.
    *
-  */
+   */
   void setState(const uint16_t state)
   {
     implPtr_->setState(state);
@@ -128,7 +128,7 @@ public:
    *
    * @param state Desired state.
    * @return True if the state has been reached within the timeout.
-  */
+   */
 
   bool waitForState(const uint16_t state)
   {
@@ -144,7 +144,7 @@ public:
    * @param serialNumber The serial number to be fetched.
    * @return True if the serial number was successfully fetched.
    *
-  */
+   */
 
   // Missing: Methods for calling SDO
   bool getSerialNumber(unsigned int& serialNumber) override;
@@ -159,7 +159,7 @@ public:
    * @return True if the force torque sampling rate was
    * successfully fetched.
    *
-  */
+   */
 
   bool getForceTorqueSamplingRate(int& samplingRate) override;
 
@@ -173,7 +173,7 @@ public:
    * @return True if the force torque filter was
    * successfully set.
    *
-  */
+   */
 
   bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) override;
 
@@ -186,7 +186,7 @@ public:
    * @return True if the acceleration torque filter was
    * successfully set.
    *
-  */
+   */
 
   bool setAccelerationFilter(const unsigned int filter) override;
 
@@ -199,7 +199,7 @@ public:
    * @return True if the angular rate filter was
    * successfully set.
    *
-  */
+   */
 
   bool setAngularRateFilter(const unsigned int filter) override;
 
@@ -212,7 +212,7 @@ public:
    * @return True if the acceleration range was
    * successfully set.
    *
-  */
+   */
 
   bool setAccelerationRange(const unsigned int range) override;
 
@@ -225,7 +225,7 @@ public:
    * @return True if the angular rate range was
    * successfully set.
    *
-  */
+   */
 
   bool setAngularRateRange(const unsigned int range) override;
 
@@ -238,7 +238,7 @@ public:
    * @return True if the offset was
    * successfully set.
    *
-  */
+   */
 
   bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) override;
 
@@ -251,7 +251,7 @@ public:
    * @return True if the configuration was
    * successfully set.
    *
-  */
+   */
 
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) override;
 
@@ -264,7 +264,7 @@ public:
    * @return True if the calibration was
    * successfully set.
    *
-  */
+   */
 
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) override;
 
@@ -274,7 +274,7 @@ public:
    * @brief Sets the device in config mode.
    *
    * @return True if the operation was successful.
-  */
+   */
   bool setConfigMode();
 
   /**
@@ -283,7 +283,7 @@ public:
    * @brief Sets the device in run mode.
    *
    * @return True if the operation was successful.
-  */
+   */
   bool setRunMode();
 
   /**
@@ -292,7 +292,7 @@ public:
    * @brief Triggers a hardware reset of the sensor.
    *
    * @return True if the operation was successful.
-  */
+   */
 
   bool setHardwareReset();
 
@@ -303,7 +303,7 @@ public:
    * known state.
    *
    * @return True if the operation was successful.
-  */
+   */
   bool setInitMode();
 
   /**
@@ -314,7 +314,7 @@ public:
    * @return True if the configuration was
    * successfully saved in the device.
    *
-  */
+   */
   bool saveConfigParameter() override;
 
   /**
@@ -323,7 +323,7 @@ public:
    * @brief Loads the configuration of the device.
    *
    * @return True if the operation was successful.
-  */
+   */
   bool loadConfig();
 
   /**
@@ -332,7 +332,7 @@ public:
    * @brief Prints all the user configurable parameters.
    *
    * @return True if the operation was successful.
-  */
+   */
   bool printUserConfig();
 
   /**
@@ -340,7 +340,7 @@ public:
    *
    * @brief Adds ROS publishers related to the device.
    *
-  */
+   */
   void createRosPublishers() override;
 
   /**
@@ -349,7 +349,7 @@ public:
    * @brief Publishes ROS messages with data from the rokubimini device.
    *
    *
-  */
+   */
   void publishRosMessages() override;
 
 protected:
@@ -358,7 +358,7 @@ protected:
    *
    * @brief The pointer to implementation.
    *
-  */
+   */
 
   RokubiminiSerialImplPtr implPtr_{ nullptr };
 
@@ -368,7 +368,7 @@ protected:
    *
    * @brief The rokubimini_msgs::Reading publisher.
    *
-  */
+   */
 
   RosPublisherPtr readingPublisher_;
 
@@ -377,7 +377,7 @@ protected:
    *
    * @brief The sensor_msgs::Wrench publisher.
    *
-  */
+   */
   RosPublisherPtr wrenchPublisher_;
 
   /**
@@ -385,7 +385,7 @@ protected:
    *
    * @brief The sensor_msgs::Temperature publisher.
    *
-  */
+   */
   RosPublisherPtr temperaturePublisher_;
 };
 

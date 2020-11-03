@@ -19,7 +19,7 @@ clang_format_check:
     - docker:dind
   variables:
     CLANG_FORMAT_CHECK: "file"
-    CLANG_FORMAT_VERSION: "3.9"
+    CLANG_FORMAT_VERSION: "8"
   before_script:
     - apk add --update bash coreutils tar py-pip
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master

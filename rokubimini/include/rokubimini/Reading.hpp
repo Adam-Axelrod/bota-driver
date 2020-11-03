@@ -14,7 +14,7 @@ namespace rokubimini
  *
  * @brief g to m/s^2 abbreviation for convenience.
  *
-*/
+ */
 static constexpr double G_TO_METERS_PER_SECOND_SQUARED = 9.80665;
 
 /**
@@ -22,7 +22,7 @@ static constexpr double G_TO_METERS_PER_SECOND_SQUARED = 9.80665;
  *
  * @brief degrees to rad abbreviation for convenience.
  *
-*/
+ */
 static constexpr double DEG_TO_RAD = boost::math::constants::pi<double>() / 180;
 
 /**
@@ -31,7 +31,7 @@ static constexpr double DEG_TO_RAD = boost::math::constants::pi<double>() / 180;
  * @brief Class representing the readings received from the
  * rokubi mini devices.
  *
-*/
+ */
 class Reading
 {
 public:
@@ -44,7 +44,7 @@ public:
    *
    * @brief Default constructor.
    *
-  */
+   */
   Reading() = default;
   virtual ~Reading() = default;
 
@@ -54,7 +54,7 @@ public:
    * @brief Gets the \a imu variable.
    * @return The \a imu values.
    *
-  */
+   */
   const ImuType& getImu() const
   {
     return imu_;
@@ -66,7 +66,7 @@ public:
    * @brief Non-const version of getImu() const. Gets the \a imu variable.
    * @return The \a imu values.
    *
-  */
+   */
   ImuType& getImu()
   {
     return imu_;
@@ -78,7 +78,7 @@ public:
    * @brief Gets the \a wrench variable.
    * @return The \a wrench values.
    *
-  */
+   */
 
   const WrenchType& getWrench() const
   {
@@ -91,7 +91,7 @@ public:
    * @brief Non-const version of getWrench() const. Gets the \a wrench variable.
    * @return The \a wrench values.
    *
-  */
+   */
   WrenchType& getWrench()
   {
     return wrench_;
@@ -103,7 +103,7 @@ public:
    * @brief Gets the \a externalImu variable.
    * @return The \a externalImu values.
    *
-  */
+   */
   const ImuType& getExternalImu() const
   {
     return externalImu_;
@@ -115,7 +115,7 @@ public:
    * @brief Non-const version of getExternalImu() const. Gets the \a externalImu variable.
    * @return The \a externalImu values.
    *
-  */
+   */
   ImuType& getExternalImu()
   {
     return externalImu_;
@@ -127,7 +127,7 @@ public:
    * @brief Gets the \a statusword variable.
    * @return The \a statusword value.
    *
-  */
+   */
   const Statusword& getStatusword() const
   {
     return statusword_;
@@ -139,7 +139,7 @@ public:
    * @brief Sets the \a statusword variable.
    * @param statusword The value to set.
    *
-  */
+   */
   void setStatusword(const Statusword& statusword)
   {
     statusword_ = statusword;
@@ -151,7 +151,7 @@ public:
    * @brief Gets the \a isForceTorqueSaturated flag.
    * @return The \a isForceTorqueSaturated value.
    *
-  */
+   */
   bool isForceTorqueSaturated() const
   {
     return isForceTorqueSaturated_;
@@ -163,7 +163,7 @@ public:
    * @brief Sets the \a isForceTorqueSaturated variable.
    * @param isForceTorqueSaturated The value to set.
    *
-  */
+   */
   void setForceTorqueSaturated(const bool isForceTorqueSaturated)
   {
     isForceTorqueSaturated_ = isForceTorqueSaturated;
@@ -175,7 +175,7 @@ public:
    * @brief Gets the \a temperature flag.
    * @return The \a temperature value.
    *
-  */
+   */
   const TempType& getTemperature() const
   {
     return temperature_;
@@ -187,7 +187,7 @@ public:
    * @brief Gets the \a temperature flag.
    * @return The \a temperature value.
    *
-  */
+   */
   TempType& getTemperature()
   {
     return temperature_;
@@ -199,7 +199,7 @@ public:
    * @brief Sets the \a temperature variable.
    * @param temperature The value to set.
    *
-  */
+   */
   void setTemperature(const TempType& temperature)
   {
     temperature_ = temperature;
@@ -211,7 +211,7 @@ protected:
    *
    * @brief The imu variable.
    *
-  */
+   */
   ImuType imu_;
 
   /**
@@ -219,7 +219,7 @@ protected:
    *
    * @brief The wrench variable.
    *
-  */
+   */
   WrenchType wrench_;
 
   /**
@@ -227,7 +227,7 @@ protected:
    *
    * @brief The externalImu variable.
    *
-  */
+   */
   ImuType externalImu_;
 
   /**
@@ -235,7 +235,7 @@ protected:
    *
    * @brief The isForceTorqueSaturated variable.
    *
-  */
+   */
   bool isForceTorqueSaturated_{ false };
 
   /**
@@ -243,7 +243,7 @@ protected:
    *
    * @brief The temperature variable.
    *
-  */
+   */
   TempType temperature_;
 
   /**
@@ -251,7 +251,7 @@ protected:
    *
    * @brief The statusword variable.
    *
-  */
+   */
   Statusword statusword_;
 };
 

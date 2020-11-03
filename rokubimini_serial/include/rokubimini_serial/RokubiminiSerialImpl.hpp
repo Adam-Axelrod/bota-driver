@@ -1,14 +1,14 @@
 /*
-* RokubiminiSerialImpl.hpp
-*  Created on: April, 2020
-*  Author(s):  Mike Karamousadakis, Ilias Patsiaouras
-*
-*  and is based on:
-*
-* ForceTorqueSensor.hpp
-*  Created on:   Dec 19, 2016
-*  Author(s):    Christian Gehring, Vassilios Tsounis, Klajd Lika
-*/
+ * RokubiminiSerialImpl.hpp
+ *  Created on: April, 2020
+ *  Author(s):  Mike Karamousadakis, Ilias Patsiaouras
+ *
+ *  and is based on:
+ *
+ * ForceTorqueSensor.hpp
+ *  Created on:   Dec 19, 2016
+ *  Author(s):    Christian Gehring, Vassilios Tsounis, Klajd Lika
+ */
 
 #pragma once
 
@@ -43,7 +43,7 @@ namespace serial
  * @brief The status of the sensor data.
  *
  *
-*/
+ */
 
 union DataStatus
 {
@@ -64,7 +64,7 @@ union DataStatus
  * @brief The main output from the sensors in the device.
  *
  *
-*/
+ */
 
 union AppOutput
 {
@@ -85,7 +85,7 @@ union AppOutput
  * @brief The frame transmitted and received via the serial bus.
  *
  *
-*/
+ */
 
 union RxFrame
 {
@@ -99,15 +99,15 @@ union RxFrame
 };
 
 /**
-*@class RokubiminiSerialImpl
-*
-*@brief The Rokubimini Serial Implementation class.
-*
-*It's the implementation in the BRIDGE pattern used. It provides
-*the implementation to be called by the interface
-*(RokubiminiSerial) in order to communicate with the Serial Device.
-*
-*/
+ *@class RokubiminiSerialImpl
+ *
+ *@brief The Rokubimini Serial Implementation class.
+ *
+ *It's the implementation in the BRIDGE pattern used. It provides
+ *the implementation to be called by the interface
+ *(RokubiminiSerial) in order to communicate with the Serial Device.
+ *
+ */
 
 class RokubiminiSerialImpl
 {
@@ -118,7 +118,7 @@ public:
    * @brief Default constructor is deleted.
    *
    *
-  */
+   */
 
   RokubiminiSerialImpl() = delete;
 
@@ -131,7 +131,7 @@ public:
    * @param port The port to connect to.
    * @param baudRate The baud rate of the serial communication.
    *
-  */
+   */
 
   RokubiminiSerialImpl(const std::string& name, const std::string& port, const std::uint32_t& baudRate);
 
@@ -144,7 +144,7 @@ public:
    *
    * @return True if the initialization was successful.
    *
-  */
+   */
 
   bool init();
 
@@ -156,7 +156,7 @@ public:
    * @return True if the startup was
    * successful.
    *
-  */
+   */
 
   bool startup();
 
@@ -167,7 +167,7 @@ public:
    * (not used).
    *
    *
-  */
+   */
 
   void updateRead(){};
 
@@ -178,7 +178,7 @@ public:
    * used).
    *
    *
-  */
+   */
 
   void updateWrite(){};
 
@@ -189,7 +189,7 @@ public:
    * threads and disconnects from serial-port.
    *
    *
-  */
+   */
 
   void shutdown();
 
@@ -202,7 +202,7 @@ public:
    * @return True if the angular rate filter was
    * successfully set.
    *
-  */
+   */
 
   void setState(const uint16_t state){};
 
@@ -214,7 +214,7 @@ public:
    *
    * @param state Desired state.
    * @return True if the state has been reached within the timeout.
-  */
+   */
 
   bool waitForState(const uint16_t state)
   {
@@ -228,7 +228,7 @@ public:
    *
    * @return The name of the device.
    *
-  */
+   */
 
   std::string getName() const
   {
@@ -246,7 +246,7 @@ public:
    * @return True if the serial number could be
    * successfully fetched.
    *
-  */
+   */
 
   bool getSerialNumber(unsigned int& serialNumber)
   {
@@ -263,7 +263,7 @@ public:
    * @return True if the force torque sampling rate was
    * successfully fetched.
    *
-  */
+   */
 
   bool getForceTorqueSamplingRate(int& samplingRate)
   {
@@ -280,7 +280,7 @@ public:
    * @return True if the force torque filter was
    * successfully set.
    *
-  */
+   */
 
   bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter);
 
@@ -293,7 +293,7 @@ public:
    * @return True if the acceleration torque filter was
    * successfully set.
    *
-  */
+   */
 
   bool setAccelerationFilter(const unsigned int filter)
   {
@@ -309,7 +309,7 @@ public:
    * @return True if the angular rate filter was
    * successfully set.
    *
-  */
+   */
 
   bool setAngularRateFilter(const unsigned int filter)
   {
@@ -325,7 +325,7 @@ public:
    * @return True if the acceleration range was
    * successfully set.
    *
-  */
+   */
 
   bool setAccelerationRange(const unsigned int range)
   {
@@ -341,7 +341,7 @@ public:
    * @return True if the angular rate range was
    * successfully set.
    *
-  */
+   */
 
   bool setAngularRateRange(const unsigned int range)
   {
@@ -357,7 +357,7 @@ public:
    * @return True if the offset was
    * successfully set.
    *
-  */
+   */
 
   bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset);
 
@@ -370,7 +370,7 @@ public:
    * @return True if the configuration was
    * successfully set.
    *
-  */
+   */
 
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration);
 
@@ -383,7 +383,7 @@ public:
    * @return True if the calibration was
    * successfully set.
    *
-  */
+   */
 
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration);
 
@@ -394,7 +394,7 @@ public:
    *
    * @param reading The variable to store the reading.
    *
-  */
+   */
 
   void getReading(rokubimini::Reading& reading);
 
@@ -404,7 +404,7 @@ public:
    * @brief Sets the device in config mode.
    *
    * @return True if the operation was successful.
-  */
+   */
   bool setConfigMode();
 
   /**
@@ -413,7 +413,7 @@ public:
    * @brief Sets the device in run mode.
    *
    * @return True if the operation was successful.
-  */
+   */
   bool setRunMode();
 
   /**
@@ -422,7 +422,7 @@ public:
    * @brief Triggers a hardware reset of the sensor.
    *
    * @return True if the operation was successful.
-  */
+   */
 
   bool setHardwareReset();
 
@@ -433,7 +433,7 @@ public:
    * known state.
    *
    * @return True if the operation was successful.
-  */
+   */
   bool setInitMode();
 
   /**
@@ -447,7 +447,7 @@ public:
    * @param baudRate The desired baud rate (see user manual).
    *
    * @return True if the operation was successful.
-  */
+   */
   bool setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration, const uint8_t& dataFormat,
                              const uint32_t& baudRate);
   /**
@@ -458,7 +458,7 @@ public:
    * @return True if the configuration was
    * successfully saved in the device.
    *
-  */
+   */
   bool saveConfigParameter();
 
   /**
@@ -467,7 +467,7 @@ public:
    * @brief Loads the configuration of the device.
    *
    * @return True if the operation was successful.
-  */
+   */
   bool loadConfig();
 
   /**
@@ -476,7 +476,7 @@ public:
    * @brief Prints all the user configurable parameters.
    *
    * @return True if the operation was successful.
-  */
+   */
   bool printUserConfig();
 
 private:
@@ -488,7 +488,7 @@ private:
    * @return True if the operation was
    * successful.
    *
-  */
+   */
 
   bool startPollingThread();
 
@@ -500,7 +500,7 @@ private:
    * @param str The string to write.
    *
    * @return True if the operation was successful.
-  */
+   */
   bool writeSerial(const std::string& str);
 
   /**
@@ -512,7 +512,7 @@ private:
    * @param entry The entry on the matrix.
    * @return True if the operation was successful.
    *
-  */
+   */
 
   bool sendCalibrationMatrixEntry(const uint8_t subId, const double entry)
   {
@@ -529,7 +529,7 @@ private:
    * @return True if connection was
    * successful.
    *
-  */
+   */
 
   bool connect();
 
@@ -542,7 +542,7 @@ private:
    * @return True if connection was
    * successful.
    *
-  */
+   */
 
   bool connect(const std::string& port);
 
@@ -555,7 +555,7 @@ private:
    * @return True if the reading was
    * successful.
    *
-  */
+   */
 
   //!
   bool readDevice(RxFrame& frame);
@@ -567,7 +567,7 @@ private:
    *
    * @return True if the device is connected.
    *
-  */
+   */
 
   //! Quick sensor/state testers
   bool isConnected() const;
@@ -579,7 +579,7 @@ private:
    *
    * @return True if device is in the process of connecting.
    *
-  */
+   */
 
   bool isConnecting() const;
 
@@ -590,7 +590,7 @@ private:
    *
    * @return True if the connection has errors.
    *
-  */
+   */
 
   bool hasError() const;
 
@@ -601,7 +601,7 @@ private:
    *
    * @return True if the ModeState is Config Mode.
    *
-  */
+   */
 
   bool isInConfigMode() const;
 
@@ -614,7 +614,7 @@ private:
    *
    * @return The current connection status.
    *
-  */
+   */
 
   ConnectionState getConnectionState() const;
 
@@ -625,7 +625,7 @@ private:
    *
    * @return The current error status.
    *
-  */
+   */
 
   ErrorState getErrorState() const;
 
@@ -636,7 +636,7 @@ private:
    *
    * @return The error string.
    *
-  */
+   */
 
   std::string getErrorString() const;
 
@@ -652,7 +652,7 @@ private:
    * @return True if initialization of the communication was
    * successful.
    *
-  */
+   */
 
   bool initSensorCommunication(bool keepConnecting);
 
@@ -664,7 +664,7 @@ private:
    * @param baudRate The baudRate to find the definition for.
    * @return The system definition.
    *
-  */
+   */
 
   std::uint32_t getBaudRateDefinition(const uint32_t& baudRate);
 
@@ -678,7 +678,7 @@ private:
    * @return True if the port was initialized
    * successfully.
    *
-  */
+   */
 
   bool initSerialPort(const std::string& port);
 
@@ -690,7 +690,7 @@ private:
    * @return True if calibration was
    * successful.
    *
-  */
+   */
 
   bool initCalibrations();
 
@@ -703,7 +703,7 @@ private:
    * @param len The length of the input data in bytes.
    * @return The checksum calculated.
    *
-  */
+   */
 
   uint16_t calcCrc16X25(uint8_t* data, int len);
 
@@ -716,7 +716,7 @@ private:
    * @param crc The current checksum.
    * @return The new checksum calculated.
    *
-  */
+   */
 
   uint16_t crcCcittUpdate(uint16_t crc, uint8_t data);
 
@@ -725,7 +725,7 @@ private:
    *
    * @brief Worker threads for managing sensor connections.
    *
-  */
+   */
   //!
   void connectionWorker();
 
@@ -734,7 +734,7 @@ private:
    *
    * @brief Worker threads for polling the sensors.
    *
-  */
+   */
   //!
   void pollingWorker();
 
@@ -745,7 +745,7 @@ private:
    *
    * @brief Name of the sensor.
    *
-  */
+   */
 
   std::string name_;
 
@@ -756,7 +756,7 @@ private:
    * to client code the sensor readings, through the \a getReading
    * () function.
    *
-  */
+   */
 
   Reading serialImplReading_;
 
@@ -765,7 +765,7 @@ private:
    *
    * @brief The serial port to connect to.
    *
-  */
+   */
 
   std::string port_;
 
@@ -774,7 +774,7 @@ private:
    *
    * @brief The baud rate of the serial communication.
    *
-  */
+   */
 
   std::uint32_t baudRate_;
 
@@ -783,7 +783,7 @@ private:
    *
    * @brief Mutex prohibiting simultaneous access the internal Reading variable.
    *
-  */
+   */
 
   mutable std::recursive_mutex readingMutex_;
 
@@ -792,14 +792,14 @@ private:
    *
    * @brief Mutex prohibiting simultaneous access to Serial device.
    *
-  */
+   */
 
   mutable std::recursive_mutex serialMutex_;
 
   /************ rokubimini_interface variables **************/
   /*
-* Device USB communication inteface
-*/
+   * Device USB communication inteface
+   */
   // int deviceId_;
   // boost::atomic<int> productId_;
 
@@ -808,7 +808,7 @@ private:
    *
    * @brief The USB file descriptor.
    *
-  */
+   */
 
   boost::atomic<int> usbFileDescriptor_;
 
@@ -817,7 +817,7 @@ private:
    *
    * @brief Flag that indicates if the frame is synced.
    *
-  */
+   */
 
   boost::atomic<bool> frameSync_;
 
@@ -826,7 +826,7 @@ private:
    *
    * @brief Input stream for the USB file descriptor.
    *
-  */
+   */
 
   std::ifstream usbStreamIn_;
 
@@ -835,7 +835,7 @@ private:
    *
    * @brief Output stream for the USB file descriptor.
    *
-  */
+   */
 
   std::ofstream usbStreamOut_;
 
@@ -844,7 +844,7 @@ private:
    *
    * @brief The frame header value.
    *
-  */
+   */
 
   uint8_t frameHeader = 0xAA;
 
@@ -854,20 +854,20 @@ private:
    * @brief The internal variable for the receiving frame. This variable represents the raw data received from the
    * sensor.
    *
-  */
+   */
 
   RxFrame frame_;
 
   /*
    *  Device measurements and data buffers
-  */
+   */
 
   /**
    * @var double timeStampSecs_
    *
    * @brief Sample time-stamp.
    *
-  */
+   */
   double timeStampSecs_;
 
   //! Latest low-pass filtered sample (after adjustment for calibrations)
@@ -881,8 +881,8 @@ private:
   // boost::shared_mutex mutexWrenchMeasuredCompensated_;
 
   /*
-* Device calibrations
-*/
+   * Device calibrations
+   */
 
   // bool isCalibrated_;
 
@@ -907,7 +907,7 @@ private:
 
   /*
    *  Driver internals
-  */
+   */
 
   //! First-order, low-pass (discrete-time IIR) filter coefficient
   // double lowPassFilterCoefficient_;
@@ -918,7 +918,7 @@ private:
    * @brief Flag to indicate whether the driver should setup worker
    * threads at startup.
    *
-  */
+   */
   bool runInThreadedMode_;
 
   /**
@@ -927,7 +927,7 @@ private:
    * @brief If setup, the sensor polling thread will poll at this
    * rate.
    *
-  */
+   */
 
   double pollingThreadUpdateRateSecs_;
 
@@ -937,7 +937,7 @@ private:
    * @brief Flag to indicate whether time-stamps should be
    * generated using sensor or system time.
    *
-  */
+   */
 
   bool useDeviceTimeStamps_;
 
@@ -946,7 +946,7 @@ private:
    *
    * @brief Connection thread handle.
    *
-  */
+   */
 
   boost::thread connectionThread_;
 
@@ -955,7 +955,7 @@ private:
    *
    * @brief Polling thread handle.
    *
-  */
+   */
 
   boost::thread pollingThread_;
 
@@ -964,7 +964,7 @@ private:
    *
    * @brief Internal connection state.
    *
-  */
+   */
 
   boost::atomic<ConnectionState> connectionState_;
 
@@ -973,7 +973,7 @@ private:
    *
    * @brief Internal error state.
    *
-  */
+   */
   boost::atomic<ErrorState> errorState_;
 
   /**
@@ -981,7 +981,7 @@ private:
    *
    * @brief Mode state of the sensor.
    *
-  */
+   */
 
   boost::atomic<ModeState> modeState_;
   /**
@@ -989,7 +989,7 @@ private:
    *
    * @brief Internal flag to indicate if the threads are running.
    *
-  */
+   */
   //! Internal flags/indicators
   boost::atomic<bool> isRunning_;
   // boost::atomic<bool> isReceivingOffset_;
@@ -999,7 +999,7 @@ private:
    *
    * @brief Synchronization error counter.
    *
-  */
+   */
   //! Internal statistics and error counters
   unsigned long pollingSyncErrorCounter_;
 
@@ -1008,7 +1008,7 @@ private:
    *
    * @brief Received frame counter.
    *
-  */
+   */
   unsigned long frameReceivedCounter_;
 
   /**
@@ -1016,7 +1016,7 @@ private:
    *
    * @brief Correct frames counter.
    *
-  */
+   */
 
   unsigned long frameSuccessCounter_;
 
@@ -1025,7 +1025,7 @@ private:
    *
    * @brief Counter for frames with CRC errors.
    *
-  */
+   */
 
   unsigned long frameCrcErrorCounter_;
 
@@ -1034,7 +1034,7 @@ private:
    *
    * @brief Frame sync errors.
    *
-  */
+   */
   unsigned int frameSyncErrorCounter_;
 
   /**
@@ -1042,7 +1042,7 @@ private:
    *
    * @brief Maximum acceptable frame sync errors.
    *
-  */
+   */
   unsigned int maxFrameSyncErrorCounts_;
   /************ rokubimini_interface variables **************/
 };

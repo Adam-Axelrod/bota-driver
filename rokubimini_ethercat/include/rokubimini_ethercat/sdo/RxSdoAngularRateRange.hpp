@@ -14,6 +14,6 @@ struct RxSdoAngularRateRange
 {
   uint8_t accelerationRange_{ 1 };
 } __attribute__((packed));
-}
+}  // namespace sdo
 }  // namespace ethercat
 }  // namespace rokubimini

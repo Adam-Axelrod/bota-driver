@@ -26,7 +26,7 @@ namespace serial
  * have a list of RokubiminiSerial Setups and the way for creating
  * RokubiminiSerialImpl objects.
  *
-*/
+ */
 class RokubiminiSerialBusManager : public RokubiminiBusManager
 {
 public:
@@ -35,7 +35,7 @@ public:
    *
    * @brief Default constructor of RokubiminiSerialBusManager.
    *
-  */
+   */
   RokubiminiSerialBusManager() = default;
   ~RokubiminiSerialBusManager() override = default;
 
@@ -56,7 +56,7 @@ public:
    * BusManager has in its attachedRokubiminiSetups_. After the
    * match has been done, the Rokubimini instance is passed to
    * addRokubiminiToBus().
-  */
+   */
   bool loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>>& rokubiminis) override;
 
   /**
@@ -86,7 +86,7 @@ public:
    *
    * @brief Sets all the serial devices in config mode.
    *
-  */
+   */
   void setConfigMode() override;
 
   /**
@@ -94,7 +94,7 @@ public:
    *
    * @brief Sets all the serial devices in run mode.
    *
-  */
+   */
   void setRunMode() override;
 
   /**
@@ -103,7 +103,7 @@ public:
    * @brief Initializes the communication with the serial devices.
    *
    * @return True if the operation was successful.
-  */
+   */
   bool startupCommunication() override;
 
   std::vector<std::shared_ptr<RokubiminiSerial>> attachedRokubiminiSerials_;

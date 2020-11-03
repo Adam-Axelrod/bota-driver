@@ -13,7 +13,7 @@ namespace configuration
  *
  * @brief Class holding the sensor configuration settings.
  *
-*/
+ */
 class SensorConfiguration
 {
 public:
@@ -22,7 +22,7 @@ public:
    *
    * @brief Default constructor.
    *
-  */
+   */
   SensorConfiguration() = default;
 
   /**
@@ -52,7 +52,7 @@ public:
    * @brief Loads the sensor configuration settings from file.
    *
    * @param yamlNode The yaml node to parse.
-  */
+   */
   void fromFile(const YAML::Node& yamlNode);
 
   /**
@@ -61,7 +61,7 @@ public:
    * @brief Gets the \a calibrationMatrixActive variable.
    * @return The \a calibrationMatrixActive value.
    *
-  */
+   */
   uint8_t getCalibrationMatrixActive() const
   {
     return calibrationMatrixActive_;
@@ -73,7 +73,7 @@ public:
    * @brief Sets the \a calibrationMatrixActive variable.
    * @param calibrationMatrixActive The value to set.
    *
-  */
+   */
   void setCalibrationMatrixActive(const uint8_t calibrationMatrixActive)
   {
     calibrationMatrixActive_ = calibrationMatrixActive;
@@ -85,7 +85,7 @@ public:
    * @brief Gets the \a temperatureCompensationActive variable.
    * @return The \a temperatureCompensationActive value.
    *
-  */
+   */
   uint8_t getTemperatureCompensationActive() const
   {
     return temperatureCompensationActive_;
@@ -97,7 +97,7 @@ public:
    * @brief Sets the \a temperatureCompensationActive variable.
    * @param temperatureCompensationActive The value to set.
    *
-  */
+   */
   void setTemperatureCompensationActive(const uint8_t temperatureCompensationActive)
   {
     temperatureCompensationActive_ = temperatureCompensationActive;
@@ -109,7 +109,7 @@ public:
    * @brief Gets the \a imuActive variable.
    * @return The \a imuActive value.
    *
-  */
+   */
   uint8_t getImuActive() const
   {
     return imuActive_;
@@ -121,7 +121,7 @@ public:
    * @brief Sets the \a imuActive variable.
    * @param imuActive The value to set.
    *
-  */
+   */
   void setImuActive(const uint8_t imuActive)
   {
     imuActive_ = imuActive;
@@ -133,7 +133,7 @@ public:
    * @brief Gets the \a coordinateSystemConfigurationActive variable.
    * @return The \a coordinateSystemConfigurationActive value.
    *
-  */
+   */
   uint8_t getCoordinateSystemConfigurationActive() const
   {
     return coordinateSystemConfigurationActive_;
@@ -145,7 +145,7 @@ public:
    * @brief Sets the \a coordinateSystemConfigurationActive variable.
    * @param coordinateSystemConfigurationActive The value to set.
    *
-  */
+   */
   void setCoordinateSystemConfigurationActive(const uint8_t coordinateSystemConfigurationActive)
   {
     coordinateSystemConfigurationActive_ = coordinateSystemConfigurationActive;
@@ -157,7 +157,7 @@ public:
    * @brief Gets the \a inertiaCompensationActive variable.
    * @return The \a inertiaCompensationActive value.
    *
-  */
+   */
   uint8_t getInertiaCompensationActive() const
   {
     return inertiaCompensationActive_;
@@ -169,7 +169,7 @@ public:
    * @brief Sets the \a inertiaCompensationActive variable.
    * @param inertiaCompensationActive The value to set.
    *
-  */
+   */
   void setInertiaCompensationActive(const uint8_t inertiaCompensationActive)
   {
     inertiaCompensationActive_ = inertiaCompensationActive;
@@ -181,7 +181,7 @@ public:
    * @brief Gets the \a orientationEstimationActive variable.
    * @return The \a orientationEstimationActive value.
    *
-  */
+   */
   uint8_t getOrientationEstimationActive() const
   {
     return orientationEstimationActive_;
@@ -193,7 +193,7 @@ public:
    * @brief Sets the \a orientationEstimationActive variable.
    * @param orientationEstimationActive The value to set.
    *
-  */
+   */
   void setOrientationEstimationActive(const uint8_t orientationEstimationActive)
   {
     orientationEstimationActive_ = orientationEstimationActive;
@@ -204,7 +204,7 @@ public:
    *
    * @brief Prints the existing sensor configuration settings.
    *
-  */
+   */
   void print() const;
 
 private:
@@ -213,7 +213,7 @@ private:
    *
    * @brief The sincFilterSize variable.
    *
-  */
+   */
   uint8_t calibrationMatrixActive_;
 
   /**
@@ -221,7 +221,7 @@ private:
    *
    * @brief The sincFilterSize variable.
    *
-  */
+   */
   uint8_t temperatureCompensationActive_;
 
   /**
@@ -229,7 +229,7 @@ private:
    *
    * @brief The sincFilterSize variable.
    *
-  */
+   */
   uint8_t imuActive_;
 
   /**
@@ -237,7 +237,7 @@ private:
    *
    * @brief The sincFilterSize variable.
    *
-  */
+   */
   uint8_t coordinateSystemConfigurationActive_;
 
   /**
@@ -245,7 +245,7 @@ private:
    *
    * @brief The sincFilterSize variable.
    *
-  */
+   */
   uint8_t inertiaCompensationActive_;
 
   /**
@@ -253,7 +253,7 @@ private:
    *
    * @brief The sincFilterSize variable.
    *
-  */
+   */
   uint8_t orientationEstimationActive_;
 };
 

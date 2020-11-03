@@ -22,7 +22,7 @@ namespace configuration
  *
  * @brief Class holding the configuration of the sensor.
  *
-*/
+ */
 class Configuration
 {
 public:
@@ -31,7 +31,7 @@ public:
    *
    * @brief Default constructor.
    *
-  */
+   */
   Configuration() = default;
 
   /**
@@ -39,7 +39,7 @@ public:
    *
    * @brief Copy constructor.
    * @param other The other configuration to copy from.
-  */
+   */
   Configuration(const Configuration& other);
   virtual ~Configuration() = default;
 
@@ -48,7 +48,7 @@ public:
    *
    * @brief Assignment operator for Configuration.
    *
-  */
+   */
   Configuration& operator=(const Configuration& other);
 
   /**
@@ -57,7 +57,7 @@ public:
    * @brief Fetches the Configuration from file.
    * @param path The path to the file.
    *
-  */
+   */
   void fromFile(const std::string& path);
 
   /**
@@ -66,7 +66,7 @@ public:
    * @brief Sets the \a setReadingToNanOnDisconnect variable.
    * @param setReadingToNanOnDisconnect The value to set.
    *
-  */
+   */
   void setSetReadingToNanOnDisconnect(const bool setReadingToNanOnDisconnect);
 
   /**
@@ -75,7 +75,7 @@ public:
    * @brief Gets the \a setReadingToNanOnDisconnect variable.
    * @return The \a setReadingToNanOnDisconnect value.
    *
-  */
+   */
 
   bool getSetReadingToNanOnDisconnect() const;
 
@@ -85,7 +85,7 @@ public:
    * @brief Sets the \a forceTorqueFilter variable.
    * @param forceTorqueFilter The value to set.
    *
-  */
+   */
   void setForceTorqueFilter(const ForceTorqueFilter& forceTorqueFilter);
 
   /**
@@ -94,7 +94,7 @@ public:
    * @brief Gets the \a forceTorqueFilter variable.
    * @return The value of \a forceTorqueFilter to get.
    *
-  */
+   */
   const ForceTorqueFilter& getForceTorqueFilter() const;
 
   /**
@@ -103,7 +103,7 @@ public:
    * @brief Sets the \a forceTorqueOffset variable.
    * @param forceTorqueOffset The value to set.
    *
-  */
+   */
   void setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset);
 
   /**
@@ -112,7 +112,7 @@ public:
    * @brief Gets the \a forceTorqueOffset variable.
    * @return The value of \a forceTorqueOffset to get.
    *
-  */
+   */
   const Eigen::Matrix<double, 6, 1>& getForceTorqueOffset() const;
 
   /**
@@ -121,7 +121,7 @@ public:
    * @brief Sets the \a useCustomCalibration variable.
    * @param useCustomCalibration The value to set.
    *
-  */
+   */
   void setUseCustomCalibration(const bool useCustomCalibration);
 
   /**
@@ -130,7 +130,7 @@ public:
    * @brief Gets the \a useCustomCalibration variable.
    * @return The value of \a useCustomCalibration to get.
    *
-  */
+   */
   bool getUseCustomCalibration() const;
 
   /**
@@ -139,7 +139,7 @@ public:
    * @brief Sets the \a sensorConfiguration variable.
    * @param sensorConfiguration The value to set.
    *
-  */
+   */
   void setSensorConfiguration(const SensorConfiguration& sensorConfiguration);
 
   /**
@@ -148,7 +148,7 @@ public:
    * @brief Gets the \a sensorConfiguration variable.
    * @return The value of \a sensorConfiguration to get.
    *
-  */
+   */
   const SensorConfiguration& getSensorConfiguration() const;
 
   /**
@@ -157,7 +157,7 @@ public:
    * @brief Sets the \a sensorCalibration variable.
    * @param sensorCalibration The value to set.
    *
-  */
+   */
   void setSensorCalibration(const calibration::SensorCalibration& sensorCalibration);
 
   /**
@@ -166,7 +166,7 @@ public:
    * @brief Gets the \a sensorCalibration variable.
    * @return The value of \a sensorCalibration to get.
    *
-  */
+   */
   const calibration::SensorCalibration& getSensorCalibration() const;
 
   /**
@@ -175,7 +175,7 @@ public:
    * @brief Sets the \a imuAccelerationFilter variable.
    * @param imuAccelerationFilter The value to set.
    *
-  */
+   */
   void setImuAccelerationFilter(const unsigned int imuAccelerationFilter);
 
   /**
@@ -184,7 +184,7 @@ public:
    * @brief Gets the \a imuAccelerationFilter variable.
    * @return The value of \a imuAccelerationFilter to get.
    *
-  */
+   */
   unsigned int getImuAccelerationFilter() const;
 
   /**
@@ -193,7 +193,7 @@ public:
    * @brief Sets the \a imuAngularRateFilter variable.
    * @param imuAngularRateFilter The value to set.
    *
-  */
+   */
   void setImuAngularRateFilter(const unsigned int imuAngularRateFilter);
 
   /**
@@ -202,7 +202,7 @@ public:
    * @brief Gets the \a imuAngularRateFilter variable.
    * @return The value of \a imuAngularRateFilter to get.
    *
-  */
+   */
   unsigned int getImuAngularRateFilter() const;
 
   /**
@@ -211,7 +211,7 @@ public:
    * @brief Sets the \a imuAccelerationRange variable.
    * @param imuAccelerationRange The value to set.
    *
-  */
+   */
   void setImuAccelerationRange(const uint8_t imuAccelerationRange);
 
   /**
@@ -220,7 +220,7 @@ public:
    * @brief Gets the \a imuAccelerationRange variable.
    * @return The value of \a imuAccelerationRange to get.
    *
-  */
+   */
   uint8_t getImuAccelerationRange() const;
 
   /**
@@ -229,7 +229,7 @@ public:
    * @brief Sets the \a imuAngularRateRange variable.
    * @param imuAngularRateRange The value to set.
    *
-  */
+   */
   void setImuAngularRateRange(const uint8_t imuAngularRateRange);
 
   /**
@@ -238,7 +238,7 @@ public:
    * @brief Gets the \a imuAngularRateRange variable.
    * @return The value of \a imuAngularRateRange to get.
    *
-  */
+   */
   uint8_t getImuAngularRateRange() const;
 
   /**
@@ -247,7 +247,7 @@ public:
    * @brief Sets the \a saveConfiguration variable.
    * @param saveConfiguration The value to set.
    *
-  */
+   */
   void setSaveConfiguration(const bool saveConfiguration);
 
   /**
@@ -256,7 +256,7 @@ public:
    * @brief Gets the \a saveConfiguration variable.
    * @return The value of \a saveConfiguration to get.
    *
-  */
+   */
   bool getSaveConfiguration() const;
 
   /**
@@ -267,7 +267,7 @@ public:
    *
    * @return True If the variable has been set by the user.
    *
-  */
+   */
   bool hasImuAngularRateRange() const;
 
   /**
@@ -278,7 +278,7 @@ public:
    *
    * @return True If the variable has been set by the user.
    *
-  */
+   */
 
   bool hasSetReadingToNanOnDisconnect() const;
 
@@ -290,7 +290,7 @@ public:
    *
    * @return True If the variable has been set by the user.
    *
-  */
+   */
 
   bool hasSensorConfiguration() const;
 
@@ -302,7 +302,7 @@ public:
    *
    * @return True If the variable has been set by the user.
    *
-  */
+   */
 
   bool hasForceTorqueFilter() const;
 
@@ -314,7 +314,7 @@ public:
    *
    * @return True If the variable has been set by the user.
    *
-  */
+   */
   bool hasForceTorqueOffset() const;
 
   /**
@@ -325,7 +325,7 @@ public:
    *
    * @return True If the variable has been set by the user.
    *
-  */
+   */
   bool hasUseCustomCalibration() const;
 
   /**
@@ -336,7 +336,7 @@ public:
    *
    * @return True If the variable has been set by the user.
    *
-  */
+   */
 
   bool hasSensorCalibration() const;
 
@@ -348,7 +348,7 @@ public:
    *
    * @return True If the variable has been set by the user.
    *
-  */
+   */
 
   bool hasImuAccelerationRange() const;
 
@@ -360,7 +360,7 @@ public:
    *
    * @return True If the variable has been set by the user.
    *
-  */
+   */
 
   bool hasImuAccelerationFilter() const;
 
@@ -372,7 +372,7 @@ public:
    *
    * @return True If the variable has been set by the user.
    *
-  */
+   */
 
   bool hasImuAngularRateFilter() const;
 
@@ -384,7 +384,7 @@ public:
    *
    * @return True If the variable has been set by the user.
    *
-  */
+   */
 
   bool hasSaveConfiguration() const;
   /**
@@ -392,7 +392,7 @@ public:
    *
    * @brief Prints the existing Configuration.
    *
-  */
+   */
   void printConfiguration() const;
 
 protected:
@@ -401,7 +401,7 @@ protected:
    *
    * @brief Mutex for synchronized access on the object's private variables.
    *
-  */
+   */
   mutable std::recursive_mutex mutex_;
 
   /**
@@ -409,7 +409,7 @@ protected:
    *
    * @brief The setReadingToNanOnDisconnect variable.
    *
-  */
+   */
   bool setReadingToNanOnDisconnect_;
 
   /**
@@ -417,7 +417,7 @@ protected:
    *
    * @brief Flag indicating if \a setReadingToNanOnDisconnect_ is set.
    *
-  */
+   */
   bool hasSetReadingToNanOnDisconnect_;
 
   /**
@@ -425,7 +425,7 @@ protected:
    *
    * @brief The forceTorqueFilter variable.
    *
-  */
+   */
   ForceTorqueFilter forceTorqueFilter_;
 
   /**
@@ -433,7 +433,7 @@ protected:
    *
    * @brief Flag indicating if \a forceTorqueFilter_ is set.
    *
-  */
+   */
   bool hasForceTorqueFilter_;
 
   /**
@@ -441,7 +441,7 @@ protected:
    *
    * @brief The sensorConfiguration variable.
    *
-  */
+   */
   SensorConfiguration sensorConfiguration_;
 
   /**
@@ -449,7 +449,7 @@ protected:
    *
    * @brief Flag indicating if \a sensorConfiguration_ is set.
    *
-  */
+   */
   bool hasSensorConfiguration_;
 
   /**
@@ -457,7 +457,7 @@ protected:
    *
    * @brief The useCustomCalibration variable.
    *
-  */
+   */
   bool useCustomCalibration_;
 
   /**
@@ -465,7 +465,7 @@ protected:
    *
    * @brief Flag indicating if \a useCustomCalibration_ is set.
    *
-  */
+   */
   bool hasUseCustomCalibration_;
 
   /**
@@ -473,7 +473,7 @@ protected:
    *
    * @brief The sensorCalibration variable.
    *
-  */
+   */
   calibration::SensorCalibration sensorCalibration_;
 
   /**
@@ -481,7 +481,7 @@ protected:
    *
    * @brief Flag indicating if \a sensorCalibration_ is set.
    *
-  */
+   */
   bool hasSensorCalibration_;
 
   /**
@@ -489,7 +489,7 @@ protected:
    *
    * @brief The imuAccelerationFilter variable.
    *
-  */
+   */
   unsigned int imuAccelerationFilter_;
 
   /**
@@ -497,7 +497,7 @@ protected:
    *
    * @brief Flag indicating if \a imuAccelerationFilter_ is set.
    *
-  */
+   */
   bool hasImuAccelerationFilter_;
 
   /**
@@ -505,7 +505,7 @@ protected:
    *
    * @brief The imuAngularRateFilter variable.
    *
-  */
+   */
   unsigned int imuAngularRateFilter_;
 
   /**
@@ -513,7 +513,7 @@ protected:
    *
    * @brief Flag indicating if \a imuAngularRateFilter_ is set.
    *
-  */
+   */
   bool hasImuAngularRateFilter_;
 
   /**
@@ -521,7 +521,7 @@ protected:
    *
    * @brief The imuAccelerationRange variable.
    *
-  */
+   */
   unsigned int imuAccelerationRange_;
 
   /**
@@ -529,7 +529,7 @@ protected:
    *
    * @brief Flag indicating if \a imuAccelerationRange_ is set.
    *
-  */
+   */
   bool hasImuAccelerationRange_;
 
   /**
@@ -537,7 +537,7 @@ protected:
    *
    * @brief The imuAngularRateRange variable.
    *
-  */
+   */
   unsigned int imuAngularRateRange_;
 
   /**
@@ -545,7 +545,7 @@ protected:
    *
    * @brief Flag indicating if \a imuAngularRateRange_ is set.
    *
-  */
+   */
   bool hasImuAngularRateRange_;
 
   /**
@@ -553,7 +553,7 @@ protected:
    *
    * @brief The forceTorqueOffset variable.
    *
-  */
+   */
   Eigen::Matrix<double, 6, 1> forceTorqueOffset_;
 
   /**
@@ -561,7 +561,7 @@ protected:
    *
    * @brief Flag indicating if \a forceTorqueOffset_ is set.
    *
-  */
+   */
   bool hasForceTorqueOffset_;
 
   /**
@@ -569,7 +569,7 @@ protected:
    *
    * @brief The saveConfiguration_ variable.
    *
-  */
+   */
   bool saveConfiguration_;
 
   /**
@@ -577,7 +577,7 @@ protected:
    *
    * @brief Flag indicating if \a saveConfiguration_ is set.
    *
-  */
+   */
   bool hasSaveConfiguration_;
 };
 

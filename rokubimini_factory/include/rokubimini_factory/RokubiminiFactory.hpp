@@ -3,7 +3,11 @@
 
 namespace rokubimini
 {
-typedef enum BusType { SERIAL = 1, ETHERCAT = 2 } busType;
+typedef enum BusType
+{
+  SERIAL = 1,
+  ETHERCAT = 2
+} busType;
 
 /**
  * @fn rokubimini::setup::SetupPtr loadBusSetup(const std::string &configurationFile,
@@ -19,7 +23,7 @@ typedef enum BusType { SERIAL = 1, ETHERCAT = 2 } busType;
  * @param busManagers The list of \a busManagers which will be filled
  * based on the contents of the configuration file.
  *
-*/
+ */
 rokubimini::setup::SetupPtr loadBusSetup(const std::string& configurationFile,
                                          std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
 
@@ -29,7 +33,7 @@ rokubimini::setup::SetupPtr loadBusSetup(const std::string& configurationFile,
  * @brief Parses the Product Code from the yamlNode.
  *
  * @param yamlNode The Yaml Node to be parsed.
-*/
+ */
 
 busType parseProductCodeFromYamlNode(const YAML::Node& yamlNode);
 
@@ -45,7 +49,7 @@ busType parseProductCodeFromYamlNode(const YAML::Node& yamlNode);
  *
  * @param rokubiminiSetup The implementation-specific Rokubimini Setup.
  *
-*/
+ */
 
 rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup);
 
@@ -56,7 +60,7 @@ rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini
  * will have in a list all the Rokubimini Setups.
  *
  *
-*/
+ */
 
 rokubimini::setup::SetupPtr createSetup();
 
@@ -73,7 +77,7 @@ rokubimini::setup::SetupPtr createSetup();
  * @param setupFile The file to load the Bus Setup from.
  * @param busManagers The list with the Bus Managers to be filled.
  *
-*/
+ */
 
 bool checkAndLoadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
                                   std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
@@ -91,7 +95,7 @@ bool checkAndLoadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, cons
  * @param setupFile The file to load the Bus Setup from.
  * @param busManagers The list with the Bus Managers to be filled.
  *
-*/
+ */
 
 void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
                           std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
@@ -125,7 +129,7 @@ void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::s
  * make_unique) with 4 Rokubimis (2 Serial and 2
  * Ethercat) and there were 4 BusManagers created (which
  * is wrong).
-*/
+ */
 
 std::shared_ptr<rokubimini::setup::Rokubimini>
 createRokubiminiSetupFromFile(const YAML::Node& yamlNode, const std::string& setupFile,

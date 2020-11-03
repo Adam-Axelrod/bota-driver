@@ -25,7 +25,7 @@ namespace ethercat
  * the implementation to be called by the interface
  * (RokubiminiEthercat) in order to communicate with the EtherCAT Device.
  *
-*/
+ */
 class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase
 {
 public:
@@ -35,7 +35,7 @@ public:
    * @brief Default constructor is deleted.
    *
    *
-  */
+   */
 
   RokubiminiEthercatSlave() = delete;
 
@@ -50,7 +50,7 @@ public:
    * @param address The address of the RokubiminiEthercatSlave in the Ethercat bus.
    * @param pdoTypeEnum The PDO type of the RokubiminiEthercatSlave.
    *
-  */
+   */
 
   RokubiminiEthercatSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address,
                           const PdoTypeEnum pdoTypeEnum);
@@ -65,7 +65,7 @@ public:
    * @return True if the startup was
    * successful.
    *
-  */
+   */
 
   bool startup() override;
 
@@ -76,7 +76,7 @@ public:
    * buffer.
    *
    *
-  */
+   */
   void updateRead() override;
 
   /**
@@ -86,7 +86,7 @@ public:
    * buffer.
    *
    *
-  */
+   */
 
   void updateWrite() override;
 
@@ -96,7 +96,7 @@ public:
    * @brief Shuts down the device.
    *
    *
-  */
+   */
 
   void shutdown() override;
 
@@ -108,7 +108,7 @@ public:
    *
    * @param state Desired state.
    *
-  */
+   */
 
   void setState(const uint16_t state);
 
@@ -120,7 +120,7 @@ public:
    *
    * @param state Desired state.
    * @return True if the state has been reached within the timeout.
-  */
+   */
 
   bool waitForState(const uint16_t state);
 
@@ -131,7 +131,7 @@ public:
    *
    * @return The current PDO info.
    *
-  */
+   */
 
   PdoInfo getCurrentPdoInfo() const override;
 
@@ -142,7 +142,7 @@ public:
    *
    * @return The name of the device.
    *
-  */
+   */
 
   std::string getName() const override
   {
@@ -156,7 +156,7 @@ public:
    *
    * @return The current PDO type.
    *
-  */
+   */
 
   PdoTypeEnum getCurrentPdoTypeEnum() const
   {
@@ -174,7 +174,7 @@ public:
    * @return True if the serial number could be
    * successfully fetched.
    *
-  */
+   */
 
   bool getSerialNumber(unsigned int& serialNumber);
 
@@ -188,7 +188,7 @@ public:
    * @return True if the force torque sampling rate was
    * successfully fetched.
    *
-  */
+   */
 
   bool getForceTorqueSamplingRate(int& samplingRate);
 
@@ -202,7 +202,7 @@ public:
    * @return True if the force torque filter was
    * successfully set.
    *
-  */
+   */
 
   bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter);
 
@@ -215,7 +215,7 @@ public:
    * @return True if the acceleration torque filter was
    * successfully set.
    *
-  */
+   */
 
   bool setAccelerationFilter(const unsigned int filter);
 
@@ -228,7 +228,7 @@ public:
    * @return True if the angular rate filter was
    * successfully set.
    *
-  */
+   */
 
   bool setAngularRateFilter(const unsigned int filter);
 
@@ -241,7 +241,7 @@ public:
    * @return True if the acceleration range was
    * successfully set.
    *
-  */
+   */
 
   bool setAccelerationRange(const unsigned int range);
 
@@ -254,7 +254,7 @@ public:
    * @return True if the angular rate range was
    * successfully set.
    *
-  */
+   */
 
   bool setAngularRateRange(const unsigned int range);
 
@@ -267,7 +267,7 @@ public:
    * @return True if the offset was
    * successfully set.
    *
-  */
+   */
 
   bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset);
 
@@ -280,7 +280,7 @@ public:
    * @return True if the configuration was
    * successfully set.
    *
-  */
+   */
 
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration);
 
@@ -293,7 +293,7 @@ public:
    * @return True if the calibration was
    * successfully set.
    *
-  */
+   */
 
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration);
 
@@ -305,7 +305,7 @@ public:
    * @return True if the configuration was
    * successfully saved in the device.
    *
-  */
+   */
   bool saveConfigParameter();
 
   /**
@@ -315,7 +315,7 @@ public:
    *
    * @param reading The variable to store the reading.
    *
-  */
+   */
 
   void getReading(rokubimini::Reading& reading) const;
 
@@ -328,7 +328,7 @@ private:
    * @param pdoTypeEnum The type of the PDO.
    * @return True if the PDO was configured successfully.
    *
-  */
+   */
 
   bool configurePdo(const PdoTypeEnum pdoTypeEnum);
 
@@ -341,7 +341,7 @@ private:
    * @param entry The entry on the matrix.
    * @return True if the operation was successful.
    *
-  */
+   */
 
   bool sendCalibrationMatrixEntry(const uint8_t subId, const double entry);
 
@@ -352,7 +352,7 @@ private:
    *
    * @brief Name of the sensor.
    *
-  */
+   */
 
   const std::string name_;
 
@@ -361,7 +361,7 @@ private:
    *
    * @brief Map between PDO types and their infos.
    *
-  */
+   */
   PdoInfos pdoInfos_;
 
   /**
@@ -369,7 +369,7 @@ private:
    *
    * @brief PDO type.
    *
-  */
+   */
 
   std::atomic<PdoTypeEnum> pdoTypeEnum_;
 
@@ -378,7 +378,7 @@ private:
    *
    * @brief Current PDO type.
    *
-  */
+   */
 
   std::atomic<PdoTypeEnum> currentPdoTypeEnum_;
 
@@ -389,7 +389,7 @@ private:
    * to client code the sensor readings, through the \a getReading
    * () function.
    *
-  */
+   */
 
   Reading reading_;
 };

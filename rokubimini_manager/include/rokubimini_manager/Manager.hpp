@@ -23,7 +23,7 @@ namespace rokubimini
  * and starts/updates/shuts down the communication with
  * the devices.
  *
-*/
+ */
 
 class BaseManager
 {
@@ -35,7 +35,7 @@ public:
    *
    * This method constructs a \a BaseManager.
    *
-  */
+   */
   BaseManager(){};
 
   virtual ~BaseManager() = default;
@@ -48,7 +48,7 @@ public:
    * implementations.
    *
    * @param setupFile The file to load the Setup from.
-  */
+   */
 
   virtual bool loadSetup(const std::string& setupFile = "") = 0;
 
@@ -60,7 +60,7 @@ public:
    * This pure virtual method is used as a reference for future
    * implementations.
    *
-  */
+   */
 
   virtual bool startup() = 0;
 
@@ -72,7 +72,7 @@ public:
    * This pure virtual method is used as a reference for future
    * implementations.
    *
-  */
+   */
 
   virtual bool update() = 0;
 
@@ -84,7 +84,7 @@ public:
    * This pure virtual method is used as a reference for future
    * implementations.
    *
-  */
+   */
   virtual void shutdown() = 0;
 };
 
@@ -100,7 +100,7 @@ public:
  * provides a generic and medium-ignorant way of
  * doing so.
  *
-*/
+ */
 
 class RokubiminiManager : public BaseManager
 {
@@ -139,7 +139,7 @@ public:
    * a \a nullptr is returned.
    *
    * @param name The name of the Rokubimini to be found.
-  */
+   */
 
   Rokubimini* getRokubimini(const std::string& name) const;
 
@@ -152,7 +152,7 @@ public:
    * This getter method is used for getting all the Rokubimini
    * instances of the Manager.
    *
-  */
+   */
 
   std::vector<Rokubimini*> getRokubiminis() const;
 
@@ -177,7 +177,7 @@ public:
    * is also done through the \a rokubimini_factory.
    *
    * @param setupFile The file to load the setup from.
-  */
+   */
 
   bool loadSetup(const std::string& setupFile = "") override;
 
@@ -190,7 +190,7 @@ public:
    * devices. Also some funcionalities of the \a BusManagers are
    * called between the startup phases of the Rokubiminis.
    *
-  */
+   */
 
   bool startup() override;
 
@@ -204,7 +204,7 @@ public:
    * optional implementation of \a readAllBuses and
    * \a writeToAllBuses of each \a BusManager implementation.
    *
-  */
+   */
 
   bool update() override;
 
@@ -218,7 +218,7 @@ public:
    * Also stops the \a updateWorker thread that is
    * running in parallel.
    *
-  */
+   */
 
   void shutdown() override;
 
@@ -230,7 +230,7 @@ public:
    * This method gets the Readings from each Rokubimini device.
    * It calls the \a updateProcessReading method of each Rokubimini
    * instance.
-  */
+   */
 
   void updateProcessReadings();
 
@@ -242,7 +242,7 @@ public:
    * This method allows each BusManager to write the messages
    * created to its attached buses.
    *
-  */
+   */
 
   void updateCommunicationManagerWriteMessages();
 
@@ -253,7 +253,7 @@ public:
    *
    * This method allows each BusManager to read the messages
    * created to its attached buses.
-  */
+   */
 
   void updateCommunicationManagerReadMessages();
 
@@ -262,7 +262,7 @@ public:
    *
    * @brief Creates ROS Publishers for each attached rokubimini.
    *
-  */
+   */
   void createRokubiminiRosPublishers(const std::shared_ptr<ros::NodeHandle>& nh) const;
 
   /**
@@ -270,7 +270,7 @@ public:
    *
    * @brief Publishes the ROS messages for each attached rokubimini.
    *
-  */
+   */
   void publishRosMessages() const;
 
 protected:
@@ -280,7 +280,7 @@ protected:
    * @brief Adds a Rokubimini instance to the list.
    *
    * @param rokubimini The Rokubimini instance.
-  */
+   */
 
   bool addRokubimini(Rokubimini* rokubimini);
 
@@ -291,7 +291,7 @@ protected:
    * list.
    *
    * @param name Name to search in the list.
-  */
+   */
 
   bool rokubiminiExists(const std::string& name) const;
 
@@ -304,7 +304,7 @@ protected:
    * @param event Event triggering the callback.
    *
    *
-  */
+   */
 
   bool updateWorkerCb(const bota_worker::WorkerEvent& event);
 
@@ -315,7 +315,7 @@ protected:
    * requested.
    *
    *
-  */
+   */
 
   void requestShutdown();
 
@@ -326,7 +326,7 @@ protected:
    *
    * @param setup The Setup needed for creating the Rokubimini
    * instances.
-  */
+   */
 
   bool createRokubiminisFromSetup(const rokubimini::setup::SetupPtr& setup);
 
@@ -335,7 +335,7 @@ protected:
    *
    * @brief Calls the \a loadSetup() of each Bus Manager.
    *
-  */
+   */
 
   bool loadBusManagersSetup();
 
@@ -348,7 +348,7 @@ protected:
    *
    * @param rokubiminiSetup The \a RokubiminiSetup which will be loaded to a new Rokubimini instance.
    *
-  */
+   */
 
   bool createAndConfigureRokubimini(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup);
 
@@ -358,7 +358,7 @@ protected:
    * @brief A \a Worker instance that handles the update process.
    *
    *
-  */
+   */
 
   std::shared_ptr<bota_worker::Worker> updateWorker_{ nullptr };
 
@@ -368,7 +368,7 @@ protected:
    * @brief Boolean that specifies if the Manager is already running.
    *
    *
-  */
+   */
 
   std::atomic<bool> isRunning_{ false };
 
@@ -378,7 +378,7 @@ protected:
    * @brief Boolean that specifies if shutdown has been requested.
    *
    *
-  */
+   */
 
   std::atomic<bool> shutdownRequested_{ false };
 
@@ -388,7 +388,7 @@ protected:
    * @brief List of existing \a Rokubimini instances.
    *
    *
-  */
+   */
 
   std::vector<std::shared_ptr<Rokubimini>> rokubiminis_;
   // std::unordered_map<std::unique_ptr<RokubiminiBusManager>, std::vector<std::unique_ptr<Rokubimini>>>
@@ -400,7 +400,7 @@ protected:
    * @brief List of existing \a busManagers.
    *
    *
-  */
+   */
   std::vector<std::unique_ptr<RokubiminiBusManager>> busManagers_;
 
   /**
@@ -411,7 +411,7 @@ protected:
    *
    * @param signum The number of the signal.
    *
-  */
+   */
   void handleSignal(const int signum);
 
 private:

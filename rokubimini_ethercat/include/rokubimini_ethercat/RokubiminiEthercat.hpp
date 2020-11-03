@@ -17,7 +17,7 @@ namespace ethercat
  * client code and is used for interfacing with the implementation
  * class called RokubiminiEthercatSlave.
  *
-*/
+ */
 
 class RokubiminiEthercat : public Rokubimini
 {
@@ -28,7 +28,7 @@ public:
    * @brief Default constructor.
    *
    * The default constructor of the RokubiminiEthercat class.
-  */
+   */
 
   RokubiminiEthercat() = default;
   ~RokubiminiEthercat() override = default;
@@ -41,7 +41,7 @@ public:
    * This method starts up a Rokubimini Ethercat device after the
    * EthercatBusManager has established communication with the device.
    *
-  */
+   */
 
   void doStartupWithCommunication() override;
 
@@ -53,7 +53,7 @@ public:
    * This method updates the internal \a Reading variable of \a
    * RokubiminiEthercat, by getting the new values from its
    * implementation \a RokubiminiEthercatSlave.
-  */
+   */
   void updateProcessReading() override;
 
   /**
@@ -61,7 +61,7 @@ public:
    *
    * @brief Checks if the device is missing.
    *
-  */
+   */
 
   bool deviceIsMissing() const override;
 
@@ -74,7 +74,7 @@ public:
    * This method shuts down a Rokubimini Ethercat device before the
    * EthercatBusManager has terminated communication with the device.
    *
-  */
+   */
 
   void shutdownWithCommunication() override;
 
@@ -90,7 +90,7 @@ public:
    * @param slavePtr The pointer to the RokubiminiEthercatSlave
    * implementation.
    *
-  */
+   */
 
   void setSlavePointer(const RokubiminiEthercatSlavePtr& slavePtr)
   {
@@ -105,7 +105,7 @@ public:
    *
    * @param state Desired state.
    *
-  */
+   */
 
   void setState(const uint16_t state)
   {
@@ -120,7 +120,7 @@ public:
    *
    * @param state Desired state.
    * @return True if the state has been reached within the timeout.
-  */
+   */
 
   bool waitForState(const uint16_t state)
   {
@@ -136,7 +136,7 @@ public:
    * @param serialNumber The serial number to be fetched.
    * @return True if the serial number was successfully fetched.
    *
-  */
+   */
   // Missing: Methods for calling SDO
   bool getSerialNumber(unsigned int& samplingRate) override;
 
@@ -150,7 +150,7 @@ public:
    * @return True if the force torque sampling rate was
    * successfully fetched.
    *
-  */
+   */
 
   bool getForceTorqueSamplingRate(int& samplingRate) override;
 
@@ -164,7 +164,7 @@ public:
    * @return True if the force torque filter was
    * successfully set.
    *
-  */
+   */
 
   bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) override;
 
@@ -177,7 +177,7 @@ public:
    * @return True if the acceleration torque filter was
    * successfully set.
    *
-  */
+   */
 
   bool setAccelerationFilter(const unsigned int filter) override;
 
@@ -190,7 +190,7 @@ public:
    * @return True if the angular rate filter was
    * successfully set.
    *
-  */
+   */
 
   bool setAngularRateFilter(const unsigned int filter) override;
 
@@ -203,7 +203,7 @@ public:
    * @return True if the acceleration range was
    * successfully set.
    *
-  */
+   */
 
   bool setAccelerationRange(const unsigned int range) override;
 
@@ -216,7 +216,7 @@ public:
    * @return True if the angular rate range was
    * successfully set.
    *
-  */
+   */
 
   bool setAngularRateRange(const unsigned int range) override;
 
@@ -229,7 +229,7 @@ public:
    * @return True if the offset was
    * successfully set.
    *
-  */
+   */
 
   bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) override;
 
@@ -242,7 +242,7 @@ public:
    * @return True if the configuration was
    * successfully set.
    *
-  */
+   */
 
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) override;
 
@@ -255,7 +255,7 @@ public:
    * @return True if the calibration was
    * successfully set.
    *
-  */
+   */
 
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) override;
 
@@ -267,7 +267,7 @@ public:
    * @return True if the configuration was
    * successfully saved in the device.
    *
-  */
+   */
   bool saveConfigParameter() override;
 
   /**
@@ -275,7 +275,7 @@ public:
    *
    * @brief Adds ROS publishers related to the device.
    *
-  */
+   */
   void createRosPublishers() override;
 
   /**
@@ -284,7 +284,7 @@ public:
    * @brief Publishes ROS messages with data from the rokubimini device.
    *
    *
-  */
+   */
   void publishRosMessages() override;
 
   /**
@@ -316,7 +316,7 @@ public:
    * @param valueString A string containing the value to read.
    * @return True if the SDO read was sent successfully.
    *
-  */
+   */
   bool sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString,
                           const std::string& valueTypeString, std::string& valueString);
 
@@ -348,7 +348,7 @@ public:
    * @param valueString A string containing the value to write.
    * @return True if the SDO write was sent successfully.
    *
-  */
+   */
 
   bool sendSdoWriteGeneric(const std::string& indexString, const std::string& subindexString,
                            const std::string& valueTypeString, const std::string& valueString);
@@ -359,7 +359,7 @@ protected:
    *
    * @brief The pointer to implementation.
    *
-  */
+   */
 
   RokubiminiEthercatSlavePtr slavePtr_{ nullptr };
 
@@ -370,7 +370,7 @@ protected:
    *
    * @brief The rokubimini_msgs::Reading publisher.
    *
-  */
+   */
 
   RosPublisherPtr readingPublisher_;
 
@@ -379,7 +379,7 @@ protected:
    *
    * @brief The sensor_msgs::Wrench publisher.
    *
-  */
+   */
   RosPublisherPtr wrenchPublisher_;
 
   /**
@@ -387,7 +387,7 @@ protected:
    *
    * @brief The sensor_msgs::Imu publisher.
    *
-  */
+   */
   RosPublisherPtr imuPublisher_;
 
   /**
@@ -395,7 +395,7 @@ protected:
    *
    * @brief The sensor_msgs::Temperature publisher.
    *
-  */
+   */
   RosPublisherPtr temperaturePublisher_;
 };
 

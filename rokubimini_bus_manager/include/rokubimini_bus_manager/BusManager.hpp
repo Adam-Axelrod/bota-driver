@@ -19,7 +19,7 @@ namespace rokubimini
  * for creating a bus manager with an existing
  * communication protocol.
  *
-*/
+ */
 class RokubiminiBusManager
 {
 public:
@@ -31,7 +31,7 @@ public:
    * This method constructs a \a RokubiminiBusManager and clears
    * the contents of the protected vector \a attachedRokubiminiSetups_.
    *
-  */
+   */
 
   RokubiminiBusManager()
   {
@@ -51,7 +51,7 @@ public:
    * them to the bus. This is done by calling \a addRokubiminiToBus.
    *
    * @param rokubiminis The vector holding all the pointers to the existing Rokubiminis.
-  */
+   */
 
   virtual bool loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>>& rokubiminis) = 0;
 
@@ -70,7 +70,7 @@ public:
    *
    * @param rokubimini The Rokubimini instance.
    * @param rokubiminiSetup The corresponding Rokubimini Setup instance.
-  */
+   */
 
   virtual bool addRokubiminiToBus(Rokubimini* rokubimini,
                                   const std::shared_ptr<setup::Rokubimini>& rokubiminiSetup) const;
@@ -84,7 +84,7 @@ public:
    * the internal list.
    *
    * @param rokubiminiSetup The RokubiminiSetup instance.
-  */
+   */
 
   virtual void addRokubiminiSetupToList(const std::shared_ptr<setup::Rokubimini>& rokubiminiSetup);
 
@@ -96,7 +96,7 @@ public:
    * This method starts the communication with each attached Rokubimini
    * through the bus.
    *
-  */
+   */
 
   virtual bool startupCommunication()
   {
@@ -111,7 +111,7 @@ public:
    * This method shuts down all the buses
    * which have been created by the BusManager.
    *
-  */
+   */
 
   virtual void shutdownAllBuses(){};
 
@@ -123,7 +123,7 @@ public:
    * This method writes to all the buses
    * which have been created by the BusManager.
    *
-  */
+   */
 
   virtual void writeToAllBuses(){};
 
@@ -134,7 +134,7 @@ public:
    *
    * This method reads all the buses
    * which have been created by the BusManager.
-  */
+   */
 
   virtual void readAllBuses(){};
 
@@ -146,7 +146,7 @@ public:
    * This method allows the BusManager to set the devices to configuration mode before the \a startup() method is called
    * for every Rokubimini instance.
    *
-  */
+   */
 
   virtual void setConfigMode(){};
 
@@ -158,7 +158,7 @@ public:
    * This method allows the BusManager to set the devices to run mode after the \a startup() method is called for every
    * Rokubimini instance.
    *
-  */
+   */
 
   virtual void setRunMode(){};
 
@@ -170,7 +170,7 @@ public:
    * This getter method returns all the Rokubimini Setups attached
    * to the BusManager.
    *
-  */
+   */
 
   std::vector<std::shared_ptr<setup::Rokubimini>> getRokubiminiSetups()
   {
@@ -184,7 +184,7 @@ protected:
    * @brief List of attached Rokubimini Setups.
    *
    *
-  */
+   */
   std::vector<std::shared_ptr<setup::Rokubimini>> attachedRokubiminiSetups_;
 };
 

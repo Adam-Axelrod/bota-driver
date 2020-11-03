@@ -20,7 +20,7 @@ namespace rokubimini
  *
  * @brief Class representing a rokubi mini device.
  *
-*/
+ */
 class Rokubimini
 {
 public:
@@ -42,7 +42,7 @@ public:
    *
    * @brief Default constructor.
    *
-  */
+   */
   Rokubimini() = default;
   virtual ~Rokubimini() = default;
 
@@ -52,7 +52,7 @@ public:
    * @brief Gets the \a name of the device.
    * @return The \a name value.
    *
-  */
+   */
   std::string getName() const
   {
     return name_;
@@ -64,7 +64,7 @@ public:
    * @brief Non-const version of getConfiguration() const. Gets the \a Configuration of the device.
    * @return The \a Configuration value.
    *
-  */
+   */
   configuration::Configuration& getConfiguration()
   {
     return configuration_;
@@ -76,7 +76,7 @@ public:
    * @brief Gets the \a Configuration of the device.
    * @return The \a Configuration value.
    *
-  */
+   */
   const configuration::Configuration& getConfiguration() const
   {
     return configuration_;
@@ -89,7 +89,7 @@ public:
    * @param setup The \a {Rokubimini Setup} to load.
    *
    * @return True if the load was successful.
-  */
+   */
   bool loadRokubiminiSetup(const setup::Rokubimini* setup);
 
   /**
@@ -99,7 +99,7 @@ public:
    * @param readingCb The reading callback.
    * @param priority The priority of the callback.
    *
-  */
+   */
   void addReadingCb(const ReadingCb& readingCb, const int priority = 0)
   {
     readingCbs_.insert({ priority, readingCb });
@@ -112,7 +112,7 @@ public:
    * @param errorCb The error callback.
    * @param priority The priority of the callback.
    *
-  */
+   */
   void addErrorCb(const ErrorCb& errorCb, const int priority = 0)
   {
     errorCbs_.insert({ priority, errorCb });
@@ -125,7 +125,7 @@ public:
    * @param errorRecoveredCb The error recovered callback.
    * @param priority The priority of the callback.
    *
-  */
+   */
   void addErrorRecoveredCb(const ErrorRecoveredCb& errorRecoveredCb, const int priority = 0)
   {
     errorRecoveredCbs_.insert({ priority, errorRecoveredCb });
@@ -138,7 +138,7 @@ public:
    * @param fatalCb The fatal callback.
    * @param priority The priority of the callback.
    *
-  */
+   */
   void addFatalCb(const FatalCb& fatalCb, const int priority = 0)
   {
     fatalCbs_.insert({ priority, fatalCb });
@@ -151,7 +151,7 @@ public:
    * @param fatalRecoveredCb The fatal recovered callback.
    * @param priority The priority of the callback.
    *
-  */
+   */
   void addFatalRecoveredCb(const FatalRecoveredCb& fatalRecoveredCb, const int priority = 0)
   {
     fatalRecoveredCbs_.insert({ priority, fatalRecoveredCb });
@@ -164,7 +164,7 @@ public:
    * @param DeviceDisconnectedCb The device disconnencted callback.
    * @param priority The priority of the callback.
    *
-  */
+   */
   void addDeviceDisconnectedCb(const DeviceDisconnectedCb& deviceDisconnectedCb, const int priority = 0)
   {
     deviceDisconnectedCbs_.insert({ priority, deviceDisconnectedCb });
@@ -177,7 +177,7 @@ public:
    * @param DeviceReconnectedCb The device reconnected callback.
    * @param priority The priority of the callback.
    *
-  */
+   */
   void addDeviceReconnectedCb(const DeviceReconnectedCb& deviceReconnectedCb, const int priority = 0)
   {
     deviceReconnectedCbs_.insert({ priority, deviceReconnectedCb });
@@ -189,7 +189,7 @@ public:
    * @brief Starts up a Rokubimini device before communication has been established by the BusManager.
    *
    *
-  */
+   */
   void startupWithoutCommunication();
 
   /**
@@ -199,7 +199,7 @@ public:
    *
    * This method is virtual because it's implementation-specific.
    *
-  */
+   */
   void startupWithCommunication();
 
   /**
@@ -210,7 +210,7 @@ public:
    * This method updates the internal \a Reading variable of \a
    * Rokubimini, by getting the new values from its
    * implementation. It's virtual since it's implementation-specific.
-  */
+   */
   virtual void updateProcessReading() = 0;
 
   /**
@@ -222,7 +222,7 @@ public:
    * This method shuts down a Rokubimini device before the
    * BusManager has terminated communication with the device. It's virtual since it's implementation-specific.
    *
-  */
+   */
   virtual void shutdownWithCommunication() = 0;
 
   /**
@@ -234,7 +234,7 @@ public:
    * This method shuts down a Rokubimini device after the
    * BusManager has terminated communication with the device. It's virtual since it's implementation-specific.
    *
-  */
+   */
   virtual void shutdownWithoutCommunication(){ /* do nothing */ };
 
   /**
@@ -244,7 +244,7 @@ public:
    *
    * @todo Fix me.
    *
-  */
+   */
   void clearGoalStateEnum();
 
   /**
@@ -252,7 +252,7 @@ public:
    *
    * @brief Calls the callbacks in the error callbacks list.
    *
-  */
+   */
   void errorCb();
 
   /**
@@ -260,7 +260,7 @@ public:
    *
    * @brief Calls the callbacks in the error recovered callbacks list.
    *
-  */
+   */
   void errorRecoveredCb();
 
   /**
@@ -269,7 +269,7 @@ public:
    * @brief Checks if the device is in error state.
    * @return True if the device is in error state.
    *
-  */
+   */
   bool deviceIsInErrorState();
 
   /**
@@ -277,7 +277,7 @@ public:
    *
    * @brief Calls the callbacks in the fatal callbacks list.
    *
-  */
+   */
   void fatalCb();
 
   /**
@@ -285,7 +285,7 @@ public:
    *
    * @brief Calls the callbacks in the fatal recovered callbacks list.
    *
-  */
+   */
   void fatalRecoveredCb();
 
   /**
@@ -294,7 +294,7 @@ public:
    * @brief Checks if the device is in fatal state.
    * @return True if the device is in fatal state.
    *
-  */
+   */
   bool deviceIsInFatalState();
 
   /**
@@ -302,7 +302,7 @@ public:
    *
    * @brief Calls the callbacks in the device disconnected callbacks list.
    *
-  */
+   */
   void deviceDisconnectedCb();
 
   /**
@@ -310,7 +310,7 @@ public:
    *
    * @brief Calls the callbacks in the device reconnected callbacks list.
    *
-  */
+   */
   void deviceReconnectedCb();
 
   /**
@@ -318,7 +318,7 @@ public:
    *
    * @brief Checks if the device is missing.
    * @return True if the device is missing.
-  */
+   */
   virtual bool deviceIsMissing() const = 0;
 
   /**
@@ -328,7 +328,7 @@ public:
    *
    * @return The \a statusword of the device.
    *
-  */
+   */
   Statusword getStatusword() const
   {
     return statusword_;
@@ -343,7 +343,7 @@ public:
    * @param serialNumber The serial number to be fetched.
    * @return True if the serial number was successfully fetched.
    *
-  */
+   */
   virtual bool getSerialNumber(unsigned int& serialNumber) = 0;
 
   /**
@@ -356,7 +356,7 @@ public:
    * @return True if the force torque sampling rate was
    * successfully fetched.
    *
-  */
+   */
   virtual bool getForceTorqueSamplingRate(int& samplingRate) = 0;
 
   /**
@@ -369,7 +369,7 @@ public:
    * @return True if the force torque filter was
    * successfully set.
    *
-  */
+   */
   virtual bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) = 0;
 
   /**
@@ -381,7 +381,7 @@ public:
    * @return True if the acceleration torque filter was
    * successfully set.
    *
-  */
+   */
   virtual bool setAccelerationFilter(const unsigned int filter) = 0;
 
   /**
@@ -393,7 +393,7 @@ public:
    * @return True if the angular rate filter was
    * successfully set.
    *
-  */
+   */
   virtual bool setAngularRateFilter(const unsigned int filter) = 0;
 
   /**
@@ -405,7 +405,7 @@ public:
    * @return True if the acceleration range was
    * successfully set.
    *
-  */
+   */
   virtual bool setAccelerationRange(const unsigned int range) = 0;
 
   /**
@@ -417,7 +417,7 @@ public:
    * @return True if the angular rate range was
    * successfully set.
    *
-  */
+   */
   virtual bool setAngularRateRange(const unsigned int range) = 0;
 
   /**
@@ -429,7 +429,7 @@ public:
    * @return True if the offset was
    * successfully set.
    *
-  */
+   */
   virtual bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) = 0;
 
   /**
@@ -441,7 +441,7 @@ public:
    * @return True if the configuration was
    * successfully set.
    *
-  */
+   */
   virtual bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) = 0;
 
   /**
@@ -453,7 +453,7 @@ public:
    * @return True if the calibration was
    * successfully set.
    *
-  */
+   */
   virtual bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) = 0;
 
   /**
@@ -464,7 +464,7 @@ public:
    * @return True if the configuration was
    * successfully saved in the device.
    *
-  */
+   */
   virtual bool saveConfigParameter() = 0;
 
   /**
@@ -473,7 +473,7 @@ public:
    * @brief Gets the \a reading from the Rokubimini device.
    * @return The \a reading value.
    *
-  */
+   */
   Reading getReading() const;
 
   /**
@@ -483,13 +483,13 @@ public:
    *
    * @param reading The reading to assign the internal \a reading variable.
    *
-  */
+   */
   void getReading(Reading& reading) const;
 
   /**
    * @todo Methods for logging.
    *
-  */
+   */
 
   /**
    * @fn void setNodeHandle(NodeHandlePtr& nh) const;
@@ -498,7 +498,7 @@ public:
    *
    * @param nh The nodeHanlde of the device.
    *
-  */
+   */
   void setNodeHandle(const NodeHandlePtr& nh)
   {
     nh_ = nh;
@@ -510,7 +510,7 @@ public:
    * @brief Creates ROS publishers for the rokubimini device. It's virtual because it's implementation specific.
    *
    *
-  */
+   */
   virtual void createRosPublishers() = 0;
 
   /**
@@ -520,7 +520,7 @@ public:
    * specific.
    *
    *
-  */
+   */
   virtual void publishRosMessages() = 0;
 
 protected:
@@ -531,7 +531,7 @@ protected:
    *
    * This method is virtual because it's implementation-specific.
    *
-  */
+   */
   virtual void doStartupWithCommunication() = 0;
 
   /**
@@ -542,7 +542,7 @@ protected:
    * @todo Check if needed.
    * @param statusword The \a statusword to set.
    *
-  */
+   */
 
   void setStatusword(Statusword& statusword);
 
@@ -551,7 +551,7 @@ protected:
    *
    * @brief NaN abbreviation for convenience.
    *
-  */
+   */
   static constexpr double NAN_VALUE = std::numeric_limits<double>::quiet_NaN();
 
   /**
@@ -559,7 +559,7 @@ protected:
    *
    * @brief The name of the device.
    *
-  */
+   */
   std::string name_;
 
   /**
@@ -567,7 +567,7 @@ protected:
    *
    * @brief The Configuration of the device.
    *
-  */
+   */
   configuration::Configuration configuration_;
 
   /**
@@ -575,7 +575,7 @@ protected:
    *
    * @brief The current statusword.
    *
-  */
+   */
   Statusword statusword_;
 
   /**
@@ -583,7 +583,7 @@ protected:
    *
    * @brief Flag indicating if a statusword has been actively requested.
    *
-  */
+   */
   std::atomic<bool> statuswordRequested_{ false };
 
   /**
@@ -591,7 +591,7 @@ protected:
    *
    * @brief The mutex for accessing the \a reading.
    *
-  */
+   */
   mutable std::recursive_mutex readingMutex_;
 
   /**
@@ -599,7 +599,7 @@ protected:
    *
    * @brief The reading of the device.
    *
-  */
+   */
   Reading reading_;
 
   /**
@@ -607,7 +607,7 @@ protected:
    *
    * @brief The node handle of the ROS node, used by the publishers.
    *
-  */
+   */
   NodeHandlePtr nh_;
 
   /**
@@ -615,7 +615,7 @@ protected:
    *
    * @brief The list with the reading callbacks.
    *
-  */
+   */
   std::multimap<int, ReadingCb, std::greater<int>> readingCbs_;
 
   /**
@@ -623,7 +623,7 @@ protected:
    *
    * @brief The list with the error callbacks.
    *
-  */
+   */
   std::multimap<int, ErrorCb, std::greater<int>> errorCbs_;
 
   /**
@@ -631,7 +631,7 @@ protected:
    *
    * @brief The list with the error recovered callbacks.
    *
-  */
+   */
   std::multimap<int, ErrorRecoveredCb, std::greater<int>> errorRecoveredCbs_;
 
   /**
@@ -639,7 +639,7 @@ protected:
    *
    * @brief The list with the fatal callbacks.
    *
-  */
+   */
   std::multimap<int, FatalCb, std::greater<int>> fatalCbs_;
 
   /**
@@ -647,7 +647,7 @@ protected:
    *
    * @brief The list with the fatal recovered callbacks.
    *
-  */
+   */
   std::multimap<int, FatalRecoveredCb, std::greater<int>> fatalRecoveredCbs_;
 
   /**
@@ -655,7 +655,7 @@ protected:
    *
    * @brief The list with the device disconnected callbacks.
    *
-  */
+   */
   std::multimap<int, DeviceDisconnectedCb, std::greater<int>> deviceDisconnectedCbs_;
 
   /**
@@ -663,7 +663,7 @@ protected:
    *
    * @brief The list with the device reconnected callbacks.
    *
-  */
+   */
   std::multimap<int, DeviceReconnectedCb, std::greater<int>> deviceReconnectedCbs_;
 };
 

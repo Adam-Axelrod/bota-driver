@@ -13,7 +13,7 @@ namespace configuration
  *
  * @brief Class holding the force-torque filter settings.
  *
-*/
+ */
 class ForceTorqueFilter
 {
 public:
@@ -22,7 +22,7 @@ public:
    *
    * @brief Default constructor.
    *
-  */
+   */
   ForceTorqueFilter() = default;
 
   /**
@@ -35,7 +35,7 @@ public:
    * @param chopEnable The chopEnable filter flag.
    * @param skipEnable The skipEnable filter flag.
    * @param fastEnable The fastEnable filter flag.
-  */
+   */
   ForceTorqueFilter(const uint16_t sincFilterSize, const uint8_t chopEnable, const uint8_t skipEnable,
                     const uint8_t fastEnable);
 
@@ -47,7 +47,7 @@ public:
    * @brief Loads the ForceTorque Filter settings from file.
    *
    * @param yamlNode The yaml node to parse.
-  */
+   */
   void fromFile(const YAML::Node& yamlNode);
 
   /**
@@ -56,7 +56,7 @@ public:
    * @brief Gets the \a sincFilterSize variable.
    * @return The \a sincFilterSize value.
    *
-  */
+   */
   uint16_t getSincFilterSize() const
   {
     return sincFilterSize_;
@@ -68,7 +68,7 @@ public:
    * @brief Sets the \a sincFilterSize variable.
    * @param sincFilterSize The value to set.
    *
-  */
+   */
   void setSincFilterSize(const uint16_t sincFilterSize)
   {
     sincFilterSize_ = sincFilterSize;
@@ -80,7 +80,7 @@ public:
    * @brief Gets the \a chopEnable variable.
    * @return The \a chopEnable value.
    *
-  */
+   */
   uint8_t getChopEnable() const
   {
     return chopEnable_;
@@ -92,7 +92,7 @@ public:
    * @brief Sets the \a chopEnable variable.
    * @param chopEnable The value to set.
    *
-  */
+   */
   void setChopEnable(const uint8_t chopEnable)
   {
     chopEnable_ = chopEnable;
@@ -104,7 +104,7 @@ public:
    * @brief Gets the \a skipEnable variable.
    * @return The \a skipEnable value.
    *
-  */
+   */
   uint8_t getSkipEnable() const
   {
     return skipEnable_;
@@ -116,7 +116,7 @@ public:
    * @brief Sets the \a skipEnable variable.
    * @param skipEnable The value to set.
    *
-  */
+   */
   void setSkipEnable(const uint8_t skipEnable)
   {
     skipEnable_ = skipEnable;
@@ -128,7 +128,7 @@ public:
    * @brief Gets the \a fastEnable variable.
    * @return The \a fastEnable value.
    *
-  */
+   */
   uint8_t getFastEnable() const
   {
     return fastEnable_;
@@ -140,7 +140,7 @@ public:
    * @brief Sets the \a fastEnable variable.
    * @param fastEnable The value to set.
    *
-  */
+   */
   void setFastEnable(const uint8_t fastEnable)
   {
     fastEnable_ = fastEnable;
@@ -151,7 +151,7 @@ public:
    *
    * @brief Prints the existing Filter settings.
    *
-  */
+   */
   void print() const;
 
 private:
@@ -160,7 +160,7 @@ private:
    *
    * @brief The sincFilterSize variable.
    *
-  */
+   */
   uint16_t sincFilterSize_;
 
   /**
@@ -168,7 +168,7 @@ private:
    *
    * @brief The chopEnable flag.
    *
-  */
+   */
   uint8_t chopEnable_;
 
   /**
@@ -176,7 +176,7 @@ private:
    *
    * @brief The skipEnable flag.
    *
-  */
+   */
   uint8_t skipEnable_;
 
   /**
@@ -184,7 +184,7 @@ private:
    *
    * @brief The fastEnable flag.
    *
-  */
+   */
   uint8_t fastEnable_;
 };
 

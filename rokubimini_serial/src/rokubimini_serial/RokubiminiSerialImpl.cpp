@@ -1,14 +1,14 @@
 /*
-* RokubiminiSerialImpl.hpp
-*  Created on: April, 2020
-*  Author(s):  Mike Karamousadakis, Ilias Patsiaouras
-*
-*  and is based on:
-*
-* ForceTorqueSensor.hpp
-*  Created on:   Dec 19, 2016
-*  Author(s):    Christian Gehring, Vassilios Tsounis, Klajd Lika
-*/
+ * RokubiminiSerialImpl.hpp
+ *  Created on: April, 2020
+ *  Author(s):  Mike Karamousadakis, Ilias Patsiaouras
+ *
+ *  and is based on:
+ *
+ * ForceTorqueSensor.hpp
+ *  Created on:   Dec 19, 2016
+ *  Author(s):    Christian Gehring, Vassilios Tsounis, Klajd Lika
+ */
 
 //! System dependencies
 #include <stdint.h>
@@ -195,9 +195,9 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
   while (errorState_ == ErrorState::NO_ERROR && isRunning_ && modeState_ == ModeState::RUN_MODE)
   {
     /* read the next available byte and check if is the header
- * make sure to unget it after. emulating peek. Using static
- * variable for the sync flag will preserve status of sync
- * between calls */
+     * make sure to unget it after. emulating peek. Using static
+     * variable for the sync flag will preserve status of sync
+     * between calls */
     while (!frameSync_)
     {
       uint8_t possible_header;

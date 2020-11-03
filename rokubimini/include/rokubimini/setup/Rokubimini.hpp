@@ -20,7 +20,7 @@ namespace setup
  * @brief Class represting an abstract Rokubimini Setup.
  * It's used for holding all the setup info relevant to a Rokubimini.
  *
-*/
+ */
 class Rokubimini
 {
 public:
@@ -29,7 +29,7 @@ public:
    *
    * @brief Default constructor.
    *
-  */
+   */
   Rokubimini() = default;
   virtual ~Rokubimini() = default;
 
@@ -40,7 +40,7 @@ public:
    *
    * @param yamlNode The yaml node to be parsed, located in the setup file.
    * @param setupFile The name of the setup file.
-  */
+   */
   virtual void fromFile(const YAML::Node& yamlNode, const std::string& setupFile);
 
 public:
@@ -49,7 +49,7 @@ public:
    *
    * @brief The name of the Rokubimini Setup.
    *
-  */
+   */
   std::string name_{ "rokubimini" };
 
   /**
@@ -57,7 +57,7 @@ public:
    *
    * @brief The product code of the Rokubimini Setup.
    *
-  */
+   */
   std::uint32_t productCode_{ 0 };
 
   /**
@@ -65,7 +65,7 @@ public:
    *
    * @brief The configuration of the Rokubimini Setup.
    *
-  */
+   */
   configuration::Configuration configuration_;
 };
 

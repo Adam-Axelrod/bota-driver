@@ -23,7 +23,7 @@ using Rokubimini = rokubimini::setup::Rokubimini;
  * parsing a setup file and creating a Rokubimini Serial Setup
  * from it, by parsing specific serial attributes from the file
  * (port, baudrate, etc.).
-*/
+ */
 
 class RokubiminiSerial : public Rokubimini
 {
@@ -33,7 +33,7 @@ public:
    *
    * @brief Default constructor of a Rokubimini Serial Setup.
    *
-  */
+   */
   RokubiminiSerial() = default;
   ~RokubiminiSerial() override = default;
 
@@ -45,14 +45,14 @@ public:
    * @param yamlNode The specific yaml node to parse for serial
    * specifics.
    * @param setupFile The setup file.
-  */
+   */
   void fromFile(const YAML::Node& yamlNode, const std::string& setupFile) override;
 
   /**
    * @var std::string serialPort_
    *
    * @brief The serial port name.
-  */
+   */
   std::string serialPort_{ "/dev/ttyUSB0" };
 
   /**
@@ -60,7 +60,7 @@ public:
    *
    * @brief The baud rate of the serial communication.
    *
-  */
+   */
   uint32_t baudRate_{ 0 };
 };
 }  // namespace setup

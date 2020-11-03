@@ -32,7 +32,7 @@ namespace fsm
 /**
  * @enum class StateEnum
  * @brief  FSM state enumerators.
-*/
+ */
 enum class StateEnum
 {
   CALIBRATE,
@@ -50,7 +50,7 @@ enum class StateEnum
  *
  * @param stateEnum The state enumeration.
  * @return The ID matching the state enumeration.
-*/
+ */
 uint16_t stateEnumToId(const StateEnum stateEnum);
 
 /**
@@ -59,7 +59,7 @@ uint16_t stateEnumToId(const StateEnum stateEnum);
  *
  * @param stateId The state ID.
  * @return The state enumeration matching the state ID.
-*/
+ */
 StateEnum stateIdToEnum(uint16_t stateId);
 
 /**
@@ -68,7 +68,7 @@ StateEnum stateIdToEnum(uint16_t stateId);
  *
  * @param stateEnum The state enumeration.
  * @return The name matching the state enumeration.
-*/
+ */
 std::string stateEnumToName(const StateEnum stateEnum);
 
 /**
@@ -77,7 +77,7 @@ std::string stateEnumToName(const StateEnum stateEnum);
  *
  * @param string The state name.
  * @return The state enumeration matching the state name.
-*/
+ */
 StateEnum stateNameToEnum(const std::string& string);
 
 /**
@@ -87,7 +87,7 @@ StateEnum stateNameToEnum(const std::string& string);
  * @param out The output stream.
  * @param stateEnum The state enumeration.
  * @return The output stream with the state enumeration streamed to it.
-*/
+ */
 std::ostream& operator<<(std::ostream& out, const StateEnum stateEnum);
 
 }  // namespace fsm
