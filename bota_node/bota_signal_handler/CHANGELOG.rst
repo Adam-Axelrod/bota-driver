@@ -48,8 +48,8 @@ Changelog for package bota_signal_handler
 * Remove any_node dependency
 * Contributors: Mike Karamousadakis
 
-Forthcoming
------------
+0.5.6 (2020-11-03)
+------------------
 
 0.5.0 (2020-10-22)
 ------------------

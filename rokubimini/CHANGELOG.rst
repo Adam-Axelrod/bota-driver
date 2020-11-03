@@ -56,8 +56,8 @@ Changelog for package rokubimini
 0.5.1 (2020-10-27)
 ------------------
 
-Forthcoming
------------
+0.5.6 (2020-11-03)
+------------------
 * Support clang format 8
 * Contributors: Mike Karamousadakis
 

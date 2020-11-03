@@ -40,8 +40,8 @@ Changelog for package bota_driver
 0.5.1 (2020-10-27)
 ------------------
 
-Forthcoming
------------
+0.5.6 (2020-11-03)
+------------------
 * Merge branch 'fix/cmake-policy-cmp0048' into 'master'
   change minimum cmake version required to 3.0.2
   Closes #29

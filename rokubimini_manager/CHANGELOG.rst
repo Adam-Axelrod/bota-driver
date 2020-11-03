@@ -49,8 +49,8 @@ Changelog for package rokubimini_manager
 * Remove any_node dependency
 * Contributors: Mike Karamousadakis
 
-Forthcoming
------------
+0.5.6 (2020-11-03)
+------------------
 * Merge branch 'fix/cmake-policy-cmp0048' into 'master'
   change minimum cmake version required to 3.0.2
   Closes #29
