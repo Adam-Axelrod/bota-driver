@@ -48,5 +48,8 @@ Changelog for package bota_worker
 * Remove any_node dependency
 * Contributors: Mike Karamousadakis
 
+Forthcoming
+-----------
+
 0.5.0 (2020-10-22)
 ------------------

@@ -40,6 +40,30 @@ Changelog for package bota_driver
 0.5.1 (2020-10-27)
 ------------------
 
+Forthcoming
+-----------
+* Merge branch 'fix/cmake-policy-cmp0048' into 'master'
+  change minimum cmake version required to 3.0.2
+  Closes #29
+  See merge request botasys/bota_driver!66
+* change minimum cmake version required to 3.0.2
+* Merge branch 'fix/merge-release-0.5.5-into-master' into 'master'
+  merge release 0.5.5 into master
+  See merge request botasys/bota_driver!64
+* Merge branch 'fix/ros-logging-fail' into 'melodic-devel'
+  Fix ROS_DEBUG() breaking ARM build on ROS buildfarm
+  See merge request botasys/bota_driver!58
+  (cherry picked from commit 503d92fc3c5548327386a777f774854fed9fbc14)
+* Merge branch 'melodic-devel' into 'master'
+  Merge melodic-devel into master
+  See merge request botasys/bota_driver!55
+* add proper build path for non-master branches. master branch CI needs to change. change Dockerfile and gitlab-ci.yml to use .rosinstall file
+* Merge branch 'feature/increment-patch-version' into 'master'
+  Increment patch version
+  See merge request botasys/bota_driver!48
+* Increment patch version
+* Contributors: Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/rename-project' into 'master'

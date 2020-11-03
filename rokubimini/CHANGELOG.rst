@@ -56,6 +56,11 @@ Changelog for package rokubimini
 0.5.1 (2020-10-27)
 ------------------
 
+Forthcoming
+-----------
+* Support clang format 8
+* Contributors: Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/move-publishers-to-instances'

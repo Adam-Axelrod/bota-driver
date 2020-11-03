@@ -49,6 +49,16 @@ Changelog for package rokubimini_ethercat
 * Remove any_node dependency
 * Contributors: Mike Karamousadakis
 
+Forthcoming
+-----------
+* Merge branch 'fix/cmake-policy-cmp0048' into 'master'
+  change minimum cmake version required to 3.0.2
+  Closes #29
+  See merge request botasys/bota_driver!66
+* change minimum cmake version required to 3.0.2
+* Support clang format 8
+* Contributors: Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/remove-redundant-ethercat-pdos'
