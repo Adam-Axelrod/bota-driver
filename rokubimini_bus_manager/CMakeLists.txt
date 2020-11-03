@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 2.8.3)
+cmake_minimum_required(VERSION 3.0.2)
 project(rokubimini_bus_manager)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_definitions(-std=c++11 -Wall -Werror)
