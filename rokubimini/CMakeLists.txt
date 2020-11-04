@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.1.3)
 project(rokubimini)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-add_definitions(-std=c++11 -Wall -Werror)
+add_definitions(-std=c++14 -Wall -Werror -faligned-new)
 
 set(PACKAGE_DEPENDENCIES
     roscpp

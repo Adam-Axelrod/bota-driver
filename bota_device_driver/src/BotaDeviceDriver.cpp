@@ -5,7 +5,7 @@
 
 namespace bota_device_driver
 {
-BotaDeviceDriver::BotaDeviceDriver(const bota_node::Node::NodeHandlePtr& nh) : nh_(nh), bota_node::Node(nh)
+BotaDeviceDriver::BotaDeviceDriver(const bota_node::Node::NodeHandlePtr& nh) : bota_node::Node(nh), nh_(nh)
 {
 }
 

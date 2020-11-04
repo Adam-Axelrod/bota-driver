@@ -17,7 +17,7 @@ catkin_package(
 ###########
 ## Build ##
 ###########
-add_definitions(-std=c++11 -Wall)
+add_definitions(-std=c++14 -Wall -Werror -faligned-new)
 
 include_directories(
   include
