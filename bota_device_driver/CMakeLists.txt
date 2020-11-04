@@ -11,7 +11,7 @@ find_package(catkin REQUIRED COMPONENTS
   ${PACKAGE_DEPENDENCIES}
 )
 
-add_definitions("--std=c++14")
+add_definitions(-std=c++14 -Wall -Werror -faligned-new)
 
 ###################################
 ## catkin specific configuration ##
