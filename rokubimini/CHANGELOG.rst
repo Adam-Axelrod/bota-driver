@@ -61,6 +61,13 @@ Changelog for package rokubimini
 * Support clang format 8
 * Contributors: Mike Karamousadakis
 
+Forthcoming
+-----------
+* Fix gcc error for extended alignment
+* Release master 0.5.6
+* Support clang format 8
+* Contributors: Mike Karam, Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/move-publishers-to-instances'
