@@ -77,8 +77,8 @@ Changelog for package bota_device_driver
 * Remove any_node dependency
 * Contributors: Mike Karamousadakis
 
-Forthcoming
------------
+0.5.7 (2020-11-04)
+------------------
 * Fix gcc error for extended alignment
 * Release master 0.5.6
 * change minimum cmake version required to 3.0.2

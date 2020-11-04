@@ -51,8 +51,8 @@ Changelog for package bota_node
 0.5.6 (2020-11-03)
 ------------------
 
-Forthcoming
------------
+0.5.7 (2020-11-04)
+------------------
 * Fix gcc error for extended alignment
 * Release master 0.5.6
 * Contributors: Mike Karamousadakis
