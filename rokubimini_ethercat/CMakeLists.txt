@@ -1,7 +1,13 @@
 cmake_minimum_required(VERSION 3.0.2)
 project(rokubimini_ethercat)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-add_definitions(-std=c++14 -Wall -Werror -faligned-new)
+add_definitions(-std=c++14 -Wall -Werror)
+
+if(CMAKE_COMPILER_IS_GNUCXX) 
+  if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER 7.0) 
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -faligned-new")
+  endif() 
+endif() 
 
 set(PACKAGE_DEPENDENCIES
   rokubimini
