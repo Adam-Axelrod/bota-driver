@@ -59,6 +59,14 @@ Changelog for package rokubimini_manager
 * Support clang format 8
 * Contributors: Mike Karamousadakis
 
+0.5.7 (2020-11-04)
+------------------
+* Fix gcc error for extended alignment
+* Release master 0.5.6
+* change minimum cmake version required to 3.0.2
+* Support clang format 8
+* Contributors: Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/move-publishers-to-instances'
