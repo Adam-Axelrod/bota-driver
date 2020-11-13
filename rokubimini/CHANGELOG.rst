@@ -68,8 +68,8 @@ Changelog for package rokubimini
 * Support clang format 8
 * Contributors: Mike Karam, Mike Karamousadakis
 
-Forthcoming
------------
+0.5.8 (2020-11-13)
+------------------
 * Release 0.5.7 into master
 * add condition for adding -faligned-new flag in GCC
 * Contributors: Mike Karam, Mike Karamousadakis

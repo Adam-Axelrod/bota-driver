@@ -65,8 +65,8 @@ Changelog for package rokubimini_serial
 * Support clang format 8
 * Contributors: Mike Karamousadakis
 
-Forthcoming
------------
+0.5.8 (2020-11-13)
+------------------
 
 
 0.5.0 (2020-10-20)

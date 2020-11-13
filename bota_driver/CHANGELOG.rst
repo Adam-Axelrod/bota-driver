@@ -70,8 +70,8 @@ Changelog for package bota_driver
 * change minimum cmake version required to 3.0.2
 * Contributors: Mike Karamousadakis
 
-Forthcoming
------------
+0.5.8 (2020-11-13)
+------------------
 
 0.5.0 (2020-10-20)
 ------------------

@@ -84,8 +84,8 @@ Changelog for package bota_device_driver
 * change minimum cmake version required to 3.0.2
 * Contributors: Mike Karamousadakis
 
-Forthcoming
------------
+0.5.8 (2020-11-13)
+------------------
 * Release 0.5.7 into master
 * add condition for adding -faligned-new flag in GCC
 * Contributors: Mike Karamousadakis
