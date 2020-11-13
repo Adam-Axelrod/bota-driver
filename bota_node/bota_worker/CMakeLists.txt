@@ -21,7 +21,7 @@ add_definitions(-std=c++14 -Wall -Werror)
 
 if(CMAKE_COMPILER_IS_GNUCXX) 
   if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER 7.0) 
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -faligned-new")
+    add_definitions(-faligned-new)
   endif() 
 endif() 
 
