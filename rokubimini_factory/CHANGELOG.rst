@@ -62,6 +62,12 @@ Changelog for package rokubimini_factory
 * Support clang format 8
 * Contributors: Mike Karamousadakis
 
+0.5.8 (2020-11-13)
+------------------
+* Release 0.5.7 into master
+* add condition for adding -faligned-new flag in GCC
+* Contributors: Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/remove-message-logger-dependency'
