@@ -55,6 +55,9 @@ Changelog for package rokubimini_description
 * change minimum cmake version required to 3.0.2
 * Contributors: Mike Karamousadakis
 
+0.5.8 (2020-11-13)
+------------------
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/remove-message-logger-dependency'
