@@ -67,6 +67,12 @@ Changelog for package rokubimini_manager
 * Support clang format 8
 * Contributors: Mike Karamousadakis
 
+Forthcoming
+-----------
+* Release 0.5.7 into master
+* add condition for adding -faligned-new flag in GCC
+* Contributors: Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/move-publishers-to-instances'

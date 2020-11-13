@@ -58,6 +58,9 @@ Changelog for package rokubimini_bus_manager
 * Support clang format 8
 * Contributors: Mike Karamousadakis
 
+Forthcoming
+-----------
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/rename-project' into 'master'

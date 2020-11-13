@@ -57,5 +57,11 @@ Changelog for package bota_worker
 * Release master 0.5.6
 * Contributors: Mike Karamousadakis
 
+Forthcoming
+-----------
+* Release 0.5.7 into master
+* add condition for adding -faligned-new flag in GCC
+* Contributors: Mike Karamousadakis
+
 0.5.0 (2020-10-22)
 ------------------
