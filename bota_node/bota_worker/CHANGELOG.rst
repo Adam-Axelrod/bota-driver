@@ -51,5 +51,11 @@ Changelog for package bota_worker
 0.5.6 (2020-11-03)
 ------------------
 
+0.5.7 (2020-11-04)
+------------------
+* Fix gcc error for extended alignment
+* Release master 0.5.6
+* Contributors: Mike Karamousadakis
+
 0.5.0 (2020-10-22)
 ------------------
