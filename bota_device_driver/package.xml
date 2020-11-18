@@ -11,5 +11,9 @@
   <depend>bota_node</depend>
   <depend>rokubimini</depend>
   <depend>rokubimini_manager</depend>
-
+  <test_depend>rostest</test_depend>
+  <test_depend>gtest</test_depend>
+  <test_depend>rosunit</test_depend>
+  <test_depend>rosgraph_msgs</test_depend>
+  <test_depend>geometry_msgs</test_depend>
 </package>

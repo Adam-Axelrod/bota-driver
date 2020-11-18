@@ -4,8 +4,7 @@
     <arg name="time_step" value="0.01"/> 
     <arg name="num_spinners"  value="1" />
     <arg name="rokubimini_setup_file" value="$(find bota_device_driver)/config/setup.yaml"/>
-    <arg name="sensor_config_name" value="" />  
-    <arg name="ros_publishers_file" value="$(find bota_device_driver)/config/publishers.yaml"/>
+    <arg name="sensor_config_name" value="" />
   </include>
 
   <test test-name="botaDriverParamTest_standalone" pkg="rostest" type="paramtest" name="standalone" >

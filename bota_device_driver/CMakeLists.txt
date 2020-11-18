@@ -1,13 +1,11 @@
 cmake_minimum_required(VERSION 3.0.2)
 project(bota_device_driver)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+option(BUILD_HW_TESTS "Build the hardware tests" OFF)
 set(PACKAGE_DEPENDENCIES
   bota_node
   rokubimini
   rokubimini_manager
-  rokubimini_msgs
-  rosgraph_msgs
-  geometry_msgs
 )
 
 find_package(catkin REQUIRED COMPONENTS
@@ -80,37 +78,43 @@ install(PROGRAMS bin/rokubimini_launch.sh
 )
 
 if(CATKIN_ENABLE_TESTING)
-find_package(catkin  REQUIRED
-COMPONENTS
-${CATKIN_PACKAGE_DEPENDENCIES}
-rostest
-)
-include_directories(
-    include
-    ${catkin_INCLUDE_DIRS}
+  if(BUILD_HW_TESTS)
+    find_package(catkin REQUIRED
+      COMPONENTS
+      ${CATKIN_PACKAGE_DEPENDENCIES}
+      rostest
+      rosgraph_msgs
+      geometry_msgs
     )
+    include_directories(include ${catkin_INCLUDE_DIRS})
     add_rostest_gtest(
         test_${PROJECT_NAME}
         test/launch/${PROJECT_NAME}_boot.test
         test/src/main.cpp
         test/src/TestBotaDeviceDriver.cpp
-        )
-        endif()
+    )
     add_rostest(test/launch/${PROJECT_NAME}_param.test)
     add_rostest(test/launch/${PROJECT_NAME}_hz.test)
-        if(TARGET test_${PROJECT_NAME})
-        target_link_libraries(
-            test_${PROJECT_NAME}
-            ${PROJECT_NAME}
-            )
-            endif()
+  endif()
+endif()
+if(TARGET test_${PROJECT_NAME})
+  target_link_libraries(
+    test_${PROJECT_NAME}
+    ${PROJECT_NAME}
+  )
+endif()
 
 find_package(cmake_clang_tools QUIET)
 if(cmake_clang_tools_FOUND)
-add_clang_tooling(
-    TARGET ${PROJECT_NAME} test_${PROJECT_NAME}
-    SOURCE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/test
-    CT_HEADER_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
-    CF_FIX
-    )
+  add_clang_tooling(
+    TARGET
+    ${PROJECT_NAME}
+    test_${PROJECT_NAME}
+    SOURCE_DIRS
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/test
+    CT_HEADER_DIRS
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    CF_FIX)
 endif(cmake_clang_tools_FOUND)

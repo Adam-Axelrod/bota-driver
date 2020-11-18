@@ -1,6 +1,7 @@
 stages:
   - format-check
   - build-test-lint
+  - hardware-test
   - deploy-image
   - cleanup
   - release
@@ -86,6 +87,18 @@ build_deb_packages:
   artifacts:
     paths:
       - build/*
+
+hardware_test:
+  stage: hardware-test
+  tags:
+    - hwtests
+  image: ros:$ROS_DISTRO-ros-base
+  before_script:
+    - apt update && apt install -y git build-essential python-catkin-tools dh-make
+    - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/bota_driver/
+  script:
+    - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y && apt-get clean && catkin build bota_driver
+    - cd /root/catkin_ws/src/bota_driver && tests/hardware_test.sh
 
 delete_test_image:
   # taken from https://docs.gitlab.com/ee/user/packages/container_registry/#delete-images-using-gitlab-cicd
