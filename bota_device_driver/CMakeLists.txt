@@ -2,11 +2,23 @@ cmake_minimum_required(VERSION 3.0.2)
 project(bota_device_driver)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(BUILD_HW_TESTS "Build the hardware tests" OFF)
-set(PACKAGE_DEPENDENCIES
-  bota_node
-  rokubimini
-  rokubimini_manager
-)
+
+if(CATKIN_ENABLE_TESTING)
+  set(PACKAGE_DEPENDENCIES
+    bota_node
+    rokubimini
+    rokubimini_manager
+    rostest
+    rosgraph_msgs
+    geometry_msgs
+  )
+else()
+  set(PACKAGE_DEPENDENCIES
+    bota_node
+    rokubimini
+    rokubimini_manager
+  )
+endif()
 
 find_package(catkin REQUIRED COMPONENTS
   ${PACKAGE_DEPENDENCIES}
@@ -79,13 +91,6 @@ install(PROGRAMS bin/rokubimini_launch.sh
 
 if(CATKIN_ENABLE_TESTING)
   if(BUILD_HW_TESTS)
-    find_package(catkin REQUIRED
-      COMPONENTS
-      ${CATKIN_PACKAGE_DEPENDENCIES}
-      rostest
-      rosgraph_msgs
-      geometry_msgs
-    )
     include_directories(include ${catkin_INCLUDE_DIRS})
     add_rostest_gtest(
         test_${PROJECT_NAME}
