@@ -3,22 +3,14 @@ project(bota_device_driver)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(BUILD_HW_TESTS "Build the hardware tests" OFF)
 
-if(CATKIN_ENABLE_TESTING)
-  set(PACKAGE_DEPENDENCIES
-    bota_node
-    rokubimini
-    rokubimini_manager
-    rostest
-    rosgraph_msgs
-    geometry_msgs
-  )
-else()
-  set(PACKAGE_DEPENDENCIES
-    bota_node
-    rokubimini
-    rokubimini_manager
-  )
-endif()
+set(PACKAGE_DEPENDENCIES
+  bota_node
+  rokubimini
+  rokubimini_manager
+  rostest
+  rosgraph_msgs
+  geometry_msgs
+)
 
 find_package(catkin REQUIRED COMPONENTS
   ${PACKAGE_DEPENDENCIES}
