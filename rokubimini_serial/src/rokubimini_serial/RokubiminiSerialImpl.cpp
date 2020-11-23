@@ -106,7 +106,7 @@ bool RokubiminiSerialImpl::startPollingThread()
 
 bool RokubiminiSerialImpl::startup()
 {
-  return startPollingThread();
+  return true;
 }
 
 void RokubiminiSerialImpl::shutdown()
@@ -804,14 +804,9 @@ bool RokubiminiSerialImpl::setRunMode()
     return false;
   }
 
-  // Start a new polling thread.
   modeState_ = ModeState::RUN_MODE;
-  if (runInThreadedMode_ && !pollingThread_.joinable())
-  {
-    ROS_INFO("[%s] Launching polling thread.", name_.c_str());
-    pollingThread_ = boost::thread{ &RokubiminiSerialImpl::pollingWorker, this };
-  }
-  return true;
+  // Start a new polling thread.
+  return startPollingThread();
 }
 
 bool RokubiminiSerialImpl::setHardwareReset()
