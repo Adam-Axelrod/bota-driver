@@ -70,7 +70,7 @@ TEST_F(BotaDeviceDriverTest, NoErrorsInBoot)
   }
   ros::shutdown();
 }
-
+bool MESSAGE_RECEIVED_ONCE = false;
 void wrenchCallback(const geometry_msgs::WrenchStamped::ConstPtr& msg)
 {
   // Every frame should have the following data:
@@ -80,6 +80,7 @@ void wrenchCallback(const geometry_msgs::WrenchStamped::ConstPtr& msg)
   // frame.data.forces[3] = 44.4;
   // frame.data.forces[4] = 55.5;
   // frame.data.forces[5] = 66.6;
+  MESSAGE_RECEIVED_ONCE = true;
   ASSERT_FLOAT_EQ(msg->wrench.force.x, 11.1);
   ASSERT_FLOAT_EQ(msg->wrench.force.y, 22.2);
   ASSERT_FLOAT_EQ(msg->wrench.force.z, 33.3);
@@ -91,7 +92,7 @@ void wrenchCallback(const geometry_msgs::WrenchStamped::ConstPtr& msg)
 TEST_F(BotaDeviceDriverTest, CorrectSensorValuesInBoot)
 {
   SCOPED_TRACE("CorrectSensorValuesInBoot");
-  sub = nh.subscribe("/rokubimini/ft_sensor0/readings/wrench", 1000, &bota_device_driver::wrenchCallback);
+  sub = nh.subscribe("/rokubimini/ft_sensor0/ft_sensor_readings/wrench", 1000, &bota_device_driver::wrenchCallback);
   //   30 seconds delay
   ros::Time time_after_boot = ros::Time::now() + ros::Duration(30);
   while (ros::ok() && ros::Time::now() < time_after_boot)
@@ -103,6 +104,7 @@ TEST_F(BotaDeviceDriverTest, CorrectSensorValuesInBoot)
       return;
     }
   }
+  ASSERT_EQ(MESSAGE_RECEIVED_ONCE, true);
   ros::shutdown();
 }
 
