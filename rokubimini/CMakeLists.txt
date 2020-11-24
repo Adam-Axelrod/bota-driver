@@ -13,6 +13,7 @@ set(PACKAGE_DEPENDENCIES
     roscpp
     sensor_msgs
     geometry_msgs
+    roslib
 )
 find_package(Eigen3 REQUIRED)
 
@@ -75,3 +76,37 @@ install(TARGETS ${PROJECT_NAME}
 install(DIRECTORY include/${PROJECT_NAME}/
   DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
 )
+
+if(CATKIN_ENABLE_TESTING)
+include_directories(
+    include
+    ${catkin_INCLUDE_DIRS}
+    )
+    catkin_add_gtest(
+        test_${PROJECT_NAME}
+        test/main.cpp
+        test/TestConfiguration.cpp
+        test/TestReading.cpp
+        test/TestRokubiminiSetup.cpp
+        test/TestStateEnum.cpp
+        test/TestStatusWord.cpp
+        test/TestRokubimini.cpp
+        )
+        endif()
+        
+        if(TARGET test_${PROJECT_NAME})
+        target_link_libraries(
+            test_${PROJECT_NAME}
+            ${PROJECT_NAME}
+            )
+            endif()
+
+find_package(cmake_clang_tools QUIET)
+if(cmake_clang_tools_FOUND)
+add_clang_tooling(
+    TARGET ${PROJECT_NAME} test_${PROJECT_NAME}
+    SOURCE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/test
+    CT_HEADER_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
+    CF_FIX
+    )
+endif(cmake_clang_tools_FOUND)
