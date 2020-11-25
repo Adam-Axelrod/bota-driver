@@ -3,6 +3,7 @@
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercatSlave.hpp>
 #include <rokubimini_msgs/FirmwareUpdateEthercat.h>
+#include <rokubimini_msgs/Reset.h>
 
 namespace rokubimini
 {
@@ -261,6 +262,23 @@ public:
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) override;
 
   /**
+   * @fn bool setConfigMode()
+   *
+   * @brief Sets the device in config mode.
+   *
+   * @return True if the operation was successful.
+   */
+  bool setConfigMode();
+
+  /**
+   * @fn bool setRunMode()
+   *
+   * @brief Sets the device in run mode.
+   *
+   * @return True if the operation was successful.
+   */
+  bool setRunMode();
+  /**
    * @fn bool saveConfigParameter()
    *
    * @brief Saves the current configuration to the device.
@@ -300,6 +318,16 @@ public:
   bool firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateEthercat::Request& request,
                               rokubimini_msgs::FirmwareUpdateEthercat::Response& response);
 
+  /**
+   * @fn resetCallback(rokubimini_msgs::Reset::Request& request, rokubimini_msgs::Reset::Response& response)
+   *
+   * @brief The callback for the reset measurements ROS service.
+   * @param request The request of the ROS service.
+   * @param response The response of the ROS service.
+   * @return True always.
+   *
+   */
+  bool resetCallback(rokubimini_msgs::Reset::Request& request, rokubimini_msgs::Reset::Response& response);
   /**
    * @fn void createRosServices()
    *
@@ -435,6 +463,14 @@ protected:
    *
    */
   ros::ServiceServer firmwareUpdateService_;
+
+  /**
+   * @var ros::ServiceServer resetService_
+   *
+   * @brief The service for resetting the sensor measurements.
+   *
+   */
+  ros::ServiceServer resetService_;
 };
 
 template <>

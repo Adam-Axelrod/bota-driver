@@ -8,6 +8,7 @@
 #include <rokubimini_ethercat/sdo/RxSdoCalibration.hpp>
 
 #include <fstream>
+#include <thread>
 namespace rokubimini
 {
 namespace ethercat
@@ -255,6 +256,25 @@ bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCali
 
   return success;
 }
+bool RokubiminiEthercatSlave::setConfigMode()
+{
+  setState(EC_STATE_PRE_OP);
+  // Sleep for some time to give the slave time to execute the pre-op cb
+  std::this_thread::sleep_for(std::chrono::milliseconds(500));
+  if (!waitForState(EC_STATE_PRE_OP))
+  {
+    ROS_ERROR("[%s] Slave failed to switch to PREOP state", name_.c_str());
+    return false;
+  }
+  return true;
+}
+
+bool RokubiminiEthercatSlave::setRunMode()
+{
+  setState(EC_STATE_SAFE_OP);
+  setState(EC_STATE_OPERATIONAL);
+  return true;
+}
 
 bool RokubiminiEthercatSlave::saveConfigParameter()
 {
@@ -354,16 +374,18 @@ bool RokubiminiEthercatSlave::readFileToBuffer(const std::string& filePath)
     file.close();
     if (fileSize_ > MAX_FILE_SIZE_FIRMWARE)
     {
-      ROS_ERROR("File is too big.");
+      ROS_ERROR("[%s] File is too big.", name_.c_str());
       return false;
     }
   }
   else
   {
-    ROS_ERROR_STREAM("Failed to open file " << filePath);
+    ROS_ERROR_STREAM("[" << getName() << "] "
+                         << "Failed to open file " << filePath);
     return false;
   }
-  ROS_DEBUG_STREAM("The firmware was read successfully. Size of file buffer: " << fileSize_);
+  ROS_DEBUG_STREAM("[" << getName() << "] "
+                       << "The firmware was read successfully. Size of file buffer: " << fileSize_);
   return true;
 }
 
@@ -371,9 +393,11 @@ bool RokubiminiEthercatSlave::firmwareUpdate(const std::string& filePath, const 
                                              const uint32_t& password)
 {
   bool success;
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   if (!readFileToBuffer(filePath))
   {
-    ROS_ERROR_STREAM("Could not read file in path " << filePath << ".");
+    ROS_ERROR_STREAM("[" << getName() << "] "
+                         << "Could not read file in path " << filePath << ".");
     return false;
   }
   success = bus_->writeFirmware(address_, fileName, password, fileSize_, fileBuffer_);
@@ -383,7 +407,7 @@ bool RokubiminiEthercatSlave::firmwareUpdate(const std::string& filePath, const 
   }
   if (!success)
   {
-    ROS_ERROR_STREAM("Flashing was not successful.");
+    ROS_ERROR("[%s] Flashing was not successful.", name_.c_str());
   }
   return success;
 }
