@@ -9,6 +9,7 @@
     value="0.001 0.001 0.001"/>
 
   <xacro:macro name = "forceTorqueSensor" params = "frame_name link_name joint_name parent_name child_name">
+
     <!-- Joint: SENSOR_FRAME -->
     <joint name="${frame_name}" type="fixed">
       <parent link="${parent_name}"/>
@@ -51,6 +52,7 @@
 
     <xacro:arg name="fix_sensor" default="true"/>
     <xacro:property name="fix_sensor" value="$(arg fix_sensor)"/>
+    
     <!-- Joint: SENSOR_JOINT -->
     <xacro:if value="${fix_sensor}">
       <joint name="${joint_name}" type="fixed">

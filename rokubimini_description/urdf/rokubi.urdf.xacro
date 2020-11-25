@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-1-g15f4949  Build Version: 1.6.7594.29634
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot  xmlns:xacro="http://wiki.ros.org/xacro">
+
+  <xacro:macro name="rokubi">
+
+    <link name="base_link">
+      <inertial>
+      <origin xyz="-0.0213924332437036 -0.0152820002548521 -0.0143209802483053" rpy="0 0 0" />
+      <mass value="0.0777618423448036" />
+      <inertia ixx="4.81680096008477E-05" ixy="1.46287559115812E-05" ixz="-9.02093424293522E-08" iyy="4.81394571593201E-05" iyz="3.08121847446819E-08" izz="3.37774012936894E-05" />
+    </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://solidworks_urdf/meshes/base_link.STL" />
+        </geometry>
+        <material name="">
+          <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://solidworks_urdf/meshes/base_link.STL" />
+        </geometry>
+      </collision>
+    </link>
+
+    <link name="sensor_mounting">
+      <inertial>
+        <origin xyz="-2.8858E-05 -1.942E-05 0.013316" rpy="0 0 0" />
+        <mass value="0.067075" />
+        <inertia ixx="1.7581E-05" ixy="-2.9248E-10" ixz="-6.6533E-10" iyy="1.7581E-05" iyz="-3.8403E-10" izz="2.7122E-05" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://solidworks_urdf/meshes/sensor_mounting.STL" />
+        </geometry>
+        <material name="">
+          <color rgba="0.6902 0.61176 0.52941 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://solidworks_urdf/meshes/sensor_mounting.STL" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="base_to_mounting" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <parent link="base_link" />
+      <child link="sensor_mounting" />
+      <axis xyz="0 0 0" />
+    </joint>
+
+    <link name="sensor_imu">
+      <inertial>
+        <origin xyz="-0.00017427 -0.00075655 -0.0031216" rpy="0 0 0" />
+        <mass value="0.0031626" />
+        <inertia ixx="1.5773E-07" ixy="-2.29E-11" ixz="-4.5155E-13" iyy="1.5929E-07" iyz="3.4636E-12" izz="3.1594E-07" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://solidworks_urdf/meshes/sensor_imu.STL" />
+        </geometry>
+        <material name="">
+          <color rgba="0.79216 0.81961 0.93333 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://solidworks_urdf/meshes/sensor_imu.STL" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="mounting_to_imu" type="fixed">
+      <origin xyz="0 0 0.0098" rpy="0 0 0" />
+      <parent link="sensor_mounting" />
+      <child link="sensor_imu" />
+      <axis xyz="0 0 0" />
+    </joint>
+
+    <link name="sensor_wrench">
+      <inertial>
+        <origin xyz="0.00034086 0.00037466 -0.0074838" rpy="0 0 0" />
+        <mass value="0.028727" />
+        <inertia ixx="3.2732E-06" ixy="4.0662E-09" ixz="-8.2143E-08" iyy="3.2709E-06" iyz="-8.9253E-08" izz="5.0729E-06" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://solidworks_urdf/meshes/sensor_wrench.STL" />
+        </geometry>
+        <material name="">
+          <color rgba="0.6902 0.61176 0.52941 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://solidworks_urdf/meshes/sensor_wrench.STL" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="mounting_to_wrench" type="fixed">
+      <origin xyz="0 0 0.032" rpy="0 0 0" />
+      <parent link="sensor_mounting" />
+      <child link="sensor_wrench" />
+      <axis xyz="0 0 0" />
+    </joint>
+    
+  </xacro:macro>
+</robot>
