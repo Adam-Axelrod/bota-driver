@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro">
+
+    <xacro:macro name="adapter">
+
+        <link name="sensor_mount">
+            <inertial>
+                <origin xyz="-0.0213924332437036 -0.0152820002548521 -0.0143209802483053" rpy="0 0 0" />
+                <mass value="0.0777618423448036" />
+                <inertia ixx="4.81680096008477E-05" ixy="1.46287559115812E-05" ixz="-9.02093424293522E-08" iyy="4.81394571593201E-05" iyz="3.08121847446819E-08" izz="3.37774012936894E-05" />
+            </inertial>
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <mesh filename="package://solidworks_urdf/meshes/base_linki.STL" />
+                </geometry>
+                <material name="">
+                    <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+                </material>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <mesh filename="package://solidworks_urdf/meshes/base_linki.STL" />
+                </geometry>
+            </collision>
+        </link>
+
+        <joint name="base_to_mounting" type="fixed">
+            <origin xyz="0 0 -0.1" rpy="0 0 0" />
+            <parent link="sensor_mount" />
+            <child link="robot_mount" />
+            <axis xyz="0 0 0" />
+        </joint>
+
+    </xacro:macro>
+</robot>

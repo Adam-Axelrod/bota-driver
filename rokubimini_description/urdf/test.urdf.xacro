@@ -2,16 +2,17 @@
 <robot xmlns:xacro="http://wiki.ros.org/xacro"
        name="sensor" >
 
+  <xacro:arg name="prefix" default="ft_sensor0"/>
 
-  <xacro:include filename="$(find solidworks_urdf)/urdf/solidworks_urdf.urdf.xacro" />
+  <xacro:include filename="$(find rokubimini_description)/urdf/rokubi.urdf.xacro" />
 
-  <xacro:rokubi />
+  <xacro:rokubi prefix="$(arg prefix)" />
 
   <link name="world" />
 
   <joint name="world_joint" type="fixed">
     <parent link="world" />
-    <child link = "base_link" />
+    <child link = "ft_sensor0_mounting" />
     <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
   </joint>
 
