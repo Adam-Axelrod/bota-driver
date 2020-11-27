@@ -15,7 +15,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://solidworks_urdf/meshes/sensor_mounting.STL" />
+          <mesh filename="package://rokubimini_description/meshes/sensor_mounting.STL" />
         </geometry>
         <material name="">
           <color rgba="0.6902 0.61176 0.52941 1" />
@@ -24,7 +24,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://solidworks_urdf/meshes/sensor_mounting.STL" />
+          <mesh filename="package://rokubimini_description/meshes/sensor_mounting.STL" />
         </geometry>
       </collision>
     </link>
@@ -38,7 +38,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://solidworks_urdf/meshes/sensor_imu.STL" />
+          <mesh filename="package://rokubimini_description/meshes/sensor_imu.STL" />
         </geometry>
         <material name="">
           <color rgba="0.79216 0.81961 0.93333 1" />
@@ -47,7 +47,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://solidworks_urdf/meshes/sensor_imu.STL" />
+          <mesh filename="package://rokubimini_description/meshes/sensor_imu.STL" />
         </geometry>
       </collision>
     </link>
@@ -68,7 +68,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://solidworks_urdf/meshes/sensor_wrench.STL" />
+          <mesh filename="package://rokubimini_description/meshes/sensor_wrench.STL" />
         </geometry>
         <material name="">
           <color rgba="0.6902 0.61176 0.52941 1" />
@@ -77,7 +77,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://solidworks_urdf/meshes/sensor_wrench.STL" />
+          <mesh filename="package://rokubimini_description/meshes/sensor_wrench.STL" />
         </geometry>
       </collision>
     </link>
