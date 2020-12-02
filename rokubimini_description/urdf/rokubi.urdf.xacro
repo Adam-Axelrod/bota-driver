@@ -3,32 +3,29 @@
      Commit Version: 1.6.0-1-g15f4949  Build Version: 1.6.7594.29634
      For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
 <robot xmlns:xacro="http://wiki.ros.org/xacro">
-
   <xacro:macro name="rokubi" params="prefix">
-
     <link name="${prefix}_mounting">
       <inertial>
-        <origin xyz="-2.8858E-05 -1.942E-05 0.013316" rpy="0 0 0" />
-        <mass value="0.067075" />
-        <inertia ixx="1.7581E-05" ixy="-2.9248E-10" ixz="-6.6533E-10" iyy="1.7581E-05" iyz="-3.8403E-10" izz="2.7122E-05" />
+        <origin xyz="-3.0065E-05 -2.0087E-05 0.014338" rpy="0 0 0" />
+        <mass value="0.064144" />
+        <inertia ixx="1.7506E-05" ixy="7.9165E-11" ixz="-5.5408E-10" iyy="1.7506E-05" iyz="-2.4012E-10" izz="2.7086E-05" />
       </inertial>
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://rokubimini_description/meshes/sensor_mounting.STL" />
+          <mesh filename="package://rokubimini_description/meshes/mounting.STL" />
         </geometry>
         <material name="">
-          <color rgba="0.6902 0.61176 0.52941 1" />
+          <color rgba="0.89804 0.91765 0.92941 1" />
         </material>
       </visual>
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://rokubimini_description/meshes/sensor_mounting.STL" />
+          <mesh filename="package://rokubimini_description/meshes/mounting.STL" />
         </geometry>
       </collision>
     </link>
-
     <link name="${prefix}_imu">
       <inertial>
         <origin xyz="-0.00017427 -0.00075655 -0.0031216" rpy="0 0 0" />
@@ -38,7 +35,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://rokubimini_description/meshes/sensor_imu.STL" />
+          <mesh filename="package://rokubimini_description/meshes/imu.STL" />
         </geometry>
         <material name="">
           <color rgba="0.79216 0.81961 0.93333 1" />
@@ -47,28 +44,26 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://rokubimini_description/meshes/sensor_imu.STL" />
+          <mesh filename="package://rokubimini_description/meshes/imu.STL" />
         </geometry>
       </collision>
     </link>
-
     <joint name="mounting_to_imu" type="fixed">
       <origin xyz="0 0 0.0098" rpy="0 0 0" />
       <parent link="${prefix}_mounting" />
       <child link="${prefix}_imu" />
       <axis xyz="0 0 0" />
     </joint>
-
     <link name="${prefix}_wrench">
       <inertial>
-        <origin xyz="0.00034086 0.00037466 -0.0074838" rpy="0 0 0" />
+        <origin xyz="-1.6253E-08 6.5136E-06 -0.0075009" rpy="0 0 0" />
         <mass value="0.028727" />
-        <inertia ixx="3.2732E-06" ixy="4.0662E-09" ixz="-8.2143E-08" iyy="3.2709E-06" iyz="-8.9253E-08" izz="5.0729E-06" />
+        <inertia ixx="3.2695E-06" ixy="9.1326E-13" ixz="-1.2355E-12" iyy="3.2665E-06" iyz="-3.9713E-10" izz="5.081E-06" />
       </inertial>
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://rokubimini_description/meshes/sensor_wrench.STL" />
+          <mesh filename="package://rokubimini_description/meshes/wrench.STL" />
         </geometry>
         <material name="">
           <color rgba="0.6902 0.61176 0.52941 1" />
@@ -77,17 +72,15 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://rokubimini_description/meshes/sensor_wrench.STL" />
+          <mesh filename="package://rokubimini_description/meshes/wrench.STL" />
         </geometry>
       </collision>
     </link>
-
     <joint name="mounting_to_wrench" type="fixed">
       <origin xyz="0 0 0.032" rpy="0 0 0" />
       <parent link="${prefix}_mounting" />
       <child link="${prefix}_wrench" />
       <axis xyz="0 0 0" />
     </joint>
-
   </xacro:macro>
 </robot>

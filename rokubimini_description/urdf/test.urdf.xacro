@@ -5,8 +5,9 @@
   <xacro:arg name="prefix" default="ft_sensor0"/>
 
   <xacro:include filename="$(find rokubimini_description)/urdf/rokubi.urdf.xacro" />
+  <xacro:include filename="$(find rokubimini_description)/urdf/sensone.urdf.xacro" />
 
-  <xacro:rokubi prefix="$(arg prefix)" />
+  <xacro:sensone prefix="$(arg prefix)" />
 
   <link name="world" />
 
