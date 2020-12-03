@@ -3,7 +3,7 @@
      Commit Version: 1.6.0-1-g15f4949  Build Version: 1.6.7594.29634
      For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
 <robot xmlns:xacro="http://wiki.ros.org/xacro">
-  <xacro:macro name="sensone" params="prefix">
+  <xacro:macro name="BFT_SENS_ECAT_M8" params="prefix">
     <link name="${prefix}_mounting">
       <inertial>
         <origin xyz="-1.0427E-05 -0.0012441 0.010482" rpy="0 0 0" />
@@ -13,7 +13,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://rokubimini_description/meshes/sensone_mounting.STL" />
+          <mesh filename="package://rokubimini_description/meshes/BFT_SENS_ECAT_M8/mounting.STL" />
         </geometry>
         <material name="">
           <color rgba="0.6902 0.61176 0.52941 1" />
@@ -22,10 +22,11 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://rokubimini_description/meshes/sensone_mounting.STL" />
+          <mesh filename="package://rokubimini_description/meshes/BFT_SENS_ECAT_M8/mounting.STL" />
         </geometry>
       </collision>
     </link>
+
     <link name="${prefix}_imu">
       <inertial>
         <origin xyz="-0.00017427 -0.00075655 -0.0031216" rpy="0 0 0" />
@@ -35,7 +36,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://rokubimini_description/meshes/sensone_imu.STL" />
+          <mesh filename="package://rokubimini_description/meshes/BFT_SENS_ECAT_M8/imu.STL" />
         </geometry>
         <material name="">
           <color rgba="0.79216 0.81961 0.93333 1" />
@@ -44,16 +45,18 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://rokubimini_description/meshes/sensone_imu.STL" />
+          <mesh filename="package://rokubimini_description/meshes/BFT_SENS_ECAT_M8/imu.STL" />
         </geometry>
       </collision>
     </link>
+
     <joint name="mounting_to_imu" type="fixed">
       <origin xyz="0 0 0.0093" rpy="0 0 0" />
       <parent link="${prefix}_mounting" />
       <child link="${prefix}_imu" />
       <axis xyz="0 0 0" />
     </joint>
+    
     <link name="${prefix}_wrench">
       <inertial>
         <origin xyz="-1.9753E-07 0.00017443 -0.0070758" rpy="0 0 0" />
@@ -63,7 +66,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://rokubimini_description/meshes/sensone_wrench.STL" />
+          <mesh filename="package://rokubimini_description/meshes/BFT_SENS_ECAT_M8/wrench.STL" />
         </geometry>
         <material name="">
           <color rgba="0.6902 0.61176 0.52941 1" />
@@ -72,7 +75,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://rokubimini_description/meshes/sensone_wrench.STL" />
+          <mesh filename="package://rokubimini_description/meshes/BFT_SENS_ECAT_M8/wrench.STL" />
         </geometry>
       </collision>
     </link>
