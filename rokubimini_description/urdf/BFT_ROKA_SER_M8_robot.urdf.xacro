@@ -2,12 +2,12 @@
 <robot xmlns:xacro="http://wiki.ros.org/xacro"
        name="sensor" >
 
+ 
   <xacro:arg name="prefix" default="ft_sensor0"/>
 
-  <xacro:include filename="$(find rokubimini_description)/urdf/rokubi.urdf.xacro" />
-  <xacro:include filename="$(find rokubimini_description)/urdf/sensone.urdf.xacro" />
+  <xacro:include filename="$(find rokubimini_description)/urdf/BFT_ROKA_SER_M8.urdf.xacro" />
 
-  <xacro:sensone prefix="$(arg prefix)" />
+  <xacro:BFT_ROKA_SER_M8 prefix="$(arg prefix)" />
 
   <link name="world" />
 
