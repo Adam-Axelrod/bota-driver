@@ -26,10 +26,8 @@
     <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
   </joint>
 
-
-
-
   <xacro:sensor_d435 parent="Realsense_camera_mount" use_nominal_extrinsics="false">
     <origin xyz="0 0 0" rpy="0 0 0"/>
   </xacro:sensor_d435>
+  
 </robot>
