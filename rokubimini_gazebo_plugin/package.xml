@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+
+<package format="2">
+
+  <name>rokubimini_gazebo_plugin</name>
+  <version>0.0.0</version>
+  <description>Rokubimini gazebo plugin</description>
+
+  <license>Apache 2.0</license>
+  <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
+  <url type="website">https://gitlab.com/botasys/bota_driver</url>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>gazebo</depend>
+  <depend>geometry_msgs</depend>
+  <depend>rokubimini</depend>
+  <depend>rokubimini_msgs</depend>
+  <depend>roscpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+
+</package>
