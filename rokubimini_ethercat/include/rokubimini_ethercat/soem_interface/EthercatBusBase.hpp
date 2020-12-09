@@ -18,6 +18,8 @@
 #include <ros/ros.h>
 #include <ros/console.h>
 
+namespace rokubimini
+{
 namespace soem_interface
 {
 /**
@@ -94,8 +96,8 @@ public:
   int getNumberOfSlaves() const;
 
   /*!
-   * Add an ANYdrive EtherCAT slave.
-   * @slave ANYdrive EtherCAT slave.
+   * Add an EtherCAT slave.
+   * @slave EtherCAT slave.
    * @return True if successful.
    */
   bool addSlave(const EthercatSlaveBasePtr& slave);
@@ -434,3 +436,4 @@ protected:
 using EthercatBusBasePtr = std::shared_ptr<EthercatBusBase>;
 
 }  // namespace soem_interface
+}  // namespace rokubimini

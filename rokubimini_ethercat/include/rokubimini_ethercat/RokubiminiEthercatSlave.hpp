@@ -28,7 +28,7 @@ namespace ethercat
  * (RokubiminiEthercat) in order to communicate with the EtherCAT Device.
  *
  */
-class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase
+class RokubiminiEthercatSlave : public rokubimini::soem_interface::EthercatSlaveBase
 {
 public:
   /**
@@ -42,8 +42,8 @@ public:
   RokubiminiEthercatSlave() = delete;
 
   /**
-   * @fn RokubiminiEthercatSlave(const std::string &name, soem_interface::EthercatBusBase *bus, const uint32_t
-   * address,const PdoTypeEnum pdoTypeEnum)
+   * @fn RokubiminiEthercatSlave(const std::string &name, rokubimini::soem_interface::EthercatBusBase *bus, const
+   * uint32_t address,const PdoTypeEnum pdoTypeEnum)
    *
    * @brief Custom constructor for the RokubiminiEthercatSlave class.
    *
@@ -54,8 +54,8 @@ public:
    *
    */
 
-  RokubiminiEthercatSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address,
-                          const PdoTypeEnum pdoTypeEnum);
+  RokubiminiEthercatSlave(const std::string& name, rokubimini::soem_interface::EthercatBusBase* bus,
+                          const uint32_t address, const PdoTypeEnum pdoTypeEnum);
 
   ~RokubiminiEthercatSlave() override = default;
 

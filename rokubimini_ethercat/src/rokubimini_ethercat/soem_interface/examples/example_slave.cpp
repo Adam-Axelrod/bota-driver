@@ -10,7 +10,8 @@ int main(int argc, char** argv)
   const std::string slave_name = "ExampleSlave";
   const uint32_t slave_address = 0;
 
-  std::unique_ptr<soem_interface::EthercatBusBase> bus = std::make_unique<soem_interface::EthercatBusBase>(bus_name);
+  std::unique_ptr<rokubimini::soem_interface::EthercatBusBase> bus =
+      std::make_unique<rokubimini::soem_interface::EthercatBusBase>(bus_name);
 
   std::shared_ptr<soem_interface_examples::ExampleSlave> slave =
       std::make_shared<soem_interface_examples::ExampleSlave>(slave_name, bus.get(), slave_address);

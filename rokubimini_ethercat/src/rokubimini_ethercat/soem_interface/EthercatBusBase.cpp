@@ -1,5 +1,7 @@
 #include <rokubimini_ethercat/soem_interface/EthercatBusBase.hpp>
 
+namespace rokubimini
+{
 namespace soem_interface
 {
 EthercatBusBase::EthercatBusBase(const std::string& name) : name_(name), wkc_(0), isRunning_{ true }
@@ -536,3 +538,4 @@ bool EthercatBusBase::writeFirmware(const uint16_t slave, const std::string& fil
   return true;
 }
 }  // namespace soem_interface
+}  // namespace rokubimini
