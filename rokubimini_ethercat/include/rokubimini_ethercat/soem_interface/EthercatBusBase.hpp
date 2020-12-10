@@ -307,6 +307,41 @@ public:
     memcpy(ecatContext_.slavelist[slave].outputs, &rxPdo, sizeof(RxPdo));
   }
 
+  /*!
+   * Write file via FoE. It's blocking.
+   * @param slave Address of the slave.
+   * @param filename The name of the file that will be written in the slave.
+   * @param password The password for authorization.
+   * @param fileSize The size of the file to write.
+   * @param fileBuffer The buffer having the contents of the file.
+   * @param timeout Timeout per mailbox cycle in us, default is EC_TIMEOUTSTATE * 10
+   * @return Workcounter from last slave response
+   */
+  int writeFile(const uint16_t slave, const std::string& fileName, const uint32_t& password, const int fileSize,
+                char* fileBuffer, int timeout = EC_TIMEOUTSTATE * 10);
+  /*!
+   * Writes firmware to a slave.
+   * @param slave Address of the slave.
+   * @param fileName The name of the file that will be written in the slave.
+   * @param password The password for authorization.
+   * @param fileSize The size of the file to write.
+   * @param fileBuffer The buffer having the contents of the file.
+   * @return True if the transfer (FoE) was successful.
+   */
+  bool writeFirmware(const uint16_t slave, const std::string& fileName, const uint32_t& password, const int fileSize,
+                     char* fileBuffer);
+
+  /**
+   * @fn bool isRunning()
+   *
+   * @brief Returns if the instance is running.
+   * @return True if the instance is running.
+   */
+  bool isRunning()
+  {
+    return isRunning_;
+  }
+
 protected:
   //! Name of the bus.
   std::string name_;
@@ -319,6 +354,9 @@ protected:
 
   //! Working counter of the most recent PDO.
   std::atomic<int> wkc_;
+
+  //! Internal flag to indicate if the instance is running.
+  std::atomic<bool> isRunning_;
 
   //! Time of the last successful PDO reading.
   ros::Time updateReadStamp_;

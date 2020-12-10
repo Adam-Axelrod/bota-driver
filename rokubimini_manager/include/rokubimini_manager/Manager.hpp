@@ -141,7 +141,7 @@ public:
    * @param name The name of the Rokubimini to be found.
    */
 
-  Rokubimini* getRokubimini(const std::string& name) const;
+  std::shared_ptr<Rokubimini> getRokubimini(const std::string& name) const;
 
   /**
    * @fn std::vector<Rokubimini *> getRokubiminis() const
@@ -154,7 +154,7 @@ public:
    *
    */
 
-  std::vector<Rokubimini*> getRokubiminis() const;
+  std::vector<std::shared_ptr<Rokubimini>> getRokubiminis() const;
 
   /**
    * @fn bool loadSetup(const std::string &setupFile)
@@ -258,12 +258,32 @@ public:
   void updateCommunicationManagerReadMessages();
 
   /**
-   * @fn void createRokubiminiRosPublishers(const std::shared_ptr<ros::NodeHandle>& nh) const
+   * @fn void setNodeHandle(const std::shared_ptr<ros::NodeHandle>& nh) const
+   *
+   * @brief Sets the ROS NodeHandle to each rokubimini.
+   * @param nh The ROS NodeHandle
+   *
+   */
+
+  void setNodeHandle(const std::shared_ptr<ros::NodeHandle>& nh) const;
+
+  /**
+   * @fn void createRokubiminiRosPublishers() const
    *
    * @brief Creates ROS Publishers for each attached rokubimini.
    *
    */
-  void createRokubiminiRosPublishers(const std::shared_ptr<ros::NodeHandle>& nh) const;
+
+  void createRokubiminiRosPublishers() const;
+
+  /**
+   * @fn void createRokubiminiRosServices() const
+   *
+   * @brief Creates ROS Services for each attached rokubimini.
+   *
+   */
+
+  void createRokubiminiRosServices() const;
 
   /**
    * @fn void publishRosMessages() const

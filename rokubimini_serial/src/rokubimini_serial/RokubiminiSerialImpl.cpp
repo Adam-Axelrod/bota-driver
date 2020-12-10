@@ -20,7 +20,7 @@
 #include <fstream>
 #include <functional>
 #include <thread>
-
+#include <sys/wait.h>
 #include <asm/ioctls.h>
 #include <linux/serial.h>
 #include <sys/ioctl.h>
@@ -1088,6 +1088,119 @@ bool RokubiminiSerialImpl::writeSerial(const std::string& str)
     ROS_ERROR("[%s] %s", name_.c_str(), e.what());
     return false;
   }
+  return true;
+}
+
+bool RokubiminiSerialImpl::firmwareUpdate(const std::string& filePath)
+{
+  pid_t pid;
+  int status;
+  ROS_INFO("Flashing firmware...");
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  setHardwareReset();
+  pid = fork();
+
+  if (pid == -1)
+  {
+    // pid == -1 means error occured
+    ROS_ERROR("Could not fork, error occured");
+    lock.unlock();
+    return false;
+  }
+  else if (pid == 0)
+  {
+    ROS_DEBUG("Child process, pid = %u\n", getpid());
+    // pid == 0 means child process created
+    char path_argument[filePath.size() + 15];
+    int ret = sprintf(path_argument, "-Uflash:w:%s:i", filePath.c_str());
+    if (ret < 0)
+    {
+      ROS_ERROR("[%s] sprintf failed to write data", name_.c_str());
+      lock.unlock();
+      return false;
+    }
+    char port_argument[port_.size() + 2];
+    ret = sprintf(port_argument, "-P%s", port_.c_str());
+    if (ret < 0)
+    {
+      ROS_ERROR("[%s] sprintf failed to write data", name_.c_str());
+      lock.unlock();
+      return false;
+    }
+    // the argv list first argument should point to
+    // filename associated with file being executed
+    // the array pointer must be terminated by a NULL
+    // pointer
+    const char* argv_list[9] = { "avrdude",  "-v", "-patmega328p", "-carduino", port_argument,
+                                 "-b230400", "-D", path_argument,  nullptr };
+    ROS_DEBUG("Complete command for avrdude:");
+    for (std::size_t i = 0; i < sizeof(argv_list); i++)
+    {
+      ROS_DEBUG("%s", argv_list[i]);
+    }
+    ROS_DEBUG("\n");
+    // the execv() only returns if error occurred (then the return value is -1)
+    ret = execvp(argv_list[0], const_cast<char* const*>(argv_list));
+    if (ret < 0)
+    {
+      ROS_ERROR("[%s] Execution of avrdude failed: %s", name_.c_str(), strerror(errno));
+      kill(getpid(), SIGKILL);
+    }
+    exit(0);
+  }
+  else
+  {
+    // a positive number is returned which is the pid of child process
+    // the parent process calls waitpid() on the child.
+    // waitpid() system call suspends execution of
+    // calling process until a child specified by pid
+    // argument has changed state
+    // see wait() man page for all the flags or options
+    // used here
+    if (waitpid(pid, &status, WUNTRACED) > 0)
+    {
+      if (WIFEXITED(status) && !WEXITSTATUS(status))
+      {
+        ROS_INFO("[%s] avrdude returned successfully", name_.c_str());
+        // stop polling and prepare to shutdown
+        isRunning_ = false;
+      }
+      else if (WIFEXITED(status) && WEXITSTATUS(status))
+      {
+        if (WEXITSTATUS(status) == 127)
+        {
+          // execvp failed
+          ROS_ERROR("[%s] execvp failed", name_.c_str());
+          lock.unlock();
+          return false;
+        }
+        else
+        {
+          ROS_ERROR("[%s] program terminated normally,"
+                    " but returned a non-zero status",
+                    name_.c_str());
+          // stop polling and prepare to shutdown
+          isRunning_ = false;
+          lock.unlock();
+          return false;
+        }
+      }
+      else
+      {
+        ROS_ERROR("[%s] program didn't terminate normally", name_.c_str());
+        lock.unlock();
+        return false;
+      }
+    }
+    else
+    {
+      // waitpid() failed
+      ROS_ERROR("[%s] waitpid() failed", name_.c_str());
+      lock.unlock();
+      return false;
+    }
+  }
+  lock.unlock();
   return true;
 }
 }  // namespace serial

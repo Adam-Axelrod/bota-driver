@@ -32,8 +32,10 @@ bool BotaDeviceDriver::init()
     ROS_WARN_STREAM("Manager could not startup");
     return false;
   }
-  rokubiminiManager_->createRokubiminiRosPublishers(nh_);
-  std::vector<Rokubimini*> rokubiminis;
+  rokubiminiManager_->setNodeHandle(nh_);
+  rokubiminiManager_->createRokubiminiRosPublishers();
+  rokubiminiManager_->createRokubiminiRosServices();
+  std::vector<std::shared_ptr<Rokubimini>> rokubiminis;
   if (sensor_config_name.empty())
   {
     // No name specified. Load all available
@@ -46,7 +48,7 @@ bool BotaDeviceDriver::init()
   }
   else
   {
-    Rokubimini* rokubimini = rokubiminiManager_->getRokubimini(sensor_config_name);
+    std::shared_ptr<Rokubimini> rokubimini = rokubiminiManager_->getRokubimini(sensor_config_name);
     if (rokubimini == nullptr)
     {
       ROS_ERROR_STREAM("No configuration found for Rokubimini with name '" << sensor_config_name << "'");

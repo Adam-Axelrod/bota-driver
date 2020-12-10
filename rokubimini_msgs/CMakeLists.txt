@@ -25,6 +25,8 @@ add_service_files(
   FILES
     GetSensorConfiguration.srv
     SetSensorConfiguration.srv
+    FirmwareUpdateEthercat.srv
+    FirmwareUpdateSerial.srv
 )
 
 generate_messages(
