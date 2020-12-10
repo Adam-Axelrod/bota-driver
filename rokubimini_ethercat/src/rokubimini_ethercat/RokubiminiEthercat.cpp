@@ -1,5 +1,7 @@
 #include <rokubimini_ethercat/RokubiminiEthercat.hpp>
 #include <rokubimini_msgs/Reading.h>
+#include <csignal>
+#include <thread>
 
 namespace rokubimini
 {
@@ -171,6 +173,31 @@ void RokubiminiEthercat::publishRosMessages()
   temperaturePublisher_->publish(reading.getTemperature());
 }
 
+void RokubiminiEthercat::signalShutdown()
+{
+  // wait a small amount of time so that the callback can return the result to the user.
+  std::this_thread::sleep_for(std::chrono::microseconds(500));
+  kill(getpid(), SIGINT);
+}
+
+bool RokubiminiEthercat::firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateEthercat::Request& request,
+                                                rokubimini_msgs::FirmwareUpdateEthercat::Response& response)
+{
+  response.result = slavePtr_->firmwareUpdate(request.file_path, request.file_name, request.password);
+  if (!slavePtr_->isRunning())
+  {
+    // time to shut down the ROS node.
+    std::thread shutdown_thread(&RokubiminiEthercat::signalShutdown, this);
+    shutdown_thread.detach();
+  }
+  return true;
+}
+
+void RokubiminiEthercat::createRosServices()
+{
+  firmwareUpdateService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/firmware_update",
+                                                 &RokubiminiEthercat::firmwareUpdateCallback, this);
+}
 bool RokubiminiEthercat::sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString,
                                             const std::string& valueTypeString, std::string& valueString)
 {

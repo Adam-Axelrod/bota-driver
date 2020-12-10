@@ -7,6 +7,7 @@
 #include <rokubimini_ethercat/TxPdoZ.hpp>
 #include <rokubimini_ethercat/sdo/RxSdoCalibration.hpp>
 
+#include <fstream>
 namespace rokubimini
 {
 namespace ethercat
@@ -17,6 +18,7 @@ RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, soem_i
   , name_(name)
   , pdoTypeEnum_(pdoTypeEnum)
   , currentPdoTypeEnum_(PdoTypeEnum::NA)
+  , isRunning_{ true }
 {
   PdoInfo pdo_info;
 
@@ -335,5 +337,55 @@ bool RokubiminiEthercatSlave::configurePdo(const PdoTypeEnum pdoTypeEnum)
   return true;
 }
 
+bool RokubiminiEthercatSlave::readFileToBuffer(const std::string& filePath)
+{
+  // Read the file into the file buffer
+  std::ifstream file(filePath, std::ios::binary);
+  std::string file_buffer;
+  if (file.is_open())
+  {
+    int ch;
+    while ((ch = file.get()) != std::istream::traits_type::eof())
+    {
+      file_buffer.push_back(static_cast<char>(ch));
+    }
+    fileBuffer_ = const_cast<char*>(file_buffer.c_str());
+    fileSize_ = static_cast<int>(file_buffer.size());
+    file.close();
+    if (fileSize_ > MAX_FILE_SIZE_FIRMWARE)
+    {
+      ROS_ERROR("File is too big.");
+      return false;
+    }
+  }
+  else
+  {
+    ROS_ERROR_STREAM("Failed to open file " << filePath);
+    return false;
+  }
+  ROS_DEBUG_STREAM("The firmware was read successfully. Size of file buffer: " << fileSize_);
+  return true;
+}
+
+bool RokubiminiEthercatSlave::firmwareUpdate(const std::string& filePath, const std::string& fileName,
+                                             const uint32_t& password)
+{
+  bool success;
+  if (!readFileToBuffer(filePath))
+  {
+    ROS_ERROR_STREAM("Could not read file in path " << filePath << ".");
+    return false;
+  }
+  success = bus_->writeFirmware(address_, fileName, password, fileSize_, fileBuffer_);
+  if (!bus_->isRunning())
+  {
+    isRunning_ = false;
+  }
+  if (!success)
+  {
+    ROS_ERROR_STREAM("Flashing was not successful.");
+  }
+  return success;
+}
 }  // namespace ethercat
 }  // namespace rokubimini

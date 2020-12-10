@@ -1,5 +1,7 @@
 #include <rokubimini_serial/RokubiminiSerial.hpp>
 #include <rokubimini_msgs/Reading.h>
+#include <csignal>
+#include <thread>
 
 namespace rokubimini
 {
@@ -210,6 +212,32 @@ void RokubiminiSerial::publishRosMessages()
   readingPublisher_->publish(reading_msg);
   wrenchPublisher_->publish(reading.getWrench());
   temperaturePublisher_->publish(reading.getTemperature());
+}
+
+void RokubiminiSerial::signalShutdown()
+{
+  // wait a small amount of time so that the callback can return the result to the user.
+  std::this_thread::sleep_for(std::chrono::microseconds(500));
+  kill(getpid(), SIGINT);
+}
+
+bool RokubiminiSerial::firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateSerial::Request& request,
+                                              rokubimini_msgs::FirmwareUpdateSerial::Response& response)
+{
+  response.result = implPtr_->firmwareUpdate(request.file_path);
+  if (!implPtr_->isRunning())
+  {
+    // time to shut down the ROS node.
+    std::thread shutdown_thread(&RokubiminiSerial::signalShutdown, this);
+    shutdown_thread.detach();
+  }
+  return true;
+}
+
+void RokubiminiSerial::createRosServices()
+{
+  firmwareUpdateService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/firmware_update",
+                                                 &RokubiminiSerial::firmwareUpdateCallback, this);
 }
 
 }  // namespace serial

@@ -479,6 +479,26 @@ public:
    */
   bool printUserConfig();
 
+  /**
+   * @fn bool firmwareUpdate(const std::string& filePath)
+   *
+   * @brief Updates the firmware of the device.
+   * @param filePath The path to find the firmware file
+   * @return True if the flashing of firware was successful.
+   */
+  bool firmwareUpdate(const std::string& filePath);
+
+  /**
+   * @fn bool isRunning()
+   *
+   * @brief Returns if the serial driver is running.
+   * @return True if the serial driver is running.
+   */
+  bool isRunning()
+  {
+    return isRunning_;
+  }
+
 private:
   /**
    * @fn bool startPollingThread()

@@ -13,25 +13,25 @@ RokubiminiManager::RokubiminiManager(const bool standalone, const bool installSi
     signal_handler::SignalHandler::bindAll(&RokubiminiManager::handleSignal, this);
   }
 }
-Rokubimini* RokubiminiManager::getRokubimini(const std::string& name) const
+std::shared_ptr<Rokubimini> RokubiminiManager::getRokubimini(const std::string& name) const
 {
   for (auto& rokubimini : rokubiminis_)
   {
     if (rokubimini->getName() == name)
     {
-      return static_cast<Rokubimini*>(rokubimini.get());
+      return rokubimini;
     }
   }
   ROS_ERROR_STREAM("Could not find Rokubimini with the name: " << name);
   return nullptr;
 }
-std::vector<Rokubimini*> RokubiminiManager::getRokubiminis() const
+std::vector<std::shared_ptr<Rokubimini>> RokubiminiManager::getRokubiminis() const
 {
-  std::vector<Rokubimini*> rokubimini_out;
+  std::vector<std::shared_ptr<Rokubimini>> rokubimini_out;
   rokubimini_out.reserve(rokubiminis_.size());
   for (const auto& rokubimini : rokubiminis_)
   {
-    rokubimini_out.emplace_back(rokubimini.get());
+    rokubimini_out.emplace_back(rokubimini);
   }
   return rokubimini_out;
 }
@@ -105,15 +105,27 @@ bool RokubiminiManager::rokubiminiExists(const std::string& name) const
   return false;
 }
 
-void RokubiminiManager::createRokubiminiRosPublishers(const std::shared_ptr<ros::NodeHandle>& nh) const
+void RokubiminiManager::setNodeHandle(const std::shared_ptr<ros::NodeHandle>& nh) const
 {
   for (const auto& rokubimini : rokubiminis_)
   {
     rokubimini->setNodeHandle(nh);
+  }
+}
+void RokubiminiManager::createRokubiminiRosPublishers() const
+{
+  for (const auto& rokubimini : rokubiminis_)
+  {
     rokubimini->createRosPublishers();
   }
 }
-
+void RokubiminiManager::createRokubiminiRosServices() const
+{
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    rokubimini->createRosServices();
+  }
+}
 void RokubiminiManager::publishRosMessages() const
 {
   for (const auto& rokubimini : rokubiminis_)

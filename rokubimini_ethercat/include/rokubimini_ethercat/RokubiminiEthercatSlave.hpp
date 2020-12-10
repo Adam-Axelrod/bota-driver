@@ -12,6 +12,8 @@
 #include <rokubimini_ethercat/PdoTypeEnum.hpp>
 #include <rokubimini_ethercat/RxPdo.hpp>
 
+#define MAX_FILE_SIZE_FIRMWARE (0x100000)
+
 namespace rokubimini
 {
 namespace ethercat
@@ -319,6 +321,28 @@ public:
 
   void getReading(rokubimini::Reading& reading) const;
 
+  /**
+   * @fn bool firmwareUpdate(const std::string& filePath, const std::string& fileName, const uint32_t& password)
+   *
+   * @brief Updates the firmware of the device.
+   * @param filePath The path to find the firmware file
+   * @param fileName The name of the file that will be written in the slave.
+   * @param password The password for authorization.
+   * @return True if the transfer (FoE) was successful.
+   */
+  bool firmwareUpdate(const std::string& filePath, const std::string& fileName, const uint32_t& password);
+
+  /**
+   * @fn bool isRunning()
+   *
+   * @brief Returns if the instance is running.
+   * @return True if the instance is running.
+   */
+  bool isRunning()
+  {
+    return isRunning_;
+  }
+
 private:
   /**
    * @fn bool configurePdo(const PdoTypeEnum pdoTypeEnum)
@@ -344,6 +368,16 @@ private:
    */
 
   bool sendCalibrationMatrixEntry(const uint8_t subId, const double entry);
+
+  /**
+   * @fn bool readFileToBuffer(const std::string& filePath)
+   *
+   * @brief Reads the contents of a file to an internal buffer.
+   * @param filePath The path of the file.
+   * @return True if operation was successful.
+   */
+
+  bool readFileToBuffer(const std::string& filePath);
 
   using PdoInfos = std::map<PdoTypeEnum, PdoInfo>;
 
@@ -392,6 +426,30 @@ private:
    */
 
   Reading reading_;
+
+  /**
+   * @var int fileSize_
+   *
+   * @brief The size of the file.
+   *
+   */
+  int fileSize_;
+
+  /**
+   * @var char* fileBuffer_
+   *
+   * @brief The buffer to save the contents of the file.
+   *
+   */
+  char* fileBuffer_;
+
+  /**
+   * @var std::atomic<bool> isRunning_
+   *
+   * @brief Internal flag to indicate if the instance is running.
+   *
+   */
+  std::atomic<bool> isRunning_;
 };
 
 using RokubiminiEthercatSlavePtr = std::shared_ptr<RokubiminiEthercatSlave>;

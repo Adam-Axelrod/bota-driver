@@ -2,6 +2,7 @@
 
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_serial/RokubiminiSerialImpl.hpp>
+#include <rokubimini_msgs/FirmwareUpdateSerial.h>
 
 namespace rokubimini
 {
@@ -344,6 +345,35 @@ public:
   void createRosPublishers() override;
 
   /**
+   * @fn void signalShutdown()
+   *
+   * @brief Signals shutdown for the ROS node. It's used if a firmware update was successful.
+   *
+   */
+  void signalShutdown();
+
+  /**
+   * @fn firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateSerial::Request& request,
+                              rokubimini_msgs::FirmwareUpdateSerial::Response& response);
+   *
+   * @brief The callback for the firmware update ROS service.
+   * @param request The request of the ROS service.
+   * @param response The response of the ROS service.
+   * @return True always.
+   *
+   */
+  bool firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateSerial::Request& request,
+                              rokubimini_msgs::FirmwareUpdateSerial::Response& response);
+
+  /**
+   * @fn void createRosServices()
+   *
+   * @brief Adds ROS services related to the device.
+   *
+   */
+  void createRosServices() override;
+
+  /**
    * @fn void publishRosMessages()
    *
    * @brief Publishes ROS messages with data from the rokubimini device.
@@ -387,6 +417,14 @@ protected:
    *
    */
   RosPublisherPtr temperaturePublisher_;
+
+  /**
+   * @var ros::ServiceServer firmwareUpdateService_
+   *
+   * @brief The service for firmware updates.
+   *
+   */
+  ros::ServiceServer firmwareUpdateService_;
 };
 
 }  // namespace serial

@@ -2,7 +2,7 @@
 
 namespace soem_interface
 {
-EthercatBusBase::EthercatBusBase(const std::string& name) : name_(name), wkc_(0)
+EthercatBusBase::EthercatBusBase(const std::string& name) : name_(name), wkc_(0), isRunning_{ true }
 {
   // Initialize all SOEM context data pointers that are not used with null.
   ecatContext_.elist->head = 0;
@@ -445,4 +445,94 @@ EthercatBusBase::PdoSizePair EthercatBusBase::getHardwarePdoSizes(const uint16_t
   return std::make_pair(ecatContext_.slavelist[slave].Obytes, ecatContext_.slavelist[slave].Ibytes);
 }
 
+int EthercatBusBase::writeFile(const uint16_t slave, const std::string& fileName, const uint32_t& password,
+                               const int fileSize, char* fileBuffer, int timeout)
+{
+  return ecx_FOEwrite(&ecatContext_, slave, const_cast<char*>(fileName.c_str()), password, fileSize, fileBuffer,
+                      timeout);
+}
+
+bool EthercatBusBase::writeFirmware(const uint16_t slave, const std::string& fileName, const uint32_t& password,
+                                    const int fileSize, char* fileBuffer)
+{
+  std::lock_guard<std::recursive_mutex> guard(contextMutex_);
+  // Set slave to EC_STATE_INIT state.
+  ecatSlavelist_[slave].state = EC_STATE_INIT;
+  ecx_writestate(&ecatContext_, slave);
+  if (ecx_statecheck(&ecatContext_, slave, EC_STATE_INIT, EC_TIMEOUTSTATE * 4) != EC_STATE_INIT)
+  {
+    ROS_ERROR_STREAM("Could not set slave '" << slave << "' to INIT state.");
+    printALStatus(slave);
+    isRunning_ = false;
+    return false;
+  }
+  ROS_DEBUG_STREAM("Set slave '" << slave << "' to INIT state.");
+
+  /* read BOOT mailbox data, master -> slave */
+  uint32_t data = ecx_readeeprom(&ecatContext_, slave, ECT_SII_BOOTRXMBX, EC_TIMEOUTEEP);
+  ecatSlavelist_[slave].SM[0].StartAddr = (uint16)LO_WORD(data);
+  ecatSlavelist_[slave].SM[0].SMlength = (uint16)HI_WORD(data);
+  /* store boot write mailbox address */
+  ecatSlavelist_[slave].mbx_wo = (uint16)LO_WORD(data);
+  /* store boot write mailbox size */
+  ecatSlavelist_[slave].mbx_l = (uint16)HI_WORD(data);
+
+  /* read BOOT mailbox data, slave -> master */
+  data = ecx_readeeprom(&ecatContext_, slave, ECT_SII_BOOTTXMBX, EC_TIMEOUTEEP);
+  ecatSlavelist_[slave].SM[1].StartAddr = (uint16)LO_WORD(data);
+  ecatSlavelist_[slave].SM[1].SMlength = (uint16)HI_WORD(data);
+  /* store boot read mailbox address */
+  ecatSlavelist_[slave].mbx_ro = (uint16)LO_WORD(data);
+  /* store boot read mailbox size */
+  ecatSlavelist_[slave].mbx_rl = (uint16)HI_WORD(data);
+
+  ROS_DEBUG(" SM0 A:%4.4x L:%4d F:%8.8x", ecatSlavelist_[slave].SM[0].StartAddr, ecatSlavelist_[slave].SM[0].SMlength,
+            (int)ecatSlavelist_[slave].SM[0].SMflags);
+  ROS_DEBUG(" SM1 A:%4.4x L:%4d F:%8.8x", ecatSlavelist_[slave].SM[1].StartAddr, ecatSlavelist_[slave].SM[1].SMlength,
+            (int)ecatSlavelist_[slave].SM[1].SMflags);
+  /* program SM0 mailbox in for slave */
+  ecx_FPWR(&ecatPort_, ecatSlavelist_[slave].configadr, ECT_REG_SM0, sizeof(ec_smt), &ecatSlavelist_[slave].SM[0],
+           EC_TIMEOUTRET);
+  /* program SM1 mailbox out for slave */
+  ecx_FPWR(&ecatPort_, ecatSlavelist_[slave].configadr, ECT_REG_SM1, sizeof(ec_smt), &ecatSlavelist_[slave].SM[1],
+           EC_TIMEOUTRET);
+
+  // Set slave to EC_STATE_BOOT state.
+  ecatSlavelist_[slave].state = EC_STATE_BOOT;
+  ecx_writestate(&ecatContext_, slave);
+  if (ecx_statecheck(&ecatContext_, slave, EC_STATE_BOOT, EC_TIMEOUTSTATE * 10) != EC_STATE_BOOT)
+  {
+    ROS_ERROR_STREAM("Could not set slave '" << slave << "' to BOOT state.");
+    printALStatus(slave);
+    isRunning_ = false;
+    return false;
+  }
+  ROS_DEBUG_STREAM("Set slave '" << slave << "' to BOOT state.");
+
+  // Send file over EtherCAT.
+  ROS_INFO("Flashing firmware ...");
+  // Write over EtherCAT.
+  ROS_INFO("Writing file over ethercat (FOE)");
+  ROS_DEBUG_STREAM("Size of file buffer: " << fileSize);
+
+  int wkc = writeFile(slave, fileName, password, fileSize, fileBuffer);
+  ROS_INFO_STREAM("Result wkc: " << wkc);
+  // Check work counter.
+  if (wkc != 1)
+  {
+    ROS_ERROR_STREAM("Writing file over EtherCAT failed (wkc = " << wkc << ").");
+    isRunning_ = false;
+    return false;
+  }
+
+  ROS_DEBUG_STREAM("Request init state for slave " << slave);
+  // Set slave to EC_STATE_INIT state.
+  ecatSlavelist_[slave].state = EC_STATE_INIT;
+  ecx_writestate(&ecatContext_, slave);
+
+  ROS_INFO("Flashing over EtherCAT was successful");
+
+  isRunning_ = false;
+  return true;
+}
 }  // namespace soem_interface

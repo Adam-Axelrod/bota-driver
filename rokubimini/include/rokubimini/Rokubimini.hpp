@@ -514,6 +514,14 @@ public:
   virtual void createRosPublishers() = 0;
 
   /**
+   * @fn void createRosServices()
+   *
+   * @brief Creates ROS services for the rokubimini device. It's virtual because it's implementation specific.
+   *
+   */
+  virtual void createRosServices() = 0;
+
+  /**
    * @fn void publishRosMessages()
    *
    * @brief Publishes ROS messages with data from the rokubimini device. It's virtual because it's implementation
