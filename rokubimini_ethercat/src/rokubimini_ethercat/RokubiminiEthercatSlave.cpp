@@ -48,7 +48,7 @@ void RokubiminiEthercatSlave::updateRead()
       bus_->readTxPdo(address_, tx_pdo_a);
       {
         reading_.getWrench().header.stamp = update_stamp;
-        reading_.getWrench().header.frame_id = name_;
+        reading_.getWrench().header.frame_id = name_ + "_wrench";
         reading_.getWrench().wrench.force.x = tx_pdo_a.forceX_;
         reading_.getWrench().wrench.force.y = tx_pdo_a.forceY_;
         reading_.getWrench().wrench.force.z = tx_pdo_a.forceZ_;
@@ -57,7 +57,7 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.getWrench().wrench.torque.z = tx_pdo_a.torqueZ_;
 
         reading_.getImu().header.stamp = update_stamp;
-        reading_.getImu().header.frame_id = name_;
+        reading_.getImu().header.frame_id = name_ + "_imu";
         reading_.getImu().angular_velocity.x = tx_pdo_a.angularRateX_ * DEG_TO_RAD;
         reading_.getImu().angular_velocity.y = tx_pdo_a.angularRateY_ * DEG_TO_RAD;
         reading_.getImu().angular_velocity.z = tx_pdo_a.angularRateZ_ * DEG_TO_RAD;
@@ -73,7 +73,7 @@ void RokubiminiEthercatSlave::updateRead()
         reading_.setForceTorqueSaturated(tx_pdo_a.forceTorqueSaturated_ != 0);
 
         reading_.getTemperature().header.stamp = update_stamp;
-        reading_.getTemperature().header.frame_id = name_;
+        reading_.getTemperature().header.frame_id = name_ + "_temp";
         reading_.getTemperature().temperature = tx_pdo_a.temperature_;
         reading_.getTemperature().variance = 0;  // unknown variance
       }

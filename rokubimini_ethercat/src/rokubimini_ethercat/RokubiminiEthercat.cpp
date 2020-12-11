@@ -159,7 +159,7 @@ void RokubiminiEthercat::publishRosMessages()
   auto reading = getReading();
   rokubimini_msgs::Reading reading_msg;
   reading_msg.header.stamp = reading.getWrench().header.stamp;
-  reading_msg.header.frame_id = reading.getWrench().header.frame_id;
+  // reading_msg.header.frame_id = reading.getWrench().header.frame_id;
   reading_msg.statusword = reading.getStatusword().getData();
   reading_msg.imu = reading.getImu();
   reading_msg.wrench = reading.getWrench();

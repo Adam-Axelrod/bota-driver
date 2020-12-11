@@ -748,7 +748,7 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
       const auto& stamp = ros::Time::now();
 
       serialImplReading_.getWrench().header.stamp = stamp;
-      serialImplReading_.getWrench().header.frame_id = name_;
+      serialImplReading_.getWrench().header.frame_id = name_ + "_wrench";
       serialImplReading_.getWrench().wrench.force.x = frame_.data.forces[0];
       serialImplReading_.getWrench().wrench.force.y = frame_.data.forces[1];
       serialImplReading_.getWrench().wrench.force.z = frame_.data.forces[2];
@@ -757,7 +757,7 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
       serialImplReading_.getWrench().wrench.torque.z = frame_.data.forces[5];
 
       serialImplReading_.getTemperature().header.stamp = stamp;
-      serialImplReading_.getTemperature().header.frame_id = name_;
+      serialImplReading_.getTemperature().header.frame_id = name_ + "_temp";
       serialImplReading_.getTemperature().temperature = frame_.data.temperature;
       serialImplReading_.getTemperature().variance = 0;  // unknown variance
       reading = serialImplReading_;
