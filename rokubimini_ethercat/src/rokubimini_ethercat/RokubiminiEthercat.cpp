@@ -248,7 +248,7 @@ void RokubiminiEthercat::createRosServices()
 {
   firmwareUpdateService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/firmware_update",
                                                  &RokubiminiEthercat::firmwareUpdateCallback, this);
-  resetService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_measurements",
+  resetService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
                                         &RokubiminiEthercat::resetCallback, this);
 }
 bool RokubiminiEthercat::sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString,

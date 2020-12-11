@@ -279,7 +279,7 @@ void RokubiminiSerial::createRosServices()
 {
   firmwareUpdateService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/firmware_update",
                                                  &RokubiminiSerial::firmwareUpdateCallback, this);
-  resetService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_measurements",
+  resetService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
                                         &RokubiminiSerial::resetCallback, this);
 }
 
