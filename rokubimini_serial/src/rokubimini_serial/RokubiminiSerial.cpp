@@ -250,12 +250,12 @@ bool RokubiminiSerial::resetWrenchCallback(rokubimini_msgs::ResetWrench::Request
   auto current_offset = configuration_.getForceTorqueOffset();
   Eigen::Matrix<double, 6, 1> new_offset;
   // new offset = current offset + desired offset - current wrench measurements
-  new_offset(0, 0) = current_offset(0, 0) + desired_wrench.force.x - wrench.force.x;
-  new_offset(1, 0) = current_offset(1, 0) + desired_wrench.force.y - wrench.force.y;
-  new_offset(2, 0) = current_offset(2, 0) + desired_wrench.force.z - wrench.force.z;
-  new_offset(3, 0) = current_offset(3, 0) + desired_wrench.torque.x - wrench.torque.x;
-  new_offset(4, 0) = current_offset(4, 0) + desired_wrench.torque.y - wrench.torque.y;
-  new_offset(5, 0) = current_offset(5, 0) + desired_wrench.torque.z - wrench.torque.z;
+  new_offset(0, 0) = desired_wrench.force.x - wrench.force.x + current_offset(0, 0);
+  new_offset(1, 0) = desired_wrench.force.y - wrench.force.y + current_offset(1, 0);
+  new_offset(2, 0) = desired_wrench.force.z - wrench.force.z + current_offset(2, 0);
+  new_offset(3, 0) = desired_wrench.torque.x - wrench.torque.x + current_offset(3, 0);
+  new_offset(4, 0) = desired_wrench.torque.y - wrench.torque.y + current_offset(4, 0);
+  new_offset(5, 0) = desired_wrench.torque.z - wrench.torque.z + current_offset(5, 0);
   ROS_DEBUG_STREAM("[" << getName() << "] "
                        << "New offset is: " << new_offset);
   if (!setForceTorqueOffset(new_offset))
