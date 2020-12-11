@@ -203,8 +203,8 @@ bool RokubiminiEthercat::firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateE
   return true;
 }
 
-bool RokubiminiEthercat::resetCallback(rokubimini_msgs::Reset::Request& request,
-                                       rokubimini_msgs::Reset::Response& response)
+bool RokubiminiEthercat::resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request,
+                                             rokubimini_msgs::ResetWrench::Response& response)
 {
   ROS_INFO("[%s] Reseting sensor measurements...", name_.c_str());
   if (!setConfigMode())
@@ -248,8 +248,8 @@ void RokubiminiEthercat::createRosServices()
 {
   firmwareUpdateService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/firmware_update",
                                                  &RokubiminiEthercat::firmwareUpdateCallback, this);
-  resetService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
-                                        &RokubiminiEthercat::resetCallback, this);
+  resetWrenchService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
+                                              &RokubiminiEthercat::resetWrenchCallback, this);
 }
 bool RokubiminiEthercat::sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString,
                                             const std::string& valueTypeString, std::string& valueString)

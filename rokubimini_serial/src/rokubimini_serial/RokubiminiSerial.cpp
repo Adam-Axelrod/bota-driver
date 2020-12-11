@@ -234,8 +234,8 @@ bool RokubiminiSerial::firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateSer
   return true;
 }
 
-bool RokubiminiSerial::resetCallback(rokubimini_msgs::Reset::Request& request,
-                                     rokubimini_msgs::Reset::Response& response)
+bool RokubiminiSerial::resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request,
+                                           rokubimini_msgs::ResetWrench::Response& response)
 {
   ROS_INFO("[%s] Reseting sensor measurements...", name_.c_str());
   if (!setConfigMode())
@@ -279,8 +279,8 @@ void RokubiminiSerial::createRosServices()
 {
   firmwareUpdateService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/firmware_update",
                                                  &RokubiminiSerial::firmwareUpdateCallback, this);
-  resetService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
-                                        &RokubiminiSerial::resetCallback, this);
+  resetWrenchService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
+                                              &RokubiminiSerial::resetWrenchCallback, this);
 }
 
 }  // namespace serial

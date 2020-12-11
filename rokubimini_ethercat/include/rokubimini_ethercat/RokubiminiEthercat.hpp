@@ -3,7 +3,7 @@
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercatSlave.hpp>
 #include <rokubimini_msgs/FirmwareUpdateEthercat.h>
-#include <rokubimini_msgs/Reset.h>
+#include <rokubimini_msgs/ResetWrench.h>
 
 namespace rokubimini
 {
@@ -319,15 +319,17 @@ public:
                               rokubimini_msgs::FirmwareUpdateEthercat::Response& response);
 
   /**
-   * @fn resetCallback(rokubimini_msgs::Reset::Request& request, rokubimini_msgs::Reset::Response& response)
+   * @fn resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request, rokubimini_msgs::ResetWrench::Response&
+   * response)
    *
-   * @brief The callback for the reset measurements ROS service.
+   * @brief The callback for the reset wrench ROS service.
    * @param request The request of the ROS service.
    * @param response The response of the ROS service.
    * @return True always.
    *
    */
-  bool resetCallback(rokubimini_msgs::Reset::Request& request, rokubimini_msgs::Reset::Response& response);
+  bool resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request,
+                           rokubimini_msgs::ResetWrench::Response& response);
   /**
    * @fn void createRosServices()
    *
@@ -465,12 +467,12 @@ protected:
   ros::ServiceServer firmwareUpdateService_;
 
   /**
-   * @var ros::ServiceServer resetService_
+   * @var ros::ServiceServer resetWrenchService_
    *
-   * @brief The service for resetting the sensor measurements.
+   * @brief The service for resetting the sensor wrench measurements.
    *
    */
-  ros::ServiceServer resetService_;
+  ros::ServiceServer resetWrenchService_;
 };
 
 template <>
