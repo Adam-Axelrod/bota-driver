@@ -300,6 +300,24 @@ public:
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration);
 
   /**
+   * @fn bool setConfigMode()
+   *
+   * @brief Sets the device in config mode.
+   *
+   * @return True if the operation was successful.
+   */
+  bool setConfigMode();
+
+  /**
+   * @fn bool setRunMode()
+   *
+   * @brief Sets the device in run mode.
+   *
+   * @return True if the operation was successful.
+   */
+  bool setRunMode();
+
+  /**
    * @fn bool saveConfigParameter()
    *
    * @brief Saves the current configuration to the device.

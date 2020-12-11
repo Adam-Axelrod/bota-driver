@@ -130,6 +130,16 @@ bool RokubiminiEthercat::setSensorCalibration(const calibration::SensorCalibrati
   return true;
 }
 
+bool RokubiminiEthercat::setConfigMode()
+{
+  return slavePtr_->setConfigMode();
+}
+
+bool RokubiminiEthercat::setRunMode()
+{
+  return slavePtr_->setRunMode();
+}
+
 bool RokubiminiEthercat::saveConfigParameter()
 {
   return slavePtr_->saveConfigParameter();
@@ -193,10 +203,53 @@ bool RokubiminiEthercat::firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateE
   return true;
 }
 
+bool RokubiminiEthercat::resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request,
+                                             rokubimini_msgs::ResetWrench::Response& response)
+{
+  ROS_INFO("[%s] Reseting sensor measurements...", name_.c_str());
+  if (!setConfigMode())
+  {
+    ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
+    response.success = false;
+    return true;
+  }
+
+  auto wrench = getReading().getWrench().wrench;
+  geometry_msgs::Wrench desired_wrench = request.desired_wrench;
+  auto current_offset = configuration_.getForceTorqueOffset();
+  Eigen::Matrix<double, 6, 1> new_offset;
+  // new offset = current wrench measurements + current offset - desired offset
+  new_offset(0, 0) = desired_wrench.force.x - wrench.force.x + current_offset(0, 0);
+  new_offset(1, 0) = desired_wrench.force.y - wrench.force.y + current_offset(1, 0);
+  new_offset(2, 0) = desired_wrench.force.z - wrench.force.z + current_offset(2, 0);
+  new_offset(3, 0) = desired_wrench.torque.x - wrench.torque.x + current_offset(3, 0);
+  new_offset(4, 0) = desired_wrench.torque.y - wrench.torque.y + current_offset(4, 0);
+  new_offset(5, 0) = desired_wrench.torque.z - wrench.torque.z + current_offset(5, 0);
+  ROS_DEBUG_STREAM("[" << getName() << "] "
+                       << "New offset is: " << new_offset);
+  if (!setForceTorqueOffset(new_offset))
+  {
+    ROS_ERROR("[%s] Could not write new offset to device", name_.c_str());
+    response.success = false;
+    return true;
+  }
+  if (!setRunMode())
+  {
+    ROS_ERROR("[%s] Device could not switch to run mode", name_.c_str());
+    response.success = false;
+    return true;
+  }
+  response.success = true;
+  configuration_.setForceTorqueOffset(new_offset);
+  ROS_INFO("[%s] Sensor measurements are reset successfully", name_.c_str());
+  return true;
+}
 void RokubiminiEthercat::createRosServices()
 {
   firmwareUpdateService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/firmware_update",
                                                  &RokubiminiEthercat::firmwareUpdateCallback, this);
+  resetWrenchService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
+                                              &RokubiminiEthercat::resetWrenchCallback, this);
 }
 bool RokubiminiEthercat::sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString,
                                             const std::string& valueTypeString, std::string& valueString)

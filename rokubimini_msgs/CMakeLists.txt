@@ -27,6 +27,7 @@ add_service_files(
     SetSensorConfiguration.srv
     FirmwareUpdateEthercat.srv
     FirmwareUpdateSerial.srv
+    ResetWrench.srv
 )
 
 generate_messages(

@@ -3,7 +3,7 @@
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_serial/RokubiminiSerialImpl.hpp>
 #include <rokubimini_msgs/FirmwareUpdateSerial.h>
-
+#include <rokubimini_msgs/ResetWrench.h>
 namespace rokubimini
 {
 namespace serial
@@ -366,6 +366,18 @@ public:
                               rokubimini_msgs::FirmwareUpdateSerial::Response& response);
 
   /**
+   * @fn resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request, rokubimini_msgs::ResetWrench::Response&
+   * response)
+   *
+   * @brief The callback for the reset wrench ROS service.
+   * @param request The request of the ROS service.
+   * @param response The response of the ROS service.
+   * @return True always.
+   *
+   */
+  bool resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request,
+                           rokubimini_msgs::ResetWrench::Response& response);
+  /**
    * @fn void createRosServices()
    *
    * @brief Adds ROS services related to the device.
@@ -425,6 +437,14 @@ protected:
    *
    */
   ros::ServiceServer firmwareUpdateService_;
+
+  /**
+   * @var ros::ServiceServer resetWrenchService_
+   *
+   * @brief The service for resetting the sensor wrench measurements.
+   *
+   */
+  ros::ServiceServer resetWrenchService_;
 };
 
 }  // namespace serial
