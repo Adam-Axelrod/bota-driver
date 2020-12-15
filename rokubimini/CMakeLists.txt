@@ -14,6 +14,7 @@ set(PACKAGE_DEPENDENCIES
     sensor_msgs
     geometry_msgs
     roslib
+    ddynamic_reconfigure
 )
 find_package(Eigen3 REQUIRED)
 
@@ -52,6 +53,7 @@ add_library(
   src/${PROJECT_NAME}/setup/Setup.cpp
   src/${PROJECT_NAME}/Reading.cpp
   src/${PROJECT_NAME}/Rokubimini.cpp
+  src/${PROJECT_NAME}/DynamicReconfigureCallbacks.cpp
   src/${PROJECT_NAME}/Statusword.cpp
   src/${PROJECT_NAME}/calibration/ForceTorqueCalibration.cpp
 )

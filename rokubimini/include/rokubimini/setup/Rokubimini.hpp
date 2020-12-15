@@ -9,7 +9,8 @@
 
 // rokubimini
 #include "rokubimini/configuration/Configuration.hpp"
-
+#include <ros/node_handle.h>
+#include <XmlRpc.h>
 namespace rokubimini
 {
 namespace setup
@@ -24,6 +25,7 @@ namespace setup
 class Rokubimini
 {
 public:
+  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
   /**
    * @fn Setup()
    *
@@ -41,7 +43,8 @@ public:
    * @param yamlNode The yaml node to be parsed, located in the setup file.
    * @param setupFile The name of the setup file.
    */
-  virtual void fromFile(const YAML::Node& yamlNode, const std::string& setupFile);
+  virtual void fromFile(const XmlRpc::XmlRpcValue& xmlRpcNode, const std::string& setupFile);
+  virtual void setParamsInParamServer(NodeHandlePtr nh);
 
 public:
   /**

@@ -4,19 +4,19 @@ namespace rokubimini
 {
 namespace setup
 {
-void Rokubimini::fromFile(const YAML::Node& yamlNode, const std::string& setupFile)
+void Rokubimini::fromFile(const XmlRpc::XmlRpcValue& xmlRpcNode, const std::string& setupFile)
 {
-  if (yamlNode["name"])
+  if (xmlRpcNode["name"].valid())
   {
-    name_ = yamlNode["name"].as<std::string>();
+    name_ = static_cast<std::string>(xmlRpcNode["name"]);
   }
-  if (yamlNode["product_code"])
+  if (xmlRpcNode["product_code"].valid())
   {
-    productCode_ = yamlNode["product_code"].as<std::uint32_t>();
+    productCode_ = static_cast<std::uint32_t>(static_cast<int>(xmlRpcNode["product_code"]));
   }
-  if (yamlNode["configuration_file"])
+  if (xmlRpcNode["configuration_file"].valid())
   {
-    std::string configuration_file = yamlNode["configuration_file"].as<std::string>();
+    std::string configuration_file = xmlRpcNode["configuration_file"];
     if (configuration_file.empty())
     {
       throw ros::Exception("The path to the configuration file is empty.");
@@ -44,6 +44,11 @@ void Rokubimini::fromFile(const YAML::Node& yamlNode, const std::string& setupFi
 
     configuration_.fromFile(configuration_file);
   }
+}
+
+void Rokubimini::setParamsInParamServer(NodeHandlePtr nh)
+{
+  nh->setParam(name_ + "/setup" + "/product_code", static_cast<int>(productCode_));
 }
 
 }  // namespace setup

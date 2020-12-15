@@ -12,6 +12,7 @@
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
 #include <rokubimini/setup/Rokubimini.hpp>
 
+#include <ddynamic_reconfigure/ddynamic_reconfigure.h>
 #include <ros/node_handle.h>
 namespace rokubimini
 {
@@ -554,6 +555,64 @@ protected:
 
   void setStatusword(Statusword& statusword);
 
+  void setParams();
+  void sincFilterSizeCb(int newValue);
+  void chopEnableCb(bool newValue);
+  void skipEnableCb(bool newValue);
+  void fastEnableCb(bool newValue);
+  void imuAccelerationFilterCb(int newValue);
+  void imuAngularRateFilterCb(int newValue);
+  void imuAccelerationRangeCb(int newValue);
+  void imuAngularRateRangeCb(int newValue);
+  void calibrationMatrixActiveCb(bool newValue);
+  void temperatureCompensationActiveCb(bool newValue);
+  void imuActiveCb(int newValue);
+  void coordinateSystemConfigurationActiveCb(bool newValue);
+  void inertiaCompensationActiveCb(int newValue);
+  void orientationEstimationActiveCb(int newValue);
+  void forceTorqueOffsetFxCb(double newValue);
+  void forceTorqueOffsetFyCb(double newValue);
+  void forceTorqueOffsetFzCb(double newValue);
+  void forceTorqueOffsetTxCb(double newValue);
+  void forceTorqueOffsetTyCb(double newValue);
+  void forceTorqueOffsetTzCb(double newValue);
+  void useCustomCalibrationCb(bool newValue);
+  void CalibrationMatrix_11Cb(double newValue);
+  void CalibrationMatrix_12Cb(double newValue);
+  void CalibrationMatrix_13Cb(double newValue);
+  void CalibrationMatrix_14Cb(double newValue);
+  void CalibrationMatrix_15Cb(double newValue);
+  void CalibrationMatrix_16Cb(double newValue);
+  void CalibrationMatrix_21Cb(double newValue);
+  void CalibrationMatrix_22Cb(double newValue);
+  void CalibrationMatrix_23Cb(double newValue);
+  void CalibrationMatrix_24Cb(double newValue);
+  void CalibrationMatrix_25Cb(double newValue);
+  void CalibrationMatrix_26Cb(double newValue);
+  void CalibrationMatrix_31Cb(double newValue);
+  void CalibrationMatrix_32Cb(double newValue);
+  void CalibrationMatrix_33Cb(double newValue);
+  void CalibrationMatrix_34Cb(double newValue);
+  void CalibrationMatrix_35Cb(double newValue);
+  void CalibrationMatrix_36Cb(double newValue);
+  void CalibrationMatrix_41Cb(double newValue);
+  void CalibrationMatrix_42Cb(double newValue);
+  void CalibrationMatrix_43Cb(double newValue);
+  void CalibrationMatrix_44Cb(double newValue);
+  void CalibrationMatrix_45Cb(double newValue);
+  void CalibrationMatrix_46Cb(double newValue);
+  void CalibrationMatrix_51Cb(double newValue);
+  void CalibrationMatrix_52Cb(double newValue);
+  void CalibrationMatrix_53Cb(double newValue);
+  void CalibrationMatrix_54Cb(double newValue);
+  void CalibrationMatrix_55Cb(double newValue);
+  void CalibrationMatrix_56Cb(double newValue);
+  void CalibrationMatrix_61Cb(double newValue);
+  void CalibrationMatrix_62Cb(double newValue);
+  void CalibrationMatrix_63Cb(double newValue);
+  void CalibrationMatrix_64Cb(double newValue);
+  void CalibrationMatrix_65Cb(double newValue);
+  void CalibrationMatrix_66Cb(double newValue);
   /**
    * @var static constexpr double NAN_VALUE
    *
@@ -617,7 +676,7 @@ protected:
    *
    */
   NodeHandlePtr nh_;
-
+  std::unique_ptr<ddynamic_reconfigure::DDynamicReconfigure> ddr_;
   /**
    * @var std::multimap<int, ReadingCb, std::greater<int>> readingCbs_
    *

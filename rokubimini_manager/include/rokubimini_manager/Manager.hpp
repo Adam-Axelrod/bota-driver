@@ -10,7 +10,7 @@
 
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_bus_manager/BusManager.hpp>
-
+using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
 namespace rokubimini
 {
 /**
@@ -126,7 +126,7 @@ public:
    * consecutive updates(?).
   */
 
-  RokubiminiManager(const bool standalone, const bool installSignalHandler, const double timeStep = 0.01);
+  RokubiminiManager(const bool standalone, const bool installSignalHandler, const double timeStep = 0.01, const NodeHandlePtr nh = nullptr);
 
   ~RokubiminiManager() override = default;
 
@@ -438,5 +438,6 @@ private:
   bool standalone_{ true };
   double timeStep_{ 0.0 };
   std::string configurationFile_{ "" };
+  NodeHandlePtr nh_;
 };
 }  // namespace rokubimini

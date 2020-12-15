@@ -7,16 +7,16 @@ namespace serial
 {
 namespace setup
 {
-void RokubiminiSerial::fromFile(const YAML::Node& yamlNode, const std::string& setupFile)
+void RokubiminiSerial::fromFile(const XmlRpc::XmlRpcValue& xmlRpcNode, const std::string& setupFile)
 {
-  Rokubimini::fromFile(yamlNode, setupFile);
-  if (yamlNode["port"])
+  Rokubimini::fromFile(xmlRpcNode, setupFile);
+  if (xmlRpcNode["port"].valid())
   {
-    serialPort_ = yamlNode["port"].as<std::string>();
+    serialPort_ = static_cast<std::string>(xmlRpcNode["port"]);
   }
-  if (yamlNode["baud_rate"])
+  if (xmlRpcNode["baud_rate"].valid())
   {
-    baudRate_ = yamlNode["baud_rate"].as<uint32_t>();
+    baudRate_ = static_cast<std::uint32_t>(static_cast<int>(xmlRpcNode["baud_rate"]));
   }
   // if (yamlNode.hasKey("version"))
   // {
@@ -27,7 +27,12 @@ void RokubiminiSerial::fromFile(const YAML::Node& yamlNode, const std::string& s
   //   devPid_ = yamlNode["dev_pid"].as<std::uint32_t>();
   // }
 }
-
+void RokubiminiSerial::setParamsInParamServer(NodeHandlePtr nh)
+{
+  Rokubimini::setParamsInParamServer(nh);
+  nh->setParam(name_ + "/setup" + "/port", serialPort_);
+  nh->setParam(name_ + "/setup" + "/baud_rate", static_cast<int>(baudRate_));
+}
 }  // namespace setup
 }  // namespace serial
 }  // namespace rokubimini

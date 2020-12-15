@@ -3,7 +3,6 @@
 
 // rokubimini
 #include <rokubimini/Rokubimini.hpp>
-
 namespace rokubimini
 {
 bool Rokubimini::loadRokubiminiSetup(const setup::Rokubimini* setup)
@@ -15,47 +14,7 @@ bool Rokubimini::loadRokubiminiSetup(const setup::Rokubimini* setup)
 
 void Rokubimini::startupWithCommunication()
 {
-  if (configuration_.hasForceTorqueFilter())
-  {
-    setForceTorqueFilter(configuration_.getForceTorqueFilter());
-  }
-  if (configuration_.hasImuAccelerationFilter())
-  {
-    setAccelerationFilter(configuration_.getImuAccelerationFilter());
-  }
-  if (configuration_.hasImuAngularRateFilter())
-  {
-    setAngularRateFilter(configuration_.getImuAngularRateFilter());
-  }
-  if (configuration_.hasImuAccelerationRange())
-  {
-    setAccelerationRange(configuration_.getImuAccelerationRange());
-  }
-  if (configuration_.hasImuAngularRateRange())
-  {
-    setAngularRateRange(configuration_.getImuAngularRateRange());
-  }
-  if (configuration_.hasSensorConfiguration())
-  {
-    setSensorConfiguration(configuration_.getSensorConfiguration());
-  }
-  if (configuration_.hasForceTorqueOffset())
-  {
-    setForceTorqueOffset(configuration_.getForceTorqueOffset());
-  }
-
-  if (configuration_.getUseCustomCalibration() && configuration_.hasSensorCalibration())
-  {
-    setSensorCalibration(configuration_.getSensorCalibration());
-  }
-
-  if (configuration_.hasSaveConfiguration())
-  {
-    if (configuration_.getSaveConfiguration())
-    {
-      saveConfigParameter();
-    }
-  }
+  setParams();
   doStartupWithCommunication();
 }
 void Rokubimini::startupWithoutCommunication()

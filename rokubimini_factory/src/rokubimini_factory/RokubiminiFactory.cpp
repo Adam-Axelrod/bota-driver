@@ -8,28 +8,30 @@
 #include <rokubimini_ethercat/RokubiminiEthercat.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercatBusManager.hpp>
 #include <utility>
-
-#include <yaml-cpp/yaml.h>
+// #include <yaml-cpp/yaml.h>
 
 using namespace std;
 using namespace rokubimini::ethercat;
 using namespace rokubimini::serial;
+
 namespace rokubimini
 {
-std::shared_ptr<rokubimini::setup::Rokubimini> createRokubiminiSetupFromFile(
-    const YAML::Node& yamlNode, const std::string& setupFile, vector<unique_ptr<RokubiminiBusManager>>& busManagers)
+std::shared_ptr<rokubimini::setup::Rokubimini>
+createRokubiminiSetupFromFile(const XmlRpc::XmlRpcValue& xmlRpcNode, const std::string& setupFile,
+                              vector<unique_ptr<RokubiminiBusManager>>& busManagers, NodeHandlePtr nh)
 {
   std::shared_ptr<rokubimini::setup::Rokubimini> rokubimini_setup;
   busType product_code;
-  if (yamlNode["product_code"])
+  if (xmlRpcNode["product_code"].valid())
   {
-    product_code = parseProductCodeFromYamlNode(yamlNode);
+    product_code = parseProductCodeFromXmlRpcNode(xmlRpcNode);
     switch (product_code)
     {
       case ETHERCAT:
       {
         auto ethercat_setup = make_shared<rokubimini::ethercat::setup::RokubiminiEthercat>();
-        ethercat_setup->fromFile(yamlNode, setupFile);
+        ethercat_setup->fromFile(xmlRpcNode, setupFile);
+        ethercat_setup->setParamsInParamServer(nh);
         // check TODO in doxygen.
         bool bus_manager_found = false;
         for (auto& bus_manager : busManagers)
@@ -56,8 +58,8 @@ std::shared_ptr<rokubimini::setup::Rokubimini> createRokubiminiSetupFromFile(
       case SERIAL:
       {
         auto serial_setup = make_shared<rokubimini::serial::setup::RokubiminiSerial>();
-        serial_setup->fromFile(yamlNode, setupFile);
-
+        serial_setup->fromFile(xmlRpcNode, setupFile);
+        serial_setup->setParamsInParamServer(nh);
         // check TODO in doxygen.
         bool bus_manager_found = false;
         for (auto& bus_manager : busManagers)
@@ -95,13 +97,14 @@ std::shared_ptr<rokubimini::setup::Rokubimini> createRokubiminiSetupFromFile(
   return rokubimini_setup;
 }
 
-busType parseProductCodeFromYamlNode(const YAML::Node& yamlNode)
+busType parseProductCodeFromXmlRpcNode(const XmlRpc::XmlRpcValue& xmlRpcNode)
 {
-  auto product_code = yamlNode["product_code"].as<std::uint32_t>();
+  auto product_code = static_cast<std::uint32_t>(static_cast<int>(xmlRpcNode["product_code"]));
   return (busType)product_code;
 }
 
-rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup)
+rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup,
+                                                NodeHandlePtr nh)
 {
   rokubimini::Rokubimini* rokubimini = nullptr;
   auto product_code = rokubiminiSetup->productCode_;
@@ -110,11 +113,13 @@ rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini
     case ETHERCAT:
     {
       rokubimini = new RokubiminiEthercat();
+      rokubimini->setNodeHandle(nh);
       break;
     }
     case SERIAL:
     {
       rokubimini = new RokubiminiSerial();
+      rokubimini->setNodeHandle(nh);
       break;
     }
     default:
@@ -124,19 +129,22 @@ rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini
   return (rokubimini::Rokubimini*)rokubimini;
 }
 void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
-                          vector<unique_ptr<RokubiminiBusManager>>& busManagers)
+                          std::vector<unique_ptr<RokubiminiBusManager>>& busManagers, NodeHandlePtr nh)
 {
-  YAML::Node yaml_node = YAML::LoadFile(setupFile);
-  if (yaml_node["rokubiminis"])
+  // YAML::Node yaml_node = YAML::LoadFile(setupFile);
+  XmlRpc::XmlRpcValue rokubiminis;
+  nh->getParam("rokubiminis", rokubiminis);
+  ROS_ASSERT(rokubiminis.getType() == XmlRpc::XmlRpcValue::TypeArray);
+  if (rokubiminis.valid())
   {
     // Clear the rokubiminis first.
     setup->rokubiminis_.clear();
+    // const YAML::Node rokubiminis = yaml_node["rokubiminis"];
 
-    const YAML::Node rokubiminis = yaml_node["rokubiminis"];
-
-    for (const auto& i : rokubiminis)
+    for (int i = 0; i < rokubiminis.size(); i++)
     {
-      auto rokubimini = createRokubiminiSetupFromFile(i, setupFile, busManagers);
+      ROS_ASSERT(rokubiminis[i].getType() == XmlRpc::XmlRpcValue::TypeStruct);
+      auto rokubimini = createRokubiminiSetupFromFile(rokubiminis[i], setupFile, busManagers, nh);
       setup->rokubiminis_.push_back(rokubimini);
     }
     ROS_DEBUG("Number of bus managers: %zu", busManagers.size());
@@ -145,7 +153,7 @@ void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::s
 }
 
 bool checkAndLoadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
-                                  vector<unique_ptr<RokubiminiBusManager>>& busManagers)
+                                  std::vector<unique_ptr<RokubiminiBusManager>>& busManagers, NodeHandlePtr nh)
 {
   // If loadSetup() without argument is called, the setupFile is empty.
   // In this case, the default setup is used.
@@ -154,7 +162,7 @@ bool checkAndLoadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, cons
     ROS_INFO("Loading setup file");
     try
     {
-      loadBusSetupFromFile(setup, setupFile, busManagers);
+      loadBusSetupFromFile(setup, setupFile, busManagers, nh);
       // setup->fromFile(setupFile);
     }
     catch (const ros::Exception& exception)
@@ -170,10 +178,10 @@ rokubimini::setup::SetupPtr createSetup()
   return rokubimini::setup::SetupPtr(new rokubimini::setup::Setup());
 }
 rokubimini::setup::SetupPtr loadBusSetup(const std::string& configurationFile,
-                                         vector<unique_ptr<RokubiminiBusManager>>& busManagers)
+                                         vector<unique_ptr<RokubiminiBusManager>>& busManagers, NodeHandlePtr nh)
 {
   auto setup = createSetup();
-  if (!checkAndLoadBusSetupFromFile(setup, configurationFile, busManagers))
+  if (!checkAndLoadBusSetupFromFile(setup, configurationFile, busManagers, nh))
   {
     ROS_ERROR("Could not load Bus Setup from file!");
     return nullptr;

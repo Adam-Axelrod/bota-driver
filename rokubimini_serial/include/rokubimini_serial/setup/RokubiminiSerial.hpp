@@ -46,7 +46,9 @@ public:
    * specifics.
    * @param setupFile The setup file.
    */
-  void fromFile(const YAML::Node& yamlNode, const std::string& setupFile) override;
+  void fromFile(const XmlRpc::XmlRpcValue& xmlRpcNode, const std::string& setupFile) override;
+  
+  void setParamsInParamServer(NodeHandlePtr nh) override;
 
   /**
    * @var std::string serialPort_

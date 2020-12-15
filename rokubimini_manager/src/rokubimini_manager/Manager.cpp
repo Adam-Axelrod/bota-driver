@@ -5,8 +5,8 @@
 
 namespace rokubimini
 {
-RokubiminiManager::RokubiminiManager(const bool standalone, const bool installSignalHandler, const double timeStep)
-  : rokubiminis_(), busManagers_(), standalone_(standalone), timeStep_(timeStep)
+RokubiminiManager::RokubiminiManager(const bool standalone, const bool installSignalHandler, const double timeStep, NodeHandlePtr nh)
+  : rokubiminis_(), busManagers_(), standalone_(standalone), timeStep_(timeStep), nh_(nh)
 {
   if (installSignalHandler)
   {
@@ -37,7 +37,7 @@ std::vector<std::shared_ptr<Rokubimini>> RokubiminiManager::getRokubiminis() con
 }
 bool RokubiminiManager::loadSetup(const std::string& configurationFile)
 {
-  auto setup = rokubimini::loadBusSetup(configurationFile, busManagers_);
+  auto setup = rokubimini::loadBusSetup(configurationFile, busManagers_, nh_);
   if (setup == nullptr)
   {
     ROS_ERROR_STREAM("Could not load Bus Setup from file: " << configurationFile);
@@ -70,7 +70,7 @@ bool RokubiminiManager::loadBusManagersSetup()
 bool RokubiminiManager::RokubiminiManager::createAndConfigureRokubimini(
     const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup)
 {
-  auto rokubimini = rokubimini::createRokubiminiFactory(rokubiminiSetup);
+  auto rokubimini = rokubimini::createRokubiminiFactory(rokubiminiSetup,nh_);
   if (!rokubimini->loadRokubiminiSetup(rokubiminiSetup.get()))
   {
     return false;

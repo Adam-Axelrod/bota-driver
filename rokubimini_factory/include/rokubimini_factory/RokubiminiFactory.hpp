@@ -1,5 +1,6 @@
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_bus_manager/BusManager.hpp>
+#include <XmlRpc.h>
 
 namespace rokubimini
 {
@@ -8,7 +9,7 @@ typedef enum BusType
   SERIAL = 1,
   ETHERCAT = 2
 } busType;
-
+using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
 /**
  * @fn rokubimini::setup::SetupPtr loadBusSetup(const std::string &configurationFile,
  * std::vector<std::unique_ptr<RokubiminiBusManager>> &busManagers)
@@ -25,7 +26,8 @@ typedef enum BusType
  *
  */
 rokubimini::setup::SetupPtr loadBusSetup(const std::string& configurationFile,
-                                         std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
+                                         std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers,
+                                         NodeHandlePtr nh);
 
 /**
  * @fn busType parseProductCodeFromYamlNode(const YAML::Node &yamlNode)
@@ -35,7 +37,7 @@ rokubimini::setup::SetupPtr loadBusSetup(const std::string& configurationFile,
  * @param yamlNode The Yaml Node to be parsed.
  */
 
-busType parseProductCodeFromYamlNode(const YAML::Node& yamlNode);
+busType parseProductCodeFromXmlRpcNode(const XmlRpc::XmlRpcValue& xmlRpcNode);
 
 /**
  * @fn rokubimini::Rokubimini *createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>
@@ -51,7 +53,8 @@ busType parseProductCodeFromYamlNode(const YAML::Node& yamlNode);
  *
  */
 
-rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup);
+rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup,
+                                                NodeHandlePtr nh);
 
 /**
  * @fn rokubimini::setup::SetupPtr createSetup()
@@ -80,7 +83,7 @@ rokubimini::setup::SetupPtr createSetup();
  */
 
 bool checkAndLoadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
-                                  std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
+                                  std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers, NodeHandlePtr nh);
 
 /**
  * @fn void loadBusSetupFromFile(rokubimini::setup::SetupPtr setup, const std::string &setupFile,
@@ -98,7 +101,7 @@ bool checkAndLoadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, cons
  */
 
 void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
-                          std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
+                          std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers, NodeHandlePtr nh);
 
 /**
  * @fn std::shared_ptr<rokubimini::setup::Rokubimini> createRokubiminiSetupFromFile(const YAML::Node
@@ -132,6 +135,6 @@ void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::s
  */
 
 std::shared_ptr<rokubimini::setup::Rokubimini>
-createRokubiminiSetupFromFile(const YAML::Node& yamlNode, const std::string& setupFile,
+createRokubiminiSetupFromFile(const XmlRpc::XmlRpcValue& xmlRpcNode, const std::string& setupFile,
                               std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
 }  // namespace rokubimini
