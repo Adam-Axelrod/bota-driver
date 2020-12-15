@@ -16,12 +16,13 @@ clang_format_check:
   stage: format-check
   image: docker:git
   services:
-    - docker:dind
+    - name: docker:dind
+      command: ["--registry-mirror", "https://mirror.gcr.io"] # Specify the registry mirror here
   variables:
     CLANG_FORMAT_CHECK: "file"
     CLANG_FORMAT_VERSION: "8"
   before_script:
-    - apk add --update bash coreutils tar py-pip
+    - echo $DOCKER_HOST && docker info && apk add --update bash coreutils tar py-pip
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
   script:
     - >
@@ -33,7 +34,8 @@ build_run_tests_check_lint:
   stage: build-test-lint
   image: docker:git
   services:
-    - docker:dind
+    - name: docker:dind
+      command: ["--registry-mirror", "https://mirror.gcr.io"] # Specify the registry mirror here
   variables:
     PRERELEASE: "false"
     CLANG_TIDY: "true"
@@ -61,7 +63,8 @@ deploy_image:
   stage: deploy-image
   image: docker:latest
   services:
-    - docker:dind
+    - name: docker:dind
+      command: ["--registry-mirror", "https://mirror.gcr.io"] # Specify the registry mirror here
   before_script:
     - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
   script:
@@ -95,7 +98,8 @@ delete_test_image:
   image: docker:latest
   stage: cleanup
   services:
-    - docker:dind
+    - name: docker:dind
+      command: ["--registry-mirror", "https://mirror.gcr.io"] # Specify the registry mirror here
   variables:
     REG_SHA256: ade837fc5224acd8c34732bf54a94f579b47851cc6a7fd5899a98386b782e228
     REG_VERSION: 0.16.1
