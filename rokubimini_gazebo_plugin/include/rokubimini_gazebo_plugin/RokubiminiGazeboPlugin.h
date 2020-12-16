@@ -89,12 +89,19 @@ private:
   FirstOrderFilter wrenchFilterMz_;
   float temperature_;
 
-  ros::NodeHandle* nodeHandle_ = nullptr;
-  ros::Publisher jointStatePublisher_;
-  sensor_msgs::JointState jointStateRos_;
+#if (GAZEBO_MAJOR_VERSION >= 8)
+  ignition::math::Vector3d forceOffset_;
+  ignition::math::Vector3d torqueOffset_;
+  ignition::math::Vector3d forceDrift_;
+  ignition::math::Vector3d torqueDrift_;
+#else
+  math::Vector3 forceOffset_;
+  math::Vector3 torqueOffset_;
+  math::Vector3 forceDrift_;
+  math::Vector3 torqueDrift_;
+#endif
 
-  std::string robotNameSpace_;
-  std::string pluginTopicName_;
+  ros::NodeHandle* nodeHandle_ = nullptr;
 
   double loopUpdateRate_;
 
