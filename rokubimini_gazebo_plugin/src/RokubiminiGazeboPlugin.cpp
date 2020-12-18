@@ -15,25 +15,29 @@ RokubiminiGazeboPlugin::~RokubiminiGazeboPlugin()
 void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf)
 {
   model_ = model;
-  updateConnection_ = event::Events::ConnectWorldUpdateBegin(boost::bind(&RokubiminiGazeboPlugin::update, this));
   nodeHandle_ = new ros::NodeHandle("~");
 
   if (sdf->HasElement("jointName"))
   {
     jointName_ = sdf->GetElement("jointName")->GetValue()->GetAsString();
     sensorJoint_ = model_->GetJoint(jointName_);
-    if (!sensorJoint_)
+    if (!sensorJoint_) {
       ROS_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot load joint " << jointName_);
+      return;
+    }
   }
   else
   {
     ROS_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find F/T sensor joint");
+    return;
   }
 
   if (sdf->HasElement("topicName"))
     readingTopicName_ = sdf->GetElement("topicName")->GetValue()->GetAsString();
-  else
-    ROS_ERROR_STREAM("[RokubiminiGazeboPlugin] Cannot find topic name");
+  else {
+    ROS_ERROR_STREAM("[RokubiminiGazeboPlugin] missing <topicName>, defaults to 'ft_sensor'");
+    readingTopicName_ = "ft_sensor";
+  }
 
   if (sdf->HasElement("statePublisherRate"))
     loopUpdateRate_ = 1.0 / sdf->GetElement("statePublisherRate")->Get<double>();
@@ -103,6 +107,8 @@ void RokubiminiGazeboPlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf)
   initFilters();
   temperature_ = 25.0;
   initPublishers();
+
+  updateConnection_ = event::Events::ConnectWorldUpdateBegin(boost::bind(&RokubiminiGazeboPlugin::update, this));
 }
 
 void RokubiminiGazeboPlugin::update()
