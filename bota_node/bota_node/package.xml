@@ -7,7 +7,7 @@
   <description>ROS node wrapper with some convenience functions using *bota_worker*.</description>
 
   <license>BSD</license>
-
+  <url>http://wiki.ros.org/bota_driver</url>
   <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
 
   <buildtool_depend>catkin</buildtool_depend>
