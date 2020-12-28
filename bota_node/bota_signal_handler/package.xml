@@ -7,7 +7,7 @@
   <description>Contains a static signal handling helper class.</description>
 
   <license>BSD</license>
-
+  <url>http://wiki.ros.org/bota_driver</url>
   <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
 
   <buildtool_depend>catkin</buildtool_depend>

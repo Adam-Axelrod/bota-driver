@@ -5,6 +5,7 @@
   <description>Meta package that contains all essential packages of BOTA driver.</description>
   <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
   <license>Apache 2.0</license>
+  <url>http://wiki.ros.org/bota_driver</url>
   <buildtool_depend>catkin</buildtool_depend>
   <exec_depend>rokubimini</exec_depend>
   <exec_depend>rokubimini_factory</exec_depend>

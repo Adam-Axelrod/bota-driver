@@ -7,6 +7,7 @@
   <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
 
   <license>Apache 2.0</license>
+  <url>http://wiki.ros.org/bota_driver</url>
 
   <buildtool_depend>catkin</buildtool_depend>
   
