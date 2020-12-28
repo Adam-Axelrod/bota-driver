@@ -7,6 +7,8 @@
 
 #include <ros/console.h>
 
+namespace rokubimini
+{
 namespace soem_interface
 {
 class EthercatBusBase;
@@ -246,3 +248,4 @@ protected:
 using EthercatSlaveBasePtr = std::shared_ptr<EthercatSlaveBase>;
 
 }  // namespace soem_interface
+}  // namespace rokubimini

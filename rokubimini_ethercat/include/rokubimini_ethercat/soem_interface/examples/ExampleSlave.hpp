@@ -21,10 +21,10 @@ struct RxPdo
   float command2 = 0.0;
 } __attribute__((packed));
 
-class ExampleSlave : public soem_interface::EthercatSlaveBase
+class ExampleSlave : public rokubimini::soem_interface::EthercatSlaveBase
 {
 public:
-  ExampleSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address);
+  ExampleSlave(const std::string& name, rokubimini::soem_interface::EthercatBusBase* bus, const uint32_t address);
   ~ExampleSlave() override = default;
 
   std::string getName() const override

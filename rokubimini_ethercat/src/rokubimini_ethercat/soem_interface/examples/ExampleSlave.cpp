@@ -2,8 +2,9 @@
 
 namespace soem_interface_examples
 {
-ExampleSlave::ExampleSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address)
-  : soem_interface::EthercatSlaveBase(bus, address), name_(name)
+ExampleSlave::ExampleSlave(const std::string& name, rokubimini::soem_interface::EthercatBusBase* bus,
+                           const uint32_t address)
+  : rokubimini::soem_interface::EthercatSlaveBase(bus, address), name_(name)
 {
   pdoInfo_.rxPdoId_ = RX_PDO_ID;
   pdoInfo_.txPdoId_ = TX_PDO_ID;

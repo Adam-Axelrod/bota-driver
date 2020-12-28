@@ -32,7 +32,7 @@ using namespace soem_interface;
 class RokubiminiEthercatBusManager : public RokubiminiBusManager
 {
 public:
-  using BusMap = std::unordered_map<std::string, std::unique_ptr<soem_interface::EthercatBusBase>>;
+  using BusMap = std::unordered_map<std::string, std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>>;
 
   RokubiminiEthercatBusManager() = default;
   ~RokubiminiEthercatBusManager() override = default;
@@ -45,7 +45,7 @@ public:
    *
    *@return     True if bus has been added successfully
    */
-  bool addEthercatBus(soem_interface::EthercatBusBase* bus);
+  bool addEthercatBus(rokubimini::soem_interface::EthercatBusBase* bus);
 
   /**
    *@brief      Adds an ethercat bus to the manager. The manager takes
@@ -55,7 +55,7 @@ public:
    *
    *@return     True if bus has been added successfully
    */
-  bool addEthercatBus(std::unique_ptr<soem_interface::EthercatBusBase> bus);
+  bool addEthercatBus(std::unique_ptr<rokubimini::soem_interface::EthercatBusBase> bus);
 
   /**
    *@brief      Starts up all busses and puts them in operational mode
@@ -121,7 +121,7 @@ public:
    *
    *@return     A shared_ptr to the bus.
    */
-  soem_interface::EthercatBusBase* getBusByName(const std::string& name) const
+  rokubimini::soem_interface::EthercatBusBase* getBusByName(const std::string& name) const
   {
     return buses_.at(name).get();
   }
@@ -134,7 +134,7 @@ public:
    *
    *@return     A unique_ptr to the bus.
    */
-  std::unique_ptr<EthercatBusBase> extractBusByName(const std::string& name);
+  std::unique_ptr<rokubimini::soem_interface::EthercatBusBase> extractBusByName(const std::string& name);
 
   /**
    *@brief      Extracts all buses from the manager. The manager is now not
@@ -173,7 +173,7 @@ public:
   /**
 * @fn bool addRokubiminiToBus(
   RokubiminiEthercat *rokubimini,
-  soem_interface::EthercatBusBase *bus,
+  rokubimini::soem_interface::EthercatBusBase *bus,
   const std::shared_ptr<setup::RokubiminiEthercat> rokubiminiEthercatSetup) const
 *
 * @brief Adds a Rokubimini to Bus.
@@ -186,7 +186,7 @@ public:
 * @param bus The bus to which the RokubiminiEthercat will be attached.
 * @param rokubiminiEthercatSetup The Rokubimini Ethercat Setup instance.
 */
-  bool addRokubiminiToBus(RokubiminiEthercat* rokubimini, soem_interface::EthercatBusBase* bus,
+  bool addRokubiminiToBus(RokubiminiEthercat* rokubimini, rokubimini::soem_interface::EthercatBusBase* bus,
                           const std::shared_ptr<setup::RokubiminiEthercat>& rokubiminiEthercatSetup) const;
 
   /**

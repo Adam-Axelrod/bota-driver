@@ -17,13 +17,13 @@ bool RokubiminiEthercatBusManager::loadSetup(std::vector<std::shared_ptr<rokubim
       ROS_ERROR("[%s] The name of the bus is empty.", rokubimini_setup->name_.c_str());
       return false;
     }
-    soem_interface::EthercatBusBase* bus;
+    rokubimini::soem_interface::EthercatBusBase* bus;
     const auto& it = buses_.find(bus_name);
     if (it == buses_.end())
     {
       // Create a new bus.
-      bus = new soem_interface::EthercatBusBase(bus_name);
-      buses_.insert(std::make_pair(bus_name, std::unique_ptr<soem_interface::EthercatBusBase>(bus)));
+      bus = new rokubimini::soem_interface::EthercatBusBase(bus_name);
+      buses_.insert(std::make_pair(bus_name, std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>(bus)));
     }
     else
     {
@@ -50,7 +50,7 @@ bool RokubiminiEthercatBusManager::loadSetup(std::vector<std::shared_ptr<rokubim
 }
 
 bool RokubiminiEthercatBusManager::addRokubiminiToBus(
-    RokubiminiEthercat* rokubimini, soem_interface::EthercatBusBase* bus,
+    RokubiminiEthercat* rokubimini, rokubimini::soem_interface::EthercatBusBase* bus,
     const std::shared_ptr<setup::RokubiminiEthercat>& rokubiminiEthercatSetup) const
 {
   auto slave = std::make_shared<RokubiminiEthercatSlave>(rokubiminiEthercatSetup->name_, bus,
@@ -77,7 +77,7 @@ void RokubiminiEthercatBusManager::setRunMode()
   setBussesSafeOperational();
   setBussesOperational();
 }
-bool RokubiminiEthercatBusManager::addEthercatBus(soem_interface::EthercatBusBase* bus)
+bool RokubiminiEthercatBusManager::addEthercatBus(rokubimini::soem_interface::EthercatBusBase* bus)
 {
   if (bus == nullptr)
   {
@@ -89,7 +89,7 @@ bool RokubiminiEthercatBusManager::addEthercatBus(soem_interface::EthercatBusBas
   const auto& it = buses_.find(bus->getName());
   if (it == buses_.end())
   {
-    buses_.insert(std::make_pair(bus->getName(), std::unique_ptr<soem_interface::EthercatBusBase>(bus)));
+    buses_.insert(std::make_pair(bus->getName(), std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>(bus)));
     return true;
   }
   else
@@ -98,7 +98,7 @@ bool RokubiminiEthercatBusManager::addEthercatBus(soem_interface::EthercatBusBas
   }
 }
 
-bool RokubiminiEthercatBusManager::addEthercatBus(std::unique_ptr<soem_interface::EthercatBusBase> bus)
+bool RokubiminiEthercatBusManager::addEthercatBus(std::unique_ptr<rokubimini::soem_interface::EthercatBusBase> bus)
 {
   if (bus == nullptr)
   {
@@ -214,9 +214,10 @@ void RokubiminiEthercatBusManager::shutdownAllBuses()
   }
 }
 
-std::unique_ptr<EthercatBusBase> RokubiminiEthercatBusManager::extractBusByName(const std::string& name)
+std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>
+RokubiminiEthercatBusManager::extractBusByName(const std::string& name)
 {
-  std::unique_ptr<EthercatBusBase> bus_out = std::move(buses_.at(name));
+  std::unique_ptr<rokubimini::soem_interface::EthercatBusBase> bus_out = std::move(buses_.at(name));
   buses_.erase(name);
   return bus_out;
 }

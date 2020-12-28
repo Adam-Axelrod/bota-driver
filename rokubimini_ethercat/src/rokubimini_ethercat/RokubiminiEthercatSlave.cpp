@@ -13,9 +13,10 @@ namespace rokubimini
 {
 namespace ethercat
 {
-RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name, soem_interface::EthercatBusBase* bus,
+RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name,
+                                                 rokubimini::soem_interface::EthercatBusBase* bus,
                                                  const uint32_t address, const PdoTypeEnum pdoTypeEnum)
-  : soem_interface::EthercatSlaveBase(bus, address)
+  : rokubimini::soem_interface::EthercatSlaveBase(bus, address)
   , name_(name)
   , pdoTypeEnum_(pdoTypeEnum)
   , currentPdoTypeEnum_(PdoTypeEnum::NA)
