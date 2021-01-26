@@ -703,18 +703,6 @@ private:
   bool initSerialPort(const std::string& port);
 
   /**
-   * @fn bool initCalibrations()
-   *
-   * @brief Initializes calibrations of the sensor.
-   *
-   * @return True if calibration was
-   * successful.
-   *
-   */
-
-  bool initCalibrations();
-
-  /**
    * @fn uint16_t calcCrc16_x25(uint8_t *data, int len)
    *
    * @brief Calculates the CRC16 X25 checksum for the input data.
