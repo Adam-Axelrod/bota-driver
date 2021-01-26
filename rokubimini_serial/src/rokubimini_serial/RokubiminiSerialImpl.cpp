@@ -2,12 +2,6 @@
  * RokubiminiSerialImpl.hpp
  *  Created on: April, 2020
  *  Author(s):  Mike Karamousadakis, Ilias Patsiaouras
- *
- *  and is based on:
- *
- * ForceTorqueSensor.hpp
- *  Created on:   Dec 19, 2016
- *  Author(s):    Christian Gehring, Vassilios Tsounis, Klajd Lika
  */
 
 //! System dependencies
@@ -29,7 +23,6 @@
 #include <string>
 
 #include "ros/ros.h"
-//! Library dependencies
 
 //! Class header file
 #include <rokubimini_serial/RokubiminiSerialImpl.hpp>
@@ -94,8 +87,8 @@ bool RokubiminiSerialImpl::init()
 
 bool RokubiminiSerialImpl::startPollingThread()
 {
-  // Start the polling thread if driver is to run in threaded mode and if
-  // the polling thread is not already running
+  // Start the polling thread if driver is to run in threaded mode and
+  // if the polling thread is not already running
   if (runInThreadedMode_ && !pollingThread_.joinable())
   {
     ROS_INFO("[%s] Launching polling thread.", name_.c_str());
@@ -241,13 +234,10 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
       return false;
     }
 
-    /* Check if the frame is still alligned, otherwise exit */
+    /* Check if the frame is still aligned, otherwise exit */
     if (frame.header != frameHeader)
     {
       frameSync_ = false;
-      // char buf[200];
-      // usbStreamIn_.read(buf, 1); //consume the peeked charachters
-      // ROS_WARN(buf);
       /* keep some statistics */
       if (++frameSyncErrorCounter_ >= maxFrameSyncErrorCounts_)
       {
@@ -292,16 +282,6 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
     {
       ROS_WARN_THROTTLE(1.0, "[%s] Warning raw force torque measurements from gages", name_.c_str());
     }
-
-    // sample.getForce().x() = frame.data.forces[0];
-    // sample.getForce().y() = frame.data.forces[1];
-    // sample.getForce().z() = frame.data.forces[2];
-    // sample.getTorque().x() = frame.data.forces[3];
-    // sample.getTorque().y() = frame.data.forces[4];
-    // sample.getTorque().z() = frame.data.forces[5];
-
-    // tempCount = frame.data.temperature;
-    // timeStamp = frame.data.timestamp;
     frameSuccessCounter_++;
     return true;
   }
@@ -527,41 +507,10 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
     ROS_ERROR("[%s] Failed to open file streams.", name_.c_str());
     return false;
   }
-  // usbStreamIn_.rdbuf()->pubsetbuf(Buffer, N);
 
   // wait another second to get measurements
   std::this_thread::sleep_for(std::chrono::seconds(1));
   return true;
-}
-
-bool RokubiminiSerialImpl::initCalibrations()
-{
-  bool ret = true;
-
-  // if (!isCalibrated_)
-  // {
-  // if (this->configuration_.getSensorCalibration().getCalibrationMatrix() == Eigen::Matrix<double, 6, 6>::Zero()) //
-  // TODO
-  // {
-  //   // const auto matrix = Eigen::Matrix<double, 6, 6>::Identity();
-  //   // this->configuration_.getSensorCalibration().setCalibrationMatrix(matrix);
-  //   errorState_ = ErrorState::CALIBRATION_ERROR;
-  //   ret = false;
-  // }
-
-  // if (this->configuration_.getForceTorqueOffset() == Eigen::Matrix<double, 6, 1>::Zero()) // TODO
-  // {
-  //   errorState_ = ErrorState::OFFSET_ERROR;
-  //   ret = false;
-  // }
-
-  // if (!this->loadBiasWrenchFromFile(biasWrenchCalibrationsFile_)) // TODO
-  // {
-  //   biasWrench_.setZero();
-  // }
-  // }
-
-  return ret;
 }
 
 inline uint16_t RokubiminiSerialImpl::calcCrc16X25(uint8_t* data, int len)
@@ -608,19 +557,7 @@ void RokubiminiSerialImpl::pollingWorker()
       ROS_WARN_THROTTLE(4.0, "[%s] Polling thread waiting for connection. ", name_.c_str());
     }
   }
-  // Declare and initialize buffers
-  // Wrench receviedWrenchRaw;
-  // WrenchRaw offsetWrenchRaw;
-  // Wrench measuredWrenchRaw;
-  // Wrench tempInit;
-  // Wrench tempComp;
-  // Wrench measuredWrench;
-  // Wrench filteredWrench;
-  // Wrench biasWrench;
   double time_stamp = 0.0;
-  // unsigned int deviceTimeStamp = 0;
-  // unsigned int deviceId = 0;
-  // unsigned int tempRaw = 0;
 
   // Variables for timing
   const double update_rate_hz = 1.0 / pollingThreadUpdateRateSecs_;
@@ -643,12 +580,6 @@ void RokubiminiSerialImpl::pollingWorker()
   // Start sensor polling
   while (isRunning_ && modeState_ == ModeState::RUN_MODE)
   {
-    // Measure loop periodicity
-    //    temp = tperiod;
-    //    clock_gettime(CLOCK_MONOTONIC_RAW, &tperiod);
-    //    tperiod.tv_nsec -= temp.tv_nsec;
-    //    tperiod.tv_sec -= temp.tv_sec;
-
     // Check if loop is out of synchronization
     double time_delta = (double)(tduration.tv_sec) + (double)(tduration.tv_nsec) * 1e-9;
     if (fabs(time_delta) > 5e-3)
@@ -668,22 +599,7 @@ void RokubiminiSerialImpl::pollingWorker()
     // if too many communication errors occurred
     if (connectionState_ == ConnectionState::CONNECTED && run_processing)
     {
-      // Run processing steps:
-      /* 1. Correct for device-specific offset calibrations */
-      // Wrench OffsetWrenchRaw_(offsetWrenchRaw_.getVector().cast<double>());
-
-      // measuredWrenchRaw = receviedWrenchRaw - OffsetWrenchRaw_;
-
-      /* 2. Multiply with calibration matrix */
-      // measuredWrench = Wrench(calibrationMatrix_ * measuredWrenchRaw.getVector().cast<double>());
-      // ROS_WARN_STREAM_THROTTLE(0.1,"\n\nMatrix:\n" << calibrationMatrix_);
-      /* 3. Correct for system-specific biases */
-      // measuredWrench -= biasWrench_;
-      /* 4. Perform low-pass filtering */
-      // filteredWrench = measuredWrench * lowPassFilterCoefficient_ + filteredWrench * (1.0 -
-      // lowPassFilterCoefficient_);
-
-      /* 5. Set the time-stamp */
+      /* Set the time-stamp */
       if (useDeviceTimeStamps_)
       {
         time_stamp = (double)frame.data.timestamp * 1e-6;
@@ -695,10 +611,7 @@ void RokubiminiSerialImpl::pollingWorker()
       // Store the final measurement into the primary buffer
       {
         std::lock_guard<std::recursive_mutex> lock(readingMutex_);
-        // boost::unique_lock<boost::shared_mutex> lock{mutexWrenchMeasured_};
         frame_ = frame;
-        // wrenchMeasured_ = measuredWrench;
-        // wrenchFiltered_ = filteredWrench;
         timeStampSecs_ = time_stamp;
       }
     }
