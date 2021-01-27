@@ -15,10 +15,8 @@ bool BotaDeviceDriver::init()
   const bool install_signal_handler = false;
   double time_step;
   std::string setup_file;
-  std::string sensor_config_name;
   nh_->param<double>("time_step", time_step, 0.01);
   nh_->param<std::string>("rokubimini_setup_file", setup_file, "");
-  nh_->param<std::string>("sensor_config_name", sensor_config_name, "");
 
   rokubiminiManager_ = std::make_unique<RokubiminiManager>(is_standalone, install_signal_handler, time_step, nh_);
 
@@ -36,25 +34,12 @@ bool BotaDeviceDriver::init()
   rokubiminiManager_->createRokubiminiRosPublishers();
   rokubiminiManager_->createRokubiminiRosServices();
   std::vector<std::shared_ptr<Rokubimini>> rokubiminis;
-  if (sensor_config_name.empty())
+  // Load all available rokubiminis
+  rokubiminis = rokubiminiManager_->getRokubiminis();
+  if (rokubiminis.empty())
   {
-    // No name specified. Load all available
-    rokubiminis = rokubiminiManager_->getRokubiminis();
-    if (rokubiminis.empty())
-    {
-      ROS_ERROR_STREAM("No rokubimini available");
-      return false;
-    }
-  }
-  else
-  {
-    std::shared_ptr<Rokubimini> rokubimini = rokubiminiManager_->getRokubimini(sensor_config_name);
-    if (rokubimini == nullptr)
-    {
-      ROS_ERROR_STREAM("No configuration found for Rokubimini with name '" << sensor_config_name << "'");
-      return false;
-    }
-    rokubiminis.emplace_back(rokubimini);
+    ROS_ERROR_STREAM("No rokubimini available");
+    return false;
   }
 
   bota_worker::WorkerOptions options;
