@@ -10,12 +10,43 @@ ForceTorqueFilter::ForceTorqueFilter(const uint16_t sincFilterSize, const uint8_
 {
 }
 
-void ForceTorqueFilter::fromFile(const YAML::Node& yamlNode)
+bool ForceTorqueFilter::load(const std::string& key, NodeHandlePtr nh)
 {
-  sincFilterSize_ = static_cast<uint16_t>(yamlNode["force_torque_filter"]["sinc_filter_size"].as<int>());
-  chopEnable_ = static_cast<uint8_t>(yamlNode["force_torque_filter"]["chop_enable"].as<bool>());
-  skipEnable_ = static_cast<uint8_t>(yamlNode["force_torque_filter"]["fir_disable"].as<bool>());
-  fastEnable_ = static_cast<uint8_t>(yamlNode["force_torque_filter"]["fast_enable"].as<bool>());
+  bool success = false;
+  std::string local_key;
+  local_key = key + "/sinc_filter_size";
+  if (nh->hasParam(local_key))
+  {
+    int sinc_filter_size;
+    nh->getParam(local_key, sinc_filter_size);
+    sincFilterSize_ = static_cast<uint16_t>(sinc_filter_size);
+    success = true;
+  }
+  local_key = key + "/chop_enable";
+  if (nh->hasParam(local_key))
+  {
+    int chop_enable;
+    nh->getParam(local_key, chop_enable);
+    chopEnable_ = static_cast<uint8_t>(chop_enable);
+    success = true;
+  }
+  local_key = key + "/fir_disable";
+  if (nh->hasParam(local_key))
+  {
+    int skip_enable;
+    nh->getParam(local_key, skip_enable);
+    skipEnable_ = static_cast<uint8_t>(skip_enable);
+    success = true;
+  }
+  local_key = key + "/fast_enable";
+  if (nh->hasParam(local_key))
+  {
+    int fast_enable;
+    nh->getParam(local_key, fast_enable);
+    fastEnable_ = static_cast<uint8_t>(fast_enable);
+    success = true;
+  }
+  return success;
 }
 
 void ForceTorqueFilter::print() const

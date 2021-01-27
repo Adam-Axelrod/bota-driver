@@ -10,7 +10,7 @@
 
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_bus_manager/BusManager.hpp>
-
+using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
 namespace rokubimini
 {
 /**
@@ -41,8 +41,8 @@ public:
   virtual ~BaseManager() = default;
 
   /**
-   * @fn virtual bool loadSetup(const std::string &setupFile)
-   * @brief Loads the Setup from the setup file given.
+   * @fn virtual bool loadSetup()
+   * @brief Loads the Setup.
    *
    * This pure virtual method is used as a reference for future
    * implementations.
@@ -50,7 +50,7 @@ public:
    * @param setupFile The file to load the Setup from.
    */
 
-  virtual bool loadSetup(const std::string& setupFile = "") = 0;
+  virtual bool loadSetup() = 0;
 
   /**
    * @fn virtual bool startup()
@@ -108,10 +108,8 @@ public:
   RokubiminiManager() = delete;
 
   /**
-   * @fn RokubiminiManager(
-      const bool standalone,
-      const bool installSignalHandler,
-      const double timeStep)
+   * @fn RokubiminiManager(const bool standalone, const bool installSignalHandler, const double timeStep = 0.01,
+                    const NodeHandlePtr nh = nullptr)
    *
    * @brief Custom constructor. The default constructor is deleted.
    *
@@ -124,14 +122,16 @@ public:
    * will be a signal handler installed.
    * @param timeStep Boolean that defines the time step between two
    * consecutive updates(?).
+   * @param nh The NodeHandle for accessing the parameter server.
   */
 
-  RokubiminiManager(const bool standalone, const bool installSignalHandler, const double timeStep = 0.01);
+  RokubiminiManager(const bool standalone, const bool installSignalHandler, const double timeStep = 0.01,
+                    const NodeHandlePtr nh = nullptr);
 
   ~RokubiminiManager() override = default;
 
   /**
-   * @fn Rokubimini *getRokubimini(const std::string &name) const
+   * @fn std::shared_ptr<Rokubimini> getRokubimini(const std::string &name) const
    * @brief Returns the Rokubimini instance with name \a name.
    *
    * This method is used for getting a Rokubimini instance based on
@@ -144,7 +144,7 @@ public:
   std::shared_ptr<Rokubimini> getRokubimini(const std::string& name) const;
 
   /**
-   * @fn std::vector<Rokubimini *> getRokubiminis() const
+   * @fn std::vector<std::shared_ptr<Rokubimini>> getRokubiminis() const
    *
    * @brief Returns all the Rokubimini instances located in the
    * Manager's list.
@@ -157,29 +157,23 @@ public:
   std::vector<std::shared_ptr<Rokubimini>> getRokubiminis() const;
 
   /**
-   * @fn bool loadSetup(const std::string &setupFile)
+   * @fn bool loadSetup
    *
-   * @brief Loads the Setup located in the \a setupFile.
+   * @brief Loads the Setup from the parameter server.
    *
-   * This method is used for loading the Setup from a file
-   * given as parameter. It starts by parsing the \a setupFile
-   * and acquiring general information for each to-be-set
-   * Rokubimini (e.g. \a name, \a configuration_file), as well
-   * as specific information (e.g. \a ethercat_bus or \a port).
-   * This process is done through calling functions from the
-   * \a rokubimini_factory which knows the implementation-specific
-   * stuff. Then, it creates Rokubiminis based on the
-   * implementation-specific information located in the \a setupFile
-   * (by calling again \rokubimini_factory functions) and loads
-   * the configuration found in the \a configuration_file which is
-   * given for each. Finally it calls the relevant
-   * \a BusManager to attach it to the bus. This process
-   * is also done through the \a rokubimini_factory.
+   * This method is used for loading the Setup from the parameter server. It starts by parsing the necessary parameters
+   * in the parameter server and acquiring general information for each to-be-set Rokubimini (e.g. \a name, \a
+   * configuration_file), as well as specific information (e.g. \a ethercat_bus or \a port). This process is done
+   * through calling functions from the \a rokubimini_factory which knows the implementation-specific stuff. Then, it
+   * creates Rokubiminis based on the implementation-specific information located in the parameter server (by calling
+   * again \rokubimini_factory functions) and loads the configuration found in the parameter server which is loaded for
+   * each. Finally it calls the relevant \a BusManager to attach it to the bus. This process is also done through the \a
+   * rokubimini_factory.
    *
    * @param setupFile The file to load the setup from.
    */
 
-  bool loadSetup(const std::string& setupFile = "") override;
+  bool loadSetup() override;
 
   /**
    * @fn bool startup()
@@ -302,7 +296,7 @@ protected:
    * @param rokubimini The Rokubimini instance.
    */
 
-  bool addRokubimini(Rokubimini* rokubimini);
+  bool addRokubimini(const std::shared_ptr<Rokubimini>& rokubimini);
 
   /**
    * @fn bool rokubiminiExists(const std::string &name) const
@@ -438,5 +432,6 @@ private:
   bool standalone_{ true };
   double timeStep_{ 0.0 };
   std::string configurationFile_{ "" };
+  NodeHandlePtr nh_;
 };
 }  // namespace rokubimini

@@ -4,46 +4,31 @@ namespace rokubimini
 {
 namespace setup
 {
-void Rokubimini::fromFile(const YAML::Node& yamlNode, const std::string& setupFile)
+void Rokubimini::load(const std::string& rokubiminiName, NodeHandlePtr nh)
 {
-  if (yamlNode["name"])
+  std::string name_string = rokubiminiName + "/setup/name";
+  if (nh->hasParam(name_string))
   {
-    name_ = yamlNode["name"].as<std::string>();
+    nh->getParam(name_string, name_);
   }
-  if (yamlNode["product_code"])
+  else
   {
-    productCode_ = yamlNode["product_code"].as<std::uint32_t>();
+    ROS_ERROR("Could not find rokubimini name in Parameter Server: %s", name_string.c_str());
   }
-  if (yamlNode["configuration_file"])
-  {
-    std::string configuration_file = yamlNode["configuration_file"].as<std::string>();
-    if (configuration_file.empty())
-    {
-      throw ros::Exception("The path to the configuration file is empty.");
-    }
-    else if (configuration_file.front() == '/')
-    {
-      // Path to the configuration file is absolute, we can use it as is.
-    }
-    else if (configuration_file.front() == '~')
-    {
-      // Path to the configuration file is absolute, we need to replace '~' with the home directory.
-      const char* home_directory = getenv("HOME");
-      if (home_directory == nullptr)
-      {
-        throw ros::Exception("Environment variable 'HOME' could not be evaluated.");
-      }
-      configuration_file.erase(configuration_file.begin());
-      configuration_file = home_directory + configuration_file;
-    }
-    else
-    {
-      // Path to the configuration file is relative, we need to append it to the path of the setup file.
-      configuration_file = setupFile.substr(0, setupFile.find_last_of('/') + 1) + configuration_file;
-    }
 
-    configuration_.fromFile(configuration_file);
+  std::string product_code_string = rokubiminiName + "/setup/product_code";
+  if (nh->hasParam(product_code_string))
+  {
+    int product_code;
+    nh->getParam(product_code_string, product_code);
+    productCode_ = static_cast<uint32_t>(product_code);
   }
+  else
+  {
+    ROS_ERROR("Could not find product code in Parameter Server: %s", product_code_string.c_str());
+  }
+
+  configuration_.load(rokubiminiName, nh);
 }
 
 }  // namespace setup

@@ -6,8 +6,6 @@
 
 // #define EIGEN_INITIALIZE_MATRICES_BY_NAN
 
-#include <yaml-cpp/yaml.h>
-
 #include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
@@ -26,6 +24,7 @@ namespace configuration
 class Configuration
 {
 public:
+  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
   /**
    * @fn Configuration()
    *
@@ -52,13 +51,15 @@ public:
   Configuration& operator=(const Configuration& other);
 
   /**
-   * @fn void fromFile(const std::string &path)
+   * @fn void load(const std::string& key, NodeHandlePtr nh)
    *
-   * @brief Fetches the Configuration from file.
-   * @param path The path to the file.
+   * @brief Loads the configuration from the parameter server
+   *
+   * @param key The key to search in the parameter server.
+   * @param nh The ROS NodeHandle to access the parameter server.
    *
    */
-  void fromFile(const std::string& path);
+  void load(const std::string& key, NodeHandlePtr nh);
 
   /**
    * @fn void setSetReadingToNanOnDisconnect(const bool setReadingToNanOnDisconnect)

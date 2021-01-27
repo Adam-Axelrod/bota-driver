@@ -2,7 +2,7 @@
 
 #include <cstdint>
 #include <ros/console.h>
-#include <yaml-cpp/yaml.h>
+#include <ros/node_handle.h>
 
 namespace rokubimini
 {
@@ -17,6 +17,7 @@ namespace configuration
 class ForceTorqueFilter
 {
 public:
+  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
   /**
    * @fn ForceTorqueFilter()
    *
@@ -42,13 +43,15 @@ public:
   ~ForceTorqueFilter() = default;
 
   /**
-   * @fn void fromFile(const YAML::Node &yamlNode)
+   * @fn bool load(const std::string& key, NodeHandlePtr nh)
    *
-   * @brief Loads the ForceTorque Filter settings from file.
+   * @brief Loads the force torque filter from the parameter server
    *
-   * @param yamlNode The yaml node to parse.
+   * @param key The key to search in the parameter server.
+   * @param nh The ROS NodeHandle to access the parameter server.
+   * @return True if the force torque filter was loaded successfully.
    */
-  void fromFile(const YAML::Node& yamlNode);
+  bool load(const std::string& key, NodeHandlePtr nh);
 
   /**
    * @fn uint16_t getSincFilterSize() const

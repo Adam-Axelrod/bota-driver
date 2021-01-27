@@ -26,7 +26,6 @@ catkin_package(
     include
   LIBRARIES
     ${PROJECT_NAME}
-    yaml-cpp
   CATKIN_DEPENDS
     ${PACKAGE_DEPENDENCIES}
 )
@@ -49,7 +48,6 @@ add_dependencies(
 target_link_libraries(
   ${PROJECT_NAME}
   ${catkin_LIBRARIES}
-  yaml-cpp
 )
 
 install(TARGETS ${PROJECT_NAME}

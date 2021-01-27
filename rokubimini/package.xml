@@ -12,10 +12,10 @@
   
   <buildtool_depend>catkin</buildtool_depend>
   
-  <depend>yaml-cpp</depend>
   <depend>roscpp</depend>
   <depend>sensor_msgs</depend>
   <depend>geometry_msgs</depend>
   <depend>eigen</depend>
-  <depend>roslib</depend>
+  <test_depend>gtest</test_depend>
+  <test_depend>rosunit</test_depend>
 </package>

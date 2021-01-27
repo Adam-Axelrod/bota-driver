@@ -13,7 +13,6 @@ set(PACKAGE_DEPENDENCIES
     roscpp
     sensor_msgs
     geometry_msgs
-    roslib
 )
 find_package(Eigen3 REQUIRED)
 
@@ -27,7 +26,6 @@ catkin_package(
     include
   LIBRARIES
     ${PROJECT_NAME}
-    yaml-cpp
   CATKIN_DEPENDS
     ${PACKAGE_DEPENDENCIES}
   DEPENDS
@@ -64,7 +62,6 @@ add_dependencies(
 target_link_libraries(
   ${PROJECT_NAME}
   ${catkin_LIBRARIES}
-  yaml-cpp
 )
 
 install(TARGETS ${PROJECT_NAME}

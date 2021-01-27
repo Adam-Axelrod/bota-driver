@@ -13,6 +13,7 @@
 #include <rokubimini/setup/Rokubimini.hpp>
 
 #include <ros/node_handle.h>
+
 namespace rokubimini
 {
 /**
@@ -83,14 +84,14 @@ public:
   }
 
   /**
-   * @fn bool loadRokubiminiSetup(const setup::Rokubimini *setup)
+   * @fn bool loadRokubiminiSetup(std::shared_ptr<rokubimini::setup::Rokubimini> setup)
    *
    * @brief Loads the configuration of the device from the \a {Rokubimini Setup} provided.
    * @param setup The \a {Rokubimini Setup} to load.
    *
    * @return True if the load was successful.
    */
-  bool loadRokubiminiSetup(const setup::Rokubimini* setup);
+  bool loadRokubiminiSetup(std::shared_ptr<rokubimini::setup::Rokubimini> setup);
 
   /**
    * @fn void addReadingCb(const ReadingCb &readingCb, const int priority = 0)
