@@ -42,17 +42,14 @@ public:
   ~RokubiminiEthercat() override = default;
 
   /**
-   * @fn void fromFile(const YAML::Node &yamlNode, const std::string &setupFile)
+   * @fn void load(const std::string& rokubiminiName, NodeHandlePtr nh)
    *
-   * @brief Parses the @param setupFile and gets the ethercat-specific information (ethercat bus, ethercat address,
-   * etc.) from it.
+   * @brief Loads the sensor configuration from the parameter server
    *
-   * @param yamlNode The specific yaml node to parse for ethercat
-   * specifics.
-   * @param setupFile The setup file.
+   * @param rokubiminiName The name of the rokubimini to search in the parameter server.
+   * @param nh The ROS NodeHandle to access the parameter server.
    */
-
-  void fromFile(const YAML::Node& yamlNode, const std::string& setupFile) override;
+  void load(const std::string& rokubiminiName, NodeHandlePtr nh) override;
 
   /**
    * @var std::string ethercatBus_

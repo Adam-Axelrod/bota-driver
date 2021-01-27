@@ -20,9 +20,9 @@ bool BotaDeviceDriver::init()
   nh_->param<std::string>("rokubimini_setup_file", setup_file, "");
   nh_->param<std::string>("sensor_config_name", sensor_config_name, "");
 
-  rokubiminiManager_ = std::make_unique<RokubiminiManager>(is_standalone, install_signal_handler, time_step);
+  rokubiminiManager_ = std::make_unique<RokubiminiManager>(is_standalone, install_signal_handler, time_step, nh_);
 
-  if (!rokubiminiManager_->loadSetup(setup_file))
+  if (!rokubiminiManager_->loadSetup())
   {
     ROS_ERROR_STREAM("Could not load setup file");
   }

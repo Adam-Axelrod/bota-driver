@@ -3,10 +3,9 @@
 
 // rokubimini
 #include <rokubimini/Rokubimini.hpp>
-
 namespace rokubimini
 {
-bool Rokubimini::loadRokubiminiSetup(const setup::Rokubimini* setup)
+bool Rokubimini::loadRokubiminiSetup(const std::shared_ptr<rokubimini::setup::Rokubimini> setup)
 {
   name_ = setup->name_;
   configuration_ = setup->configuration_;
@@ -58,6 +57,7 @@ void Rokubimini::startupWithCommunication()
   }
   doStartupWithCommunication();
 }
+
 void Rokubimini::startupWithoutCommunication()
 {
 }

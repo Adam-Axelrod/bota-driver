@@ -8,38 +8,40 @@ typedef enum BusType
   SERIAL = 1,
   ETHERCAT = 2
 } busType;
-
+using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
 /**
- * @fn rokubimini::setup::SetupPtr loadBusSetup(const std::string &configurationFile,
- * std::vector<std::unique_ptr<RokubiminiBusManager>> &busManagers)
+ * @fn rokubimini::setup::SetupPtr loadBusSetup(std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers,
+                                         NodeHandlePtr nh)
  *
- * @brief Creates a \a Setup from the configuration file configurationFile.
+ * @brief Creates a \a Setup from the parameter server.
  *
  * This function creates a \a Setup, loads into it the bus
- * setups from the file given, creates the relevant list with the \a
+ * setups from the parameter server, creates the relevant list with the
  * busManagers and returns a pointer to the \a Setup created.
  *
- * @param configurationFile The file to load the configuration from.
  * @param busManagers The list of \a busManagers which will be filled
- * based on the contents of the configuration file.
+ * based on the parameters from the parameter server
+ * @param nh The ROS NodeHandle to access the parameter server.
  *
  */
-rokubimini::setup::SetupPtr loadBusSetup(const std::string& configurationFile,
-                                         std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
+rokubimini::setup::SetupPtr loadBusSetup(std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers,
+                                         NodeHandlePtr nh);
 
 /**
- * @fn busType parseProductCodeFromYamlNode(const YAML::Node &yamlNode)
+ * @fn busType parseProductCode(const std::string& productCode, NodeHandlePtr nh)
  *
- * @brief Parses the Product Code from the yamlNode.
+ * @brief Parses the Product Code from the parameter server.
  *
- * @param yamlNode The Yaml Node to be parsed.
+ * @param productCode The path in parameter server to search the product code.
+ * @param nh The ROS NodeHandle to access the parameter server.
+ * @return The type of device parsed from product code.
  */
 
-busType parseProductCodeFromYamlNode(const YAML::Node& yamlNode);
+busType parseProductCode(const std::string& productCode, const NodeHandlePtr& nh);
 
 /**
- * @fn rokubimini::Rokubimini *createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>
- * rokubiminiSetup)
+ * @fn std::shared_ptr<rokubimini::Rokubimini>
+createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup, NodeHandlePtr nh)
  *
  * @brief Creates an implementation-specific Rokubimini instance
  *
@@ -48,10 +50,13 @@ busType parseProductCodeFromYamlNode(const YAML::Node& yamlNode);
  * the relevant Rokubimini instance is created.
  *
  * @param rokubiminiSetup The implementation-specific Rokubimini Setup.
+ * @param nh The ROS NodeHandle to access the parameter server.
+ * @return The Rokubimini instance.
  *
  */
 
-rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup);
+std::shared_ptr<rokubimini::Rokubimini>
+createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup, const NodeHandlePtr& nh);
 
 /**
  * @fn rokubimini::setup::SetupPtr createSetup()
@@ -59,63 +64,47 @@ rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini
  * @brief Creates an empty generic Setup. This
  * will have in a list all the Rokubimini Setups.
  *
- *
  */
 
 rokubimini::setup::SetupPtr createSetup();
 
 /**
- * @fn bool checkAndLoadBusSetupFromFile(rokubimini::setup::SetupPtr setup, const std::string &setupFile,
- * std::vector<std::unique_ptr<RokubiminiBusManager>> &busManagers)
+ * @fn bool loadBusSetupFromParamServer(const rokubimini::setup::SetupPtr& setup,
+                                 std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers, NodeHandlePtr nh)
  *
- * @brief Checks and loads the Bus Setup from the setupFile file.
- *
- * This function checks the file given and if everything is ok, it calls
- * \a loadSetupFromFile().
- *
- * @param setup The Setup to be filled with all the Rokubimini Setups.
- * @param setupFile The file to load the Bus Setup from.
- * @param busManagers The list with the Bus Managers to be filled.
- *
- */
-
-bool checkAndLoadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
-                                  std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
-
-/**
- * @fn void loadBusSetupFromFile(rokubimini::setup::SetupPtr setup, const std::string &setupFile,
- * std::vector<std::unique_ptr<RokubiminiBusManager>> &busManagers)
- *
- * @brief Parses the Yaml file setupFile  and creates all
- * the Rokubimini Setups along with the corresponding Bus Managers.
- * Calls \a createRokubiminiSetupFromFile().
+ * @brief Loads and creates all the Rokubimini Setups along with the corresponding Bus Managers from the Parameter
+ Server.
+ * Calls \a createRokubiminiSetup().
  *
  *
  * @param setup The Setup to be filled with all the Rokubimini Setups.
- * @param setupFile The file to load the Bus Setup from.
  * @param busManagers The list with the Bus Managers to be filled.
+ * @param nh The ROS NodeHandle to access the parameter server.
+ * @return The bus setup loaded.
  *
  */
 
-void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
-                          std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
+bool loadBusSetupFromParamServer(const rokubimini::setup::SetupPtr& setup,
+                                 std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers,
+                                 const NodeHandlePtr& nh);
 
 /**
- * @fn std::shared_ptr<rokubimini::setup::Rokubimini> createRokubiminiSetupFromFile(const YAML::Node
- * &yamlNode, const std::string &setupFile, std::vector<std::unique_ptr<RokubiminiBusManager>> &busManagers)
+ * @fn std::shared_ptr<rokubimini::setup::Rokubimini>
+createRokubiminiSetup(const std::string& rokubiminiName,
+                      std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers, NodeHandlePtr nh)
  *
  * @brief Creates a Rokubimini Setup and Bus Managers.
  *
  * This function actually creates the implementation-specific
- * Rokubimini Setup based on the Product Code given in the setup file
+ * Rokubimini Setup based on the Product Code given in the parameter server
  * for each Rokubimini. Then it creates a Bus Manager (if it doesn't
  * exist) and adds the newly created Rokubimini Setup to the list of
  * the Bus Manager. Finally it adds the Bus Manager to the list which
  * the Manager keeps.
  *
- * @param yamlNode The Yaml Node to be parsed.
- * @param setupFile The file to load the Bus Setup from.
+ * @param rokubiminiName The path with the name of the specific rokubimini.
  * @param busManagers The list with the Bus Managers to be filled.
+ * @param nh The ROS NodeHandle to access the parameter server.
  *
  * @todo Find a better way to implement this:
  * We need to check if a unique_ptr to
@@ -132,6 +121,6 @@ void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::s
  */
 
 std::shared_ptr<rokubimini::setup::Rokubimini>
-createRokubiminiSetupFromFile(const YAML::Node& yamlNode, const std::string& setupFile,
-                              std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers);
+createRokubiminiSetup(const std::string& rokubiminiName,
+                      std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers, const NodeHandlePtr& nh);
 }  // namespace rokubimini

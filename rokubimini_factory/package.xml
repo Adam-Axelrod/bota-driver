@@ -13,7 +13,6 @@
   <buildtool_depend>catkin</buildtool_depend>
 
   <depend>rokubimini</depend>
-  <depend>yaml-cpp</depend>
   <depend>rokubimini_bus_manager</depend>
   <depend>rokubimini_serial</depend>
   <depend>rokubimini_ethercat</depend>

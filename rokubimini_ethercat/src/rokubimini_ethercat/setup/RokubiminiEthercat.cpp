@@ -7,24 +7,35 @@ namespace ethercat
 {
 namespace setup
 {
-void RokubiminiEthercat::fromFile(const YAML::Node& yamlNode, const std::string& setupFile)
+void RokubiminiEthercat::load(const std::string& rokubiminiName, NodeHandlePtr nh)
 {
-  Rokubimini::fromFile(yamlNode, setupFile);
-  if (yamlNode["ethercat_bus"])
+  Rokubimini::load(rokubiminiName, nh);
+  std::string ethercat_bus_string = rokubiminiName + "/setup/ethercat_bus";
+  if (nh->hasParam(ethercat_bus_string))
   {
-    ethercatBus_ = yamlNode["ethercat_bus"].as<std::string>();
+    nh->getParam(ethercat_bus_string, ethercatBus_);
   }
-  if (yamlNode["ethercat_address"])
+  else
   {
-    const auto ethercat_address = yamlNode["ethercat_address"].as<uint32_t>();
-    if (ethercat_address == 0)
+    ROS_ERROR("Could not find ethercat bus in Parameter Server: %s", ethercat_bus_string.c_str());
+  }
+
+  std::string ethercat_address_string = rokubiminiName + "/setup/ethercat_address";
+  if (nh->hasParam(ethercat_address_string))
+  {
+    int ethercat_address;
+    nh->getParam(ethercat_address_string, ethercat_address);
+    if (ethercat_address <= 0)
     {
-      throw ros::Exception("The EtherCAT address is 0.");
+      throw ros::Exception("The EtherCAT address is not a positive number");
     }
-    ethercatAddress_ = ethercat_address;
+    ethercatAddress_ = static_cast<uint32_t>(ethercat_address);
+  }
+  else
+  {
+    ROS_ERROR("Could not find ethercat address in Parameter Server: %s", ethercat_address_string.c_str());
   }
 }
-
 }  // namespace setup
 }  // namespace ethercat
 }  // namespace rokubimini

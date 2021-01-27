@@ -120,12 +120,16 @@ You need to have sudo rights to the network card. Use the provided setcap launch
   roslaunch bota_device_driver  rokubimini_wrapper.launch password:=<your_sudo_password>
 ```
 
-or you could run it without using your password (and without accessing the network card with sudo credentials though), with:
+or you could run it without using your password (and without accessing the network card with sudo credentials though), with the following command (please select the most suitable to your case):
 
 ```bash
-  roslaunch bota_device_driver  rokubimini.launch
+  roslaunch bota_device_driver  rokubimini_serial.launch
+  # OR
+  roslaunch bota_device_driver  rokubimini_ethercat.launch
+  # OR
+  roslaunch bota_device_driver  rokubimini_multiple.launch
 ```
-**Note:** The above command should be combined with escalated privileges (e.g. `su root`) to work with the EtherCAT devices. If no EtherCAT device is present, the above command could work without `root` privileges provided that the user is in the `dialout` group. This can be done with:
+**Note:** The above commands should be combined with escalated privileges (e.g. `su root`) if you work with EtherCAT devices (and you selected the corresponding `launch` file). If no EtherCAT device is present, the `roslaunch` commands with only serial devices could work without `root` privileges provided that the user is in the `dialout` group. This can be done with:
 
 ```bash
 sudo usermod -a -G dialout username
@@ -134,20 +138,19 @@ Please log off and log in again for the changes to take effect!
 
 ### Configuration
 
-The following parameters can be set in `setup.yaml`:
+In order to run your existing setup, you should modify accordingly the launch file that matches your case (`serial`, `ethercat` or `multiple` - found in `bota_device_driver/launch` directory). In these `launch` files, the following parameters can be set:
 
 - name: The name of the rokubimini devices. Needed to handle multiple devices on the master side,
 - configuration_file: The relative path to the configuration file of the sensor
-- product_code: The product code of each device.
-- For the ethercat devices:
+- product_code: The product code of each device. For now this is `1` for `serial` and `2` for `ethercat`.
+- For the `ethercat` devices:
   - ethercat_bus: The ethercat bus containing the sensor. Is the ethernet adapter name on which the sensor is connected to, as indicated in the ifconfig command output.
   - ethercat_address: The address of the slave. Ethercat addresss are distributed to each slave incrementally. The slave closest to the master has address 1, the second one 2 etc.
-  - ethercat_pdo_type: The PDO type used for communication. Details about different PDO types can be found in the object dictionary. Currently, we only support Z
-- For the serial devices:
+- For the `serial` devices:
   - port: The serial port to connect to communicate with the serial sensor.
   - baud_rate: The baud rate used for the serial communication.
 
-The following parameters can be set in `rokubimini_sensor.yaml`:
+For configuring the sensor parameters, the following parameters can be set in a `rokubimini_sensor.yaml` file (and set in the `configuration_file` parameter of the `launch` file):
 
 - set_reading_to_nan_on_disconnect: Sets the reading to nan when the sensor disconnects
 - imu_acceleration_range: 0 = ±2g, 1 = ±4g, 2 = ±8g, 3 = ±16g

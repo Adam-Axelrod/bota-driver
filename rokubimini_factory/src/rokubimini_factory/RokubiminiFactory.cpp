@@ -9,27 +9,28 @@
 #include <rokubimini_ethercat/RokubiminiEthercatBusManager.hpp>
 #include <utility>
 
-#include <yaml-cpp/yaml.h>
-
 using namespace std;
 using namespace rokubimini::ethercat;
 using namespace rokubimini::serial;
+
 namespace rokubimini
 {
-std::shared_ptr<rokubimini::setup::Rokubimini> createRokubiminiSetupFromFile(
-    const YAML::Node& yamlNode, const std::string& setupFile, vector<unique_ptr<RokubiminiBusManager>>& busManagers)
+std::shared_ptr<rokubimini::setup::Rokubimini>
+createRokubiminiSetup(const std::string& rokubiminiName,
+                      std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers, const NodeHandlePtr& nh)
 {
   std::shared_ptr<rokubimini::setup::Rokubimini> rokubimini_setup;
   busType product_code;
-  if (yamlNode["product_code"])
+  std::string product_code_string = rokubiminiName + "/setup/product_code";
+  if (nh->hasParam(product_code_string))
   {
-    product_code = parseProductCodeFromYamlNode(yamlNode);
+    product_code = parseProductCode(product_code_string, nh);
     switch (product_code)
     {
       case ETHERCAT:
       {
         auto ethercat_setup = make_shared<rokubimini::ethercat::setup::RokubiminiEthercat>();
-        ethercat_setup->fromFile(yamlNode, setupFile);
+        ethercat_setup->load(rokubiminiName, nh);
         // check TODO in doxygen.
         bool bus_manager_found = false;
         for (auto& bus_manager : busManagers)
@@ -56,8 +57,7 @@ std::shared_ptr<rokubimini::setup::Rokubimini> createRokubiminiSetupFromFile(
       case SERIAL:
       {
         auto serial_setup = make_shared<rokubimini::serial::setup::RokubiminiSerial>();
-        serial_setup->fromFile(yamlNode, setupFile);
-
+        serial_setup->load(rokubiminiName, nh);
         // check TODO in doxygen.
         bool bus_manager_found = false;
         for (auto& bus_manager : busManagers)
@@ -82,100 +82,99 @@ std::shared_ptr<rokubimini::setup::Rokubimini> createRokubiminiSetupFromFile(
         break;
       }
       default:
-        ROS_ERROR("Wrongly typed product code in a rokubimini setup!");
+        ROS_ERROR("Product code of rokubimini is not valid");
         rokubimini_setup = nullptr;
         break;
     }
   }
   else
   {
-    ROS_ERROR("Could not find product code of one Rokubimini in the Bus Setup file!");
+    ROS_ERROR("Could not find product code of one Rokubimini in the Bus Setup");
     rokubimini_setup = nullptr;
   }
   return rokubimini_setup;
 }
 
-busType parseProductCodeFromYamlNode(const YAML::Node& yamlNode)
+busType parseProductCode(const std::string& productCode, const NodeHandlePtr& nh)
 {
-  auto product_code = yamlNode["product_code"].as<std::uint32_t>();
-  return (busType)product_code;
+  int product_code;
+  nh->getParam(productCode, product_code);
+  return (busType) static_cast<std::uint32_t>(product_code);
 }
 
-rokubimini::Rokubimini* createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup)
+std::shared_ptr<rokubimini::Rokubimini>
+createRokubiminiFactory(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup, const NodeHandlePtr& nh)
 {
-  rokubimini::Rokubimini* rokubimini = nullptr;
+  std::shared_ptr<rokubimini::Rokubimini> rokubimini = nullptr;
   auto product_code = rokubiminiSetup->productCode_;
   switch (product_code)
   {
     case ETHERCAT:
     {
-      rokubimini = new RokubiminiEthercat();
+      rokubimini = make_shared<RokubiminiEthercat>();
+      rokubimini->setNodeHandle(nh);
       break;
     }
     case SERIAL:
     {
-      rokubimini = new RokubiminiSerial();
+      rokubimini = make_shared<RokubiminiSerial>();
+      rokubimini->setNodeHandle(nh);
       break;
     }
     default:
-      ROS_ERROR("Wrongly typed product code in a rokubimini setup!");
+      ROS_ERROR("Product code of rokubimini with name '%s' is not valid: %u", rokubiminiSetup->name_.c_str(),
+                rokubiminiSetup->productCode_);
       break;
   }
-  return (rokubimini::Rokubimini*)rokubimini;
+  return rokubimini;
 }
-void loadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
-                          vector<unique_ptr<RokubiminiBusManager>>& busManagers)
+bool loadBusSetupFromParamServer(const rokubimini::setup::SetupPtr& setup,
+                                 std::vector<unique_ptr<RokubiminiBusManager>>& busManagers, const NodeHandlePtr& nh)
 {
-  YAML::Node yaml_node = YAML::LoadFile(setupFile);
-  if (yaml_node["rokubiminis"])
+  ROS_INFO("Loading bus setup");
+  try
   {
+    std::vector<std::string> keys;
+    std::string rokubimini_name;
     // Clear the rokubiminis first.
     setup->rokubiminis_.clear();
+    nh->getParamNames(keys);
 
-    const YAML::Node rokubiminis = yaml_node["rokubiminis"];
-
-    for (const auto& i : rokubiminis)
+    for (const auto& key : keys)
     {
-      auto rokubimini = createRokubiminiSetupFromFile(i, setupFile, busManagers);
-      setup->rokubiminis_.push_back(rokubimini);
+      // append only parameter names starting with "/rokubimini" and have "/setup/name"
+      if (key.find("/rokubimini") == 0 && key.find("/setup/name") != std::string::npos)
+      {
+        nh->getParam(key, rokubimini_name);
+        ROS_DEBUG("Key is: %s and name is: %s", key.c_str(), rokubimini_name.c_str());
+        auto rokubimini = createRokubiminiSetup(rokubimini_name, busManagers, nh);
+        ROS_DEBUG("New rokubimini with name: %s and product code: %u", rokubimini->name_.c_str(),
+                  rokubimini->productCode_);
+        setup->rokubiminis_.push_back(rokubimini);
+      }
     }
     ROS_DEBUG("Number of bus managers: %zu", busManagers.size());
     ROS_DEBUG("Number of RokubiminiSetups: %zu", setup->rokubiminis_.size());
   }
-}
-
-bool checkAndLoadBusSetupFromFile(const rokubimini::setup::SetupPtr& setup, const std::string& setupFile,
-                                  vector<unique_ptr<RokubiminiBusManager>>& busManagers)
-{
-  // If loadSetup() without argument is called, the setupFile is empty.
-  // In this case, the default setup is used.
-  if (!setupFile.empty())
+  catch (const ros::Exception& exception)
   {
-    ROS_INFO("Loading setup file");
-    try
-    {
-      loadBusSetupFromFile(setup, setupFile, busManagers);
-      // setup->fromFile(setupFile);
-    }
-    catch (const ros::Exception& exception)
-    {
-      ROS_ERROR_STREAM("Caught an exception while loading the setup: " << exception.what());
-      return false;
-    }
+    ROS_ERROR_STREAM("Caught an exception while loading the setup: " << exception.what());
+    return false;
   }
   return true;
 }
+
 rokubimini::setup::SetupPtr createSetup()
 {
   return rokubimini::setup::SetupPtr(new rokubimini::setup::Setup());
 }
-rokubimini::setup::SetupPtr loadBusSetup(const std::string& configurationFile,
-                                         vector<unique_ptr<RokubiminiBusManager>>& busManagers)
+rokubimini::setup::SetupPtr loadBusSetup(std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers,
+                                         NodeHandlePtr nh)
 {
   auto setup = createSetup();
-  if (!checkAndLoadBusSetupFromFile(setup, configurationFile, busManagers))
+  if (!loadBusSetupFromParamServer(setup, busManagers, nh))
   {
-    ROS_ERROR("Could not load Bus Setup from file!");
+    ROS_ERROR("Could not load Bus Setup!");
     return nullptr;
   }
   return setup;

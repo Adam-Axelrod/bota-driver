@@ -2,11 +2,13 @@
 #include <bota_signal_handler/SignalHandler.hpp>
 #include <rokubimini_manager/Manager.hpp>
 #include <rokubimini_factory/RokubiminiFactory.hpp>
+#include <utility>
 
 namespace rokubimini
 {
-RokubiminiManager::RokubiminiManager(const bool standalone, const bool installSignalHandler, const double timeStep)
-  : rokubiminis_(), busManagers_(), standalone_(standalone), timeStep_(timeStep)
+RokubiminiManager::RokubiminiManager(const bool standalone, const bool installSignalHandler, const double timeStep,
+                                     NodeHandlePtr nh)
+  : rokubiminis_(), busManagers_(), standalone_(standalone), timeStep_(timeStep), nh_(std::move(nh))
 {
   if (installSignalHandler)
   {
@@ -35,12 +37,12 @@ std::vector<std::shared_ptr<Rokubimini>> RokubiminiManager::getRokubiminis() con
   }
   return rokubimini_out;
 }
-bool RokubiminiManager::loadSetup(const std::string& configurationFile)
+bool RokubiminiManager::loadSetup()
 {
-  auto setup = rokubimini::loadBusSetup(configurationFile, busManagers_);
+  auto setup = rokubimini::loadBusSetup(busManagers_, nh_);
   if (setup == nullptr)
   {
-    ROS_ERROR_STREAM("Could not load Bus Setup from file: " << configurationFile);
+    ROS_ERROR("Could not load Bus Setup");
     return false;
   }
   return createRokubiminisFromSetup(setup);
@@ -70,8 +72,8 @@ bool RokubiminiManager::loadBusManagersSetup()
 bool RokubiminiManager::RokubiminiManager::createAndConfigureRokubimini(
     const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup)
 {
-  auto rokubimini = rokubimini::createRokubiminiFactory(rokubiminiSetup);
-  if (!rokubimini->loadRokubiminiSetup(rokubiminiSetup.get()))
+  auto rokubimini = rokubimini::createRokubiminiFactory(rokubiminiSetup, nh_);
+  if (!rokubimini->loadRokubiminiSetup(rokubiminiSetup))
   {
     return false;
   }
@@ -82,7 +84,7 @@ bool RokubiminiManager::RokubiminiManager::createAndConfigureRokubimini(
   return true;
 }
 
-bool RokubiminiManager::addRokubimini(Rokubimini* rokubimini)
+bool RokubiminiManager::addRokubimini(const std::shared_ptr<Rokubimini>& rokubimini)
 {
   const std::string name = rokubimini->getName();
   if (rokubiminiExists(name))
@@ -90,7 +92,7 @@ bool RokubiminiManager::addRokubimini(Rokubimini* rokubimini)
     ROS_ERROR_STREAM("Cannot add Rokubimini with name '" << name << "', because it already exists.");
     return false;
   }
-  rokubiminis_.push_back(std::shared_ptr<Rokubimini>(rokubimini));
+  rokubiminis_.push_back(rokubimini);
   return true;
 }
 bool RokubiminiManager::rokubiminiExists(const std::string& name) const

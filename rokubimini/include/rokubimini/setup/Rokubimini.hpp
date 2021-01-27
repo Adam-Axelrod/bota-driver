@@ -4,11 +4,9 @@
 #include <memory>
 #include <string>
 
-// yaml-cpp
-#include <yaml-cpp/yaml.h>
-
 // rokubimini
 #include "rokubimini/configuration/Configuration.hpp"
+#include <ros/node_handle.h>
 
 namespace rokubimini
 {
@@ -24,6 +22,7 @@ namespace setup
 class Rokubimini
 {
 public:
+  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
   /**
    * @fn Setup()
    *
@@ -34,14 +33,14 @@ public:
   virtual ~Rokubimini() = default;
 
   /**
-   * @fn void fromFile(const YAML::Node &yamlNode, const std::string &setupFile)
+   * @fn virtual void load(const std::string& rokubiminiName, NodeHandlePtr nh)
    *
-   * @brief Loads the Rokubimini Setup found in the setup file.
+   * @brief Loads the sensor configuration from the parameter server
    *
-   * @param yamlNode The yaml node to be parsed, located in the setup file.
-   * @param setupFile The name of the setup file.
+   * @param rokubiminiName The name of the rokubimini to search in the parameter server.
+   * @param nh The ROS NodeHandle to access the parameter server.
    */
-  virtual void fromFile(const YAML::Node& yamlNode, const std::string& setupFile);
+  virtual void load(const std::string& rokubiminiName, NodeHandlePtr nh);
 
 public:
   /**

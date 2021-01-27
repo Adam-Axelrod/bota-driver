@@ -7,27 +7,31 @@ namespace serial
 {
 namespace setup
 {
-void RokubiminiSerial::fromFile(const YAML::Node& yamlNode, const std::string& setupFile)
+void RokubiminiSerial::load(const std::string& rokubiminiName, NodeHandlePtr nh)
 {
-  Rokubimini::fromFile(yamlNode, setupFile);
-  if (yamlNode["port"])
+  Rokubimini::load(rokubiminiName, nh);
+  std::string port_string = rokubiminiName + "/setup/port";
+  if (nh->hasParam(port_string))
   {
-    serialPort_ = yamlNode["port"].as<std::string>();
+    nh->getParam(port_string, serialPort_);
   }
-  if (yamlNode["baud_rate"])
+  else
   {
-    baudRate_ = yamlNode["baud_rate"].as<uint32_t>();
+    ROS_ERROR("Could not find serial port in Parameter Server: %s", port_string.c_str());
   }
-  // if (yamlNode.hasKey("version"))
-  // {
-  //   version_ = yamlNode["version"].as<std::string>();
-  // }
-  // if (yamlNode.hasKey("dev_pid"))
-  // {
-  //   devPid_ = yamlNode["dev_pid"].as<std::uint32_t>();
-  // }
-}
 
+  std::string baud_rate_string = rokubiminiName + "/setup/baud_rate";
+  if (nh->hasParam(baud_rate_string))
+  {
+    int baud_rate;
+    nh->getParam(baud_rate_string, baud_rate);
+    baudRate_ = static_cast<uint32_t>(baud_rate);
+  }
+  else
+  {
+    ROS_ERROR("Could not find baud rate in Parameter Server: %s", baud_rate_string.c_str());
+  }
+}
 }  // namespace setup
 }  // namespace serial
 }  // namespace rokubimini

@@ -4,9 +4,6 @@
 #include <memory>
 #include <vector>
 
-// yaml-cpp
-#include <yaml-cpp/yaml.h>
-
 // rokubimini
 #include "rokubimini/configuration/Configuration.hpp"
 #include "rokubimini/setup/Rokubimini.hpp"
@@ -34,15 +31,6 @@ public:
   virtual ~Setup() = default;
 
   /**
-   * @fn void fromFile(const std::string &setupFile)
-   *
-   * @brief Loads the Setup found in the setup file.
-   *
-   * @param setupFile The name of the setup file.
-   */
-  void fromFile(const std::string& setupFile);
-
-  /**
    * @fn std::shared_ptr<Rokubimini> createRokubimini() const
    *
    * @brief Creates a Rokubimini Setup instance.
@@ -58,6 +46,8 @@ public:
    *
    */
   std::vector<std::shared_ptr<Rokubimini>> rokubiminis_;
+  // std::vector<std::map<std::string,std::string>> rokubiminiSetups_;
+  // ros::Nodehandle nh_;
 };
 
 using SetupPtr = std::shared_ptr<Setup>;
