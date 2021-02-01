@@ -503,6 +503,17 @@ public:
     pollingThreadTimeStep_ = timeStep;
   }
 
+  /**
+   * @fn bool hasFrameSync()
+   *
+   * @brief Returns if there is frame synchronization with the device.
+   * @return True if there is.
+   */
+  bool hasFrameSync()
+  {
+    return frameSync_;
+  }
+
 private:
   /**
    * @fn bool startPollingThread()
@@ -542,17 +553,48 @@ private:
   {
     return false;
   }
+
   using timespec = struct timespec;
+
+  /**
+   * @fn inline double diffSec(timespec a, timespec b)
+   *
+   * @brief Calculates the difference (b-a) of two timespecs in seconds.
+   *
+   * @param a The first timespec.
+   * @param b The second timespec.
+   * @return The difference in seconds.
+   *
+   */
   inline double diffSec(timespec a, timespec b)
   {
     return (static_cast<double>(b.tv_sec - a.tv_sec) + static_cast<double>(b.tv_nsec - a.tv_nsec) / NSEC_PER_SEC);
   }
 
+  /**
+   * @fn inline double timespecToSec(timespec t)
+   *
+   * @brief Converts a timespec to seconds.
+   *
+   * @param t The timespec.
+   * @return The seconds.
+   *
+   */
   inline double timespecToSec(timespec t)
   {
     return (static_cast<double>(t.tv_sec) + static_cast<double>(t.tv_nsec) / NSEC_PER_SEC);
   }
 
+  /**
+   * @fn inline timespec timespecAdd(timespec a, timespec b)
+   *
+   * @brief Calculates the sum of two timespecs.
+   *
+   * @param a The first timespec.
+   * @param b The second timespec.
+   * @return The timespec after adding the two input timespecs.
+   *
+   */
   inline timespec timespecAdd(timespec a, timespec b)
   {
     timespec result;

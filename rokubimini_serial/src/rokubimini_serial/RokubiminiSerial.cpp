@@ -24,7 +24,7 @@ bool RokubiminiSerial::init()
   double time_step;
   if (!nh_->getParam("time_step", time_step))
   {
-    ROS_ERROR("Failed to retrieve 'time_step' parameter");
+    ROS_ERROR("[%s] Failed to retrieve 'time_step' parameter", name_.c_str());
     return false;
   }
   implPtr_->setPollingTimeStep(time_step);
@@ -207,18 +207,25 @@ void RokubiminiSerial::createRosPublishers()
 
 void RokubiminiSerial::publishRosMessages()
 {
-  auto reading = getReading();
-  rokubimini_msgs::Reading reading_msg;
-  reading_msg.header.stamp = reading.getWrench().header.stamp;
-  reading_msg.header.frame_id = reading.getWrench().header.frame_id;
-  reading_msg.statusword = reading.getStatusword().getData();
-  reading_msg.wrench = reading.getWrench();
-  reading_msg.isForceTorqueSaturated = reading.isForceTorqueSaturated();
-  reading_msg.temperature = reading.getTemperature();
+  if (implPtr_->hasFrameSync() && implPtr_->isRunning())
+  {
+    auto reading = getReading();
+    rokubimini_msgs::Reading reading_msg;
+    reading_msg.header.stamp = reading.getWrench().header.stamp;
+    reading_msg.header.frame_id = reading.getWrench().header.frame_id;
+    reading_msg.statusword = reading.getStatusword().getData();
+    reading_msg.wrench = reading.getWrench();
+    reading_msg.isForceTorqueSaturated = reading.isForceTorqueSaturated();
+    reading_msg.temperature = reading.getTemperature();
 
-  readingPublisher_->publish(reading_msg);
-  wrenchPublisher_->publish(reading.getWrench());
-  temperaturePublisher_->publish(reading.getTemperature());
+    readingPublisher_->publish(reading_msg);
+    wrenchPublisher_->publish(reading.getWrench());
+    temperaturePublisher_->publish(reading.getTemperature());
+  }
+  else
+  {
+    ROS_ERROR_THROTTLE(3, "[%s] Driver failed to synchronize with the device", name_.c_str());
+  }
 }
 
 void RokubiminiSerial::signalShutdown()
