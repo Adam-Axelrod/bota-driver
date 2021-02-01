@@ -25,7 +25,7 @@ using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
  *
  */
 rokubimini::setup::SetupPtr loadBusSetup(std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers,
-                                         NodeHandlePtr nh);
+                                         const NodeHandlePtr& nh);
 
 /**
  * @fn busType parseProductCode(const std::string& productCode, NodeHandlePtr nh)

@@ -169,7 +169,7 @@ rokubimini::setup::SetupPtr createSetup()
   return rokubimini::setup::SetupPtr(new rokubimini::setup::Setup());
 }
 rokubimini::setup::SetupPtr loadBusSetup(std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers,
-                                         NodeHandlePtr nh)
+                                         const NodeHandlePtr& nh)
 {
   auto setup = createSetup();
   if (!loadBusSetupFromParamServer(setup, busManagers, nh))

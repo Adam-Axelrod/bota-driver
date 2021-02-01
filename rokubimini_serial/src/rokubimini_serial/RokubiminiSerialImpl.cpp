@@ -11,7 +11,6 @@
 #include <time.h>
 #include <unistd.h>
 #include <cerrno>
-#include <fstream>
 #include <functional>
 #include <thread>
 #include <sys/wait.h>
@@ -42,7 +41,6 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , usbStreamOut_{ nullptr }
   , timeStampSecs_(0.0)
   , runInThreadedMode_(true)
-  , pollingThreadUpdateRateSecs_(0.0025)
   , useDeviceTimeStamps_(false)
   , connectionThread_()
   , pollingThread_()
@@ -560,34 +558,21 @@ void RokubiminiSerialImpl::pollingWorker()
   double time_stamp = 0.0;
 
   // Variables for timing
-  const double update_rate_hz = 1.0 / pollingThreadUpdateRateSecs_;
-  struct timespec tnow, tloop, tduration;
+  timespec t_poll_before, t_poll_after, t_cycle, t_loop;
+  double time_delta;
   bool run_processing = true;
   unsigned long loop_counter = 0;
   pollingSyncErrorCounter_ = 0;
 
-  // Initialize timers
-  // NOTE: tnow is always measured from the clock, while tloop is incremented
-  // according to the sampling rate. If they are different at each loop iteration
-  // then processing might be slow, causing sensor polling to be of the
-  // synchronization
-
-  clock_gettime(CLOCK_MONOTONIC_RAW, &tnow);
-  tloop = tnow;
-  tduration.tv_sec = 0;
-  tduration.tv_nsec = 0;
+  // create timespec for the cycle time by breaking the time step into integral and fractional part with modf()
+  double int_part;
+  t_cycle.tv_nsec = NSEC_PER_SEC * modf(pollingThreadTimeStep_, &int_part);
+  t_cycle.tv_sec = static_cast<uint64_t>(int_part);
 
   // Start sensor polling
   while (isRunning_ && modeState_ == ModeState::RUN_MODE)
   {
-    // Check if loop is out of synchronization
-    double time_delta = (double)(tduration.tv_sec) + (double)(tduration.tv_nsec) * 1e-9;
-    if (fabs(time_delta) > 5e-3)
-    {
-      pollingSyncErrorCounter_++;
-      ROS_WARN("[%s] Polling is out of sync! TimeDelta=%f", name_.c_str(), time_delta);
-    }
-
+    clock_gettime(CLOCK_MONOTONIC_RAW, &t_poll_before);
     // Poll the serial device, skipping processing in current iteration if no valid data has been received
     RxFrame frame;
 
@@ -606,7 +591,7 @@ void RokubiminiSerialImpl::pollingWorker()
       }
       else
       {
-        time_stamp = static_cast<double>(tnow.tv_sec) + 1.0e-9 * static_cast<double>(tnow.tv_nsec);
+        time_stamp = timespecToSec(t_poll_before);
       }
       // Store the final measurement into the primary buffer
       {
@@ -615,22 +600,19 @@ void RokubiminiSerialImpl::pollingWorker()
         timeStampSecs_ = time_stamp;
       }
     }
-
-    // Measure loop duration
-    clock_gettime(CLOCK_MONOTONIC_RAW, &tduration);
-    tduration.tv_nsec -= tnow.tv_nsec;
-    tduration.tv_sec -= tnow.tv_sec;
-
-    // Increment the time predicted time of the loop
-    tloop.tv_nsec += (int)(1e+9 / (double)(update_rate_hz)) - tduration.tv_nsec;
-    tloop.tv_sec += (int)(tloop.tv_nsec * 1e-9) - tduration.tv_sec;
-    tloop.tv_nsec = tloop.tv_nsec % 1000000000;
-
-    // Sleep to implement cyclic polling
-    clock_nanosleep(CLOCK_MONOTONIC_RAW, TIMER_ABSTIME, &tloop, nullptr);
-
-    // Measure the current absolute time
-    clock_gettime(CLOCK_MONOTONIC_RAW, &tnow);
+    clock_gettime(CLOCK_MONOTONIC_RAW, &t_poll_after);
+    time_delta = diffSec(t_poll_before, t_poll_after);
+    if (time_delta > pollingThreadTimeStep_)
+    {
+      pollingSyncErrorCounter_++;
+      ROS_WARN("[%s] Polling is out of sync! TimeDelta=%f", name_.c_str(), time_delta);
+    }
+    else
+    {
+      t_loop = timespecAdd(t_poll_before, t_cycle);
+      // Sleep to implement cyclic polling
+      clock_nanosleep(CLOCK_MONOTONIC_RAW, TIMER_ABSTIME, &t_loop, nullptr);
+    }
     loop_counter++;
   }
 
@@ -940,9 +922,9 @@ bool RokubiminiSerialImpl::printUserConfig()
   }
   uint8_t c;
   uint64_t timespec_diff_ns;
-  struct timespec tnow, tloop;
+  timespec tnow, t_loop;
   clock_gettime(CLOCK_MONOTONIC_RAW, &tnow);
-  tloop = tnow;
+  t_loop = tnow;
   lock.lock();
   ROS_INFO("[%s] Printing user configuration:", name_.c_str());
   do
@@ -954,8 +936,8 @@ bool RokubiminiSerialImpl::printUserConfig()
       usbStreamIn_.readsome((char*)&c, 1);
       printf("%c", c);
     }
-    clock_gettime(CLOCK_MONOTONIC_RAW, &tloop);
-    timespec_diff_ns = (tloop.tv_sec - tnow.tv_sec) * 1e9 + (tloop.tv_nsec - tnow.tv_nsec);
+    clock_gettime(CLOCK_MONOTONIC_RAW, &t_loop);
+    timespec_diff_ns = (t_loop.tv_sec - tnow.tv_sec) * 1e9 + (t_loop.tv_nsec - tnow.tv_nsec);
   } while (timespec_diff_ns < 1e9);  // run the loop for 1sec.
   lock.unlock();
   return true;
