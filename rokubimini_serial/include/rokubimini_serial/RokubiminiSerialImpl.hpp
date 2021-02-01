@@ -498,6 +498,10 @@ public:
   {
     return isRunning_;
   }
+  void setPollingTimeStep(double timeStep)
+  {
+    pollingThreadTimeStep_ = timeStep;
+  }
 
 private:
   /**
@@ -538,8 +542,32 @@ private:
   {
     return false;
   }
+  using timespec = struct timespec;
+  inline double diffSec(timespec a, timespec b)
+  {
+    return (static_cast<double>(b.tv_sec - a.tv_sec) + static_cast<double>(b.tv_nsec - a.tv_nsec) / NSEC_PER_SEC);
+  }
 
-  /************ rokubimini_interface methods **************/
+  inline double timespecToSec(timespec t)
+  {
+    return (static_cast<double>(t.tv_sec) + static_cast<double>(t.tv_nsec) / NSEC_PER_SEC);
+  }
+
+  inline timespec timespecAdd(timespec a, timespec b)
+  {
+    timespec result;
+    if (static_cast<uint64_t>(a.tv_nsec + b.tv_nsec) >= NSEC_PER_SEC)
+    {
+      result.tv_sec = a.tv_sec + b.tv_sec + 1;
+      result.tv_nsec = a.tv_nsec + b.tv_nsec - NSEC_PER_SEC;
+    }
+    else
+    {
+      result.tv_sec = a.tv_sec + b.tv_sec;
+      result.tv_nsec = a.tv_nsec + b.tv_nsec;
+    }
+    return result;
+  }
 
   /**
    * @fn bool connect()
@@ -878,48 +906,6 @@ private:
    */
   double timeStampSecs_;
 
-  //! Latest low-pass filtered sample (after adjustment for calibrations)
-  // Wrench wrenchFiltered_;
-  //! Latest measurement sample (after adjustment for calibrations)
-  // Wrench wrenchMeasured_;
-  //! Latest measurement sample (after adjustment for calibrations)
-  // Wrench wrenchMeasuredCompensated_;
-
-  // boost::shared_mutex mutexWrenchMeasured_;
-  // boost::shared_mutex mutexWrenchMeasuredCompensated_;
-
-  /*
-   * Device calibrations
-   */
-
-  // bool isCalibrated_;
-
-  // //! The offset calibration
-  // WrenchRaw offsetWrenchRaw_;
-  // boost::shared_mutex mutexWrenchRawOffset_;
-
-  // //! The sensor calibration matrix
-  // Matrix6D calibrationMatrix_;
-  // boost::shared_mutex mutexCalibrationMatrix_;
-
-  // //! The bias calibration
-  // Wrench biasWrench_;
-  // boost::shared_mutex mutexBiasWrench_;
-  // //! The bias calibration
-  // Wrench biasWrenchCompensated_;
-  // boost::shared_mutex mutexBiasWrenchCompensated_;
-
-  // //! The temperature compensation
-  // Wrench temperatureCalibration_;
-  // boost::shared_mutex mutexTemperatureCalibration_;
-
-  /*
-   *  Driver internals
-   */
-
-  //! First-order, low-pass (discrete-time IIR) filter coefficient
-  // double lowPassFilterCoefficient_;
-
   /**
    * @var bool runInThreadedMode_
    *
@@ -930,14 +916,14 @@ private:
   bool runInThreadedMode_;
 
   /**
-   * @var double pollingThreadUpdateRateSecs_
+   * @var double pollingThreadTimeStep_
    *
    * @brief If setup, the sensor polling thread will poll at this
    * rate.
    *
    */
 
-  double pollingThreadUpdateRateSecs_;
+  double pollingThreadTimeStep_;
 
   /**
    * @var bool useDeviceTimeStamps_
@@ -1052,7 +1038,13 @@ private:
    *
    */
   unsigned int maxFrameSyncErrorCounts_;
-  /************ rokubimini_interface variables **************/
+  /**
+   * @var static uint64_t nsecPerSec_
+   *
+   * @brief The number of nanoseconds in a second.
+   *
+   */
+  const static uint64_t NSEC_PER_SEC = 1000000000;
 };
 
 using RokubiminiSerialImplPtr = std::shared_ptr<RokubiminiSerialImpl>;

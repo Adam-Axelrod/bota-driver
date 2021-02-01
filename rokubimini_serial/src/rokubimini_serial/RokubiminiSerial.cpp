@@ -21,6 +21,13 @@ void RokubiminiSerial::doStartupWithCommunication()
 
 bool RokubiminiSerial::init()
 {
+  double time_step;
+  if (!nh_->getParam("time_step", time_step))
+  {
+    ROS_ERROR("Failed to retrieve 'time_step' parameter");
+    return false;
+  }
+  implPtr_->setPollingTimeStep(time_step);
   return implPtr_->init();
 }
 
