@@ -558,7 +558,7 @@ void RokubiminiSerialImpl::pollingWorker()
   double time_stamp = 0.0;
 
   // Variables for timing
-  timespec t_poll_before, t_poll_after, t_cycle, t_loop;
+  timespec t_current, t_previous, t_cycle, t_loop;
   double time_delta;
   bool run_processing = true;
   unsigned long loop_counter = 0;
@@ -568,11 +568,19 @@ void RokubiminiSerialImpl::pollingWorker()
   double int_part;
   t_cycle.tv_nsec = NSEC_PER_SEC * modf(pollingThreadTimeStep_, &int_part);
   t_cycle.tv_sec = static_cast<uint64_t>(int_part);
+  clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
 
   // Start sensor polling
   while (isRunning_ && modeState_ == ModeState::RUN_MODE)
   {
-    clock_gettime(CLOCK_MONOTONIC_RAW, &t_poll_before);
+    t_previous = t_current;
+    clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+    time_delta = diffSec(t_previous, t_current);
+    if (time_delta > pollingThreadTimeStep_)
+    {
+      pollingSyncErrorCounter_++;
+      ROS_WARN("[%s] Polling is out of sync! TimeDelta=%f", name_.c_str(), time_delta);
+    }
     // Poll the serial device, skipping processing in current iteration if no valid data has been received
     RxFrame frame;
 
@@ -591,7 +599,7 @@ void RokubiminiSerialImpl::pollingWorker()
       }
       else
       {
-        time_stamp = timespecToSec(t_poll_before);
+        time_stamp = timespecToSec(t_current);
       }
       // Store the final measurement into the primary buffer
       {
@@ -600,19 +608,9 @@ void RokubiminiSerialImpl::pollingWorker()
         timeStampSecs_ = time_stamp;
       }
     }
-    clock_gettime(CLOCK_MONOTONIC_RAW, &t_poll_after);
-    time_delta = diffSec(t_poll_before, t_poll_after);
-    if (time_delta > pollingThreadTimeStep_)
-    {
-      pollingSyncErrorCounter_++;
-      ROS_WARN("[%s] Polling is out of sync! TimeDelta=%f", name_.c_str(), time_delta);
-    }
-    else
-    {
-      t_loop = timespecAdd(t_poll_before, t_cycle);
-      // Sleep to implement cyclic polling
-      clock_nanosleep(CLOCK_MONOTONIC_RAW, TIMER_ABSTIME, &t_loop, nullptr);
-    }
+    t_loop = timespecAdd(t_current, t_cycle);
+    // Sleep to implement cyclic polling
+    clock_nanosleep(CLOCK_MONOTONIC_RAW, TIMER_ABSTIME, &t_loop, nullptr);
     loop_counter++;
   }
 
