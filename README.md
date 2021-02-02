@@ -114,13 +114,8 @@ Contains the definitions of the ROS messages and services used for communication
 
 ## Usage
 
-You need to have sudo rights to the network card. Use the provided setcap launch files to achieve this:
-
-```bash
-  roslaunch bota_device_driver  rokubimini_wrapper.launch password:=<your_sudo_password>
-```
-
-or you could run it without using your password (and without accessing the network card with sudo credentials though), with the following command (please select the most suitable to your case):
+### Launching
+You need to have sudo rights to the network card, or you could run the driver without using your password (and without accessing the network card with sudo credentials though), with the following command (please select the most suitable to your case):
 
 ```bash
   roslaunch bota_device_driver  rokubimini_serial.launch
@@ -136,6 +131,18 @@ sudo usermod -a -G dialout username
 ```
 Please log off and log in again for the changes to take effect!
 
+### Extra `launch` Arguments
+
+- If you want to change the niceness of the node, consider adding the following XML element as `launch_prefix`:
+```xml
+	<arg name="launch_prefix" default="nice -n -10" />
+	...
+	<node name="rokubimini" pkg="bota_device_driver" type="bota_device_driver_node"  output="screen" launch-prefix="$(arg launch_prefix)" required="true">
+```
+- For using a `launch` file with `gdb`, you need the following XML element: 
+```xml
+  <arg name="launch_prefix_gdb" default="gdb -ex run --args" />
+```
 ### Configuration
 
 In order to run your existing setup, you should modify accordingly the launch file that matches your case (`serial`, `ethercat` or `multiple` - found in `bota_device_driver/launch` directory). In these `launch` files, the following parameters can be set:
@@ -179,7 +186,7 @@ None
 * **`/rokubimini/<name>/ft_sensor_readings/wrench`** ([`geometry_msgs/WrenchStamped`](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/WrenchStamped.html))
 * **`/rokubimini/<name>/ft_sensor_readings/temperature`** ([`sensor_msgs/Temperautre`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Temperature.html))
 
-The **`<name>`** is the configuration parameter `name` that is set from the [setup](bota_device_driver/config/setup.yaml).
+The **`<name>`** is the configuration parameter `name` that is set in the launch file.
 	
 ## Support
 
