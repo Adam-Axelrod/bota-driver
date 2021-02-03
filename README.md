@@ -124,7 +124,7 @@ You need to have sudo rights to the network card, or you could run the driver wi
   # OR
   roslaunch bota_device_driver  rokubimini_multiple.launch
 ```
-**Note:** The above commands should be combined with escalated privileges (e.g. `su root`) if you work with EtherCAT devices (and you selected the corresponding `launch` file). If no EtherCAT device is present, the `roslaunch` commands with only serial devices could work without `root` privileges provided that the user is in the `dialout` group. This can be done with:
+**Note:** The above commands should be combined with escalated privileges (e.g. `su root` or `sudo su`, if you don't have set a `root` password) if you work with EtherCAT devices (and you selected the corresponding `launch` file). If no EtherCAT device is present, the `roslaunch` commands with only serial devices could work without `root` privileges provided that the user is in the `dialout` group. This can be done with:
 
 ```bash
 sudo usermod -a -G dialout username
@@ -133,13 +133,21 @@ Please log off and log in again for the changes to take effect!
 
 ### Extra `launch` Arguments
 
-- If you want to change the niceness of the node, consider adding the following XML element as `launch_prefix`:
+#### Niceness
+If you want to change the niceness of the node, consider adding the following XML element as `launch_prefix`:
 ```xml
 	<arg name="launch_prefix" default="nice -n -10" />
 	...
 	<node name="rokubimini" pkg="bota_device_driver" type="bota_device_driver_node"  output="screen" launch-prefix="$(arg launch_prefix)" required="true">
 ```
-- For using a `launch` file with `gdb`, you need the following XML element: 
+**Note:** If you are running the launch file as a **normal** user, you need to append to your `/etc/security/limits.conf` file the following line (change `username` to your username):
+```bash
+username - nice -20
+```
+Please log off and log in again for the changes to take effect!
+
+#### GDB
+For using a `launch` file with `gdb`, you need the following XML element: 
 ```xml
   <arg name="launch_prefix_gdb" default="gdb -ex run --args" />
 ```
