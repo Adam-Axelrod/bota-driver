@@ -445,6 +445,14 @@ protected:
    *
    */
   ros::ServiceServer resetWrenchService_;
+
+  /**
+   * @var uint64_t noFrameSyncCounter_
+   *
+   * @brief The counter for measuring failed frame synchronizations.
+   *
+   */
+  uint64_t noFrameSyncCounter_{ 0 };
 };
 
 }  // namespace serial

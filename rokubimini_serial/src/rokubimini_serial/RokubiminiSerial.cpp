@@ -221,8 +221,14 @@ void RokubiminiSerial::publishRosMessages()
     readingPublisher_->publish(reading_msg);
     wrenchPublisher_->publish(reading.getWrench());
     temperaturePublisher_->publish(reading.getTemperature());
+    noFrameSyncCounter_ = 0;
   }
   else
+  {
+    noFrameSyncCounter_++;
+  }
+  // check if there is no synced frame over 100 times
+  if (noFrameSyncCounter_ > 100)
   {
     ROS_ERROR_THROTTLE(3, "[%s] Driver failed to synchronize with the device", name_.c_str());
   }
