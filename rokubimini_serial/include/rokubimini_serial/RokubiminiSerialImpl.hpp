@@ -498,6 +498,13 @@ public:
   {
     return isRunning_;
   }
+
+  /**
+   * @fn void setPollingTimeStep(double timeStep)
+   *
+   * @brief Sets the time step of the polling thread in seconds.
+   * @parameter timeStep The time step in seconds.
+   */
   void setPollingTimeStep(double timeStep)
   {
     pollingThreadTimeStep_ = timeStep;
