@@ -69,6 +69,15 @@ Changelog for package rokubimini_serial
 ------------------
 
 
+0.5.9 (2021-02-06)
+------------------
+* add url to wiki
+* Feature - add reset services
+* Feature - add firmware update
+* Separated adapter from urdf and changed publishing topic names in bota_driver.
+* fix bug on startup related to modeState
+* Contributors: Ilias Patsiaouras, Lefteris Kotsonis, Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/move-publishers-to-instances'
