@@ -68,6 +68,12 @@ Changelog for package rokubimini_factory
 * add condition for adding -faligned-new flag in GCC
 * Contributors: Mike Karamousadakis
 
+Forthcoming
+-----------
+* add url to wiki
+* fix catkin_lint warning: variable CMAKE_CXX_FLAGS is modified
+* Contributors: Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/remove-message-logger-dependency'

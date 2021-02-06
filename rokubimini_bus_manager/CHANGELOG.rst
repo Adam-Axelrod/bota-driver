@@ -61,6 +61,11 @@ Changelog for package rokubimini_bus_manager
 0.5.8 (2020-11-13)
 ------------------
 
+Forthcoming
+-----------
+* add url to wiki
+* Contributors: Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/rename-project' into 'master'

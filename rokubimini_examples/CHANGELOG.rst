@@ -62,6 +62,9 @@ Changelog for package rokubimini_examples
 0.5.8 (2020-11-13)
 ------------------
 
+Forthcoming
+-----------
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/remove-message-logger-dependency'

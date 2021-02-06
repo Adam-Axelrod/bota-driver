@@ -58,6 +58,21 @@ Changelog for package rokubimini_description
 0.5.8 (2020-11-13)
 ------------------
 
+Forthcoming
+-----------
+* add url to wiki
+* fix old path
+* Delete old urdf files.
+* Added realsense urdf.
+* Added rviz config.
+* Added sensone ocfigurations.
+* Added all the rokubi configurations in the urdf.
+* Added urdf for sensone.
+* Moved meshes into rokubimini_description.
+* Separated adapter from urdf and changed publishing topic names in bota_driver.
+* Added rokubi urdf form solidworks
+* Contributors: Lefteris Kotsonis, Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/remove-message-logger-dependency'
