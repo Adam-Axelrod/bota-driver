@@ -73,6 +73,16 @@ Changelog for package rokubimini_ethercat
 * add condition for adding -faligned-new flag in GCC
 * Contributors: Mike Karamousadakis
 
+0.5.9 (2021-02-06)
+------------------
+* add url to wiki
+* Move soem_interface to rokubimini namespace.
+* Feature - add reset services
+* Feature - add firmware update
+* Separated adapter from urdf and changed publishing topic names in bota_driver.
+* fix catkin_lint warning: variable CMAKE_CXX_FLAGS is modified
+* Contributors: Ilias Patsiaouras, Lefteris Kotsonis, Martin, Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/remove-redundant-ethercat-pdos'
