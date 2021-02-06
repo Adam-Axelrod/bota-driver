@@ -73,8 +73,8 @@ Changelog for package bota_driver
 0.5.8 (2020-11-13)
 ------------------
 
-Forthcoming
------------
+0.5.9 (2021-02-06)
+------------------
 * add url to wiki
 * Contributors: Mike Karamousadakis
 

@@ -73,8 +73,8 @@ Changelog for package rokubimini_ethercat
 * add condition for adding -faligned-new flag in GCC
 * Contributors: Mike Karamousadakis
 
-Forthcoming
------------
+0.5.9 (2021-02-06)
+------------------
 * add url to wiki
 * Move soem_interface to rokubimini namespace.
 * Feature - add reset services

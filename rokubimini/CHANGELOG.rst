@@ -74,8 +74,8 @@ Changelog for package rokubimini
 * add condition for adding -faligned-new flag in GCC
 * Contributors: Mike Karam, Mike Karamousadakis
 
-Forthcoming
------------
+0.5.9 (2021-02-06)
+------------------
 * add url to wiki
 * Feature - add firmware update
 * Feature - add unit testing of rokubimini
