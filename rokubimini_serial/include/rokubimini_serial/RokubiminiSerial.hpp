@@ -4,6 +4,8 @@
 #include <rokubimini_serial/RokubiminiSerialImpl.hpp>
 #include <rokubimini_msgs/FirmwareUpdateSerial.h>
 #include <rokubimini_msgs/ResetWrench.h>
+#include <boost/thread.hpp>
+
 namespace rokubimini
 {
 namespace serial
@@ -394,6 +396,8 @@ public:
    */
   void publishRosMessages() override;
 
+  void update();
+
 protected:
   /**
    * @var RokubiminiSerialImplPtr implPtr_
@@ -453,6 +457,8 @@ protected:
    *
    */
   uint64_t noFrameSyncCounter_{ 0 };
+
+  boost::thread publishingThread_;
 };
 
 }  // namespace serial

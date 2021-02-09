@@ -41,7 +41,7 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , usbStreamOut_{ nullptr }
   , timeStampSecs_(0.0)
   , runInThreadedMode_(true)
-  , useDeviceTimeStamps_(false)
+  // , useDeviceTimeStamps_(true)
   , connectionThread_()
   , pollingThread_()
   , connectionState_(ConnectionState::DISCONNECTED)
@@ -54,6 +54,7 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , frameCrcErrorCounter_(0)
   , frameSyncErrorCounter_(0)
   , maxFrameSyncErrorCounts_(10000)
+  , dataReady_{ false }
 {
   ROS_DEBUG("[%s] Device connected to serial port: %s with baudrate: %u \n", name_.c_str(), port_.c_str(), baudRate_);
   ros::Time::init();
@@ -107,6 +108,9 @@ void RokubiminiSerialImpl::shutdown()
   // Signal for termination (all background thread)
   isRunning_ = false;
 
+  // notify the publishing thread to stop
+  condVar_.notify_all();
+  
   // Shutdown the connection thread if running
   if (runInThreadedMode_ && connectionThread_.joinable())
   {
@@ -560,31 +564,32 @@ void RokubiminiSerialImpl::pollingWorker()
     }
   }
   double time_stamp = 0.0;
+  double time_stamp_previous, time_stamp_diff;
 
   // Variables for timing
   timespec t_current, t_previous, t_cycle, t_loop;
-  double time_delta;
+  // double time_delta;
   bool run_processing = true;
   unsigned long loop_counter = 0;
   pollingSyncErrorCounter_ = 0;
 
   // create timespec for the cycle time by breaking the time step into integral and fractional part with modf()
   double int_part;
-  t_cycle.tv_nsec = NSEC_PER_SEC * modf(pollingThreadTimeStep_, &int_part);
-  t_cycle.tv_sec = static_cast<uint64_t>(int_part);
-  clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+  // t_cycle.tv_nsec = NSEC_PER_SEC * modf(pollingThreadTimeStep_, &int_part);
+  // t_cycle.tv_sec = static_cast<uint64_t>(int_part);
+  // clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
 
   // Start sensor polling
   while (isRunning_ && modeState_ == ModeState::RUN_MODE)
   {
     t_previous = t_current;
     clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
-    time_delta = diffSec(t_previous, t_current);
-    if (time_delta > pollingThreadTimeStep_)
-    {
-      pollingSyncErrorCounter_++;
-      ROS_WARN("[%s] Polling is out of sync! TimeDelta=%f", name_.c_str(), time_delta);
-    }
+    // time_delta = diffSec(t_previous, t_current);
+    // if (time_delta > pollingThreadTimeStep_)
+    // {
+    //   pollingSyncErrorCounter_++;
+    //   ROS_WARN("[%s] Polling is out of sync! TimeDelta=%f", name_.c_str(), time_delta);
+    // }
     // Poll the serial device, skipping processing in current iteration if no valid data has been received
     RxFrame frame;
 
@@ -597,20 +602,28 @@ void RokubiminiSerialImpl::pollingWorker()
     if (connectionState_ == ConnectionState::CONNECTED && run_processing)
     {
       /* Set the time-stamp */
-      if (useDeviceTimeStamps_)
-      {
-        time_stamp = (double)frame.data.timestamp * 1e-6;
-      }
-      else
-      {
-        time_stamp = timespecToSec(t_current);
-      }
+      // if (useDeviceTimeStamps_)
+      // {
+      time_stamp_previous = time_stamp;
+      time_stamp = (double)frame.data.timestamp * 1e-6;
+
+      // change the t_cycle so that the loop time can adapt to the Hz of the sensor
+      time_stamp_diff = time_stamp - time_stamp_previous;
+      t_cycle.tv_nsec = NSEC_PER_SEC * modf(time_stamp_diff, &int_part);
+      t_cycle.tv_sec = static_cast<uint64_t>(int_part);
+      // }
+      // else
+      // {
+      //   time_stamp = timespecToSec(t_current);
+      // }
       // Store the final measurement into the primary buffer
       {
-        std::lock_guard<std::recursive_mutex> lock(readingMutex_);
+        std::lock_guard<std::mutex> lock(readingMutex_);
         frame_ = frame;
         timeStampSecs_ = time_stamp;
+        dataReady_ = true;
       }
+      condVar_.notify_one();
     }
     t_loop = timespecAdd(t_current, t_cycle);
     // Sleep to implement cyclic polling
@@ -640,24 +653,29 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
   if (isConnected())
   {
     {
-      std::lock_guard<std::recursive_mutex> lock(readingMutex_);
+      std::unique_lock<std::mutex> lock(readingMutex_);
+      condVar_.wait(lock, [&] { return dataReady_; });
+      if (isRunning_)
+      {
+        dataReady_ = false;
 
-      const auto& stamp = ros::Time::now();
+        const auto& stamp = ros::Time::now();
 
-      serialImplReading_.getWrench().header.stamp = stamp;
-      serialImplReading_.getWrench().header.frame_id = name_ + "_wrench";
-      serialImplReading_.getWrench().wrench.force.x = frame_.data.forces[0];
-      serialImplReading_.getWrench().wrench.force.y = frame_.data.forces[1];
-      serialImplReading_.getWrench().wrench.force.z = frame_.data.forces[2];
-      serialImplReading_.getWrench().wrench.torque.x = frame_.data.forces[3];
-      serialImplReading_.getWrench().wrench.torque.y = frame_.data.forces[4];
-      serialImplReading_.getWrench().wrench.torque.z = frame_.data.forces[5];
+        serialImplReading_.getWrench().header.stamp = stamp;
+        serialImplReading_.getWrench().header.frame_id = name_ + "_wrench";
+        serialImplReading_.getWrench().wrench.force.x = frame_.data.forces[0];
+        serialImplReading_.getWrench().wrench.force.y = frame_.data.forces[1];
+        serialImplReading_.getWrench().wrench.force.z = frame_.data.forces[2];
+        serialImplReading_.getWrench().wrench.torque.x = frame_.data.forces[3];
+        serialImplReading_.getWrench().wrench.torque.y = frame_.data.forces[4];
+        serialImplReading_.getWrench().wrench.torque.z = frame_.data.forces[5];
 
-      serialImplReading_.getTemperature().header.stamp = stamp;
-      serialImplReading_.getTemperature().header.frame_id = name_ + "_temp";
-      serialImplReading_.getTemperature().temperature = frame_.data.temperature;
-      serialImplReading_.getTemperature().variance = 0;  // unknown variance
-      reading = serialImplReading_;
+        serialImplReading_.getTemperature().header.stamp = stamp;
+        serialImplReading_.getTemperature().header.frame_id = name_ + "_temp";
+        serialImplReading_.getTemperature().temperature = frame_.data.temperature;
+        serialImplReading_.getTemperature().variance = 0;  // unknown variance
+        reading = serialImplReading_;
+      }
     }
   }
 }

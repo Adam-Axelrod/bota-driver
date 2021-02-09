@@ -16,21 +16,28 @@ void RokubiminiSerial::doStartupWithCommunication()
   ROS_DEBUG_STREAM("[" << name_.c_str() << "] Calibration Matrix of the sensor: "
                        << configuration_.getSensorCalibration().getCalibrationMatrix() << std::endl);
 
+  // start publishing thread
+  if (!publishingThread_.joinable())
+  {
+    ROS_INFO("[%s] Launching publishing thread.", name_.c_str());
+    publishingThread_ = boost::thread{ &RokubiminiSerial::update, this };
+  }
   implPtr_->startup();
 }
 
 bool RokubiminiSerial::init()
 {
-  double time_step;
-  if (!nh_->getParam("time_step", time_step))
-  {
-    ROS_ERROR("[%s] Failed to retrieve 'time_step' parameter", name_.c_str());
-    return false;
-  }
-  implPtr_->setPollingTimeStep(time_step);
   return implPtr_->init();
 }
 
+void RokubiminiSerial::update()
+{
+  while(implPtr_->isRunning())
+  {
+    updateProcessReading();
+    publishRosMessages();
+  }
+}
 void RokubiminiSerial::updateProcessReading()
 {
   /* ATTENTION
@@ -88,6 +95,13 @@ void RokubiminiSerial::updateProcessReading()
 void RokubiminiSerial::shutdownWithCommunication()
 {
   implPtr_->shutdown();
+  ROS_INFO("[%s] Driver will attempt to shut-down", name_.c_str());
+
+  // Shutdown the publishing thread if running
+  if (publishingThread_.joinable())
+  {
+    publishingThread_.join();
+  }
 }
 
 bool RokubiminiSerial::deviceIsMissing() const

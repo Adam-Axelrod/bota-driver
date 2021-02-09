@@ -22,6 +22,7 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <condition_variable>
 
 //! Device driver specific dependencies
 // #include "rokubimini_serial/RokubiminiSerialImplOptions.hpp"
@@ -505,10 +506,10 @@ public:
    * @brief Sets the time step of the polling thread in seconds.
    * @parameter timeStep The time step in seconds.
    */
-  void setPollingTimeStep(double timeStep)
-  {
-    pollingThreadTimeStep_ = timeStep;
-  }
+  // void setPollingTimeStep(double timeStep)
+  // {
+  //   pollingThreadTimeStep_ = timeStep;
+  // }
 
   /**
    * @fn bool hasFrameSync()
@@ -870,7 +871,7 @@ private:
    *
    */
 
-  mutable std::recursive_mutex readingMutex_;
+  mutable std::mutex readingMutex_;
 
   /**
    * @var mutable std::recursive_mutex serialMutex_
@@ -972,7 +973,7 @@ private:
    *
    */
 
-  double pollingThreadTimeStep_;
+  // double pollingThreadTimeStep_;
 
   /**
    * @var bool useDeviceTimeStamps_
@@ -982,7 +983,7 @@ private:
    *
    */
 
-  bool useDeviceTimeStamps_;
+  // bool useDeviceTimeStamps_;
 
   /**
    * @var boost::thread connectionThread_
@@ -1094,6 +1095,9 @@ private:
    *
    */
   const static uint64_t NSEC_PER_SEC = 1000000000;
+
+  std::condition_variable condVar_;
+  bool dataReady_{ false };
 };
 
 using RokubiminiSerialImplPtr = std::shared_ptr<RokubiminiSerialImpl>;

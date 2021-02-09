@@ -42,53 +42,53 @@ bool BotaDeviceDriver::init()
     return false;
   }
 
-  bota_worker::WorkerOptions options;
-  options.callback_ = std::bind(&BotaDeviceDriver::update, this, std::placeholders::_1);
-  options.defaultPriority_ = 10;  // this has high priority
-  options.name_ = "BotaDeviceDriver::updateWorker";
+  // bota_worker::WorkerOptions options;
+  // options.callback_ = std::bind(&BotaDeviceDriver::update, this, std::placeholders::_1);
+  // options.defaultPriority_ = 10;  // this has high priority
+  // options.name_ = "BotaDeviceDriver::updateWorker";
 
-  int minimumft_sampling_rate = std::numeric_limits<int>::max();
-  /* the following function has to be after setting the filter in order Sampling rate Object to be updated.
-   * The filters are set inside the startup function above */
-  for (const auto& rokubimini : rokubiminis)
-  {
-    int ft_sampling_rate;
-    rokubimini->getForceTorqueSamplingRate(ft_sampling_rate);
-    minimumft_sampling_rate = std::min(minimumft_sampling_rate, ft_sampling_rate);
-  }
+  // int minimumft_sampling_rate = std::numeric_limits<int>::max();
+  // /* the following function has to be after setting the filter in order Sampling rate Object to be updated.
+  //  * The filters are set inside the startup function above */
+  // for (const auto& rokubimini : rokubiminis)
+  // {
+  //   int ft_sampling_rate;
+  //   rokubimini->getForceTorqueSamplingRate(ft_sampling_rate);
+  //   minimumft_sampling_rate = std::min(minimumft_sampling_rate, ft_sampling_rate);
+  // }
 
-  /* never compare with equality floats */
-  if (time_step <= 0.000001)
-  {
-    options.timeStep_ = 1.0 / static_cast<float>(minimumft_sampling_rate);
-    ROS_WARN_STREAM("Starting Worker at " << 1 / options.timeStep_ << " Hz, based on force/torque sampling rate.");
-  }
-  else
-  {
-    options.timeStep_ = time_step;
-    ROS_WARN_STREAM("Starting Worker at " << 1 / options.timeStep_ << " Hz, based on selected time step.");
-  }
+  // /* never compare with equality floats */
+  // if (time_step <= 0.000001)
+  // {
+  //   options.timeStep_ = 1.0 / static_cast<float>(minimumft_sampling_rate);
+  //   ROS_WARN_STREAM("Starting Worker at " << 1 / options.timeStep_ << " Hz, based on force/torque sampling rate.");
+  // }
+  // else
+  // {
+  //   options.timeStep_ = time_step;
+  //   ROS_WARN_STREAM("Starting Worker at " << 1 / options.timeStep_ << " Hz, based on selected time step.");
+  // }
 
-  if (!this->addWorker(options))
-  {
-    ROS_ERROR_STREAM("[BotaDeviceDriver] Worker " << options.name_ << "could not be added!");
-    return false;
-  }
+  // if (!this->addWorker(options))
+  // {
+  //   ROS_ERROR_STREAM("[BotaDeviceDriver] Worker " << options.name_ << "could not be added!");
+  //   return false;
+  // }
   ROS_DEBUG("Finished initializing device driver");
   return true;
 }
 
-bool BotaDeviceDriver::update(const bota_worker::WorkerEvent& event)
-{
-  ROS_DEBUG("[BotaDeviceDriver]: update called");
-  rokubiminiManager_->updateCommunicationManagerReadMessages();
-  rokubiminiManager_->updateProcessReadings();
+// bool BotaDeviceDriver::update(const bota_worker::WorkerEvent& event)
+// {
+//   ROS_DEBUG("[BotaDeviceDriver]: update called");
+//   rokubiminiManager_->updateCommunicationManagerReadMessages();
+//   rokubiminiManager_->updateProcessReadings();
 
-  rokubiminiManager_->updateCommunicationManagerWriteMessages();
+//   rokubiminiManager_->updateCommunicationManagerWriteMessages();
 
-  rokubiminiManager_->publishRosMessages();
-  return true;
-}
+//   rokubiminiManager_->publishRosMessages();
+//   return true;
+// }
 
 void BotaDeviceDriver::cleanup()
 {
