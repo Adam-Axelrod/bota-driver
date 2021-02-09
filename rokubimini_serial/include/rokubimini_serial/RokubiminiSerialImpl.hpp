@@ -23,6 +23,7 @@
 #include <fstream>
 #include <string>
 #include <condition_variable>
+#include <deque>
 
 //! Device driver specific dependencies
 // #include "rokubimini_serial/RokubiminiSerialImplOptions.hpp"
@@ -656,7 +657,7 @@ private:
    */
 
   //!
-  bool readDevice(RxFrame& frame);
+  bool readDevice(std::deque<RxFrame>& frameVec);
 
   /**
    * @fn bool isConnected() const
@@ -944,6 +945,8 @@ private:
 
   RxFrame frame_;
 
+  // std::vector<RxFrame> frameVec_;
+
   /*
    *  Device measurements and data buffers
    */
@@ -1098,6 +1101,8 @@ private:
 
   std::condition_variable condVar_;
   bool dataReady_{ false };
+
+  uint32_t frameOffset_;
 };
 
 using RokubiminiSerialImplPtr = std::shared_ptr<RokubiminiSerialImpl>;
