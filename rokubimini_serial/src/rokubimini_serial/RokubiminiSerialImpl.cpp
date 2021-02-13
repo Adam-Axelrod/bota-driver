@@ -444,8 +444,8 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
   struct serial_struct ser_info;
 
   // make the fstreams unbuffered
-  usbStreamIn_.rdbuf()->pubsetbuf(0, 0);
-  usbStreamOut_.rdbuf()->pubsetbuf(0, 0);
+  usbStreamIn_.rdbuf()->pubsetbuf(nullptr, 0);
+  usbStreamOut_.rdbuf()->pubsetbuf(nullptr, 0);
 
   // Open the Serial Port
   usbFileDescriptor_ = open(port.c_str(), O_RDWR | O_NOCTTY);

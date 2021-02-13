@@ -473,6 +473,49 @@ protected:
    *
    */
   ros::ServiceServer resetWrenchService_;
+
+  /**
+   * @var std::atomic<bool> computeMeanWrenchFlag_
+   *
+   * @brief The flag for enabling the computation of the mean of the wrench measurements. Used withing the "reset
+   * service" callback.
+   *
+   */
+  std::atomic<bool> computeMeanWrenchFlag_{ false };
+
+  /**
+   * @var std::atomic<uint32_t> wrenchMessageCount_
+   *
+   * @brief The counter that is used for the computation of the mean of the wrench measurements. Used for the "reset
+   * service" callback.
+   *
+   */
+  std::atomic<uint32_t> wrenchMessageCount_{ 0 };
+
+  /**
+   * @var mutable std::recursive_mutex meanWrenchOffsetMutex_
+   *
+   * @brief The mutex for accessing the mean of the wrench measurements. Used for the "reset service" callback.
+   *
+   */
+  mutable std::recursive_mutex meanWrenchOffsetMutex_;
+
+  /**
+   * @var const static uint32_t totalNumberOfWrenchMessages_ = 200;
+   *
+   * @brief The total number of wrench messages to receive for computing the mean wrench offset. Used for the "reset
+   * service" callback.
+   *
+   */
+  const static uint32_t TOTAL_NUMBER_OF_WRENCH_MESSAGES = 200;
+
+  /**
+   * @var geometry_msgs::Wrench meanWrenchOffset_
+   *
+   * @brief The computed mean wrench offset. Used for the "reset service" callback.
+   *
+   */
+  geometry_msgs::Wrench meanWrenchOffset_;
 };
 
 template <>

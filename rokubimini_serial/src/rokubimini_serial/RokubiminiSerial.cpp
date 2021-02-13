@@ -218,6 +218,24 @@ void RokubiminiSerial::publishRosMessages()
     reading_msg.isForceTorqueSaturated = reading.isForceTorqueSaturated();
     reading_msg.temperature = reading.getTemperature();
 
+    // if reset wrench is triggered take the mean of the measurements
+    if (computeMeanWrenchFlag_)
+    {
+      std::lock_guard<std::recursive_mutex> lock(meanWrenchOffsetMutex_);
+      wrenchMessageCount_++;
+      meanWrenchOffset_.force.x +=
+          ((reading.getWrench().wrench.force.x - meanWrenchOffset_.force.x) / wrenchMessageCount_);
+      meanWrenchOffset_.force.y +=
+          ((reading.getWrench().wrench.force.y - meanWrenchOffset_.force.y) / wrenchMessageCount_);
+      meanWrenchOffset_.force.z +=
+          ((reading.getWrench().wrench.force.z - meanWrenchOffset_.force.z) / wrenchMessageCount_);
+      meanWrenchOffset_.torque.x +=
+          ((reading.getWrench().wrench.torque.x - meanWrenchOffset_.torque.x) / wrenchMessageCount_);
+      meanWrenchOffset_.torque.y +=
+          ((reading.getWrench().wrench.torque.y - meanWrenchOffset_.torque.y) / wrenchMessageCount_);
+      meanWrenchOffset_.torque.z +=
+          ((reading.getWrench().wrench.torque.z - meanWrenchOffset_.torque.z) / wrenchMessageCount_);
+    }
     readingPublisher_->publish(reading_msg);
     wrenchPublisher_->publish(reading.getWrench());
     temperaturePublisher_->publish(reading.getTemperature());
@@ -258,14 +276,36 @@ bool RokubiminiSerial::resetWrenchCallback(rokubimini_msgs::ResetWrench::Request
                                            rokubimini_msgs::ResetWrench::Response& response)
 {
   ROS_INFO("[%s] Reseting sensor measurements...", name_.c_str());
+
+  // initialize all variables to zero
+  meanWrenchOffset_.force.x = 0;
+  meanWrenchOffset_.force.y = 0;
+  meanWrenchOffset_.force.z = 0;
+  meanWrenchOffset_.torque.x = 0;
+  meanWrenchOffset_.torque.y = 0;
+  meanWrenchOffset_.torque.z = 0;
+  wrenchMessageCount_ = 0;
+  // enable the computation of the mean wrench
+  computeMeanWrenchFlag_ = true;
+  // wait for computing the mean of wrench measurements
+  while (wrenchMessageCount_ != TOTAL_NUMBER_OF_WRENCH_MESSAGES)
+    ;
+  // disable the computation of the mean wrench
+  computeMeanWrenchFlag_ = false;
+
   if (!setConfigMode())
   {
     ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
     response.success = false;
     return true;
   }
+  geometry_msgs::Wrench wrench;
+  // lock to get the meanWrenchOffset value
+  {
+    std::lock_guard<std::recursive_mutex> lock(meanWrenchOffsetMutex_);
+    wrench = meanWrenchOffset_;
+  }
 
-  auto wrench = getReading().getWrench().wrench;
   geometry_msgs::Wrench desired_wrench = request.desired_wrench;
   auto current_offset = configuration_.getForceTorqueOffset();
   Eigen::Matrix<double, 6, 1> new_offset;
