@@ -32,6 +32,7 @@
 #include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
+#include <rokubimini_serial/RokubiminiSerialCommunication.hpp>
 
 namespace rokubimini
 {
@@ -97,7 +98,21 @@ union RxFrame
   };
   uint8_t bytes[1];
 };
+struct baud_rates
+{
+  uint32_t baudRateInt;
+  uint32_t baudRateMask;
+};
+const static std::map<uint32_t, baud_rates> codeToBaudRateMap = {
+  { 0, { 9600, B9600 } },
+  { 1, { 57600, B576000 } },
+  // WARNING: The option no. 2, is used in the code as the default option. Be careful if you change this struct.
+  { 2, { 115200, B115200 } },
+  { 3, { 115200, B115200 } },
+  // WARNING: The option no. 4, is used in the code as the max option. Be careful if you change this struct.
+  { 4, { 500000, B500000 } }
 
+};
 /**
  *@class RokubiminiSerialImpl
  *
@@ -133,7 +148,7 @@ public:
    *
    */
 
-  RokubiminiSerialImpl(const std::string& name, const std::string& port, const std::uint32_t& baudRate);
+  RokubiminiSerialImpl(const std::string& name, const std::string& port);
 
   ~RokubiminiSerialImpl() = default;
 
@@ -449,7 +464,7 @@ public:
    * @return True if the operation was successful.
    */
   bool setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration, const uint8_t& dataFormat,
-                             const uint32_t& baudRate);
+                             const uint8_t& baudRate);
   /**
    * @fn bool saveConfigParameter()
    *
@@ -561,6 +576,7 @@ private:
     return false;
   }
 
+  bool parseCommSetup(RokubiminiSerialResponseRegexCommSetup& comm_setup);
   using timespec = struct timespec;
 
   /**
@@ -752,18 +768,6 @@ private:
    */
 
   bool initSensorCommunication(bool keepConnecting);
-
-  /**
-   * @fn std::uint32_t getBaudRateDefinition(const uint32_t& baudRate)
-   *
-   * @brief Returns the system definition for the given @a baudRate.
-   *
-   * @param baudRate The baudRate to find the definition for.
-   * @return The system definition.
-   *
-   */
-
-  std::uint32_t getBaudRateDefinition(const uint32_t& baudRate);
 
   /**
    * @fn bool initSerialPort(const std::string &port)

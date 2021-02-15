@@ -15,6 +15,5 @@
     <param name="ft_sensor0/setup/product_code"                        type="int"   value="1"/>
     <rosparam ns="ft_sensor0" command="load" file="$(find bota_device_driver)/config/rokubimini_sensor.yaml" />
     <param name="ft_sensor0/setup/port"                        type="string"   value="/dev/ttyUSB0"/>
-    <param name="ft_sensor0/setup/baud_rate"                        type="int"   value="460800"/>
   </node>
 </launch>

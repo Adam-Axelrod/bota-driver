@@ -43,7 +43,7 @@ bool RokubiminiSerialBusManager::addRokubiminiToBus(
     RokubiminiSerial* rokubimini, const std::shared_ptr<setup::RokubiminiSerial>& rokubiminiSerialSetup) const
 {
   auto impl_ptr = std::make_shared<RokubiminiSerialImpl>(
-      rokubiminiSerialSetup->name_, rokubiminiSerialSetup->serialPort_, rokubiminiSerialSetup->baudRate_);
+      rokubiminiSerialSetup->name_, rokubiminiSerialSetup->serialPort_);
 
   rokubimini->setImplPointer(impl_ptr);
   return true;
