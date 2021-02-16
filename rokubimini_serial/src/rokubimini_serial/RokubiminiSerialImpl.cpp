@@ -188,19 +188,17 @@ bool RokubiminiSerialImpl::connect(const std::string& port)
 
 bool RokubiminiSerialImpl::readDevice(std::deque<RxFrame>& frameVec)
 {
-  uint32_t number_of_frames = 1;
-  RxFrame placeholder[number_of_frames];
   uint32_t stored_chars;
   bool read_finished = false;
   timespec t_current, t_previous;
   double time_delta = 0.0;
-  double TIMEOUT = 0.01;
   RxFrame frame;
+  char dummy;
   // int ret;
   while (errorState_ == ErrorState::NO_ERROR && isRunning_ && modeState_ == ModeState::RUN_MODE)
   {
-    /* read the next available byte and check if is the header
-     * make sure to unget it after. emulating peek. Using static
+    /* peek the next available byte and check if is the header.
+     * make sure to consume it after, if it isn't. Using static
      * variable for the sync flag will preserve status of sync
      * between calls */
     while (!frameSync_)
@@ -208,11 +206,9 @@ bool RokubiminiSerialImpl::readDevice(std::deque<RxFrame>& frameVec)
       uint8_t possible_header;
       /* read bytes 1 by 1 to find the header */
       possible_header = usbStreamIn_.peek();
-      // usbStreamIn_.read((char*)&possible_header, sizeof(possible_header));
       if (possible_header == frameHeader)
       {
-        /* read the remaining frame to make check also CRC */
-        // usbStreamIn_.read((char*)&frame.bytes[sizeof(frame.header)], sizeof(frame) - sizeof(frame.header));
+        /* read the whole frame and check also CRC */
         usbStreamIn_.read((char*)&frame.bytes, sizeof(frame));
         if (frame.crc16_ccitt == calcCrc16X25(frame.data.bytes, sizeof(frame.data)))
         {
@@ -220,33 +216,23 @@ bool RokubiminiSerialImpl::readDevice(std::deque<RxFrame>& frameVec)
           frameSync_ = true;
           frameOffset_ = 0;
         }
-        else
-        {
-          /* if there is a frame that included the header 0xAA in
-           * a fixed position. Could be the above checking mechanism
-           * will get stuck because will find the wrong value as header
-           * then will remove from the buffer n bytes where n the size
-           * of the frame and then will find again exactly the same
-           * situation the wrong header. So we read on extra byte to make
-           * sure next time will start from the position that is size of frame
-           * plus 1. It works */
-          // remove the character that is not the header
-          char dummy;
-          // usbStreamIn_.read((char*)&dummy, sizeof(dummy));
-          usbStreamIn_.read((char*)&dummy, sizeof(dummy));
-          ROS_WARN("[%s] Skipping incomplete frame", name_.c_str());
-        }
+      }
+      else
+      {
+        // consume the wrong header
+        usbStreamIn_.read((char*)&dummy, sizeof(dummy));
       }
     }
     /* Read the sensor measurements frame assuming that is alligned with the RX buffer */
     try
     {
-      // frameOffset_ = 0;
       clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
-      while (!read_finished && time_delta < TIMEOUT)
+      ROS_INFO("[%s] Frame offset before reading is: %u", name_.c_str(), frameOffset_);
+      while (!read_finished && time_delta < TIMEOUT && frameVec.empty())
       // usbStreamIn_.read((char*)frame.bytes, sizeof(frame));
       {
-        stored_chars = usbStreamIn_.readsome((char*)placeholder + frameOffset_, sizeof(placeholder) - frameOffset_);
+        stored_chars =
+            usbStreamIn_.readsome((char*)&placeholder_[0].bytes + frameOffset_, sizeof(placeholder_) - frameOffset_);
         frameOffset_ += stored_chars;
         if (stored_chars == 0)
         {
@@ -260,23 +246,23 @@ bool RokubiminiSerialImpl::readDevice(std::deque<RxFrame>& frameVec)
         {
           uint32_t frame_num = frameOffset_ / sizeof(RxFrame);
           uint32_t remainer_bytes = frameOffset_ % sizeof(RxFrame);
-          ROS_INFO("[%s] Whole frames received: %d", name_.c_str(), frame_num);
+          ROS_INFO("[%s] Whole frames received: %u and remaining bytes: %u", name_.c_str(), frame_num, remainer_bytes);
           for (uint32_t i = 0; i < frame_num; i++)
           {
-            std::string str((char*)&placeholder[i].bytes, sizeof(RxFrame));
+            std::string str((char*)&placeholder_[i].bytes, sizeof(RxFrame));
             ROS_WARN("[%s] New frame available:", name_.c_str());
             for (unsigned char c : str)
             {
               printf("%#2.2x", c);
             }
             printf("\n");
-            frameVec.emplace_back(placeholder[i]);
+            frameVec.emplace_back(placeholder_[i]);
             ROS_WARN("[%s] New size of queue: %ld", name_.c_str(), frameVec.size());
           }
           if (remainer_bytes != 0)
           {
-            memmove(placeholder, &placeholder[frame_num], remainer_bytes);
-            memset((char*)placeholder + remainer_bytes, 0, sizeof(placeholder) - remainer_bytes);
+            memmove((char*)&placeholder_[0].bytes, (char*)&placeholder_[frame_num].bytes, remainer_bytes);
+            memset((char*)&placeholder_[0].bytes + remainer_bytes, 0, sizeof(placeholder_) - remainer_bytes);
           }
           frameOffset_ = remainer_bytes;
           read_finished = true;
@@ -284,20 +270,6 @@ bool RokubiminiSerialImpl::readDevice(std::deque<RxFrame>& frameVec)
         t_previous = t_current;
         clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
         time_delta += diffSec(t_previous, t_current);
-        // else
-        // {
-        //   // char buffer[37];
-        //   for (unsigned int i = 0; i < number_of_frames; i++)
-        //   {
-        //     std::string str(placeholder[i].bytes);
-        //     ROS_WARN("[%s] New frame available:", name_.c_str());
-        //     for (unsigned char c : str)
-        //     {
-        //       printf("%#2.2x", c);
-        //     }
-        //     printf("\n");
-        //   }
-        // }
       }
       if (time_delta > TIMEOUT)
       {
@@ -311,15 +283,16 @@ bool RokubiminiSerialImpl::readDevice(std::deque<RxFrame>& frameVec)
       errorState_ = ErrorState::PACKET_READING_ERROR;
       return false;
     }
+    RxFrame temp_frame;
     auto it = frameVec.begin();
     while (it != frameVec.end())
     {
-      frame = *it;
+      temp_frame = *it;
       /* Check if the frame is still aligned, otherwise exit */
-      if (frame.header != frameHeader)
+      if (temp_frame.header != frameHeader)
       {
         it = frameVec.erase(it);
-        ROS_WARN("[%s] New size of queue: %ld", name_.c_str(), frameVec.size());
+        ROS_WARN("[%s] Removed a frame. New size of queue: %ld", name_.c_str(), frameVec.size());
         frameSync_ = false;
         /* keep some statistics */
         if (++frameSyncErrorCounter_ >= maxFrameSyncErrorCounts_)
@@ -328,17 +301,23 @@ bool RokubiminiSerialImpl::readDevice(std::deque<RxFrame>& frameVec)
           errorState_ = ErrorState::SYNC_ERROR;
           connectionState_ = ConnectionState::DISCONNECTED;
         }
-        return false;
       }
       else
       {
         ++it;
       }
+    }
+    if (!frameSync_)
+    {
+      return false;
+    }
+    for (uint32_t i = 0; i < sizeof(frameVec); i++)
+    {
       // Read and check CRC 16-bit
       try
       {
-        uint16_t crc_received = frame.crc16_ccitt;
-        uint16_t crc_computed = calcCrc16X25(frame.data.bytes, sizeof(frame.data));
+        uint16_t crc_received = frameVec[i].crc16_ccitt;
+        uint16_t crc_computed = calcCrc16X25(frameVec[i].data.bytes, sizeof(frameVec[i].data));
         if (crc_received != crc_computed)
         {
           frameCrcErrorCounter_++;
@@ -353,19 +332,19 @@ bool RokubiminiSerialImpl::readDevice(std::deque<RxFrame>& frameVec)
         return false;
       }
 
-      if (frame.data.status.app_took_too_long)
+      if (frameVec[i].data.status.app_took_too_long)
       {
         ROS_WARN("[%s] Warning force sensor is skipping measurements, Increase sinc length", name_.c_str());
       }
-      if (frame.data.status.overrange)
+      if (frameVec[i].data.status.overrange)
       {
         ROS_WARN("[%s] Warning measuring range exceeded", name_.c_str());
       }
-      if (frame.data.status.invalid_measurements)
+      if (frameVec[i].data.status.invalid_measurements)
       {
         ROS_ERROR("[%s] Warning force torque measurements are invalid, Permanent damage may occur", name_.c_str());
       }
-      if (frame.data.status.raw_measurements)
+      if (frameVec[i].data.status.raw_measurements)
       {
         ROS_WARN_THROTTLE(1.0, "[%s] Warning raw force torque measurements from gages", name_.c_str());
       }
@@ -534,11 +513,11 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
   struct serial_struct ser_info;
 
   // make the fstreams unbuffered
-  usbStreamIn_.rdbuf()->pubsetbuf(0, 0);
-  usbStreamOut_.rdbuf()->pubsetbuf(0, 0);
+  // usbStreamIn_.rdbuf()->pubsetbuf(0, 0);
+  // usbStreamOut_.rdbuf()->pubsetbuf(0, 0);
 
   // Open the Serial Port
-  usbFileDescriptor_ = open(port.c_str(), O_RDWR | O_NOCTTY);
+  usbFileDescriptor_ = open(port.c_str(), O_RDWR | O_NOCTTY | O_NDELAY);
   if (usbFileDescriptor_ < 0)
   {
     ROS_ERROR("[%s] Failed to open serial-port: '%s'", name_.c_str(), port.c_str());
@@ -674,7 +653,7 @@ void RokubiminiSerialImpl::pollingWorker()
     t_previous = t_current;
     clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
     time_delta = diffSec(t_previous, t_current);
-    if (time_delta > pollingThreadTimeStep_ && frameVec.empty())
+    if (time_delta > pollingThreadTimeStep_)
     {
       pollingSyncErrorCounter_++;
       ROS_WARN("[%s] Polling is out of sync! TimeDelta=%f", name_.c_str(), time_delta);
@@ -730,6 +709,7 @@ void RokubiminiSerialImpl::pollingWorker()
     // Sleep to implement cyclic polling
     clock_nanosleep(CLOCK_MONOTONIC_RAW, TIMER_ABSTIME, &t_loop, nullptr);
     loop_counter++;
+    ROS_INFO("Loop counter is: %lu", loop_counter);
   }
 
   // Show error statistics if errors have been detected

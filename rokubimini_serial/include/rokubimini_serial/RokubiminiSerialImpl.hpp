@@ -1103,6 +1103,12 @@ private:
   bool dataReady_{ false };
 
   uint32_t frameOffset_;
+
+  const static uint32_t numberOfFrames_ = 20;
+
+  RxFrame placeholder_[numberOfFrames_];
+
+  constexpr static double TIMEOUT = 0.01;
 };
 
 using RokubiminiSerialImplPtr = std::shared_ptr<RokubiminiSerialImpl>;
