@@ -23,7 +23,6 @@
 #include <fstream>
 #include <string>
 #include <condition_variable>
-#include <deque>
 
 //! Device driver specific dependencies
 // #include "rokubimini_serial/RokubiminiSerialImplOptions.hpp"
@@ -656,8 +655,7 @@ private:
    *
    */
 
-  //!
-  bool readDevice(std::deque<RxFrame>& frameVec);
+  bool readDevice(RxFrame& frame);
 
   /**
    * @fn bool isConnected() const
@@ -668,7 +666,6 @@ private:
    *
    */
 
-  //! Quick sensor/state testers
   bool isConnected() const;
 
   /**
@@ -704,8 +701,6 @@ private:
 
   bool isInConfigMode() const;
 
-  //! Retreive sensor state/status
-
   /**
    * @fn ConnectionState getConnectionState() const
    *
@@ -738,8 +733,6 @@ private:
    */
 
   std::string getErrorString() const;
-
-  //! Initializatin-time helper functions
 
   /**
    * @fn bool initSensorCommunication(bool keepConnecting)
@@ -813,7 +806,6 @@ private:
    * @brief Worker threads for managing sensor connections.
    *
    */
-  //!
   void connectionWorker();
 
   /**
@@ -822,10 +814,15 @@ private:
    * @brief Worker threads for polling the sensors.
    *
    */
-  //!
   void pollingWorker();
 
-  /************ rokubimini_interface methods **************/
+  /**
+   * @fn void increaseTimeoutCounter()
+   *
+   * @brief Increases the timeout counter and checks if it has passed the maximum available timeouts.
+   *
+   */
+  void increaseTimeoutCounter();
 
   /**
    * @var std::string name_
@@ -1104,11 +1101,29 @@ private:
 
   uint32_t frameOffset_;
 
-  const static uint32_t numberOfFrames_ = 20;
+  RxFrame placeholder_;
+  /**
+   * @var constexpr static double TIMEOUT = 0.1;
+   *
+   * @brief The timeout to read from device (in seconds).
+   *
+   */
+  constexpr static double TIMEOUT = 0.1;
 
-  RxFrame placeholder_[numberOfFrames_];
-
-  constexpr static double TIMEOUT = 0.01;
+  /**
+   * @var unsigned int timeoutCounter_
+   *
+   * @brief Timeout counter.
+   *
+   */
+  unsigned int timeoutCounter_;
+  /**
+   * @var unsigned int maxTimeoutCounts_
+   *
+   * @brief Maximum acceptable timeouts.
+   *
+   */
+  unsigned int maxTimeoutCounts_;
 };
 
 using RokubiminiSerialImplPtr = std::shared_ptr<RokubiminiSerialImpl>;

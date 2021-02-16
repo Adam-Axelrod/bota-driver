@@ -38,10 +38,9 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , usbFileDescriptor_{ -1 }
   , frameSync_{ false }
   , usbStreamIn_{ nullptr }
-  , usbStreamOut_{ nullptr }  // , frameVec_()
+  , usbStreamOut_{ nullptr }
   , timeStampSecs_(0.0)
   , runInThreadedMode_(true)
-  // , useDeviceTimeStamps_(true)
   , connectionThread_()
   , pollingThread_()
   , connectionState_(ConnectionState::DISCONNECTED)
@@ -56,6 +55,8 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , maxFrameSyncErrorCounts_(10000)
   , dataReady_{ false }
   , frameOffset_(0)
+  , timeoutCounter_(0)
+  , maxTimeoutCounts_(100)
 {
   ROS_DEBUG("[%s] Device connected to serial port: %s with baudrate: %u \n", name_.c_str(), port_.c_str(), baudRate_);
   ros::Time::init();
@@ -185,23 +186,38 @@ bool RokubiminiSerialImpl::connect(const std::string& port)
   port_ = port;
   return connect();
 }
-
-bool RokubiminiSerialImpl::readDevice(std::deque<RxFrame>& frameVec)
+void RokubiminiSerialImpl::increaseTimeoutCounter()
+{
+  if (++timeoutCounter_ > maxTimeoutCounts_)
+  {
+    ROS_ERROR("[%s] Too many timeouts received. Make sure that the connection settings provided are correct. "
+              "Disconnecting sensor.",
+              name_.c_str());
+    errorState_ = ErrorState::SYNC_ERROR;
+    connectionState_ = ConnectionState::DISCONNECTED;
+    isRunning_ = false;
+  }
+  else
+  {
+    ROS_WARN_THROTTLE(1, "[%s] Timeout reached and didn't get any valid data from the device.", name_.c_str());
+  }
+}
+bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
 {
   uint32_t stored_chars;
   bool read_finished = false;
   timespec t_current, t_previous;
-  double time_delta = 0.0;
-  RxFrame frame;
+  double time_delta;
   char dummy;
-  // int ret;
   while (errorState_ == ErrorState::NO_ERROR && isRunning_ && modeState_ == ModeState::RUN_MODE)
   {
     /* peek the next available byte and check if is the header.
      * make sure to consume it after, if it isn't. Using static
      * variable for the sync flag will preserve status of sync
      * between calls */
-    while (!frameSync_)
+    time_delta = 0.0;
+    clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+    while (!frameSync_ && time_delta < TIMEOUT)
     {
       uint8_t possible_header;
       /* read bytes 1 by 1 to find the header */
@@ -215,57 +231,61 @@ bool RokubiminiSerialImpl::readDevice(std::deque<RxFrame>& frameVec)
           ROS_INFO("[%s] Frame synced with 0x%X header", name_.c_str(), frameHeader);
           frameSync_ = true;
           frameOffset_ = 0;
+          timeoutCounter_ = 0;
+        }
+        else
+        {
+          ROS_WARN("[%s] Skipping incomplete frame", name_.c_str());
         }
       }
       else
       {
         // consume the wrong header
-        usbStreamIn_.read((char*)&dummy, sizeof(dummy));
+        usbStreamIn_.get(dummy);
       }
+      t_previous = t_current;
+      clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+      time_delta += diffSec(t_previous, t_current);
+    }
+    if (time_delta > TIMEOUT)
+    {
+      increaseTimeoutCounter();
+      return false;
     }
     /* Read the sensor measurements frame assuming that is alligned with the RX buffer */
     try
     {
+      time_delta = 0.0;
       clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
-      ROS_INFO("[%s] Frame offset before reading is: %u", name_.c_str(), frameOffset_);
-      while (!read_finished && time_delta < TIMEOUT && frameVec.empty())
-      // usbStreamIn_.read((char*)frame.bytes, sizeof(frame));
+      ROS_DEBUG("[%s] Frame offset before reading is: %u", name_.c_str(), frameOffset_);
+      while (!read_finished && time_delta < TIMEOUT)
       {
-        stored_chars =
-            usbStreamIn_.readsome((char*)&placeholder_[0].bytes + frameOffset_, sizeof(placeholder_) - frameOffset_);
+        stored_chars = usbStreamIn_.readsome((char*)&placeholder_.bytes + frameOffset_, sizeof(RxFrame) - frameOffset_);
         frameOffset_ += stored_chars;
-        if (stored_chars == 0)
+        if (stored_chars != 0)
         {
-          ROS_DEBUG("[%s] Could not read any new data from the device", name_.c_str());
-        }
-        else if (frameOffset_ < sizeof(RxFrame))
-        {
-          ROS_WARN("[%s] Stored chars from the device: %d", name_.c_str(), frameOffset_);
-        }
-        else
-        {
-          uint32_t frame_num = frameOffset_ / sizeof(RxFrame);
-          uint32_t remainer_bytes = frameOffset_ % sizeof(RxFrame);
-          ROS_INFO("[%s] Whole frames received: %u and remaining bytes: %u", name_.c_str(), frame_num, remainer_bytes);
-          for (uint32_t i = 0; i < frame_num; i++)
+          if (frameOffset_ < sizeof(RxFrame))
           {
-            std::string str((char*)&placeholder_[i].bytes, sizeof(RxFrame));
-            ROS_WARN("[%s] New frame available:", name_.c_str());
-            for (unsigned char c : str)
+            ROS_DEBUG("[%s] Stored chars from the device: %d", name_.c_str(), frameOffset_);
+          }
+          else
+          {
+            // uint32_t frame_num = frameOffset_ / sizeof(RxFrame);
+            uint32_t remainder_bytes = frameOffset_ % sizeof(RxFrame);
+            ROS_DEBUG("[%s] Whole frame received, remaining bytes: %u", name_.c_str(), remainder_bytes);
+            frame = placeholder_;
+            // memcpy(&frame.bytes, &placeholder_.bytes, sizeof(RxFrame));
+            if (remainder_bytes != 0)
             {
-              printf("%#2.2x", c);
+              memmove((char*)&placeholder_.bytes, (char*)&placeholder_.bytes + sizeof(RxFrame) - remainder_bytes,
+                      remainder_bytes);
+              memset((char*)&placeholder_.bytes + remainder_bytes, 0, sizeof(RxFrame) - remainder_bytes);
             }
-            printf("\n");
-            frameVec.emplace_back(placeholder_[i]);
-            ROS_WARN("[%s] New size of queue: %ld", name_.c_str(), frameVec.size());
+            frameOffset_ = remainder_bytes;
+            read_finished = true;
           }
-          if (remainer_bytes != 0)
-          {
-            memmove((char*)&placeholder_[0].bytes, (char*)&placeholder_[frame_num].bytes, remainer_bytes);
-            memset((char*)&placeholder_[0].bytes + remainer_bytes, 0, sizeof(placeholder_) - remainer_bytes);
-          }
-          frameOffset_ = remainer_bytes;
-          read_finished = true;
+          // reset the timeout counter
+          timeoutCounter_ = 0;
         }
         t_previous = t_current;
         clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
@@ -273,7 +293,7 @@ bool RokubiminiSerialImpl::readDevice(std::deque<RxFrame>& frameVec)
       }
       if (time_delta > TIMEOUT)
       {
-        ROS_WARN("[%s] Timeout reached and didn't get any data from the device.", name_.c_str());
+        increaseTimeoutCounter();
         return false;
       }
     }
@@ -283,74 +303,56 @@ bool RokubiminiSerialImpl::readDevice(std::deque<RxFrame>& frameVec)
       errorState_ = ErrorState::PACKET_READING_ERROR;
       return false;
     }
-    RxFrame temp_frame;
-    auto it = frameVec.begin();
-    while (it != frameVec.end())
+    /* Check if the frame is still aligned, otherwise exit */
+    if (frame.header != frameHeader)
     {
-      temp_frame = *it;
-      /* Check if the frame is still aligned, otherwise exit */
-      if (temp_frame.header != frameHeader)
+      frameSync_ = false;
+      /* keep some statistics */
+      if (++frameSyncErrorCounter_ >= maxFrameSyncErrorCounts_)
       {
-        it = frameVec.erase(it);
-        ROS_WARN("[%s] Removed a frame. New size of queue: %ld", name_.c_str(), frameVec.size());
-        frameSync_ = false;
-        /* keep some statistics */
-        if (++frameSyncErrorCounter_ >= maxFrameSyncErrorCounts_)
-        {
-          ROS_WARN("[%s] Reached max syncing errors. Disconnecting sensor.", name_.c_str());
-          errorState_ = ErrorState::SYNC_ERROR;
-          connectionState_ = ConnectionState::DISCONNECTED;
-        }
+        ROS_WARN("[%s] Reached max syncing errors. Disconnecting sensor.", name_.c_str());
+        errorState_ = ErrorState::SYNC_ERROR;
+        connectionState_ = ConnectionState::DISCONNECTED;
       }
-      else
-      {
-        ++it;
-      }
-    }
-    if (!frameSync_)
-    {
       return false;
     }
-    for (uint32_t i = 0; i < sizeof(frameVec); i++)
+    // Read and check CRC 16-bit
+    try
     {
-      // Read and check CRC 16-bit
-      try
+      uint16_t crc_received = frame.crc16_ccitt;
+      uint16_t crc_computed = calcCrc16X25(frame.data.bytes, sizeof(frame.data));
+      if (crc_received != crc_computed)
       {
-        uint16_t crc_received = frameVec[i].crc16_ccitt;
-        uint16_t crc_computed = calcCrc16X25(frameVec[i].data.bytes, sizeof(frameVec[i].data));
-        if (crc_received != crc_computed)
-        {
-          frameCrcErrorCounter_++;
-          ROS_WARN("[%s] CRC missmatch received: 0x%04x calculated: 0x%04x", name_.c_str(), crc_received, crc_computed);
-          return false;
-        }
-      }
-      catch (std::exception& e)
-      {
-        ROS_ERROR("[%s] Error while reading a packet, %s", name_.c_str(), e.what());
-        errorState_ = ErrorState::PACKET_READING_ERROR;
+        frameCrcErrorCounter_++;
+        ROS_WARN("[%s] CRC missmatch received: 0x%04x calculated: 0x%04x", name_.c_str(), crc_received, crc_computed);
         return false;
       }
-
-      if (frameVec[i].data.status.app_took_too_long)
-      {
-        ROS_WARN("[%s] Warning force sensor is skipping measurements, Increase sinc length", name_.c_str());
-      }
-      if (frameVec[i].data.status.overrange)
-      {
-        ROS_WARN("[%s] Warning measuring range exceeded", name_.c_str());
-      }
-      if (frameVec[i].data.status.invalid_measurements)
-      {
-        ROS_ERROR("[%s] Warning force torque measurements are invalid, Permanent damage may occur", name_.c_str());
-      }
-      if (frameVec[i].data.status.raw_measurements)
-      {
-        ROS_WARN_THROTTLE(1.0, "[%s] Warning raw force torque measurements from gages", name_.c_str());
-      }
-      frameSuccessCounter_++;
-      return true;
     }
+    catch (std::exception& e)
+    {
+      ROS_ERROR("[%s] Error while reading a packet, %s", name_.c_str(), e.what());
+      errorState_ = ErrorState::PACKET_READING_ERROR;
+      return false;
+    }
+
+    if (frame.data.status.app_took_too_long)
+    {
+      ROS_WARN("[%s] Warning force sensor is skipping measurements, Increase sinc length", name_.c_str());
+    }
+    if (frame.data.status.overrange)
+    {
+      ROS_WARN("[%s] Warning measuring range exceeded", name_.c_str());
+    }
+    if (frame.data.status.invalid_measurements)
+    {
+      ROS_ERROR("[%s] Warning force torque measurements are invalid, Permanent damage may occur", name_.c_str());
+    }
+    if (frame.data.status.raw_measurements)
+    {
+      ROS_WARN_THROTTLE(1.0, "[%s] Warning raw force torque measurements from gages", name_.c_str());
+    }
+    frameSuccessCounter_++;
+    return true;
   }
   // This point should not be reached
   return false;
@@ -513,8 +515,8 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
   struct serial_struct ser_info;
 
   // make the fstreams unbuffered
-  // usbStreamIn_.rdbuf()->pubsetbuf(0, 0);
-  // usbStreamOut_.rdbuf()->pubsetbuf(0, 0);
+  usbStreamIn_.rdbuf()->pubsetbuf(0, 0);
+  usbStreamOut_.rdbuf()->pubsetbuf(0, 0);
 
   // Open the Serial Port
   usbFileDescriptor_ = open(port.c_str(), O_RDWR | O_NOCTTY | O_NDELAY);
@@ -637,32 +639,30 @@ void RokubiminiSerialImpl::pollingWorker()
   bool run_processing = true;
   unsigned long loop_counter = 0;
   pollingSyncErrorCounter_ = 0;
-  double pollingThreadTimeStep_ = 0.01;
-  double time_delta;
+  // double pollingThreadTimeStep_ = 0.01;
+  // double time_delta;
   // create timespec for the cycle time by breaking the time step into integral and fractional part with modf()
   double int_part;
-  t_cycle.tv_nsec = NSEC_PER_SEC * modf(pollingThreadTimeStep_, &int_part);
-  t_cycle.tv_sec = static_cast<uint64_t>(int_part);
-  clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
-  std::deque<RxFrame> frameVec;
-  // frameVec.clear();
+  // t_cycle.tv_nsec = NSEC_PER_SEC * modf(pollingThreadTimeStep_, &int_part);
+  // t_cycle.tv_sec = static_cast<uint64_t>(int_part);
+  // clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
 
   // Start sensor polling
   while (isRunning_ && modeState_ == ModeState::RUN_MODE)
   {
     t_previous = t_current;
     clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
-    time_delta = diffSec(t_previous, t_current);
-    if (time_delta > pollingThreadTimeStep_)
-    {
-      pollingSyncErrorCounter_++;
-      ROS_WARN("[%s] Polling is out of sync! TimeDelta=%f", name_.c_str(), time_delta);
-    }
+    // time_delta = diffSec(t_previous, t_current);
+    // if (time_delta > pollingThreadTimeStep_)
+    // {
+    //   pollingSyncErrorCounter_++;
+    //   ROS_WARN("[%s] Polling is out of sync! TimeDelta=%f", name_.c_str(), time_delta);
+    // }
     // Poll the serial device, skipping processing in current iteration if no valid data has been received
-    // RxFrame frame;
+    RxFrame frame;
 
     std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-    (this->readDevice(frameVec)) ? (run_processing = true) : (run_processing = false);
+    (this->readDevice(frame)) ? (run_processing = true) : (run_processing = false);
     lock.unlock();
     // TODO: check if PID of sent data and PID configured match
     // We have to check the connection again because readDevice() may have signalled to disconnect
@@ -672,44 +672,32 @@ void RokubiminiSerialImpl::pollingWorker()
       /* Set the time-stamp */
       // if (useDeviceTimeStamps_)
       // {
-      if (!frameVec.empty())
-      {
-        RxFrame frame = frameVec.front();
-        time_stamp_previous = time_stamp;
-        time_stamp = (double)frame.data.timestamp * 1e-6;
+      time_stamp_previous = time_stamp;
+      time_stamp = (double)frame.data.timestamp * 1e-6;
 
-        // change the t_cycle so that the loop time can adapt to the Hz of the sensor
-        time_stamp_diff = time_stamp - time_stamp_previous;
-        ROS_WARN("[%s] Timestamp diff: %f", name_.c_str(), time_stamp_diff);
-        // t_cycle.tv_nsec = NSEC_PER_SEC * modf(time_stamp_diff, &int_part);
-        // t_cycle.tv_sec = static_cast<uint64_t>(int_part);
-        // }
-        // else
-        // {
-        //   time_stamp = timespecToSec(t_current);
-        // }
-        // Store the final measurement into the primary buffer
-        {
-          std::lock_guard<std::mutex> lock(readingMutex_);
-          // std::move(frameVec.begin(), frameVec.end(), std::back_inserter(frameVec_));
-          // frameVec.clear()
-          frame_ = frame;
-          frameVec.pop_front();
-          timeStampSecs_ = time_stamp;
-          dataReady_ = true;
-        }
-        condVar_.notify_one();
-      }
-      else
+      // change the t_cycle so that the loop time can adapt to the Hz of the sensor
+      time_stamp_diff = time_stamp - time_stamp_previous;
+      ROS_DEBUG("[%s] Timestamp diff: %f", name_.c_str(), time_stamp_diff);
+      t_cycle.tv_nsec = NSEC_PER_SEC * modf(time_stamp_diff, &int_part);
+      t_cycle.tv_sec = static_cast<uint64_t>(int_part);
+      // }
+      // else
+      // {
+      //   time_stamp = timespecToSec(t_current);
+      // }
+      // Store the final measurement into the primary buffer
       {
-        ROS_WARN("[%s] Queue is empty at: %ld", name_.c_str(), loop_counter);
+        std::lock_guard<std::mutex> lock(readingMutex_);
+        frame_ = frame;
+        timeStampSecs_ = time_stamp;
+        dataReady_ = true;
       }
+      condVar_.notify_one();
     }
     t_loop = timespecAdd(t_current, t_cycle);
     // Sleep to implement cyclic polling
     clock_nanosleep(CLOCK_MONOTONIC_RAW, TIMER_ABSTIME, &t_loop, nullptr);
     loop_counter++;
-    ROS_INFO("Loop counter is: %lu", loop_counter);
   }
 
   // Show error statistics if errors have been detected
