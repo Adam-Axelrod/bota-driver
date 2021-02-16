@@ -25,7 +25,7 @@ bool ForceTorqueFilter::load(const std::string& key, NodeHandlePtr nh)
   local_key = key + "/chop_enable";
   if (nh->hasParam(local_key))
   {
-    int chop_enable;
+    bool chop_enable;
     nh->getParam(local_key, chop_enable);
     chopEnable_ = static_cast<uint8_t>(chop_enable);
     success = true;
@@ -33,7 +33,7 @@ bool ForceTorqueFilter::load(const std::string& key, NodeHandlePtr nh)
   local_key = key + "/fir_disable";
   if (nh->hasParam(local_key))
   {
-    int skip_enable;
+    bool skip_enable;
     nh->getParam(local_key, skip_enable);
     skipEnable_ = static_cast<uint8_t>(skip_enable);
     success = true;
@@ -41,7 +41,7 @@ bool ForceTorqueFilter::load(const std::string& key, NodeHandlePtr nh)
   local_key = key + "/fast_enable";
   if (nh->hasParam(local_key))
   {
-    int fast_enable;
+    bool fast_enable;
     nh->getParam(local_key, fast_enable);
     fastEnable_ = static_cast<uint8_t>(fast_enable);
     success = true;
