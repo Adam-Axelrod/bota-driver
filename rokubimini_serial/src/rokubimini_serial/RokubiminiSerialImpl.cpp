@@ -207,11 +207,13 @@ bool RokubiminiSerialImpl::readDevice(std::deque<RxFrame>& frameVec)
     {
       uint8_t possible_header;
       /* read bytes 1 by 1 to find the header */
-      usbStreamIn_.read((char*)&possible_header, sizeof(possible_header));
+      possible_header = usbStreamIn_.peek();
+      // usbStreamIn_.read((char*)&possible_header, sizeof(possible_header));
       if (possible_header == frameHeader)
       {
         /* read the remaining frame to make check also CRC */
-        usbStreamIn_.read((char*)&frame.bytes[sizeof(frame.header)], sizeof(frame) - sizeof(frame.header));
+        // usbStreamIn_.read((char*)&frame.bytes[sizeof(frame.header)], sizeof(frame) - sizeof(frame.header));
+        usbStreamIn_.read((char*)&frame.bytes, sizeof(frame));
         if (frame.crc16_ccitt == calcCrc16X25(frame.data.bytes, sizeof(frame.data)))
         {
           ROS_INFO("[%s] Frame synced with 0x%X header", name_.c_str(), frameHeader);
@@ -228,6 +230,7 @@ bool RokubiminiSerialImpl::readDevice(std::deque<RxFrame>& frameVec)
            * situation the wrong header. So we read on extra byte to make
            * sure next time will start from the position that is size of frame
            * plus 1. It works */
+          // remove the character that is not the header
           char dummy;
           // usbStreamIn_.read((char*)&dummy, sizeof(dummy));
           usbStreamIn_.read((char*)&dummy, sizeof(dummy));
