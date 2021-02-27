@@ -34,6 +34,7 @@ add_library(
   src/${PROJECT_NAME}/RokubiminiSerial.cpp
   src/${PROJECT_NAME}/RokubiminiSerialImpl.cpp
   src/${PROJECT_NAME}/RokubiminiSerialBusManager.cpp
+  src/${PROJECT_NAME}/RokubiminiSerialCommunication.cpp
 )
 add_dependencies(
   ${PROJECT_NAME}
