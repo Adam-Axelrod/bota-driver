@@ -32,6 +32,7 @@ bool RokubiminiEthercatBusManager::loadBusParameters()
     ROS_ERROR("[%s] Could not find ethercat bus in Parameter Server: %s", name_.c_str(), ethercat_bus_string.c_str());
     return false;
   }
+  return true;
 }
 
 bool RokubiminiEthercatBusManager::addRokubiminiToBus(std::shared_ptr<RokubiminiEthercat> rokubimini,

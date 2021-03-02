@@ -58,14 +58,14 @@ void RokubiminiManager::createRokubiminiRosPublishers() const
 {
   for (const auto& bus_manager : busManagers_)
   {
-    bus_manager->createRosPublishers();
+    bus_manager->createRokubiminiRosPublishers();
   }
 }
 void RokubiminiManager::createRokubiminiRosServices() const
 {
   for (const auto& bus_manager : busManagers_)
   {
-    bus_manager->createRosServices();
+    bus_manager->createRokubiminiRosServices();
   }
 }
 void RokubiminiManager::publishRosMessages() const

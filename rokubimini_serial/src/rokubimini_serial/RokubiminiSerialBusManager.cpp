@@ -28,6 +28,7 @@ bool RokubiminiSerialBusManager::loadBusParameters()
   else
   {
     ROS_ERROR("Could not find serial port in Parameter Server: %s", port_string.c_str());
+    return false;
   }
 
   std::string baud_rate_string = name_ + "/baud_rate";
@@ -41,7 +42,9 @@ bool RokubiminiSerialBusManager::loadBusParameters()
   else
   {
     ROS_ERROR("Could not find baud rate in Parameter Server: %s", baud_rate_string.c_str());
+    return false;
   }
+  return true;
 }
 
 bool RokubiminiSerialBusManager::addRokubiminiToBus(std::shared_ptr<RokubiminiSerial> rokubimini) const
