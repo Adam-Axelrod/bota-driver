@@ -10,7 +10,6 @@
 #include <rokubimini/configuration/Configuration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
-#include <rokubimini/setup/Rokubimini.hpp>
 
 #include <ros/node_handle.h>
 
@@ -45,6 +44,14 @@ public:
    *
    */
   Rokubimini() = default;
+
+  /**
+   * @fn Rokubimini(const std::string name, NodeHandlePtr nh)
+   *
+   * @brief Constructor with initialization list for the name and nh
+   *
+   */
+  Rokubimini(const std::string name, NodeHandlePtr nh) : name_(name), nh_(nh){ /* do nothing */ };
   virtual ~Rokubimini() = default;
 
   /**
@@ -82,16 +89,6 @@ public:
   {
     return configuration_;
   }
-
-  /**
-   * @fn bool loadRokubiminiSetup(std::shared_ptr<rokubimini::setup::Rokubimini> setup)
-   *
-   * @brief Loads the configuration of the device from the \a {Rokubimini Setup} provided.
-   * @param setup The \a {Rokubimini Setup} to load.
-   *
-   * @return True if the load was successful.
-   */
-  bool loadRokubiminiSetup(std::shared_ptr<rokubimini::setup::Rokubimini> setup);
 
   /**
    * @fn void addReadingCb(const ReadingCb &readingCb, const int priority = 0)
@@ -532,6 +529,17 @@ public:
    */
   virtual void publishRosMessages() = 0;
 
+  /**
+   * @fn void load(const std::string& busName, NodeHandlePtr nh)
+   *
+   * @brief Loads the rokubimini configuration from the parameter server.
+   *
+   * @param busName The name of the bus to use.
+   * @param nh The ROS NodeHandle to access the parameter server.
+   *
+   */
+  virtual void load(const std::string& busName, NodeHandlePtr nh);
+
 protected:
   /**
    * @fn virtual void dostartupWithCommunication()
@@ -618,6 +626,14 @@ protected:
    *
    */
   NodeHandlePtr nh_;
+
+  /**
+   * @var uint32_t productCode_
+   *
+   * @brief The product code of the rokubimini.
+   *
+   */
+  uint32_t productCode_;
 
   /**
    * @var std::multimap<int, ReadingCb, std::greater<int>> readingCbs_

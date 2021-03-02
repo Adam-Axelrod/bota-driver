@@ -5,11 +5,22 @@
 #include <rokubimini/Rokubimini.hpp>
 namespace rokubimini
 {
-bool Rokubimini::loadRokubiminiSetup(const std::shared_ptr<rokubimini::setup::Rokubimini> setup)
+void Rokubimini::load(const std::string& busName, NodeHandlePtr nh)
 {
-  name_ = setup->name_;
-  configuration_ = setup->configuration_;
-  return true;
+  std::string prefix = busName + "/rokubiminis/" + name_;
+  std::string product_code_string = prefix + "/product_code";
+  if (nh->hasParam(product_code_string))
+  {
+    int product_code;
+    nh->getParam(product_code_string, product_code);
+    productCode_ = static_cast<uint32_t>(product_code);
+  }
+  else
+  {
+    ROS_ERROR("Could not find product code in Parameter Server: %s", product_code_string.c_str());
+  }
+
+  configuration_.load(prefix, nh);
 }
 
 void Rokubimini::startupWithCommunication()
