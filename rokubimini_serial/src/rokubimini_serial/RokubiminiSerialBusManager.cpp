@@ -37,7 +37,6 @@ bool RokubiminiSerialBusManager::loadBusParameters()
     int baud_rate;
     nh_->getParam(baud_rate_string, baud_rate);
     baudRate_ = static_cast<uint32_t>(baud_rate);
-    ROS_INFO("Baud rate is: %u", baudRate_);
   }
   else
   {

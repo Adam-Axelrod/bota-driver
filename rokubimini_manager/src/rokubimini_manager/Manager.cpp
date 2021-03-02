@@ -83,7 +83,7 @@ bool RokubiminiManager::startup()
     ROS_WARN_STREAM("Cannot start up, Rokubimini Manager is already running.");
     return false;
   }
-  ROS_INFO_STREAM("Starting up Rokubimini Manager ...");
+  ROS_DEBUG_STREAM("Starting up Rokubimini Manager ...");
   if (busManagers_.empty())
   {
     throw ros::Exception("Cannot start up, a communication manager has not been set.");

@@ -45,13 +45,12 @@ bool createBusManagersFromParamServer(std::vector<unique_ptr<RokubiminiBusManage
         std::string copy_key(key);
         std::string new_key = copy_key.erase(copy_key.find(type_string), type_string.length());
         bus_name = new_key.substr(new_key.find_last_of('/') + 1);
-        ROS_INFO("Key is: %s and name is: %s", key.c_str(), bus_name.c_str());
         auto bus_manager = createBusManager(bus_name, busManagers, nh);
-        ROS_INFO("New bus manager with name: %s", bus_manager->getName().c_str());
+        ROS_DEBUG("Successfully created bus manager with name: %s", bus_manager->getName().c_str());
         busManagers.push_back(move(bus_manager));
       }
     }
-    ROS_INFO("Number of bus managers: %zu", busManagers.size());
+    ROS_DEBUG("Number of bus managers: %zu", busManagers.size());
   }
   catch (const ros::Exception& exception)
   {
