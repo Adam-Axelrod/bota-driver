@@ -33,6 +33,15 @@ public:
    */
 
   RokubiminiEthercat() = default;
+
+  /**
+   * @fn RokubiminiEthercat(const std::string name, NodeHandlePtr nh)
+   *
+   * @brief Constructor with initialization list for the name and nh
+   *
+   */
+  RokubiminiEthercat(const std::string name, NodeHandlePtr nh) : Rokubimini(name, nh){ /* do nothing */ };
+  // RokubiminiEthercat() = default;
   ~RokubiminiEthercat() override = default;
 
   /**

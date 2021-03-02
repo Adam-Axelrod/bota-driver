@@ -13,7 +13,6 @@
 
 // soem_interface
 #include <rokubimini_ethercat/soem_interface/EthercatSlaveBase.hpp>
-#include <rokubimini_ethercat/soem_interface/common/ThreadSleep.hpp>
 
 #include <ros/ros.h>
 #include <ros/console.h>
