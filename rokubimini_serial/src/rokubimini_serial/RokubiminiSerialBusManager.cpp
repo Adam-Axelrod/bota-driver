@@ -5,45 +5,48 @@ namespace rokubimini
 {
 namespace serial
 {
-bool RokubiminiSerialBusManager::loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>>& rokubiminis)
+bool RokubiminiSerialBusManager::createRokubimini(const std::string& rokubiminiName)
 {
-  // clear the existing list
-  attachedRokubiminiSerials_.clear();
-  // Loop through all Rokubiminis and create their buses.
-  for (const auto& rokubimini_setup : attachedRokubiminiSetups_)
+  auto rokubimini = std::make_shared<RokubiminiSerial>(rokubiminiName, nh_);
+  rokubimini->load(name_, nh_);
+  rokubiminis_.emplace_back(rokubimini);
+  if (!addRokubiminiToBus(rokubimini))
   {
-    const auto rokubimini_serial_setup = std::dynamic_pointer_cast<setup::RokubiminiSerial>(rokubimini_setup);
-
-    const std::string port = rokubimini_serial_setup->serialPort_;
-    if (port.empty())
-    {
-      ROS_ERROR("[%s] The name of the port is empty.", rokubimini_setup->name_.c_str());
-      return false;
-    }
-
-    for (const auto& rokubimini : rokubiminis)
-    {
-      if (rokubimini->getName() == rokubimini_serial_setup->name_)
-      {
-        // save each RokubiminiSerial for future operations.
-        attachedRokubiminiSerials_.emplace_back(std::dynamic_pointer_cast<RokubiminiSerial>(rokubimini));
-        auto rokubimini_serial = (RokubiminiSerial*)(rokubimini.get());
-        if (!addRokubiminiToBus(rokubimini_serial, rokubimini_serial_setup))
-        {
-          return false;
-        }
-      }
-    }
+    ROS_ERROR("[%s] Could not add rokubimini to bus", name_.c_str());
+    return false;
   }
-
   return true;
 }
 
-bool RokubiminiSerialBusManager::addRokubiminiToBus(
-    RokubiminiSerial* rokubimini, const std::shared_ptr<setup::RokubiminiSerial>& rokubiminiSerialSetup) const
+bool RokubiminiSerialBusManager::loadBusParameters()
 {
-  auto impl_ptr = std::make_shared<RokubiminiSerialImpl>(
-      rokubiminiSerialSetup->name_, rokubiminiSerialSetup->serialPort_, rokubiminiSerialSetup->baudRate_);
+  std::string port_string = name_ + "/port";
+  if (nh_->hasParam(port_string))
+  {
+    nh_->getParam(port_string, serialPort_);
+  }
+  else
+  {
+    ROS_ERROR("Could not find serial port in Parameter Server: %s", port_string.c_str());
+  }
+
+  std::string baud_rate_string = name_ + "/baud_rate";
+  if (nh_->hasParam(baud_rate_string))
+  {
+    int baud_rate;
+    nh_->getParam(baud_rate_string, baud_rate);
+    baudRate_ = static_cast<uint32_t>(baud_rate);
+    ROS_INFO("Baud rate is: %u", baudRate_);
+  }
+  else
+  {
+    ROS_ERROR("Could not find baud rate in Parameter Server: %s", baud_rate_string.c_str());
+  }
+}
+
+bool RokubiminiSerialBusManager::addRokubiminiToBus(std::shared_ptr<RokubiminiSerial> rokubimini) const
+{
+  auto impl_ptr = std::make_shared<RokubiminiSerialImpl>(rokubimini->getName(), serialPort_, baudRate_);
 
   rokubimini->setImplPointer(impl_ptr);
   return true;
@@ -51,8 +54,9 @@ bool RokubiminiSerialBusManager::addRokubiminiToBus(
 
 bool RokubiminiSerialBusManager::startupCommunication()
 {
-  for (const auto& rokubimini_serial : attachedRokubiminiSerials_)
+  for (auto& rokubimini : rokubiminis_)
   {
+    auto rokubimini_serial = std::dynamic_pointer_cast<RokubiminiSerial>(rokubimini);
     if (!rokubimini_serial->init())
     {
       ROS_ERROR("[%s] The Serial device could not initialize", rokubimini_serial->getName().c_str());
@@ -64,8 +68,9 @@ bool RokubiminiSerialBusManager::startupCommunication()
 
 void RokubiminiSerialBusManager::setConfigMode()
 {
-  for (const auto& rokubimini_serial : attachedRokubiminiSerials_)
+  for (const auto& rokubimini : rokubiminis_)
   {
+    auto rokubimini_serial = std::dynamic_pointer_cast<RokubiminiSerial>(rokubimini);
     if (!rokubimini_serial->setConfigMode())
     {
       ROS_ERROR("[%s] The Serial device could not switch to configuration mode", rokubimini_serial->getName().c_str());
@@ -74,8 +79,9 @@ void RokubiminiSerialBusManager::setConfigMode()
 }
 void RokubiminiSerialBusManager::setRunMode()
 {
-  for (const auto& rokubimini_serial : attachedRokubiminiSerials_)
+  for (const auto& rokubimini : rokubiminis_)
   {
+    auto rokubimini_serial = std::dynamic_pointer_cast<RokubiminiSerial>(rokubimini);
     if (!rokubimini_serial->setRunMode())
     {
       ROS_ERROR("[%s] The Serial device could not switch to run mode", rokubimini_serial->getName().c_str());

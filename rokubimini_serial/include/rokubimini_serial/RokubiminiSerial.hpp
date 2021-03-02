@@ -33,6 +33,14 @@ public:
    * The default constructor of the RokubiminiSerial class.
    */
   RokubiminiSerial() = default;
+
+  /**
+   * @fn RokubiminiSerial(const std::string name, NodeHandlePtr nh)
+   *
+   * @brief Constructor with initialization list for the name and nh
+   *
+   */
+  RokubiminiSerial(const std::string name, NodeHandlePtr nh) : Rokubimini(name, nh){ /* do nothing */ };
   ~RokubiminiSerial() override = default;
 
   /**
