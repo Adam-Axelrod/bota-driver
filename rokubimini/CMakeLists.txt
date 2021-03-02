@@ -82,7 +82,6 @@ include_directories(
         test/main.cpp
         test/TestConfiguration.cpp
         test/TestReading.cpp
-        test/TestRokubiminiSetup.cpp
         test/TestStateEnum.cpp
         test/TestStatusWord.cpp
         test/TestRokubimini.cpp
