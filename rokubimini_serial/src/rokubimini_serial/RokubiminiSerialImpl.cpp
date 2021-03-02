@@ -665,7 +665,14 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
 bool RokubiminiSerialImpl::setConfigMode()
 {
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial("C");
+  auto config_command = RokubiminiSerialCommandConfig();
+  std::string str;
+  if (!config_command.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the config command", name_.c_str());
+    return false;
+  }
+  bool success = writeSerial(str);
   if (!success)
   {
     lock.unlock();
@@ -694,7 +701,14 @@ bool RokubiminiSerialImpl::setConfigMode()
 bool RokubiminiSerialImpl::setRunMode()
 {
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial("R");
+  auto run_command = RokubiminiSerialCommandRun();
+  std::string str;
+  if (!run_command.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the run command", name_.c_str());
+    return false;
+  }
+  bool success = writeSerial(str);
   lock.unlock();
   if (!success)
   {
@@ -709,7 +723,14 @@ bool RokubiminiSerialImpl::setRunMode()
 bool RokubiminiSerialImpl::setHardwareReset()
 {
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial("#");
+  auto hard_reset_command = RokubiminiSerialCommandHardReset();
+  std::string str;
+  if (!hard_reset_command.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the hardware reset command", name_.c_str());
+    return false;
+  }
+  bool success = writeSerial(str);
   lock.unlock();
   return success;
 }
@@ -717,7 +738,14 @@ bool RokubiminiSerialImpl::setHardwareReset()
 bool RokubiminiSerialImpl::setInitMode()
 {
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial("I");
+  auto soft_reset_command = RokubiminiSerialCommandSoftReset();
+  std::string str;
+  if (!soft_reset_command.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the software reset command", name_.c_str());
+    return false;
+  }
+  bool success = writeSerial(str);
   if (!success)
   {
     lock.unlock();
@@ -756,16 +784,13 @@ bool RokubiminiSerialImpl::setForceTorqueFilter(const configuration::ForceTorque
   ROS_DEBUG("[%s] \tfast: %u", name_.c_str(), filter.getFastEnable());
   ROS_DEBUG("[%s] \tskip: %u", name_.c_str(), filter.getSkipEnable());
 
-  char buffer[100];
-  int ret = sprintf(buffer, "f,%u,%u,%u,%u", filter.getSincFilterSize(), filter.getChopEnable(), filter.getFastEnable(),
-                    filter.getSkipEnable());
-
-  if (ret < 0)
+  auto filter_command = RokubiminiSerialCommandFilter(filter);
+  std::string str;
+  if (!filter_command.formatCommand(str))
   {
-    ROS_ERROR("[%s] sprintf failed to write data", name_.c_str());
+    ROS_ERROR("[%s] Could not format the filter command", name_.c_str());
     return false;
   }
-  std::string str(buffer);
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
   bool success = writeSerial(str);
   lock.unlock();
@@ -780,16 +805,13 @@ bool RokubiminiSerialImpl::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1
   }
 
   ROS_DEBUG_STREAM("[" << name_.c_str() << "] Setting Force/Torque offset: " << forceTorqueOffset << std::endl);
-  char buffer[100];
-  int ret = sprintf(buffer, "b,%6.3f,%6.3f,%6.3f,%6.3f,%6.3f,%6.3f", forceTorqueOffset(0, 0), forceTorqueOffset(1, 0),
-                    forceTorqueOffset(2, 0), forceTorqueOffset(3, 0), forceTorqueOffset(4, 0), forceTorqueOffset(5, 0));
-
-  if (ret < 0)
+  auto offset_command = RokubiminiSerialCommandOffset(forceTorqueOffset);
+  std::string str;
+  if (!offset_command.formatCommand(str))
   {
-    ROS_ERROR("[%s] sprintf failed to write data", name_.c_str());
+    ROS_ERROR("[%s] Could not format the force torque offset command", name_.c_str());
     return false;
   }
-  std::string str(buffer);
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
   bool success = writeSerial(str);
   lock.unlock();
@@ -804,20 +826,18 @@ bool RokubiminiSerialImpl::setSensorCalibration(const calibration::SensorCalibra
   }
   char buffer[100];
   bool success = true;
-  int ret;
   for (uint32_t row = 0; row < 6; row++)
   {
-    ret = sprintf(buffer, "m%u,%9.6f,%9.6f,%9.6f,%9.6f,%9.6f,%9.6f", row,
-                  sensorCalibration.getCalibrationMatrix()(row, 0), sensorCalibration.getCalibrationMatrix()(row, 1),
-                  sensorCalibration.getCalibrationMatrix()(row, 2), sensorCalibration.getCalibrationMatrix()(row, 3),
-                  sensorCalibration.getCalibrationMatrix()(row, 4), sensorCalibration.getCalibrationMatrix()(row, 5));
-
-    if (ret < 0)
+    auto sensor_calibration_row_command = RokubiminiSerialCommandSensorCalibrationRow(
+        sensorCalibration.getCalibrationMatrix()(row, 0), sensorCalibration.getCalibrationMatrix()(row, 1),
+        sensorCalibration.getCalibrationMatrix()(row, 2), sensorCalibration.getCalibrationMatrix()(row, 3),
+        sensorCalibration.getCalibrationMatrix()(row, 4), sensorCalibration.getCalibrationMatrix()(row, 5), row);
+    std::string str;
+    if (!sensor_calibration_row_command.formatCommand(str))
     {
-      ROS_ERROR("[%s] sprintf failed to write data", name_.c_str());
+      ROS_ERROR("[%s] Could not format the calibration matrix command", name_.c_str());
       return false;
     }
-    std::string str(buffer);
     ROS_DEBUG_STREAM("[" << name_.c_str() << "] Calibration matrix line is: " << str << ". Size is " << str.size());
     std::unique_lock<std::recursive_mutex> lock(serialMutex_);
     success &= writeSerial(str);
@@ -867,17 +887,13 @@ bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConf
       ROS_ERROR("[%s] The baud rate %u is not supported\n", name_.c_str(), baudRate);
       return false;
   }
-
-  char buffer[100];
-  int ret = sprintf(buffer, "c,%u,%u,%u,%u", sensorConfiguration.getTemperatureCompensationActive(),
-                    sensorConfiguration.getCalibrationMatrixActive(), dataFormat, baud_rate);
-
-  if (ret < 0)
+  auto comm_setup = RokubiminiSerialCommandCommSetup(sensorConfiguration, dataFormat, baud_rate);
+  std::string str;
+  if (!comm_setup.formatCommand(str))
   {
-    ROS_ERROR("[%s] sprintf failed to write data", name_.c_str());
+    ROS_ERROR("[%s] Could not format the communication setup command", name_.c_str());
     return false;
   }
-  std::string str(buffer);
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
   bool success = writeSerial(str);
   lock.unlock();
@@ -890,9 +906,15 @@ bool RokubiminiSerialImpl::saveConfigParameter()
   {
     return false;
   }
-
+  auto save_config = RokubiminiSerialCommandSave();
+  std::string str;
+  if (!save_config.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the save config command", name_.c_str());
+    return false;
+  }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial("s");
+  bool success = writeSerial(str);
   lock.unlock();
   return success;
 }
@@ -902,9 +924,15 @@ bool RokubiminiSerialImpl::loadConfig()
   {
     return false;
   }
-
+  auto load_config = RokubiminiSerialCommandLoad();
+  std::string str;
+  if (!load_config.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the load config command", name_.c_str());
+    return false;
+  }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial("l");
+  bool success = writeSerial(str);
   lock.unlock();
   return success;
 }
@@ -914,9 +942,15 @@ bool RokubiminiSerialImpl::printUserConfig()
   {
     return false;
   }
-
+  auto print_config = RokubiminiSerialCommandPrint();
+  std::string str;
+  if (!print_config.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the print config command", name_.c_str());
+    return false;
+  }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial("w");
+  bool success = writeSerial(str);
   lock.unlock();
   if (!success)
   {
