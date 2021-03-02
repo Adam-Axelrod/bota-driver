@@ -18,15 +18,6 @@ public:
   virtual ~RokubiminiSerialResponseRegex() = default;
 
   virtual bool matchInString(const std::string& str) = 0;
-
-  inline const std::regex& getRegex()
-  {
-    return stringRegex_;
-  }
-
-protected:
-  const std::regex stringRegex_;
-  const std::string format_;
 };
 
 class RokubiminiSerialCommand
@@ -35,9 +26,6 @@ public:
   RokubiminiSerialCommand() = default;
   virtual ~RokubiminiSerialCommand() = default;
   virtual bool formatCommand(std::string& formattedString) = 0;
-
-protected:
-  const std::string formatString_;
 };
 
 class RokubiminiSerialCommandCommSetup : public RokubiminiSerialCommand
@@ -45,7 +33,7 @@ class RokubiminiSerialCommandCommSetup : public RokubiminiSerialCommand
 public:
   RokubiminiSerialCommandCommSetup() = delete;
   RokubiminiSerialCommandCommSetup(const configuration::SensorConfiguration& sensorConfiguration,
-                                   const uint8_t& dataFormat, const uint32_t& baudRate);
+                                   const uint8_t& dataFormat, const uint8_t& baudRate);
 
   bool formatCommand(std::string& formattedString) override;
 
@@ -107,7 +95,7 @@ private:
 class RokubiminiSerialCommandHardReset : public RokubiminiSerialCommand
 {
 public:
-  RokubiminiSerialCommandHardReset();
+  RokubiminiSerialCommandHardReset() = default;
 
   bool formatCommand(std::string& formattedString) override;
 
@@ -118,7 +106,8 @@ private:
 class RokubiminiSerialCommandSoftReset : public RokubiminiSerialCommand
 {
 public:
-  RokubiminiSerialCommandSoftReset();
+  RokubiminiSerialCommandSoftReset() = default;
+  ;
 
   bool formatCommand(std::string& formattedString) override;
 
@@ -129,7 +118,8 @@ private:
 class RokubiminiSerialCommandConfig : public RokubiminiSerialCommand
 {
 public:
-  RokubiminiSerialCommandConfig();
+  RokubiminiSerialCommandConfig() = default;
+  ;
 
   bool formatCommand(std::string& formattedString) override;
 
@@ -140,7 +130,8 @@ private:
 class RokubiminiSerialCommandRun : public RokubiminiSerialCommand
 {
 public:
-  RokubiminiSerialCommandRun();
+  RokubiminiSerialCommandRun() = default;
+  ;
 
   bool formatCommand(std::string& formattedString) override;
 
@@ -151,7 +142,8 @@ private:
 class RokubiminiSerialCommandSave : public RokubiminiSerialCommand
 {
 public:
-  RokubiminiSerialCommandSave();
+  RokubiminiSerialCommandSave() = default;
+  ;
 
   bool formatCommand(std::string& formattedString) override;
 
@@ -162,7 +154,8 @@ private:
 class RokubiminiSerialCommandLoad : public RokubiminiSerialCommand
 {
 public:
-  RokubiminiSerialCommandLoad();
+  RokubiminiSerialCommandLoad() = default;
+  ;
 
   bool formatCommand(std::string& formattedString) override;
 
@@ -173,7 +166,8 @@ private:
 class RokubiminiSerialCommandPrint : public RokubiminiSerialCommand
 {
 public:
-  RokubiminiSerialCommandPrint();
+  RokubiminiSerialCommandPrint() = default;
+  ;
 
   bool formatCommand(std::string& formattedString) override;
 

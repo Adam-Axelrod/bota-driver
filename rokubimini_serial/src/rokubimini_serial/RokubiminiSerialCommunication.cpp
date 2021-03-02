@@ -7,7 +7,7 @@ namespace rokubimini
 namespace serial
 {
 RokubiminiSerialCommandCommSetup::RokubiminiSerialCommandCommSetup(
-    const configuration::SensorConfiguration& sensorConfiguration, const uint8_t& dataFormat, const uint32_t& baudRate)
+    const configuration::SensorConfiguration& sensorConfiguration, const uint8_t& dataFormat, const uint8_t& baudRate)
   : sensorConfiguration_(sensorConfiguration), dataFormat_(dataFormat), baudRate_(baudRate)
 {
 }
