@@ -10,6 +10,7 @@
 #include <rokubimini/configuration/Configuration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
+#include <utility>
 
 #include <ros/node_handle.h>
 
@@ -51,7 +52,7 @@ public:
    * @brief Constructor with initialization list for the name and nh
    *
    */
-  Rokubimini(const std::string name, NodeHandlePtr nh) : name_(name), nh_(nh){ /* do nothing */ };
+  Rokubimini(const std::string& name, NodeHandlePtr nh) : name_(name), nh_(std::move(nh)){ /* do nothing */ };
   virtual ~Rokubimini() = default;
 
   /**

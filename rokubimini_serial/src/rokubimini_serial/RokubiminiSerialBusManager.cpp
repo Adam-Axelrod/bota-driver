@@ -46,7 +46,7 @@ bool RokubiminiSerialBusManager::loadBusParameters()
   return true;
 }
 
-bool RokubiminiSerialBusManager::addRokubiminiToBus(std::shared_ptr<RokubiminiSerial> rokubimini) const
+bool RokubiminiSerialBusManager::addRokubiminiToBus(const std::shared_ptr<RokubiminiSerial>& rokubimini) const
 {
   auto impl_ptr = std::make_shared<RokubiminiSerialImpl>(rokubimini->getName(), serialPort_, baudRate_);
 

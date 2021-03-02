@@ -2,6 +2,7 @@
 
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercatSlave.hpp>
+#include <utility>
 #include <rokubimini_msgs/FirmwareUpdateEthercat.h>
 #include <rokubimini_msgs/ResetWrench.h>
 
@@ -40,7 +41,7 @@ public:
    * @brief Constructor with initialization list for the name and nh
    *
    */
-  RokubiminiEthercat(const std::string name, NodeHandlePtr nh) : Rokubimini(name, nh){ /* do nothing */ };
+  RokubiminiEthercat(const std::string& name, NodeHandlePtr nh) : Rokubimini(name, std::move(nh)){ /* do nothing */ };
   // RokubiminiEthercat() = default;
   ~RokubiminiEthercat() override = default;
 

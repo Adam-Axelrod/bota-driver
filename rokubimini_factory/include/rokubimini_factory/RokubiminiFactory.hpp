@@ -9,7 +9,7 @@ typedef enum BusType
   ETHERCAT = 2
 } busType;
 
-std::map<std::string, busType> busTypeNum = { { "serial", SERIAL }, { "ethercat", ETHERCAT } };
+std::map<std::string, busType> BUS_TYPE_NUM = { { "serial", SERIAL }, { "ethercat", ETHERCAT } };
 using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
 
 /**

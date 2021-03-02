@@ -13,7 +13,6 @@ using namespace rokubimini::serial;
 
 namespace rokubimini
 {
-
 bool loadBusSetups(std::vector<std::unique_ptr<RokubiminiBusManager>>& busManagers, const NodeHandlePtr& nh)
 {
   if (!createBusManagersFromParamServer(busManagers, nh))
@@ -111,7 +110,7 @@ busType getBusType(const std::string& busType, const NodeHandlePtr& nh)
 {
   std::string bus_type;
   nh->getParam(busType, bus_type);
-  return busTypeNum.find(bus_type)->second;
+  return BUS_TYPE_NUM.find(bus_type)->second;
 }
 
 }  // namespace rokubimini

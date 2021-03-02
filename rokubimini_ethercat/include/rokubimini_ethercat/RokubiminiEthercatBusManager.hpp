@@ -10,6 +10,7 @@
 #include <rokubimini_ethercat/RokubiminiEthercat.hpp>
 
 #include <rokubimini_bus_manager/BusManager.hpp>
+#include <utility>
 namespace rokubimini
 {
 namespace ethercat
@@ -41,7 +42,7 @@ public:
    *
    */
   RokubiminiEthercatBusManager(const std::string& busName, NodeHandlePtr nh)
-    : RokubiminiBusManager(busName, nh){ /* do nothing */ };
+    : RokubiminiBusManager(busName, std::move(nh)){ /* do nothing */ };
   ~RokubiminiEthercatBusManager() override = default;
 
   /**
@@ -116,7 +117,7 @@ public:
   * @param rokubimini The RokubiminiEthercat instance.
   * @param bus The bus to which the RokubiminiEthercat will be attached.
 */
-  bool addRokubiminiToBus(std::shared_ptr<RokubiminiEthercat> rokubimini,
+  bool addRokubiminiToBus(const std::shared_ptr<RokubiminiEthercat>& rokubimini,
                           rokubimini::soem_interface::EthercatBusBase* bus) const;
 
   /**

@@ -5,6 +5,7 @@
 #include <mutex>
 
 #include <rokubimini/Rokubimini.hpp>
+#include <utility>
 
 namespace rokubimini
 {
@@ -39,7 +40,7 @@ public:
    * This method constructs a \a RokubiminiBusManager and clears
    * the contents of the protected vector \a rokubiminis_.
    */
-  RokubiminiBusManager(const std::string& busName, NodeHandlePtr nh) : name_(busName), nh_(nh)
+  RokubiminiBusManager(const std::string& busName, NodeHandlePtr nh) : name_(busName), nh_(std::move(nh))
   {
     rokubiminis_.clear();
   };

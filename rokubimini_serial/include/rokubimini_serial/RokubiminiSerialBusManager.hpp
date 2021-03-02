@@ -8,6 +8,7 @@
 #include <rokubimini_serial/RokubiminiSerial.hpp>
 
 #include <rokubimini_bus_manager/BusManager.hpp>
+#include <utility>
 namespace rokubimini
 {
 namespace serial
@@ -39,7 +40,7 @@ public:
    *
    */
   RokubiminiSerialBusManager(const std::string& busName, NodeHandlePtr nh)
-    : RokubiminiBusManager(busName, nh){ /* do nothing */ };
+    : RokubiminiBusManager(busName, std::move(nh)){ /* do nothing */ };
   ~RokubiminiSerialBusManager() override = default;
 
   /**
@@ -56,7 +57,7 @@ public:
    *
   */
   using RokubiminiBusManager::addRokubiminiToBus;
-  bool addRokubiminiToBus(std::shared_ptr<RokubiminiSerial> rokubimini) const;
+  bool addRokubiminiToBus(const std::shared_ptr<RokubiminiSerial>& rokubimini) const;
 
   /**
    * @fn void setConfigMode()

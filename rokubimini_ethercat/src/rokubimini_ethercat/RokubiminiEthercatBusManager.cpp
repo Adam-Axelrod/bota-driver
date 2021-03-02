@@ -35,7 +35,7 @@ bool RokubiminiEthercatBusManager::loadBusParameters()
   return true;
 }
 
-bool RokubiminiEthercatBusManager::addRokubiminiToBus(std::shared_ptr<RokubiminiEthercat> rokubimini,
+bool RokubiminiEthercatBusManager::addRokubiminiToBus(const std::shared_ptr<RokubiminiEthercat>& rokubimini,
                                                       rokubimini::soem_interface::EthercatBusBase* bus) const
 {
   std::string ethercat_address_string = name_ + "/rokubiminis/" + rokubimini->getName() + "/ethercat_address";
