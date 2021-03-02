@@ -5,16 +5,18 @@
   <arg name="time_step"                 default="0.01"/> 
   <arg name="num_spinners"              default="1" />
 
-
+  <arg name="bus_a_name"                       default="bus0"/>
+  <arg name="ft_sensor_a_name"                 default="ft_sensor0"/>
   <node name="rokubimini" pkg="bota_device_driver" type="bota_device_driver_node"  output="screen" required="true">
     <param name="standalone"                                type="bool"     value="$(arg standalone)"/>
     <param name="num_spinners"                              type="int"      value="$(arg num_spinners)"/>
     <param name="time_step"                                 type="double"   value="$(arg time_step)"/>
 
-    <param name="ft_sensor0/setup/name"                        type="string"   value="ft_sensor0"/>
-    <param name="ft_sensor0/setup/product_code"                        type="int"   value="1"/>
-    <rosparam ns="ft_sensor0" command="load" file="$(find bota_device_driver)/config/rokubimini_sensor.yaml" />
-    <param name="ft_sensor0/setup/port"                        type="string"   value="/dev/ttyUSB0"/>
-    <param name="ft_sensor0/setup/baud_rate"                        type="int"   value="460800"/>
+    <param name="$(arg bus_a_name)/port"  type="string"   value="/dev/ttyUSB0"/>
+    <param name="$(arg bus_a_name)/baud_rate"  type="int"   value="460800"/>
+    <param name="$(arg bus_a_name)/type"  type="string"   value="serial"/>
+    <param name="$(arg bus_a_name)/rokubiminis/$(arg ft_sensor_a_name)/name" type="string" value="$(arg ft_sensor_a_name)"/>
+    <param name="$(arg bus_a_name)/rokubiminis/$(arg ft_sensor_a_name)/product_code" type="int" value="1"/>
+    <rosparam ns="$(arg bus_a_name)/rokubiminis/$(arg ft_sensor_a_name)" command="load" file="$(find bota_device_driver)/config/rokubimini_sensor.yaml" />
   </node>
 </launch>

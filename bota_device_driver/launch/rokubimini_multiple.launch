@@ -5,27 +5,37 @@
   <arg name="time_step"                 default="0.01"/> 
   <arg name="num_spinners"              default="1" />
 
+  <arg name="bus_a_name"                       default="bus0"/>
+  <arg name="ft_sensor_a_name"                 default="ft_sensor0"/>
+  <arg name="bus_b_name"                       default="bus1"/>
+  <arg name="ft_sensor_b_name"                 default="ft_sensor1"/>
+  <arg name="bus_c_name"                       default="bus2"/>
+  <arg name="ft_sensor_c_name"                 default="ft_sensor2"/>
+
   <node name="rokubimini" pkg="bota_device_driver" type="bota_device_driver_node"  output="screen" required="true">
     <param name="standalone"                                type="bool"     value="$(arg standalone)"/>
     <param name="num_spinners"                              type="int"      value="$(arg num_spinners)"/>
     <param name="time_step"                                 type="double"   value="$(arg time_step)"/>
-    
-    <param name="ft_sensor0/setup/name"                        type="string"   value="ft_sensor0"/>
-    <param name="ft_sensor0/setup/product_code"                        type="int"   value="1"/>
-    <rosparam ns="ft_sensor0" command="load" file="$(find bota_device_driver)/config/rokubimini_sensor.yaml" />
-    <param name="ft_sensor0/setup/port"                        type="string"   value="/dev/ttyUSB0"/>
-    <param name="ft_sensor0/setup/baud_rate"                        type="int"   value="500000"/>
 
-    <param name="ft_sensor1/setup/name"                        type="string"   value="ft_sensor1"/>
-    <param name="ft_sensor1/setup/product_code"                        type="int"   value="1"/>
-    <rosparam ns="ft_sensor1" command="load" file="$(find bota_device_driver)/config/rokubimini_sensor.yaml" />
-    <param name="ft_sensor1/setup/port"                        type="string"   value="/dev/ttyUSB1"/>
-    <param name="ft_sensor1/setup/baud_rate"                        type="int"   value="115200"/>
+    <param name="$(arg bus_a_name)/port"  type="string"   value="/dev/ttyUSB0"/>
+    <param name="$(arg bus_a_name)/baud_rate"  type="int"   value="115200"/>
+    <param name="$(arg bus_a_name)/type"  type="string"   value="serial"/>
+    <param name="$(arg bus_a_name)/rokubiminis/$(arg ft_sensor_a_name)/name" type="string" value="$(arg ft_sensor_a_name)"/>
+    <param name="$(arg bus_a_name)/rokubiminis/$(arg ft_sensor_a_name)/product_code" type="int" value="1"/>
+    <rosparam ns="$(arg bus_a_name)/rokubiminis/$(arg ft_sensor_a_name)" command="load" file="$(find bota_device_driver)/config/rokubimini_sensor.yaml" />
+  
+    <param name="$(arg bus_b_name)/port"  type="string"   value="/dev/ttyUSB1"/>
+    <param name="$(arg bus_b_name)/baud_rate"  type="int"   value="500000"/>
+    <param name="$(arg bus_b_name)/type"  type="string"   value="serial"/>
+    <param name="$(arg bus_b_name)/rokubiminis/$(arg ft_sensor_b_name)/name" type="string" value="$(arg ft_sensor_b_name)"/>
+    <param name="$(arg bus_b_name)/rokubiminis/$(arg ft_sensor_b_name)/product_code" type="int" value="1"/>
+    <rosparam ns="$(arg bus_b_name)/rokubiminis/$(arg ft_sensor_b_name)" command="load" file="$(find bota_device_driver)/config/rokubimini_sensor.yaml" />
 
-    <param name="ft_sensor2/setup/name"                        type="string"   value="ft_sensor2"/>
-    <param name="ft_sensor2/setup/product_code"                        type="int"   value="2"/>
-    <rosparam ns="ft_sensor2" command="load" file="$(find bota_device_driver)/config/rokubimini_sensor.yaml" />
-    <param name="ft_sensor2/setup/ethercat_bus"                        type="string"   value="enx3c8cf8ea282c"/>
-    <param name="ft_sensor2/setup/ethercat_address"                        type="int"   value="1"/>
+    <param name="$(arg bus_c_name)/ethercat_bus"  type="string"   value="enx3c8cf8ea282c"/>
+    <param name="$(arg bus_c_name)/type"  type="string"   value="ethercat"/>
+    <param name="$(arg bus_c_name)/rokubiminis/$(arg ft_sensor_c_name)/name" type="string" value="$(arg ft_sensor_c_name)"/>
+    <param name="$(arg bus_c_name)/rokubiminis/$(arg ft_sensor_c_name)/product_code" type="int" value="2"/>
+    <rosparam ns="$(arg bus_c_name)/rokubiminis/$(arg ft_sensor_c_name)" command="load" file="$(find bota_device_driver)/config/rokubimini_sensor.yaml" />
+    <param name="$(arg bus_c_name)/rokubiminis/$(arg ft_sensor_c_name)/ethercat_address" type="int"   value="1"/>
   </node>
 </launch>
