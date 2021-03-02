@@ -46,8 +46,6 @@ add_library(
   src/${PROJECT_NAME}/configuration/ForceTorqueFilter.cpp
   src/${PROJECT_NAME}/configuration/SensorConfiguration.cpp
   src/${PROJECT_NAME}/fsm/StateEnum.cpp
-  src/${PROJECT_NAME}/setup/Rokubimini.cpp
-  src/${PROJECT_NAME}/setup/Setup.cpp
   src/${PROJECT_NAME}/Reading.cpp
   src/${PROJECT_NAME}/Rokubimini.cpp
   src/${PROJECT_NAME}/Statusword.cpp

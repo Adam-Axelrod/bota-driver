@@ -30,7 +30,6 @@ include_directories(
 
 add_library(
   ${PROJECT_NAME}
-  src/${PROJECT_NAME}/setup/RokubiminiSerial.cpp
   src/${PROJECT_NAME}/RokubiminiSerial.cpp
   src/${PROJECT_NAME}/RokubiminiSerialImpl.cpp
   src/${PROJECT_NAME}/RokubiminiSerialBusManager.cpp
