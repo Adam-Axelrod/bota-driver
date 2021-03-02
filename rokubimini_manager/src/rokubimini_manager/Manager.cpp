@@ -8,7 +8,7 @@ namespace rokubimini
 {
 RokubiminiManager::RokubiminiManager(const bool standalone, const bool installSignalHandler, const double timeStep,
                                      NodeHandlePtr nh)
-  : rokubiminis_(), busManagers_(), standalone_(standalone), timeStep_(timeStep), nh_(std::move(nh))
+  : busManagers_(), standalone_(standalone), timeStep_(timeStep), nh_(std::move(nh))
 {
   if (installSignalHandler)
   {
@@ -17,11 +17,11 @@ RokubiminiManager::RokubiminiManager(const bool standalone, const bool installSi
 }
 std::shared_ptr<Rokubimini> RokubiminiManager::getRokubimini(const std::string& name) const
 {
-  for (auto& rokubimini : rokubiminis_)
+  for (const auto& bus_manager_ptr : busManagers_)
   {
-    if (rokubimini->getName() == name)
+    if (bus_manager_ptr->hasRokubimini(name))
     {
-      return rokubimini;
+      return bus_manager_ptr->getRokubimini(name);
     }
   }
   ROS_ERROR_STREAM("Could not find Rokubimini with the name: " << name);
@@ -30,109 +30,49 @@ std::shared_ptr<Rokubimini> RokubiminiManager::getRokubimini(const std::string& 
 std::vector<std::shared_ptr<Rokubimini>> RokubiminiManager::getRokubiminis() const
 {
   std::vector<std::shared_ptr<Rokubimini>> rokubimini_out;
-  rokubimini_out.reserve(rokubiminis_.size());
-  for (const auto& rokubimini : rokubiminis_)
+  for (const auto& bus_manager_ptr : busManagers_)
   {
-    rokubimini_out.emplace_back(rokubimini);
+    auto rokubiminis = bus_manager_ptr->getRokubiminis();
+    rokubimini_out.insert(std::end(rokubimini_out), std::begin(rokubiminis), std::end(rokubiminis));
   }
   return rokubimini_out;
 }
 bool RokubiminiManager::loadSetup()
 {
-  auto setup = rokubimini::loadBusSetup(busManagers_, nh_);
-  if (setup == nullptr)
+  if (!rokubimini::loadBusSetups(busManagers_, nh_))
   {
     ROS_ERROR("Could not load Bus Setup");
     return false;
   }
-  return createRokubiminisFromSetup(setup);
-}
-bool RokubiminiManager::createRokubiminisFromSetup(const rokubimini::setup::SetupPtr& setup)
-{
-  rokubiminis_.clear();
-  for (const auto& rokubimini_setup : setup->rokubiminis_)
-  {
-    if (!createAndConfigureRokubimini(rokubimini_setup))
-    {
-      return false;
-    }
-  }
-  return loadBusManagersSetup();
-}
-
-bool RokubiminiManager::loadBusManagersSetup()
-{
-  for (const auto& bus_manager_ptr : busManagers_)
-  {
-    if (!bus_manager_ptr->loadSetup(rokubiminis_))
-      return false;
-  }
   return true;
-}
-bool RokubiminiManager::RokubiminiManager::createAndConfigureRokubimini(
-    const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup)
-{
-  auto rokubimini = rokubimini::createRokubiminiFactory(rokubiminiSetup, nh_);
-  if (!rokubimini->loadRokubiminiSetup(rokubiminiSetup))
-  {
-    return false;
-  }
-  if (!addRokubimini(rokubimini))
-  {
-    return false;
-  }
-  return true;
-}
-
-bool RokubiminiManager::addRokubimini(const std::shared_ptr<Rokubimini>& rokubimini)
-{
-  const std::string name = rokubimini->getName();
-  if (rokubiminiExists(name))
-  {
-    ROS_ERROR_STREAM("Cannot add Rokubimini with name '" << name << "', because it already exists.");
-    return false;
-  }
-  rokubiminis_.push_back(rokubimini);
-  return true;
-}
-bool RokubiminiManager::rokubiminiExists(const std::string& name) const
-{
-  for (const auto& rokubimini : rokubiminis_)
-  {
-    if (rokubimini->getName() == name)
-    {
-      return true;
-    }
-  }
-  return false;
 }
 
 void RokubiminiManager::setNodeHandle(const std::shared_ptr<ros::NodeHandle>& nh) const
 {
-  for (const auto& rokubimini : rokubiminis_)
+  for (const auto& bus_manager : busManagers_)
   {
-    rokubimini->setNodeHandle(nh);
+    bus_manager->setNodeHandle(nh);
   }
 }
 void RokubiminiManager::createRokubiminiRosPublishers() const
 {
-  for (const auto& rokubimini : rokubiminis_)
+  for (const auto& bus_manager : busManagers_)
   {
-    rokubimini->createRosPublishers();
+    bus_manager->createRosPublishers();
   }
 }
 void RokubiminiManager::createRokubiminiRosServices() const
 {
-  for (const auto& rokubimini : rokubiminis_)
+  for (const auto& bus_manager : busManagers_)
   {
-    rokubimini->createRosServices();
+    bus_manager->createRosServices();
   }
 }
 void RokubiminiManager::publishRosMessages() const
 {
-  for (const auto& rokubimini : rokubiminis_)
+  for (const auto& bus_manager : busManagers_)
   {
-    rokubimini->publishRosMessages();
+    bus_manager->publishRosMessages();
   }
 }
 
@@ -143,26 +83,20 @@ bool RokubiminiManager::startup()
     ROS_WARN_STREAM("Cannot start up, Rokubimini Manager is already running.");
     return false;
   }
-  ROS_DEBUG_STREAM("Starting up Rokubimini Manager ...");
+  ROS_INFO_STREAM("Starting up Rokubimini Manager ...");
   if (busManagers_.empty())
   {
     throw ros::Exception("Cannot start up, a communication manager has not been set.");
   }
-  for (const auto& rokubimini : rokubiminis_)
+  for (const auto& bus_manager : busManagers_)
   {
-    rokubimini->startupWithoutCommunication();
+    bus_manager->startupWithoutCommunication();
   }
   for (const auto& bus_manager_ptr : busManagers_)
   {
     if (!bus_manager_ptr->startupCommunication())
     {
-      // auto rokubiminis = mapOfRokubiminisToBusManagers_.find(move(busManagerPtr))->second;
-      // search for the rokubiminis of the failed busManager
-      for (const auto& rokubimini_setup : bus_manager_ptr->getRokubiminiSetups())
-      {
-        auto rokubimini = getRokubimini(rokubimini_setup->name_);
-        rokubimini->shutdownWithoutCommunication();
-      }
+      bus_manager_ptr->shutdownWithoutCommunication();
       return false;
     }
   }
@@ -170,9 +104,9 @@ bool RokubiminiManager::startup()
   {
     bus_manager_ptr->setConfigMode();
   }
-  for (const auto& rokubimini : rokubiminis_)
+  for (const auto& bus_manager_ptr : busManagers_)
   {
-    rokubimini->startupWithCommunication();
+    bus_manager_ptr->startupWithCommunication();
   }
   for (const auto& bus_manager_ptr : busManagers_)
   {
@@ -206,14 +140,14 @@ void RokubiminiManager::updateCommunicationManagerReadMessages()
 {
   for (const auto& bus_manager_ptr : busManagers_)
   {
-    bus_manager_ptr->readAllBuses();
+    bus_manager_ptr->readBus();
   }
 }
 void RokubiminiManager::updateProcessReadings()
 {
-  for (const auto& rokubimini : rokubiminis_)
+  for (const auto& bus_manager_ptr : busManagers_)
   {
-    rokubimini->updateProcessReading();
+    bus_manager_ptr->updateProcessReading();
   }
 }
 
@@ -221,7 +155,7 @@ void RokubiminiManager::updateCommunicationManagerWriteMessages()
 {
   for (const auto& bus_manager_ptr : busManagers_)
   {
-    bus_manager_ptr->writeToAllBuses();
+    bus_manager_ptr->writeToBus();
   }
 }
 void RokubiminiManager::shutdown()
@@ -247,19 +181,19 @@ void RokubiminiManager::shutdown()
       ROS_ERROR_STREAM("Update worker (shutdown) could not be started.");
     }
   }
-  for (const auto& rokubimini : rokubiminis_)
+  for (const auto& bus_manager_ptr : busManagers_)
   {
-    rokubimini->shutdownWithCommunication();
+    bus_manager_ptr->shutdownWithCommunication();
   }
   // Stop the worker here (in both modes, standalone and not).
   updateWorker_->stop(true);
   for (const auto& bus_manager_ptr : busManagers_)
   {
-    bus_manager_ptr->shutdownAllBuses();
+    bus_manager_ptr->shutdownBus();
   }
-  for (const auto& rokubimini : rokubiminis_)
+  for (const auto& bus_manager_ptr : busManagers_)
   {
-    rokubimini->shutdownWithoutCommunication();
+    bus_manager_ptr->shutdownWithoutCommunication();
   }
   isRunning_ = false;
 }

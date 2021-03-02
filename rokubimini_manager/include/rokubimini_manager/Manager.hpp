@@ -5,9 +5,6 @@
 #include <unordered_map>
 #include <bota_worker/Worker.hpp>
 
-#include <rokubimini/setup/Setup.hpp>
-#include <rokubimini/setup/Rokubimini.hpp>
-
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_bus_manager/BusManager.hpp>
 using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
@@ -36,7 +33,7 @@ public:
    * This method constructs a \a BaseManager.
    *
    */
-  BaseManager(){};
+  BaseManager() = default;
 
   virtual ~BaseManager() = default;
 
@@ -135,8 +132,7 @@ public:
    * @brief Returns the Rokubimini instance with name \a name.
    *
    * This method is used for getting a Rokubimini instance based on
-   * its name. If there isn't such a Rokubimini in the Manager's list,
-   * a \a nullptr is returned.
+   * its name. If there isn't such a Rokubimini, a \a nullptr is returned.
    *
    * @param name The name of the Rokubimini to be found.
    */
@@ -146,11 +142,10 @@ public:
   /**
    * @fn std::vector<std::shared_ptr<Rokubimini>> getRokubiminis() const
    *
-   * @brief Returns all the Rokubimini instances located in the
-   * Manager's list.
+   * @brief Returns all the Rokubimini instances located in each bus manager.
    *
    * This getter method is used for getting all the Rokubimini
-   * instances of the Manager.
+   * instances of the attached Bus Managers.
    *
    */
 
@@ -159,18 +154,10 @@ public:
   /**
    * @fn bool loadSetup
    *
-   * @brief Loads the Setup from the parameter server.
+   * @brief Loads everything from the parameter server.
    *
-   * This method is used for loading the Setup from the parameter server. It starts by parsing the necessary parameters
-   * in the parameter server and acquiring general information for each to-be-set Rokubimini (e.g. \a name, \a
-   * configuration_file), as well as specific information (e.g. \a ethercat_bus or \a port). This process is done
-   * through calling functions from the \a rokubimini_factory which knows the implementation-specific stuff. Then, it
-   * creates Rokubiminis based on the implementation-specific information located in the parameter server (by calling
-   * again \rokubimini_factory functions) and loads the configuration found in the parameter server which is loaded for
-   * each. Finally it calls the relevant \a BusManager to attach it to the bus. This process is also done through the \a
-   * rokubimini_factory.
+   * This method is used for loading the bus managers and rokubiminis from the parameter server.
    *
-   * @param setupFile The file to load the setup from.
    */
 
   bool loadSetup() override;
@@ -334,39 +321,6 @@ protected:
   void requestShutdown();
 
   /**
-   * @fn bool createRokubiminisFromSetup(const rokubimini::setup::SetupPtr &setup)
-   *
-   * @brief Creates the Rokubimini instances from a Setup.
-   *
-   * @param setup The Setup needed for creating the Rokubimini
-   * instances.
-   */
-
-  bool createRokubiminisFromSetup(const rokubimini::setup::SetupPtr& setup);
-
-  /**
-   * @fn bool loadBusManagersSetup()
-   *
-   * @brief Calls the \a loadSetup() of each Bus Manager.
-   *
-   */
-
-  bool loadBusManagersSetup();
-
-  /**
-   * @fn bool createAndConfigureRokubimini(const std::shared_ptr<rokubimini::setup::Rokubimini> rokubiminiSetup)
-   *
-   * @brief Creates an implementation-specific Rokubimini instance
-   * (through the \a rokubimini_factory), loads the
-   * \a RokubiminiSetup to it and adds the new instance to the list.
-   *
-   * @param rokubiminiSetup The \a RokubiminiSetup which will be loaded to a new Rokubimini instance.
-   *
-   */
-
-  bool createAndConfigureRokubimini(const std::shared_ptr<rokubimini::setup::Rokubimini>& rokubiminiSetup);
-
-  /**
    * @var std::shared_ptr<bota_worker::Worker> updateWorker_
    *
    * @brief A \a Worker instance that handles the update process.
@@ -395,18 +349,6 @@ protected:
    */
 
   std::atomic<bool> shutdownRequested_{ false };
-
-  /**
-   * @var std::vector<std::shared_ptr<Rokubimini>> rokubiminis_
-   *
-   * @brief List of existing \a Rokubimini instances.
-   *
-   *
-   */
-
-  std::vector<std::shared_ptr<Rokubimini>> rokubiminis_;
-  // std::unordered_map<std::unique_ptr<RokubiminiBusManager>, std::vector<std::unique_ptr<Rokubimini>>>
-  // mapOfRokubiminisToBusManagers_;
 
   /**
    * @var std::vector<std::unique_ptr<RokubiminiBusManager>> busManagers_
