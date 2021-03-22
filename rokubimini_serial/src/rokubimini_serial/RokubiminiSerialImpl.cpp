@@ -80,6 +80,7 @@ bool RokubiminiSerialImpl::init()
     ROS_ERROR("[%s] Could not bring device to INIT mode.", name_.c_str());
     return false;
   }
+  // std::this_thread::sleep_for(std::chrono::microseconds(2000000));
   return true;
 }
 
@@ -672,7 +673,7 @@ bool RokubiminiSerialImpl::setConfigMode()
     ROS_ERROR("[%s] Could not format the config command", name_.c_str());
     return false;
   }
-  bool success = writeSerial(str);
+  bool success = sendCommand(str);
   if (!success)
   {
     lock.unlock();
@@ -708,7 +709,7 @@ bool RokubiminiSerialImpl::setRunMode()
     ROS_ERROR("[%s] Could not format the run command", name_.c_str());
     return false;
   }
-  bool success = writeSerial(str);
+  bool success = sendCommand(str);
   lock.unlock();
   if (!success)
   {
@@ -745,7 +746,7 @@ bool RokubiminiSerialImpl::setInitMode()
     ROS_ERROR("[%s] Could not format the software reset command", name_.c_str());
     return false;
   }
-  bool success = writeSerial(str);
+  bool success = sendCommand(str);
   if (!success)
   {
     lock.unlock();
@@ -792,7 +793,7 @@ bool RokubiminiSerialImpl::setForceTorqueFilter(const configuration::ForceTorque
     return false;
   }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial(str);
+  bool success = sendCommand(str);
   lock.unlock();
   return success;
 }
@@ -813,7 +814,7 @@ bool RokubiminiSerialImpl::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1
     return false;
   }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial(str);
+  bool success = sendCommand(str);
   lock.unlock();
   return success;
 }
@@ -840,7 +841,7 @@ bool RokubiminiSerialImpl::setSensorCalibration(const calibration::SensorCalibra
     }
     ROS_DEBUG_STREAM("[" << name_.c_str() << "] Calibration matrix line is: " << str << ". Size is " << str.size());
     std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-    success &= writeSerial(str);
+    success &= sendCommand(str);
     lock.unlock();
     memset(buffer, 0, sizeof(buffer));
     // Sleep for 10.0 milliseconds before sending the next chunk of data.
@@ -895,7 +896,7 @@ bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConf
     return false;
   }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial(str);
+  bool success = sendCommand(str);
   lock.unlock();
   return success;
 }
@@ -914,7 +915,7 @@ bool RokubiminiSerialImpl::saveConfigParameter()
     return false;
   }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial(str);
+  bool success = sendCommand(str);
   lock.unlock();
   return success;
 }
@@ -932,7 +933,7 @@ bool RokubiminiSerialImpl::loadConfig()
     return false;
   }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial(str);
+  bool success = sendCommand(str);
   lock.unlock();
   return success;
 }
@@ -950,7 +951,7 @@ bool RokubiminiSerialImpl::printUserConfig()
     return false;
   }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial(str);
+  bool success = sendCommand(str);
   lock.unlock();
   if (!success)
   {
@@ -979,6 +980,67 @@ bool RokubiminiSerialImpl::printUserConfig()
   return true;
 }
 
+bool RokubiminiSerialImpl::sendCommand(const std::string& command)
+{
+  bool success = true;
+  success &= clearReadBuffer();
+  success &= writeSerial(command);
+  success &= parseAcknowledgement(command.front());  // the first character represents the type of command
+  return success;
+}
+
+bool RokubiminiSerialImpl::clearReadBuffer()
+{
+  ROS_DEBUG("[%s] Clearing read buffer", name_.c_str());
+  // Flush the input streams
+  if (tcflush(usbFileDescriptor_, TCIFLUSH) < 0)
+  {
+    ROS_ERROR("[%s] Failed to flush the input read buffer.", name_.c_str());
+    return false;
+  }
+  return true;
+}
+
+bool RokubiminiSerialImpl::parseAcknowledgement(const char& command_code, double timeout)
+{
+  char buffer[512];
+  uint32_t read_offset = 0;
+  uint32_t stored_chars;
+  RokubiminiSerialResponseRegexAck ack;
+  std::string str_buffer;
+  timespec t_start, t_current;
+  clock_gettime(CLOCK_MONOTONIC_RAW, &t_start);
+  t_current = t_start;
+  while (diffSec(t_start, t_current) < timeout)  // run the loop for timeout seconds.
+  {
+    /* run the next readsome() only if there are available bytes in the input buffer.*/
+    if (usbStreamIn_.rdbuf()->in_avail() > 0)
+    {
+      stored_chars = usbStreamIn_.readsome((char*)&buffer[read_offset], sizeof(buffer) - read_offset);
+      ROS_DEBUG("Read buffer: Number of characters received are: %u", stored_chars);
+      read_offset += stored_chars;
+    }
+    clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+  }
+  str_buffer.assign(buffer, read_offset);
+  std::string str(str_buffer);
+  if (!ack.matchInString(str))
+  {
+    ROS_ERROR("[%s] Command not found in ACK", name_.c_str());
+    return false;
+  }
+  if (command_code != ack.getCommand())
+  {
+    ROS_ERROR("[%s] Didn't find the correct command in ACK", name_.c_str());
+    return false;
+  }
+  if (ack.getReturnCode() != 0)
+  {
+    ROS_ERROR("[%s] Device responded with error code: %u", name_.c_str(), ack.getReturnCode());
+    return false;
+  }
+  return true;
+}
 bool RokubiminiSerialImpl::writeSerial(const std::string& str)
 {
   try

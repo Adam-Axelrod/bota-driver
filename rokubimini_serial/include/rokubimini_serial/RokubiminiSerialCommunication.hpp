@@ -250,7 +250,7 @@ public:
   {
     return firstNumber_;
   }
-  inline const std::string& getCommand()
+  inline const char& getCommand()
   {
     return command_;
   }
@@ -260,10 +260,10 @@ public:
   }
 
 private:
-  const std::regex stringRegex_ = std::regex("\\br,\\d,\\w,\\d\\b");
+  const std::regex stringRegex_ = std::regex("r,\\d,\\w,\\d");
   const std::string format_ = "r,%c,%c,%c";
   uint8_t firstNumber_;
-  std::string command_;
+  char command_;
   std::uint8_t returnCode_;
 };
 }  // namespace serial
