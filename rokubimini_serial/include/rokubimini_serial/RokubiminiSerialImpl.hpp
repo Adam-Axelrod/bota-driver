@@ -547,6 +547,36 @@ private:
   bool writeSerial(const std::string& str);
 
   /**
+   * @fn bool parseAcknowledgement(const char& command_code)
+   *
+   * @brief Parses the acknowledgement from the serial device.
+   * @param command_code The command code to parse the ACK for.
+   * @param timeout The timeout in seconds to wait before parsing the acknowledgement. By default this is set to 1
+   * seconds.
+   * @return True if the acknowledgement was received successfully.
+   */
+  bool parseAcknowledgement(const char& command_code, double timeout = 1.0);
+  /**
+   * @fn bool clearReadBuffer()
+   *
+   * @brief Clears the Read Serial buffer by extracting every character available.
+   *
+   * @return True if the acknowledgement was received successfully.
+   */
+  bool clearReadBuffer();
+
+  /**
+   * @fn bool sendCommand(const std::string& command)
+   *
+   * @brief Sends a command to the serial device.
+   *
+   * @param command The command to send.
+   *
+   * @return True if the operation was successful.
+   */
+  bool sendCommand(const std::string& command);
+
+  /**
    * @fn bool sendCalibrationMatrixEntry(const uint8_t subId, const double entry)
    *
    * @brief Sends a calibration matrix entry to device.
