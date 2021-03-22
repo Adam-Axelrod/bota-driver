@@ -30,7 +30,6 @@ include_directories(
 
 add_library(
   ${PROJECT_NAME}
-  src/${PROJECT_NAME}/setup/RokubiminiSerial.cpp
   src/${PROJECT_NAME}/RokubiminiSerial.cpp
   src/${PROJECT_NAME}/RokubiminiSerialImpl.cpp
   src/${PROJECT_NAME}/RokubiminiSerialBusManager.cpp
@@ -45,7 +44,14 @@ target_link_libraries(
   ${catkin_LIBRARIES}
 )
 
-install(TARGETS ${PROJECT_NAME}
+add_executable(${PROJECT_NAME}_bus_manager_node src/${PROJECT_NAME}/${PROJECT_NAME}_bus_manager_node.cpp)
+add_dependencies(${PROJECT_NAME}_bus_manager_node ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
+target_link_libraries(${PROJECT_NAME}_bus_manager_node
+   ${PROJECT_NAME}
+   ${catkin_LIBRARIES}
+)
+
+install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_bus_manager_node
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

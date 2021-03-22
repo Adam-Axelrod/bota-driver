@@ -1,5 +1,5 @@
 #include <rokubimini_ethercat/soem_interface/EthercatBusBase.hpp>
-
+#include <thread>
 namespace rokubimini
 {
 namespace soem_interface
@@ -116,7 +116,7 @@ bool EthercatBusBase::startup(const bool sizeCheck)
       return false;
     }
     // Sleep and retry.
-    soem_interface::threadSleep(ecatConfigRetrySleep_);
+    std::this_thread::sleep_for(std::chrono::duration<double>(ecatConfigRetrySleep_));
     ROS_INFO_STREAM("[" << getName() << "] "
                         << "No slaves have been found, retrying " << retry + 1 << "/" << ecatConfigMaxRetries_
                         << " ...");
@@ -295,7 +295,7 @@ void EthercatBusBase::shutdown()
                         << "Closing socket ...");
     ecx_close(&ecatContext_);
     // Sleep to make sure the socket is closed, because ecx_close is non-blocking.
-    soem_interface::threadSleep(0.5);
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
   }
 }
 
