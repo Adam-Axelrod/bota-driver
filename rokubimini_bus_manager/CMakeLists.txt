@@ -5,6 +5,7 @@ add_definitions(-std=c++14 -Wall -Werror)
 
 set(PACKAGE_DEPENDENCIES
     rokubimini
+    bota_node
 )
 
 find_package(catkin REQUIRED

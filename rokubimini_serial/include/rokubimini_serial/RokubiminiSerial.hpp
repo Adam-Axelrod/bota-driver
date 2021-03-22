@@ -2,6 +2,7 @@
 
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_serial/RokubiminiSerialImpl.hpp>
+#include <utility>
 #include <rokubimini_msgs/FirmwareUpdateSerial.h>
 #include <rokubimini_msgs/ResetWrench.h>
 #include <geometry_msgs/Wrench.h>
@@ -33,6 +34,14 @@ public:
    * The default constructor of the RokubiminiSerial class.
    */
   RokubiminiSerial() = default;
+
+  /**
+   * @fn RokubiminiSerial(const std::string name, NodeHandlePtr nh)
+   *
+   * @brief Constructor with initialization list for the name and nh
+   *
+   */
+  RokubiminiSerial(const std::string& name, NodeHandlePtr nh) : Rokubimini(name, std::move(nh)){ /* do nothing */ };
   ~RokubiminiSerial() override = default;
 
   /**

@@ -170,7 +170,7 @@ public:
    *
    */
 
-  void updateRead(){};
+  void updateRead(){ /* do nothing */ };
 
   /**
    * @fn void updateWrite()
@@ -181,7 +181,7 @@ public:
    *
    */
 
-  void updateWrite(){};
+  void updateWrite(){ /* do nothing */ };
 
   /**
    * @fn void shutdown()
@@ -205,7 +205,7 @@ public:
    *
    */
 
-  void setState(const uint16_t state){};
+  void setState(const uint16_t state){ /* do nothing */ };
 
   /**
    * @fn bool waitForState(const uint16_t state)

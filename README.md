@@ -80,21 +80,9 @@ The ethercat implementation of rokubimini.
 
 The serial implementation of rokubimini.
 
-#### rokubimini_manager
-
-The manager of multiple rokubiminis, independently of their implementation (ethercat or serial).
-
 #### rokubimini_bus_manager
 
 An abstract class for managing a bus.
-
-#### rokubimini_factory
-
-The factory that creates each implementation based on the configuration file `config/setup.yaml`.
-
-#### bota_device_driver
-
-Contains a ROS node that communicates with a manager that handles one or multiple rokubiminis (depends on the config file `setup.yaml`). This package contains config files `config/setup.yaml` and `config/rokubimini_sensor.yaml` to configure the communication and the sensor itself.
 
 #### bota_node
 
@@ -118,11 +106,9 @@ Contains the definitions of the ROS messages and services used for communication
 You need to have sudo rights to the network card, or you could run the driver without using your password (and without accessing the network card with sudo credentials though), with the following command (please select the most suitable to your case):
 
 ```bash
-  roslaunch bota_device_driver  rokubimini_serial.launch
+  roslaunch rokubimini_serial  rokubimini_serial.launch
   # OR
-  roslaunch bota_device_driver  rokubimini_ethercat.launch
-  # OR
-  roslaunch bota_device_driver  rokubimini_multiple.launch
+  roslaunch rokubimini_ethercat  rokubimini_ethercat.launch
 ```
 **Note:** The above commands should be combined with escalated privileges (e.g. `su root` or `sudo su`, if you don't have set a `root` password) if you work with EtherCAT devices (and you selected the corresponding `launch` file). If no EtherCAT device is present, the `roslaunch` commands with only serial devices could work without `root` privileges provided that the user is in the `dialout` group. This can be done with:
 
@@ -138,7 +124,7 @@ If you want to change the niceness of the node, consider adding the following XM
 ```xml
 	<arg name="launch_prefix" default="nice -n -10" />
 	...
-	<node name="rokubimini" pkg="bota_device_driver" type="bota_device_driver_node"  output="screen" launch-prefix="$(arg launch_prefix)" required="true">
+	<node name="bus0" pkg="rokubimini_serial" type="rokubimini_serial_bus_manager_node"  output="screen" launch-prefix="$(arg launch_prefix)" required="true">
 ```
 **Note:** If you are running the launch file as a **normal** user, you need to append to your `/etc/security/limits.conf` file the following line (change `username` to your username):
 ```bash
@@ -153,15 +139,18 @@ For using a `launch` file with `gdb`, you need the following XML element:
 ```
 ### Configuration
 
-In order to run your existing setup, you should modify accordingly the launch file that matches your case (`serial`, `ethercat` or `multiple` - found in `bota_device_driver/launch` directory). In these `launch` files, the following parameters can be set:
+In order to run your existing setup, you should modify accordingly the launch file that matches your case (`serial` or `ethercat`  - found in `rokubimini_[serial|ethercat]/launch` directory). In these `launch` files, there are two kinds of parameters; parameters for each rokubimini and parameters for the bus.
 
+The parameters for each rokubimini are the following:
 - name: The name of the rokubimini devices. Needed to handle multiple devices on the master side,
 - configuration_file: The relative path to the configuration file of the sensor
 - product_code: The product code of each device. For now this is `1` for `serial` and `2` for `ethercat`.
-- For the `ethercat` devices:
-  - ethercat_bus: The ethercat bus containing the sensor. Is the ethernet adapter name on which the sensor is connected to, as indicated in the ifconfig command output.
-  - ethercat_address: The address of the slave. Ethercat addresss are distributed to each slave incrementally. The slave closest to the master has address 1, the second one 2 etc.
-- For the `serial` devices:
+- ethercat_address (**EtherCAT only**): The address of the EtherCAT device. EtherCAT addresses are distributed to each slave incrementally. The slave closest to the master has address 1, the second one 2 etc.
+
+The parameters for each bus are the following:
+- For the `ethercat` bus:
+  - ethercat_bus: The ethercat bus containing the sensor. Is the ethernet adapter name on which the sensor is connected to, as indicated in the `ifconfig` command output.
+- For the `serial` bus:
   - port: The serial port to connect to communicate with the serial sensor.
   - baud_rate: The baud rate used for the serial communication.
 
@@ -189,13 +178,33 @@ None
 
 ### Published Topics
 
-* **`/rokubimini/<name>/ft_sensor_readings/reading`** (`rokubimini_msgs/Reading`)
-* **`/rokubimini/<name>/ft_sensor_readings/imu`** ([`sensor_msgs/Imu`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Imu.html))
-* **`/rokubimini/<name>/ft_sensor_readings/wrench`** ([`geometry_msgs/WrenchStamped`](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/WrenchStamped.html))
-* **`/rokubimini/<name>/ft_sensor_readings/temperature`** ([`sensor_msgs/Temperautre`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Temperature.html))
+* **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/reading`** (`rokubimini_msgs/Reading`)
+* **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/imu`** ([`sensor_msgs/Imu`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Imu.html))
+* **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/wrench`** ([`geometry_msgs/WrenchStamped`](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/WrenchStamped.html))
+* **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/temperature`** ([`sensor_msgs/Temperautre`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Temperature.html))
 
-The **`<name>`** is the configuration parameter `name` that is set in the launch file.
-	
+**Notes:**
+- The **`<bus_name>`** is the `name` attribute in the `node` element, that is set in the launch file.
+- The **`<rokubimini_name>`** is the configuration parameter `ft_sensor_x_name` that is set in the launch file.
+
+### Services
+
+- For Serial devices:
+  * **`/<bus_name>/<rokubimini_name>/firmware_update`** (`rokubimini_msgs/FirmwareUpdateSerial`). Arguments:
+    * `file_path`: The path of the firmware update file. 
+  * **`/<bus_name>/<rokubimini_name>/reset_wrench`** (`rokubimini_msgs/ResetWrench`). Arguments:
+    * `desired_wrench`: The desired wrench to set.
+- For EtherCAT devices:
+  * **`/<bus_name>/<rokubimini_name>/firmware_update`** (`rokubimini_msgs/FirmwareUpdateEthercat`). Arguments:
+    * `file_name`: The name of the firmware file.
+    * `file_path`: The path of the firmware update file. 
+	* `password`: The password for authorization.
+  * **`/<bus_name>/<rokubimini_name>/reset_wrench`** (`rokubimini_msgs/ResetWrench`). Arguments:
+    * `desired_wrench`: The desired wrench to set.
+
+**Notes:**
+- The **`<bus_name>`** is the `name` attribute in the `node` element, that is set in the launch file.
+- The **`<rokubimini_name>`** is the configuration parameter `ft_sensor_x_name` that is set in the launch file.
 ## Support
 
 For any queries or problems found with the software provided, please contact us at `sw-support@botasys.com`
