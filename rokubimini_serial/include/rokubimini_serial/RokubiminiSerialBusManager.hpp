@@ -5,12 +5,10 @@
 #include <mutex>
 
 // rokubimini
-#include <rokubimini/setup/Rokubimini.hpp>
-#include <rokubimini/setup/Setup.hpp>
-#include <rokubimini_serial/setup/RokubiminiSerial.hpp>
 #include <rokubimini_serial/RokubiminiSerial.hpp>
 
 #include <rokubimini_bus_manager/BusManager.hpp>
+#include <utility>
 namespace rokubimini
 {
 namespace serial
@@ -21,10 +19,7 @@ namespace serial
  * @brief Inherits from RokubiminiBusManager. It's used for managing the serial bus.
  *
  * Although there isn't such a thing called "serial bus", it's used
- * for compliance with the inheritance scheme. The bus-specifics
- * don't exist here and the only things implemented are the way to
- * have a list of RokubiminiSerial Setups and the way for creating
- * RokubiminiSerialImpl objects.
+ * for compliance with the inheritance scheme.
  *
  */
 class RokubiminiSerialBusManager : public RokubiminiBusManager
@@ -37,49 +32,50 @@ public:
    *
    */
   RokubiminiSerialBusManager() = default;
+
+  /**
+   * @fn RokubiminiSerialBusManager(const std::string& busName, NodeHandlePtr nh)
+   *
+   * @brief Constructor with initialization list for the name and NodeHandle
+   *
+   */
+  explicit RokubiminiSerialBusManager(const std::string& busName, NodeHandlePtr nh)
+    : RokubiminiBusManager(busName, std::move(nh)){ /* do nothing */ };
+
+  /**
+   * @fn RokubiminiSerialBusManager(const NodeHandlePtr& nh)
+   *
+   * @brief Constructor with initialization list for the NodeHandle
+   *
+   */
+  explicit RokubiminiSerialBusManager(const NodeHandlePtr& nh)
+    : RokubiminiBusManager(nh){
+      /* do nothing */
+    };
+
+  /**
+   * @fn ~RokubiminiSerialBusManager()
+   *
+   * @brief Default Destructor.
+   *
+   */
   ~RokubiminiSerialBusManager() override = default;
 
   /**
-   * @fn bool loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>> &rokubiminis)
-   *
-   * @brief Checks for non-empty serial port names and calls the \a
-   * addRokubiminiToBus() method.
-   *
-   * @param rokubiminis The Rokubimini instances. Only the Serial
-   * ones will be chosen for creating RokubiminiSerialImpl objects.
-   * @return True if the checks and the creation of the
-   * RokubiminiSerialImpl objects are successful.
-   *
-   * @todo Find a better way to implement this:
-   * Right now we loop through every Rokubimini instance and check
-   * if it matches with the RokubiminiSetup instance which the
-   * BusManager has in its attachedRokubiminiSetups_. After the
-   * match has been done, the Rokubimini instance is passed to
-   * addRokubiminiToBus().
-   */
-  bool loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>>& rokubiminis) override;
-
-  /**
    * @fn bool addRokubiminiToBus(
-      RokubiminiSerial *rokubimini,
-      const std::shared_ptr<setup::RokubiminiSerial> rokubiminiSerialSetup) const
+      std::shared_ptr<RokubiminiSerial> rokubimini) const
    *
    * @brief Creates a RokubiminiSerial Implementation object for
    * the @param rokubimini given.
    *
    * @param rokubimini The Rokubimini Serial instance for which an
    * implementation will be created.
-   * @param rokubiminiSerialSetup The Rokubimini Serial Setup
-   * instance from which the serial-specifics (port, baud rate)
-   * will be drawn.
-   *
    * @return True if the creation of the
    * RokubiminiSerialImpl object is successful.
    *
   */
   using RokubiminiBusManager::addRokubiminiToBus;
-  bool addRokubiminiToBus(RokubiminiSerial* rokubimini,
-                          const std::shared_ptr<setup::RokubiminiSerial>& rokubiminiSerialSetup) const;
+  bool addRokubiminiToBus(const std::shared_ptr<RokubiminiSerial>& rokubimini) const;
 
   /**
    * @fn void setConfigMode()
@@ -106,7 +102,49 @@ public:
    */
   bool startupCommunication() override;
 
-  std::vector<std::shared_ptr<RokubiminiSerial>> attachedRokubiminiSerials_;
+  /**
+   * @fn bool createRokubimini(const std::string& rokubiminiName)
+   *
+   * @brief Creates an RokubiminiSerial instance
+   *
+   * This function creates a RokubiminiSerial instance based on a given name and attaches it to the bus.
+   *
+   * @param rokubiminiName The name of the Rokubimini.
+   * @return True if the operation succeeded.
+   *
+   */
+  bool createRokubimini(const std::string& rokubiminiName) override;
+
+  /**
+   * @fn bool loadBusParameters()
+   *
+   * @brief Loads serial bus parameters from parameter server.
+   *
+   */
+  bool loadBusParameters() override;
+
+  /**
+   * @fn double loadTimeStep()
+   *
+   * @brief Loads the time_step from the Parameter Server.
+   *
+   */
+  double loadTimeStep() override;
+
+protected:
+  /**
+   *@var std::string serialPort_
+   *
+   *@brief The name of serial port.
+   */
+  std::string serialPort_;
+
+  /**
+   *@var uint32_t baudRate_
+   *
+   *@brief The baud rate of the bus.
+   */
+  uint32_t baudRate_;
 };
 
 using RokubiminiSerialBusManagerPtr = std::shared_ptr<RokubiminiSerialBusManager>;
