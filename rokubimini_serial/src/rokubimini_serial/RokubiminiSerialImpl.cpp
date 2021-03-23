@@ -22,19 +22,18 @@
 #include <string>
 
 #include "ros/ros.h"
-
 //! Class header file
 #include <rokubimini_serial/RokubiminiSerialImpl.hpp>
+#include <rokubimini_serial/RokubiminiSerialCommunication.hpp>
 
 namespace rokubimini
 {
 namespace serial
 {
-RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::string& port,
-                                           const std::uint32_t& baudRate)
+RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::string& port)
   : name_(name)
   , port_(port)
-  , baudRate_(baudRate)
+  , productName_("")
   , usbFileDescriptor_{ -1 }
   , frameSync_{ false }
   , usbStreamIn_{ nullptr }
@@ -55,7 +54,8 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , frameSyncErrorCounter_(0)
   , maxFrameSyncErrorCounts_(10000)
 {
-  ROS_DEBUG("[%s] Device connected to serial port: %s with baudrate: %u \n", name_.c_str(), port_.c_str(), baudRate_);
+  ROS_DEBUG("[%s] Device connected to serial port: %s with baudrate: %u and product name: %s\n", name_.c_str(),
+            port_.c_str(), baudRate_, productName_.c_str());
   ros::Time::init();
 }
 
@@ -66,9 +66,8 @@ bool RokubiminiSerialImpl::init()
   // Connect to serial port
   if (connect())
   {
-    // Sleep for 3.0 seconds for the sensor to boot and start sending data.
-    std::this_thread::sleep_for(std::chrono::microseconds(3000000));
-    ROS_INFO("[%s] Start-up successful.", name_.c_str());
+    // Sleep for 16 seconds for the sensor to boot and start sending data.
+    std::this_thread::sleep_for(std::chrono::seconds(16));
   }
   else
   {
@@ -98,7 +97,27 @@ bool RokubiminiSerialImpl::startPollingThread()
 
 bool RokubiminiSerialImpl::startup()
 {
+  ROS_INFO_STREAM("[" << getName() << "] "
+                      << "The following serial device has been found and initialized:");
+  ROS_INFO_STREAM("[" << getName() << "] "
+                      << "Port: " << port_ << " - Name: '" << productName_ << "'");
   return true;
+}
+
+void RokubiminiSerialImpl::closeSerialPort()
+{
+  // Close the serial-port file descriptior
+  if (usbFileDescriptor_ != -1)
+  {
+    ROS_DEBUG("[%s] Closing Serial Communication", name_.c_str());
+    close(usbFileDescriptor_);
+  }
+  usbStreamIn_.close();
+  usbStreamOut_.close();
+  if (((usbStreamIn_.fail() | usbStreamOut_.fail()) != 0))
+  {
+    ROS_ERROR("[%s] Failed to close file streams.", name_.c_str());
+  }
 }
 
 void RokubiminiSerialImpl::shutdown()
@@ -119,19 +138,7 @@ void RokubiminiSerialImpl::shutdown()
   {
     pollingThread_.join();
   }
-
-  // Close the serial-port file descriptior
-  if (usbFileDescriptor_ != -1)
-  {
-    ROS_INFO("[%s] Closing Serial Communication", name_.c_str());
-    close(usbFileDescriptor_);
-  }
-  usbStreamIn_.close();
-  usbStreamOut_.close();
-  if (((usbStreamIn_.fail() | usbStreamOut_.fail()) != 0))
-  {
-    ROS_ERROR("[%s] Failed to close file streams.", name_.c_str());
-  }
+  closeSerialPort();
 
   ROS_INFO("[%s] Shut-down successful", name_.c_str());
 }
@@ -344,10 +351,8 @@ std::string RokubiminiSerialImpl::getErrorString() const
   return std::string{ "No Error" };
 }
 
-bool RokubiminiSerialImpl::initSensorCommunication(bool keepConnecting)
+bool RokubiminiSerialImpl::connectWithSerialPort(bool keepConnecting)
 {
-  ROS_INFO("[%s] Initializing serial-port at: %s", name_.c_str(), port_.c_str());
-
   // Block, continuously trying to connect to the serial-port, until
   // signaled to stop or connection is established
   bool connected;
@@ -356,7 +361,6 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepConnecting)
     connected = initSerialPort(port_);
     std::this_thread::sleep_for(std::chrono::microseconds(100000));
   } while (isRunning_ && keepConnecting && !connected);
-
   if (!isRunning_)
   {
     // connection process was cancelled from somewhere else
@@ -364,80 +368,167 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepConnecting)
     connectionState_ = ConnectionState::DISCONNECTED;
     return false;
   }
+  return true;
+}
+bool RokubiminiSerialImpl::initSensorCommunication(bool keepConnecting)
+{
+  ROS_DEBUG("[%s] Initializing serial-port at: %s", name_.c_str(), port_.c_str());
+  bool success;
 
+  /**
+   * @brief Step 1. Open port in every possible baud rate and send hardware reset.
+   *
+   */
+  for (const auto& baud_rate_option : CODE_TO_BAUD_RATE_MAP)
+  {
+    baudRate_ = baud_rate_option.second.baudRateMask;
+    success = connectWithSerialPort(keepConnecting);
+    if (!success)
+    {
+      ROS_ERROR("[%s] Could not connect with serial port %s with baud rate %u", name_.c_str(), port_.c_str(),
+                baud_rate_option.second.baudRateInt);
+      return false;
+    }
+    ROS_DEBUG("[%s] Successful initialization of first communication with baud rate %u", name_.c_str(),
+              baud_rate_option.second.baudRateInt);
+    // Sleep for 20 milliseconds for the sensor to boot and start sending data.
+    std::this_thread::sleep_for(std::chrono::microseconds(20000));
+    setHardwareReset();
+    closeSerialPort();
+  }
+
+  /**
+   * @brief Step 2. Open port with default baud rate and parse communication setup.
+   *
+   */
+
+  baudRate_ = CODE_TO_BAUD_RATE_MAP.find(DEFAULT_BAUD_RATE_OPTION)->second.baudRateMask;
+  success = connectWithSerialPort(keepConnecting);
+  if (!success)
+  {
+    ROS_ERROR("[%s] Could not connect with serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_);
+    return false;
+  }
+
+  ROS_DEBUG("[%s] Successful initialization of first communication with default baud rate.", name_.c_str());
+  // Sleep for 2.0 seconds for the sensor to boot and start sending data.
+  std::this_thread::sleep_for(std::chrono::microseconds(2000000));
+
+  RokubiminiSerialResponseRegexCommSetup comm_setup;
+  success = parseCommSetup(comm_setup);
+  if (!success)
+  {
+    ROS_ERROR("[%s] Failed to parse successfully the communication setup", name_.c_str());
+    return false;
+  }
+  /**
+   * @brief Step 3. Apply the following logic:
+   * - If the baud rate parsed is the maximum available, re-open the port with max baud rate and continue.
+   * - If the baud rate parsed is the default one, since the port has been opened already with the default baud rate,
+   * set the max baud rate, re-open the port with max baud rate and continue.
+   * - If the baud rate parsed is neither the default nor the maximum, close the serial port (opened with default baud
+   * rate), open the port with actual baud rate, set the max baud rate, re-open the port with max baud rate and
+   * continue.
+   */
+  if (comm_setup.getBaudRate() != MAX_BAUD_RATE_OPTION)
+  {
+    if (comm_setup.getBaudRate() != DEFAULT_BAUD_RATE_OPTION)
+    {
+      closeSerialPort();
+      baudRate_ = CODE_TO_BAUD_RATE_MAP.find((comm_setup.getBaudRate()))->second.baudRateMask;
+      success = connectWithSerialPort(keepConnecting);
+      if (!success)
+      {
+        ROS_ERROR("[%s] Could not connect with serial port %s with baud rate %u", name_.c_str(), port_.c_str(),
+                  baudRate_);
+        return false;
+      }
+      ROS_DEBUG("[%s] Successful initialization of second communication with baud rate %u", name_.c_str(),
+                CODE_TO_BAUD_RATE_MAP.find((comm_setup.getBaudRate()))->second.baudRateInt);
+      // Sleep for 2.0 seconds for the sensor to boot and start sending data.
+      std::this_thread::sleep_for(std::chrono::microseconds(2000000));
+    }
+    ROS_DEBUG("[%s] Setting max baud rate to device", name_.c_str());
+    // set the maximum baud rate
+    uint8_t max_baud_rate = MAX_BAUD_RATE_OPTION;
+    comm_setup.setBaudRate(max_baud_rate);
+    if (!setInitMode())
+    {
+      ROS_ERROR("[%s] Device could not switch to init mode", name_.c_str());
+      return false;
+    }
+    // set the sensor in configuration mode
+    if (!setConfigMode())
+    {
+      ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
+      return false;
+    }
+    // leave the rest of the fields (temp. comp., calibration active, data format) as we found them
+    configuration::SensorConfiguration sensor_config;
+    sensor_config.setTemperatureCompensationActive(comm_setup.getTempComp());
+    sensor_config.setCalibrationMatrixActive(comm_setup.getCalibration());
+    // set the communication setup with the new max baud rate
+    if (!setCommunicationSetup(sensor_config, comm_setup.getDataFormat(), comm_setup.getBaudRate()))
+    {
+      ROS_ERROR("[%s] Could not set the communication setup", name_.c_str());
+      return false;
+    }
+    // save the configuration
+    if (!saveConfigParameter())
+    {
+      ROS_ERROR("[%s] Could not save the configuration to the device", name_.c_str());
+      return false;
+    }
+    // set hardware reset to device
+    if (!setHardwareReset())
+    {
+      ROS_ERROR("[%s] Device could not switch to run mode", name_.c_str());
+      return false;
+    }
+  }
+  closeSerialPort();
+  ROS_DEBUG("[%s] Re-initializing serial-port at: %s with maximum baud rate", name_.c_str(), port_.c_str());
+
+  baudRate_ = CODE_TO_BAUD_RATE_MAP.find(MAX_BAUD_RATE_OPTION)->second.baudRateMask;
+  success = connectWithSerialPort(keepConnecting);
+  if (!success)
+  {
+    ROS_ERROR("[%s] Could not connect with serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_);
+    return false;
+  }
   connectionState_ = ConnectionState::CONNECTED;
   return true;
 }
 
-uint32_t RokubiminiSerialImpl::getBaudRateDefinition(const uint32_t& baudRate)
+bool RokubiminiSerialImpl::parseCommSetup(RokubiminiSerialResponseRegexCommSetup& commSetup)
 {
-  switch (baudRate)
-  {
-    case 50:
-      return B50;
-    case 75:
-      return B75;
-    case 110:
-      return B110;
-    case 134:
-      return B134;
-    case 150:
-      return B150;
-    case 200:
-      return B200;
-    case 300:
-      return B300;
-    case 600:
-      return B600;
-    case 1200:
-      return B1200;
-    case 1800:
-      return B1800;
-    case 2400:
-      return B2400;
-    case 4800:
-      return B4800;
-    case 9600:
-      return B9600;
-    case 19200:
-      return B19200;
-    case 38400:
-      return B38400;
-    case 57600:
-      return B57600;
-    case 115200:
-      return B115200;
-    case 230400:
-      return B230400;
-    case 460800:
-      return B460800;
-    case 500000:
-      return B500000;
-    case 576000:
-      return B576000;
-    case 921600:
-      return B921600;
-    case 1000000:
-      return B1000000;
-    case 1152000:
-      return B1152000;
-    case 1500000:
-      return B1500000;
-    case 2000000:
-      return B2000000;
-    case 2500000:
-      return B2500000;
-    case 3000000:
-      return B3000000;
-    case 3500000:
-      return B3500000;
-    case 4000000:
-      return B4000000;
-    default:
-      ROS_ERROR("[%s] Baud rate %u is not supported\n", name_.c_str(), baudRate);
-      return B0;
-  }
+  char buffer[512];
+  std::string str;
+  uint32_t stored_chars;
+  stored_chars = usbStreamIn_.readsome(buffer, sizeof(buffer));
+  ROS_DEBUG("[%s] Number of characters received are: %u", name_.c_str(), stored_chars);
+  str.assign(buffer, stored_chars);
+  return commSetup.matchInString(str);
 }
+
+bool RokubiminiSerialImpl::parseBootMsgs()
+{
+  char buffer[512];
+  RokubiminiSerialResponseRegexProductName product_name_regex;
+  std::string str;
+  uint32_t stored_chars;
+  stored_chars = usbStreamIn_.readsome(buffer, sizeof(buffer));
+  ROS_DEBUG("[%s] Number of characters received are: %u", name_.c_str(), stored_chars);
+  str.assign(buffer, stored_chars);
+  if (!product_name_regex.matchInString(str))
+  {
+    ROS_ERROR("[%s] Failed to parse Product Name of the serial device", name_.c_str());
+    return false;
+  }
+  productName_ = product_name_regex.getProductName();
+  return true;
+}
+
 bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
 {
   // int flags;
@@ -464,16 +555,9 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
   }
 
   // Set the Serial Speed
-  uint32_t baud_rate_definition = getBaudRateDefinition(baudRate_);
-  if (baud_rate_definition != 0)
-  {
-    cfsetispeed(&newtio, baud_rate_definition);
-    cfsetospeed(&newtio, baud_rate_definition);
-  }
-  else
-  {
-    return false;
-  }
+  cfsetispeed(&newtio, baudRate_);
+  cfsetospeed(&newtio, baudRate_);
+
   cfmakeraw(&newtio);
 
   // Set the Serial Connection Attributes (SCA)
@@ -857,38 +941,17 @@ bool RokubiminiSerialImpl::setSensorConfiguration(const configuration::SensorCon
     return false;
   }
   ROS_DEBUG("[%s] Setting sensor configuration", name_.c_str());
-
-  uint32_t baud_rate = baudRate_;
+  uint8_t baud_rate = MAX_BAUD_RATE_OPTION;
   uint8_t data_format = 0;
   return setCommunicationSetup(sensorConfiguration, data_format, baud_rate);
 }
 bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration,
-                                                 const uint8_t& dataFormat, const uint32_t& baudRate)
+                                                 const uint8_t& dataFormat, const uint8_t& baudRate)
 {
-  ROS_DEBUG("[%s] Setting communication setup", name_.c_str());
-  uint8_t baud_rate;
-  switch (baudRate)
-  {
-    case 9600:
-      baud_rate = 0;
-      break;
-    case 57600:
-      baud_rate = 1;
-      break;
-    case 115200:
-      baud_rate = 2;
-      break;
-    case 230400:
-      baud_rate = 3;
-      break;
-    case 460800:
-      baud_rate = 4;
-      break;
-    default:
-      ROS_ERROR("[%s] The baud rate %u is not supported\n", name_.c_str(), baudRate);
-      return false;
-  }
-  auto comm_setup = RokubiminiSerialCommandCommSetup(sensorConfiguration, dataFormat, baud_rate);
+  ROS_DEBUG("[%s] Setting communication setup with baud rate: %u, data format: %u, temp comp: %u and calibration: %u",
+            name_.c_str(), baudRate, dataFormat, sensorConfiguration.getTemperatureCompensationActive(),
+            sensorConfiguration.getCalibrationMatrixActive());
+  auto comm_setup = RokubiminiSerialCommandCommSetup(sensorConfiguration, dataFormat, baudRate);
   std::string str;
   if (!comm_setup.formatCommand(str))
   {

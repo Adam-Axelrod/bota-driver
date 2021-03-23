@@ -10,7 +10,7 @@ bool RokubiminiBusManager::init()
   name_ = ros::this_node::getName();
   if (!load())
   {
-    ROS_ERROR("[%s] Could not load setup file", name_.c_str());
+    ROS_ERROR("[%s] Could not load bus configuration", name_.c_str());
     return false;
   }
 
@@ -32,7 +32,7 @@ bool RokubiminiBusManager::init()
   options.defaultPriority_ = 10;  // this has high priority
   options.name_ = "RokubiminiBusManager::updateWorker";
   options.timeStep_ = loadTimeStep();
-
+  ROS_WARN_STREAM("Starting Worker at " << 1 / options.timeStep_ << " Hz, based on force/torque sampling rate.");
   if (!this->addWorker(options))
   {
     ROS_ERROR_STREAM("[RokubiminiBusManager] Worker " << options.name_ << "could not be added!");

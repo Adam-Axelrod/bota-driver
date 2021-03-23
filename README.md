@@ -183,10 +183,6 @@ None
 * **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/wrench`** ([`geometry_msgs/WrenchStamped`](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/WrenchStamped.html))
 * **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/temperature`** ([`sensor_msgs/Temperautre`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Temperature.html))
 
-**Notes:**
-- The **`<bus_name>`** is the `name` attribute in the `node` element, that is set in the launch file.
-- The **`<rokubimini_name>`** is the configuration parameter `ft_sensor_x_name` that is set in the launch file.
-
 ### Services
 
 - For Serial devices:

@@ -231,14 +231,19 @@ public:
   {
     return fourthWord_;
   }
+  inline const std::string& getProductName()
+  {
+    return productName_;
+  }
 
 private:
-  const std::regex stringRegex_ = std::regex("name: BFF-\\w{3}(-\\w{2}){3}");
-  const std::string format_ = "name: BFF-%s-%s-%s";
+  const std::regex stringRegex_ = std::regex("BFF-\\w{3}(-\\w{2}){3}");
+  const std::string format_ = "BFF-%3c-%2c-%2c-%2c";
   std::string firstWord_;
   std::string secondWord_;
   std::string thirdWord_;
   std::string fourthWord_;
+  std::string productName_;
 };
 
 class RokubiminiSerialResponseRegexAck : public RokubiminiSerialResponseRegex
