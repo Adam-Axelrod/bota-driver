@@ -144,7 +144,7 @@ In order to run your existing setup, you should modify accordingly the launch fi
 The parameters for each rokubimini are the following:
 - name: The name of the rokubimini devices. Needed to handle multiple devices on the master side,
 - configuration_file: The relative path to the configuration file of the sensor
-- product_code: The product code of each device. For now this is `1` for `serial` and `2` for `ethercat`.
+- product_name: The product name of each device.
 - ethercat_address (**EtherCAT only**): The address of the EtherCAT device. EtherCAT addresses are distributed to each slave incrementally. The slave closest to the master has address 1, the second one 2 etc.
 
 The parameters for each bus are the following:
