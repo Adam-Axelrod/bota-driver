@@ -8,16 +8,14 @@ namespace rokubimini
 void Rokubimini::load()
 {
   std::string prefix = "rokubiminis/" + name_;
-  std::string product_code_string = prefix + "/product_code";
-  if (nh_->hasParam(product_code_string))
+  std::string product_name_string = prefix + "/product_name";
+  if (nh_->hasParam(product_name_string))
   {
-    int product_code;
-    nh_->getParam(product_code_string, product_code);
-    productCode_ = static_cast<uint32_t>(product_code);
+    nh_->getParam(product_name_string, productName_);
   }
   else
   {
-    ROS_ERROR("Could not find product code in Parameter Server: %s", product_code_string.c_str());
+    ROS_ERROR("Could not find product name in Parameter Server: %s", product_name_string.c_str());
   }
 
   configuration_.load(prefix, nh_);

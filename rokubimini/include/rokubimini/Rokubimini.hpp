@@ -539,6 +539,18 @@ public:
    */
   virtual void load();
 
+  /**
+   * @fn std::string getProductName() const
+   *
+   * @brief Gets the product name of the device.
+   * @return The product name.
+   *
+   */
+  std::string getProductName() const
+  {
+    return productName_;
+  }
+
 protected:
   /**
    * @fn virtual void dostartupWithCommunication()
@@ -627,12 +639,12 @@ protected:
   NodeHandlePtr nh_;
 
   /**
-   * @var uint32_t productCode_
+   * @var std::string productName_
    *
-   * @brief The product code of the rokubimini.
+   * @brief The product name of the rokubimini.
    *
    */
-  uint32_t productCode_;
+  std::string productName_;
 
   /**
    * @var std::multimap<int, ReadingCb, std::greater<int>> readingCbs_
