@@ -21,9 +21,7 @@ double RokubiminiEthercatBusManager::loadTimeStep()
       rokubimini->getForceTorqueSamplingRate(ft_sampling_rate);
       minimumft_sampling_rate = std::min(minimumft_sampling_rate, ft_sampling_rate);
     }
-
     time_step = 1.0 / static_cast<float>(minimumft_sampling_rate);
-    ROS_WARN_STREAM("Starting Worker at " << 1 / time_step << " Hz, based on force/torque sampling rate.");
   }
   return time_step;
 }
@@ -80,7 +78,7 @@ bool RokubiminiEthercatBusManager::addRokubiminiToBus(const std::shared_ptr<Roku
   }
   PdoTypeEnum ethercat_pdo_enum = PdoTypeEnum::A;
   auto slave = std::make_shared<RokubiminiEthercatSlave>(rokubimini->getName(), bus, ethercat_addr, ethercat_pdo_enum);
-
+  slave->setProductName(rokubimini->getProductName());
   if (!bus->addSlave(slave))
   {
     return false;

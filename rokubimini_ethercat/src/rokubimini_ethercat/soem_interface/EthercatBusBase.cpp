@@ -156,6 +156,24 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     return false;
   }
 
+  // Check if the given slave names are valid.
+  bool slave_names_are_ok = true;
+  for (const auto& slave : slaves_)
+  {
+    auto product_name = slave->getProductName();
+    if (!isCorrectDeviceName(slave->getAddress(), product_name))
+    {
+      ROS_ERROR_STREAM("[" << getName() << "] "
+                           << "Slave '" << slave->getName() << "': Invalid product name '" << product_name
+                           << "' given, didn't match the actual product name of the device: '"
+                           << getDeviceName(slave->getAddress()) << "'");
+      slave_names_are_ok = false;
+    }
+  }
+  if (!slave_names_are_ok)
+  {
+    return false;
+  }
   // Disable symmetrical transfers.
   ecatContext_.grouplist[0].blockLRW = 1;
 

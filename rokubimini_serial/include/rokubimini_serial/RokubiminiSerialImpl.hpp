@@ -98,7 +98,21 @@ union RxFrame
   };
   uint8_t bytes[1];
 };
+struct BaudRates
+{
+  uint32_t baudRateInt;
+  uint32_t baudRateMask;
+};
+const static std::map<uint32_t, BaudRates> CODE_TO_BAUD_RATE_MAP = {
+  { 0, { 9600, B9600 } },
+  { 1, { 57600, B57600 } },
+  // WARNING: The option no. 2, is used in the code as the default option. Be careful if you change this struct.
+  { 2, { 115200, B115200 } },
+  { 3, { 230400, B230400 } },
+  // WARNING: The option no. 4, is used in the code as the max option. Be careful if you change this struct.
+  { 4, { 460800, B460800 } }
 
+};
 /**
  *@class RokubiminiSerialImpl
  *
@@ -134,7 +148,7 @@ public:
    *
    */
 
-  RokubiminiSerialImpl(const std::string& name, const std::string& port, const std::uint32_t& baudRate);
+  RokubiminiSerialImpl(const std::string& name, const std::string& port);
 
   ~RokubiminiSerialImpl() = default;
 
@@ -182,6 +196,16 @@ public:
    */
 
   void updateWrite(){ /* do nothing */ };
+
+  /**
+   * @fn void closeSerialPort()
+   *
+   * @brief Closes the serial port.
+   *
+   *
+   */
+
+  void closeSerialPort();
 
   /**
    * @fn void shutdown()
@@ -450,7 +474,7 @@ public:
    * @return True if the operation was successful.
    */
   bool setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration, const uint8_t& dataFormat,
-                             const uint32_t& baudRate);
+                             const uint8_t& baudRate);
   /**
    * @fn bool saveConfigParameter()
    *
@@ -522,6 +546,27 @@ public:
     return frameSync_;
   }
 
+  /**
+   * @fn bool parseBootMsgs()
+   *
+   * @brief Parses the Boot Messages of the serial sensor.
+   *
+   * @return True if the operation was successful.
+   */
+  bool parseBootMsgs();
+
+  /**
+   * @fn std::string getProductName() const
+   *
+   * @brief Gets the product name of the device.
+   * @return The product name.
+   *
+   */
+  std::string getProductName() const
+  {
+    return productName_;
+  }
+
 private:
   /**
    * @fn bool startPollingThread()
@@ -591,6 +636,15 @@ private:
   {
     return false;
   }
+
+  /**
+   * @fn bool parseCommSetup(RokubiminiSerialResponseRegexCommSetup& commSetup)
+   *
+   * @brief Parses the communication setup from the boot messages of the serial sensor.
+   * @param commSetup The parsed communication setup.
+   * @return True if the operation was successful.
+   */
+  bool parseCommSetup(RokubiminiSerialResponseRegexCommSetup& commSetup);
 
   using timespec = struct timespec;
 
@@ -771,6 +825,16 @@ private:
   //! Initializatin-time helper functions
 
   /**
+   * @fn bool connectWithSerialPort()
+   *
+   * @brief Connects with the serial port.
+   * @param keepConnecting Set if there will be multiple attempts
+   * or only one.
+   * @return True if the connection with the serial port was successful.
+   *
+   */
+  bool connectWithSerialPort(bool keepConnecting);
+  /**
    * @fn bool initSensorCommunication(bool keepConnecting)
    *
    * @brief Initializes communication with the sensor.
@@ -783,18 +847,6 @@ private:
    */
 
   bool initSensorCommunication(bool keepConnecting);
-
-  /**
-   * @fn std::uint32_t getBaudRateDefinition(const uint32_t& baudRate)
-   *
-   * @brief Returns the system definition for the given @a baudRate.
-   *
-   * @param baudRate The baudRate to find the definition for.
-   * @return The system definition.
-   *
-   */
-
-  std::uint32_t getBaudRateDefinition(const uint32_t& baudRate);
 
   /**
    * @fn bool initSerialPort(const std::string &port)
@@ -888,11 +940,20 @@ private:
   /**
    * @var std::uint32_t baudRate_
    *
-   * @brief The baud rate of the serial communication.
+   * @brief The baud rate of the serial communication, as a termios bit mask.
    *
    */
 
   std::uint32_t baudRate_;
+
+  /**
+   * @var std:string productName_
+   *
+   * @brief The product name of the device.
+   *
+   */
+
+  std::string productName_;
 
   /**
    * @var mutable std::recursive_mutex readingMutex_
@@ -1125,6 +1186,20 @@ private:
    *
    */
   const static uint64_t NSEC_PER_SEC = 1000000000;
+  /**
+   * @var const static uint8_t DEFAULT_BAUD_RATE_OPTION = 2
+   *
+   * @brief The default baud rate option.
+   *
+   */
+  const static uint8_t DEFAULT_BAUD_RATE_OPTION = 2;
+  /**
+   * @var const static uint8_t MAX_BAUD_RATE_OPTION = 4
+   *
+   * @brief The max baud rate option.
+   *
+   */
+  const static uint8_t MAX_BAUD_RATE_OPTION = 4;
 };
 
 using RokubiminiSerialImplPtr = std::shared_ptr<RokubiminiSerialImpl>;
