@@ -281,24 +281,6 @@ public:
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) override;
 
   /**
-   * @fn bool parseBootMsgs()
-   *
-   * @brief Parses the Boot Messages of the serial sensor.
-   *
-   * @return True if the operation was successful.
-   */
-  bool parseBootMsgs();
-
-  /**
-   * @fn bool checkProductName()
-   *
-   * @brief Checks if the product names given from the user and parsed by the device match.
-   *
-   * @return True if the product names match.
-   */
-  bool checkProductName();
-
-  /**
    * @fn bool setConfigMode()
    *
    * @brief Sets the device in config mode.
@@ -422,6 +404,16 @@ public:
    *
    */
   void publishRosMessages() override;
+
+  /**
+   * @fn bool setConfigMode(const bool& parseBootMessages);
+   *
+   * @brief Sets the device in config mode.
+   * @param parseBootMessages Flag to be set to true when the parsing of boot messages is desired. By default it is
+   * false.
+   * @return True if the operation was successful.
+   */
+  bool setConfigMode(const bool& parseBootMessages = false);
 
 protected:
   /**

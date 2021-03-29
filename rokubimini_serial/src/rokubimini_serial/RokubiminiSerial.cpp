@@ -154,17 +154,15 @@ bool RokubiminiSerial::setSensorCalibration(const calibration::SensorCalibration
   getConfiguration().setSensorCalibration(sensorCalibration);
   return true;
 }
-
-bool RokubiminiSerial::parseBootMsgs()
+bool RokubiminiSerial::setConfigMode(const bool& parseBootMessages)
 {
-  return implPtr_->parseBootMsgs();
-}
-
-bool RokubiminiSerial::checkProductName()
-{
+  if (!implPtr_->setConfigMode(parseBootMessages))
+  {
+    return false;
+  }
   if (productName_ != implPtr_->getProductName())
   {
-    ROS_ERROR("[%s] Invalid product name '%s' given, didn't match the actual product name of the device: '%s'",
+    ROS_FATAL("[%s] Invalid product name '%s' given, didn't match the actual product name of the device: '%s'",
               name_.c_str(), productName_.c_str(), implPtr_->getProductName().c_str());
     return false;
   }
@@ -173,7 +171,7 @@ bool RokubiminiSerial::checkProductName()
 
 bool RokubiminiSerial::setConfigMode()
 {
-  return implPtr_->setConfigMode();
+  return implPtr_->setConfigMode(false);
 }
 
 bool RokubiminiSerial::setRunMode()
@@ -309,7 +307,7 @@ bool RokubiminiSerial::resetWrenchCallback(rokubimini_msgs::ResetWrench::Request
   // disable the computation of the mean wrench
   computeMeanWrenchFlag_ = false;
 
-  if (!setConfigMode())
+  if (!setConfigMode(false))
   {
     ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
     response.success = false;
