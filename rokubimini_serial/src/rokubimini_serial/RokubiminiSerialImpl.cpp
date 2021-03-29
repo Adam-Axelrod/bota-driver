@@ -415,7 +415,10 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepConnecting)
   std::this_thread::sleep_for(std::chrono::microseconds(2000000));
 
   RokubiminiSerialResponseRegexCommSetup comm_setup;
-  success = parseCommSetup(comm_setup);
+  std::string str;
+  const uint32_t num_chars = 512;
+  success = readSerialNoWait(num_chars, str);
+  success &= parseCommSetup(str, comm_setup);
   if (!success)
   {
     ROS_ERROR("[%s] Failed to parse successfully the communication setup", name_.c_str());
@@ -457,8 +460,10 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepConnecting)
       ROS_ERROR("[%s] Device could not switch to init mode", name_.c_str());
       return false;
     }
-    // set the sensor in configuration mode
-    if (!setConfigMode())
+    // set the sensor in configuration mode.
+    // The false here is given since the parsing of boot messages is systematically done later
+    bool parse_boot_msgs = false;
+    if (!setConfigMode(parse_boot_msgs))
     {
       ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
       return false;
@@ -500,26 +505,47 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepConnecting)
   return true;
 }
 
-bool RokubiminiSerialImpl::parseCommSetup(RokubiminiSerialResponseRegexCommSetup& commSetup)
+bool RokubiminiSerialImpl::parseCommSetup(const std::string& str, RokubiminiSerialResponseRegexCommSetup& commSetup)
 {
-  char buffer[512];
-  std::string str;
-  uint32_t stored_chars;
-  stored_chars = usbStreamIn_.readsome(buffer, sizeof(buffer));
-  ROS_DEBUG("[%s] Number of characters received are: %u", name_.c_str(), stored_chars);
-  str.assign(buffer, stored_chars);
   return commSetup.matchInString(str);
 }
 
-bool RokubiminiSerialImpl::parseBootMsgs()
+bool RokubiminiSerialImpl::readSerialNoWait(const uint32_t& numChars, std::string& str)
 {
-  char buffer[512];
-  RokubiminiSerialResponseRegexProductName product_name_regex;
-  std::string str;
+  char buffer[numChars];
   uint32_t stored_chars;
   stored_chars = usbStreamIn_.readsome(buffer, sizeof(buffer));
   ROS_DEBUG("[%s] Number of characters received are: %u", name_.c_str(), stored_chars);
   str.assign(buffer, stored_chars);
+  // return whether there were any chars to read
+  return (stored_chars != 0);
+}
+
+bool RokubiminiSerialImpl::readSerialWaitTimeout(const uint32_t& numChars, std::string& str, double timeout)
+{
+  char buffer[numChars];
+  uint32_t read_offset = 0, stored_chars;
+  timespec t_start, t_current;
+  clock_gettime(CLOCK_MONOTONIC_RAW, &t_start);
+  t_current = t_start;
+  while (diffSec(t_start, t_current) < timeout)  // run the loop for timeout seconds.
+  {
+    /* run the next readsome() only if there are available bytes in the input buffer.*/
+    if (usbStreamIn_.rdbuf()->in_avail() > 0)
+    {
+      stored_chars = usbStreamIn_.readsome((char*)&buffer[read_offset], sizeof(buffer) - read_offset);
+      ROS_DEBUG("Read buffer: Number of characters received are: %u", stored_chars);
+      read_offset += stored_chars;
+    }
+    clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+  }
+  str.assign(buffer, read_offset);
+  // return whether there were any chars to read
+  return (read_offset != 0);
+}
+bool RokubiminiSerialImpl::parseBootMsgs(const std::string& str)
+{
+  RokubiminiSerialResponseRegexProductName product_name_regex;
   if (!product_name_regex.matchInString(str))
   {
     ROS_ERROR("[%s] Failed to parse Product Name of the serial device", name_.c_str());
@@ -747,17 +773,31 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
   }
 }
 
-bool RokubiminiSerialImpl::setConfigMode()
+bool RokubiminiSerialImpl::setConfigMode(const bool& parseBootMessages)
 {
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
   auto config_command = RokubiminiSerialCommandConfig();
   std::string str;
+  bool success = true;
   if (!config_command.formatCommand(str))
   {
     ROS_ERROR("[%s] Could not format the config command", name_.c_str());
     return false;
   }
-  bool success = sendCommand(str);
+  if (parseBootMessages)
+  {
+    success &= clearReadBuffer();
+    success &= writeSerial(str);
+    std::string raw_input;
+    const uint32_t num_chars = 512;
+    success &= readSerialWaitTimeout(num_chars, raw_input);
+    success &= parseBootMsgs(raw_input);
+    success &= parseAcknowledgement(raw_input, str.front());
+  }
+  else
+  {
+    success &= sendCommand(str);
+  }
   if (!success)
   {
     lock.unlock();
@@ -1048,7 +1088,10 @@ bool RokubiminiSerialImpl::sendCommand(const std::string& command)
   bool success = true;
   success &= clearReadBuffer();
   success &= writeSerial(command);
-  success &= parseAcknowledgement(command.front());  // the first character represents the type of command
+  std::string str;
+  const uint32_t num_chars = 512;
+  success &= readSerialWaitTimeout(num_chars, str);
+  success &= parseAcknowledgement(str, command.front());  // the first character represents the type of command
   return success;
 }
 
@@ -1064,29 +1107,9 @@ bool RokubiminiSerialImpl::clearReadBuffer()
   return true;
 }
 
-bool RokubiminiSerialImpl::parseAcknowledgement(const char& command_code, double timeout)
+bool RokubiminiSerialImpl::parseAcknowledgement(const std::string& str, const char& command_code)
 {
-  char buffer[512];
-  uint32_t read_offset = 0;
-  uint32_t stored_chars;
   RokubiminiSerialResponseRegexAck ack;
-  std::string str_buffer;
-  timespec t_start, t_current;
-  clock_gettime(CLOCK_MONOTONIC_RAW, &t_start);
-  t_current = t_start;
-  while (diffSec(t_start, t_current) < timeout)  // run the loop for timeout seconds.
-  {
-    /* run the next readsome() only if there are available bytes in the input buffer.*/
-    if (usbStreamIn_.rdbuf()->in_avail() > 0)
-    {
-      stored_chars = usbStreamIn_.readsome((char*)&buffer[read_offset], sizeof(buffer) - read_offset);
-      ROS_DEBUG("Read buffer: Number of characters received are: %u", stored_chars);
-      read_offset += stored_chars;
-    }
-    clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
-  }
-  str_buffer.assign(buffer, read_offset);
-  std::string str(str_buffer);
   if (!ack.matchInString(str))
   {
     ROS_ERROR("[%s] Command not found in ACK", name_.c_str());

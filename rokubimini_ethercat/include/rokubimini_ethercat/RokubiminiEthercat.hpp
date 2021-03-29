@@ -46,7 +46,7 @@ public:
   ~RokubiminiEthercat() override = default;
 
   /**
-   * @fn void startupWithCommunication()
+   * @fn void doStartupWithCommunication()
    *
    * @brief Starts up a Rokubimini Ethercat device after communication has been established.
    *
