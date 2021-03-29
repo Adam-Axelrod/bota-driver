@@ -62,15 +62,6 @@ bool RokubiminiSerialBusManager::startupCommunication()
       ROS_ERROR("[%s] Failed to initialize the serial device", rokubimini_serial->getName().c_str());
       return false;
     }
-    if (!rokubimini_serial->parseBootMsgs())
-    {
-      ROS_ERROR("[%s] Failed to parse the boot messages of the serial device", rokubimini_serial->getName().c_str());
-    }
-    if (!rokubimini_serial->checkProductName())
-    {
-      ROS_FATAL("[%s] Failed to match product name given for serial device", rokubimini_serial->getName().c_str());
-      return false;
-    }
   }
   return true;
 }
@@ -80,7 +71,8 @@ void RokubiminiSerialBusManager::setConfigMode()
   for (const auto& rokubimini : rokubiminis_)
   {
     auto rokubimini_serial = std::dynamic_pointer_cast<RokubiminiSerial>(rokubimini);
-    if (!rokubimini_serial->setConfigMode())
+    bool parse_boot_msgs = true;
+    if (!rokubimini_serial->setConfigMode(parse_boot_msgs))
     {
       ROS_ERROR("[%s] The Serial device could not switch to configuration mode", rokubimini_serial->getName().c_str());
     }

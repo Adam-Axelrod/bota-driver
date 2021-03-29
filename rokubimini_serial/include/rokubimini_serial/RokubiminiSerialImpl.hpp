@@ -424,13 +424,14 @@ public:
   void getReading(rokubimini::Reading& reading);
 
   /**
-   * @fn bool setConfigMode()
+   * @fn bool setConfigMode(const bool& parseBootMessages);
    *
    * @brief Sets the device in config mode.
-   *
+   * @param parseBootMessages Flag to be set to true when the parsing of boot messages is desired. By default it is
+   * false.
    * @return True if the operation was successful.
    */
-  bool setConfigMode();
+  bool setConfigMode(const bool& parseBootMessages = false);
 
   /**
    * @fn bool setRunMode()
@@ -547,13 +548,13 @@ public:
   }
 
   /**
-   * @fn bool parseBootMsgs()
+   * @fn bool parseBootMsgs(const std::string& str)
    *
    * @brief Parses the Boot Messages of the serial sensor.
-   *
+   * @param str The string to parse the boot messages from.
    * @return True if the operation was successful.
    */
-  bool parseBootMsgs();
+  bool parseBootMsgs(const std::string& str);
 
   /**
    * @fn std::string getProductName() const
@@ -592,15 +593,38 @@ private:
   bool writeSerial(const std::string& str);
 
   /**
+   * @fn bool readSerialNoWait(const uint32_t& numChars, std::string& str, double timeout)
+   *
+   * @brief Reads a string from the serial device without waiting. The number of characters of the string is not
+   * guaranteed to be equal with the number of characters given as parameter.
+   * @param numChars The number of chars to read.
+   * @param str The string to read.
+   * @return True if new characters were read from the serial device.
+   */
+  bool readSerialNoWait(const uint32_t& numChars, std::string& str);
+
+  /**
+   * @fn bool readSerialWaitTimeout(const uint32_t& numChars, std::string& str, double timeout)
+   *
+   * @brief Reads a string from the serial device waiting a timeout duration. The number of characters of the string is
+   * not guaranteed to be equal with the number of characters given as parameter.
+   * @param numChars The number of chars to read.
+   * @param str The string to read.
+   * @param timeout The timeout in seconds to wait before parsing the acknowledgement. By default this is set to 1
+   * seconds.
+   * @return True if new characters were read from the serial device.
+   */
+  bool readSerialWaitTimeout(const uint32_t& numChars, std::string& str, double timeout = 1.0);
+
+  /**
    * @fn bool parseAcknowledgement(const char& command_code)
    *
    * @brief Parses the acknowledgement from the serial device.
    * @param command_code The command code to parse the ACK for.
-   * @param timeout The timeout in seconds to wait before parsing the acknowledgement. By default this is set to 1
-   * seconds.
    * @return True if the acknowledgement was received successfully.
    */
-  bool parseAcknowledgement(const char& command_code, double timeout = 1.0);
+  bool parseAcknowledgement(const std::string& str, const char& command_code);
+
   /**
    * @fn bool clearReadBuffer()
    *
@@ -638,13 +662,14 @@ private:
   }
 
   /**
-   * @fn bool parseCommSetup(RokubiminiSerialResponseRegexCommSetup& commSetup)
+   * @fn bool parseCommSetup(const std::string& str, RokubiminiSerialResponseRegexCommSetup& commSetup)
    *
    * @brief Parses the communication setup from the boot messages of the serial sensor.
+   * @param str The string to parse the communication setup from.
    * @param commSetup The parsed communication setup.
    * @return True if the operation was successful.
    */
-  bool parseCommSetup(RokubiminiSerialResponseRegexCommSetup& commSetup);
+  bool parseCommSetup(const std::string& str, RokubiminiSerialResponseRegexCommSetup& commSetup);
 
   using timespec = struct timespec;
 
