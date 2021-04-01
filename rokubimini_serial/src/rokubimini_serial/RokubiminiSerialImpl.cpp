@@ -40,7 +40,7 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , usbStreamOut_{ nullptr }
   , timeStampSecs_(0.0)
   , runInThreadedMode_(true)
-  , useDeviceTimeStamps_(false)
+  , useDeviceTimeStamps_(true)
   , connectionThread_()
   , pollingThread_()
   , connectionState_(ConnectionState::DISCONNECTED)
@@ -53,6 +53,10 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , frameCrcErrorCounter_(0)
   , frameSyncErrorCounter_(0)
   , maxFrameSyncErrorCounts_(10000)
+  , frameOffset_(0)
+  , readTimeout_(MAXIMUM_ACCEPTABLE_TIMEOUT)
+  , timeoutCounter_(0)
+  , maxTimeoutCounts_(100)
 {
   ROS_DEBUG("[%s] Device connected to serial port: %s with baudrate: %u and product name: %s\n", name_.c_str(),
             port_.c_str(), baudRate_, productName_.c_str());
@@ -167,6 +171,7 @@ bool RokubiminiSerialImpl::connect()
   frameSuccessCounter_ = 0;
   frameCrcErrorCounter_ = 0;
   frameSyncErrorCounter_ = 0;
+  timeoutCounter_ = 0;
   errorState_ = ErrorState::NO_ERROR;
 
   // Check if the driver is set to run in threaded mode
@@ -188,50 +193,113 @@ bool RokubiminiSerialImpl::connect(const std::string& port)
   port_ = port;
   return connect();
 }
-
+void RokubiminiSerialImpl::increaseAndCheckTimeoutCounter()
+{
+  if (++timeoutCounter_ > maxTimeoutCounts_)
+  {
+    ROS_ERROR("[%s] Too many timeouts received. Make sure that the connection settings provided are correct. "
+              "Disconnecting sensor.",
+              name_.c_str());
+    errorState_ = ErrorState::SYNC_ERROR;
+    connectionState_ = ConnectionState::DISCONNECTED;
+    isRunning_ = false;
+  }
+  else
+  {
+    ROS_WARN("[%s] Timeout reached and didn't get any valid data from the device.", name_.c_str());
+  }
+}
 bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
 {
+  uint32_t stored_chars;
+  bool read_finished = false;
+  timespec t_current, t_previous;
+  double time_delta;
+  char dummy;
   while (errorState_ == ErrorState::NO_ERROR && isRunning_ && modeState_ == ModeState::RUN_MODE)
   {
-    /* read the next available byte and check if is the header
-     * make sure to unget it after. emulating peek. Using static
+    /* peek the next available byte and check if is the header.
+     * make sure to consume it after, if it isn't. Using static
      * variable for the sync flag will preserve status of sync
      * between calls */
-    while (!frameSync_)
+    time_delta = 0.0;
+    clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+    while (!frameSync_ && time_delta < readTimeout_)
     {
       uint8_t possible_header;
       /* read bytes 1 by 1 to find the header */
-      usbStreamIn_.read((char*)&possible_header, sizeof(possible_header));
+      possible_header = usbStreamIn_.peek();
       if (possible_header == frameHeader)
       {
         /* read the remaining frame to make check also CRC */
-        usbStreamIn_.read((char*)&frame.bytes[sizeof(frame.header)], sizeof(frame) - sizeof(frame.header));
+        usbStreamIn_.read((char*)&frame.bytes, sizeof(frame));
         if (frame.crc16_ccitt == calcCrc16X25(frame.data.bytes, sizeof(frame.data)))
         {
           ROS_INFO("[%s] Frame synced with 0x%X header", name_.c_str(), frameHeader);
           frameSync_ = true;
+          frameOffset_ = 0;
         }
         else
         {
-          /* if there is a frame that included the header 0xAA in
-           * a fixed position. Could be the above checking mechanism
-           * will get stuck because will find the wrong value as header
-           * then will remove from the buffer n bytes where n the size
-           * of the frame and then will find again exactly the same
-           * situation the wrong header. So we read on extra byte to make
-           * sure next time will start from the position that is size of frame
-           * plus 1. It works */
-          char dummy;
-          // usbStreamIn_.read((char*)&dummy, sizeof(dummy));
-          usbStreamIn_.read((char*)&dummy, sizeof(dummy));
           ROS_WARN("[%s] Skipping incomplete frame", name_.c_str());
         }
       }
+      else
+      {
+        // consume the wrong header
+        usbStreamIn_.get(dummy);
+      }
+      t_previous = t_current;
+      clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+      time_delta += diffSec(t_previous, t_current);
+    }
+    if (time_delta > readTimeout_)
+    {
+      increaseAndCheckTimeoutCounter();
+      return false;
     }
     /* Read the sensor measurements frame assuming that is alligned with the RX buffer */
     try
     {
-      usbStreamIn_.read((char*)frame.bytes, sizeof(frame));
+      time_delta = 0.0;
+      clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+      ROS_DEBUG("[%s] Frame offset before reading is: %u", name_.c_str(), frameOffset_);
+      while (!read_finished && time_delta < readTimeout_)
+      {
+        stored_chars = usbStreamIn_.readsome((char*)&placeholder_.bytes + frameOffset_, sizeof(RxFrame) - frameOffset_);
+        frameOffset_ += stored_chars;
+        if (stored_chars != 0)
+        {
+          if (frameOffset_ < sizeof(RxFrame))
+          {
+            ROS_DEBUG("[%s] Stored chars from the device: %d", name_.c_str(), frameOffset_);
+          }
+          else
+          {
+            uint32_t remainder_bytes = frameOffset_ % sizeof(RxFrame);
+            ROS_DEBUG("[%s] Whole frame received, remaining bytes: %u", name_.c_str(), remainder_bytes);
+            frame = placeholder_;
+            if (remainder_bytes != 0)
+            {
+              memmove((char*)&placeholder_.bytes, (char*)&placeholder_.bytes + sizeof(RxFrame) - remainder_bytes,
+                      remainder_bytes);
+              memset((char*)&placeholder_.bytes + remainder_bytes, 0, sizeof(RxFrame) - remainder_bytes);
+            }
+            frameOffset_ = remainder_bytes;
+            read_finished = true;
+          }
+          // // reset the timeout counter
+          // timeoutCounter_ = 0;
+        }
+        t_previous = t_current;
+        clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+        time_delta += diffSec(t_previous, t_current);
+      }
+      if (time_delta > readTimeout_)
+      {
+        increaseAndCheckTimeoutCounter();
+        return false;
+      }
     }
     catch (std::exception& e)
     {
@@ -239,7 +307,6 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
       errorState_ = ErrorState::PACKET_READING_ERROR;
       return false;
     }
-
     /* Check if the frame is still aligned, otherwise exit */
     if (frame.header != frameHeader)
     {
@@ -645,6 +712,7 @@ void RokubiminiSerialImpl::pollingWorker()
     }
   }
   double time_stamp = 0.0;
+  double time_stamp_previous, time_stamp_diff;
 
   // Variables for timing
   timespec t_current, t_previous, t_cycle, t_loop;
@@ -684,7 +752,12 @@ void RokubiminiSerialImpl::pollingWorker()
       /* Set the time-stamp */
       if (useDeviceTimeStamps_)
       {
+        time_stamp_previous = time_stamp;
         time_stamp = (double)frame.data.timestamp * 1e-6;
+
+        time_stamp_diff = time_stamp - time_stamp_previous;
+        readTimeout_ = (1 + TIMEOUT_MARGIN) * time_stamp_diff;
+        ROS_DEBUG("Read timeout is %f", readTimeout_);
       }
       else
       {
@@ -704,7 +777,8 @@ void RokubiminiSerialImpl::pollingWorker()
   }
 
   // Show error statistics if errors have been detected
-  if ((pollingSyncErrorCounter_ > 0) || (frameSyncErrorCounter_ > 0) || (frameCrcErrorCounter_ > 0))
+  if ((pollingSyncErrorCounter_ > 0) || (frameSyncErrorCounter_ > 0) || (frameCrcErrorCounter_ > 0) ||
+      (timeoutCounter_ > 0))
   {
     ROS_WARN("[%s] Sensor polling thread error report:", name_.c_str());
     ROS_WARN("[%s]   Total iterations:    %lu", name_.c_str(), loop_counter);
@@ -717,6 +791,7 @@ void RokubiminiSerialImpl::pollingWorker()
     ROS_WARN("[%s]   Frame CRC errors:    %lu, (%f%%)", name_.c_str(), frameCrcErrorCounter_,
              100.0 * ((double)frameCrcErrorCounter_ / (double)frameReceivedCounter_));
     ROS_WARN("[%s]   Frame sync errors:   %d", name_.c_str(), frameSyncErrorCounter_);
+    ROS_WARN("[%s]   Timeout errors:      %d", name_.c_str(), timeoutCounter_);
   }
 }
 
@@ -778,6 +853,7 @@ bool RokubiminiSerialImpl::setConfigMode()
     frameSuccessCounter_ = 0;
     frameCrcErrorCounter_ = 0;
     frameSyncErrorCounter_ = 0;
+    timeoutCounter_ = 0;
     errorState_ = ErrorState::NO_ERROR;
     return true;
   }

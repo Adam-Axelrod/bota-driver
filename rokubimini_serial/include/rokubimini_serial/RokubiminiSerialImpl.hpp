@@ -739,7 +739,6 @@ private:
    *
    */
 
-  //!
   bool readDevice(RxFrame& frame);
 
   /**
@@ -751,7 +750,6 @@ private:
    *
    */
 
-  //! Quick sensor/state testers
   bool isConnected() const;
 
   /**
@@ -787,8 +785,6 @@ private:
 
   bool isInConfigMode() const;
 
-  //! Retreive sensor state/status
-
   /**
    * @fn ConnectionState getConnectionState() const
    *
@@ -821,8 +817,6 @@ private:
    */
 
   std::string getErrorString() const;
-
-  //! Initializatin-time helper functions
 
   /**
    * @fn bool connectWithSerialPort()
@@ -894,7 +888,6 @@ private:
    * @brief Worker threads for managing sensor connections.
    *
    */
-  //!
   void connectionWorker();
 
   /**
@@ -903,10 +896,15 @@ private:
    * @brief Worker threads for polling the sensors.
    *
    */
-  //!
   void pollingWorker();
 
-  /************ rokubimini_interface methods **************/
+  /**
+   * @fn void increaseAndCheckTimeoutCounter()
+   *
+   * @brief Increases the timeout counter and checks if it has passed the maximum available timeouts.
+   *
+   */
+  void increaseAndCheckTimeoutCounter();
 
   /**
    * @var std::string name_
@@ -1200,6 +1198,61 @@ private:
    *
    */
   const static uint8_t MAX_BAUD_RATE_OPTION = 4;
+
+  /**
+   * @var uint32_t frameOffset_
+   *
+   * @brief The frame offset to start reading (in bytes).
+   *
+   */
+  uint32_t frameOffset_;
+
+  /**
+   * @var RxFrame placeholder_
+   *
+   * @brief A placeholder to save unfinished frames.
+   *
+   */
+  RxFrame placeholder_;
+  /**
+   * @var constexpr static double TIMEOUT_MARGIN = 0.1;
+   *
+   * @brief The timeout margin to read from device (in seconds).
+   *
+   */
+  constexpr static double TIMEOUT_MARGIN = 0.1;
+
+  /**
+   * @var constexpr static double MAXIMUM_ACCEPTABLE_TIMEOUT = 1.77;
+   *
+   * @brief The maximum acceptable timeout to read from device (in seconds). This upper-bound timeout was computed with
+   * the following settings: fir_disabled: false, sinc length: 4096, chop_enabled: true
+   *
+   */
+  constexpr static double MAXIMUM_ACCEPTABLE_TIMEOUT = 1.77;
+
+  /**
+   * @var double readTimeout_
+   *
+   * @brief The timeout to read from device (in seconds).
+   *
+   */
+  double readTimeout_;
+
+  /**
+   * @var unsigned int timeoutCounter_
+   *
+   * @brief Timeout counter.
+   *
+   */
+  unsigned int timeoutCounter_;
+  /**
+   * @var unsigned int maxTimeoutCounts_
+   *
+   * @brief Maximum acceptable timeouts.
+   *
+   */
+  unsigned int maxTimeoutCounts_;
 };
 
 using RokubiminiSerialImplPtr = std::shared_ptr<RokubiminiSerialImpl>;
