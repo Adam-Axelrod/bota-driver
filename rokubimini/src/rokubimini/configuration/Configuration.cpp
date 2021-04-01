@@ -4,7 +4,7 @@ namespace rokubimini
 {
 namespace configuration
 {
-void Configuration::load(const std::string& rokubiminiName, NodeHandlePtr nh)
+void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr& nh)
 {
   // blabla load the shit from file
   // Clear the configuration first.

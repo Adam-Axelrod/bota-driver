@@ -126,7 +126,7 @@ public:
   /**
    * @fn double loadTimeStep()
    *
-   * @brief Loads the time_step from the Parameter Server.
+   * @brief Loads the internal timeStep_ variable.
    *
    */
   double loadTimeStep() override;
@@ -145,6 +145,22 @@ protected:
    *@brief The baud rate of the bus.
    */
   uint32_t baudRate_;
+
+  /**
+   *@var double timeStep_
+   *
+   *@brief The time step of publishing loop.
+   */
+  double timeStep_;
+
+private:
+  /**
+   * @fn void fetchTimeStep()
+   *
+   * @brief Fetches the 'time_step' from the Parameter Server and stores it in the protected 'timeStep_' variable.
+   *
+   */
+  void fetchTimeStep();
 };
 
 using RokubiminiSerialBusManagerPtr = std::shared_ptr<RokubiminiSerialBusManager>;
