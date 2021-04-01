@@ -84,7 +84,7 @@ public:
    * @param rokubimini The Rokubimini instance.
    */
 
-  virtual bool addRokubiminiToBus(std::shared_ptr<Rokubimini> rokubimini) const;
+  virtual bool addRokubiminiToBus(const std::shared_ptr<Rokubimini>& rokubimini) const;
 
   /**
    * @fn virtual bool startupCommunication()

@@ -6,6 +6,7 @@
 #include <rokubimini_msgs/FirmwareUpdateSerial.h>
 #include <rokubimini_msgs/ResetWrench.h>
 #include <geometry_msgs/Wrench.h>
+#include <thread>
 
 namespace rokubimini
 {
@@ -55,6 +56,17 @@ public:
    */
   void doStartupWithCommunication() override;
 
+  /**
+   * @fn bool setPublishMode(double timeStep)
+   *
+   * @brief Sets the publishing mode (synchronous or async) of the serial device.
+   *
+   * @param timeStep The time step to set for synchronous publishing, provided it's not 0. If it's 0, this means
+   * asynchronous publishing.
+   * @return True if the operation was successful.
+   *
+   */
+  bool setPublishMode(double timeStep);
   /**
    * @fn bool init();
    *
@@ -399,8 +411,8 @@ public:
   /**
    * @fn void publishRosMessages()
    *
-   * @brief Publishes ROS messages with data from the rokubimini device.
-   *
+   * @brief Publishes ROS messages with data from the
+   * rokubimini device.
    *
    */
   void publishRosMessages() override;
@@ -414,6 +426,14 @@ public:
    * @return True if the operation was successful.
    */
   bool setConfigMode(const bool& parseBootMessages = false);
+  /**
+   * @fn void update()
+   *
+   * @brief Updates the internal Reading with new measurements and publishes them to ROS.
+   *
+   *
+   */
+  void update();
 
 protected:
   /**
@@ -517,6 +537,14 @@ protected:
    *
    */
   geometry_msgs::Wrench meanWrenchOffset_;
+
+  /**
+   * @var std::thread publishingThread_
+   *
+   * @brief The thread that publishes the sensor messages to ROS.
+   *
+   */
+  std::thread publishingThread_;
 };
 
 }  // namespace serial

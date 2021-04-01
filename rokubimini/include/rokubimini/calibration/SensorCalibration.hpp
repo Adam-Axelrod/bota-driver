@@ -36,7 +36,7 @@ public:
    * @param nh The ROS NodeHandle to access the parameter server.
    * @return True if the calibrations were loaded successfully.
    */
-  bool load(const std::string& key, NodeHandlePtr nh);
+  bool load(const std::string& key, const NodeHandlePtr& nh);
 
   /**
    * @fn const uint32_t getPassPhrase() const

@@ -18,7 +18,7 @@ SensorConfiguration::SensorConfiguration(const uint8_t calibrationMatrixActive,
 {
 }
 
-bool SensorConfiguration::load(const std::string& key, NodeHandlePtr nh)
+bool SensorConfiguration::load(const std::string& key, const NodeHandlePtr& nh)
 {
   bool success = false;
   std::string local_key;

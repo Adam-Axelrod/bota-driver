@@ -22,6 +22,7 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <condition_variable>
 
 //! Device driver specific dependencies
 // #include "rokubimini_serial/RokubiminiSerialImplOptions.hpp"
@@ -534,6 +535,7 @@ public:
   void setPollingTimeStep(double timeStep)
   {
     pollingThreadTimeStep_ = timeStep;
+    setRunsAsync(false);
   }
 
   /**
@@ -566,6 +568,28 @@ public:
   std::string getProductName() const
   {
     return productName_;
+  }
+
+  /**
+   * @fn bool runsAsync()
+   *
+   * @brief Returns if the driver runs asynchronously.
+   * @return True if there is.
+   */
+  bool runsAsync()
+  {
+    return runsAsync_;
+  }
+
+  /**
+   * @fn void setRunsAsync(bool runsAsync)
+   *
+   * @brief Sets the runsAsync_ variable.
+   * @param runsAsync The variable to set.
+   */
+  void setRunsAsync(bool runsAsync)
+  {
+    runsAsync_ = runsAsync;
   }
 
 private:
@@ -985,7 +1009,7 @@ private:
    *
    */
 
-  mutable std::recursive_mutex readingMutex_;
+  mutable std::mutex readingMutex_;
 
   /**
    * @var mutable std::recursive_mutex serialMutex_
@@ -995,13 +1019,6 @@ private:
    */
 
   mutable std::recursive_mutex serialMutex_;
-
-  /************ rokubimini_interface variables **************/
-  /*
-   * Device USB communication inteface
-   */
-  // int deviceId_;
-  // boost::atomic<int> productId_;
 
   /**
    * @var boost::atomic<int> usbFileDescriptor_
@@ -1063,14 +1080,6 @@ private:
    */
 
   /**
-   * @var double timeStampSecs_
-   *
-   * @brief Sample time-stamp.
-   *
-   */
-  double timeStampSecs_;
-
-  /**
    * @var bool runInThreadedMode_
    *
    * @brief Flag to indicate whether the driver should setup worker
@@ -1088,16 +1097,6 @@ private:
    */
 
   double pollingThreadTimeStep_;
-
-  /**
-   * @var bool useDeviceTimeStamps_
-   *
-   * @brief Flag to indicate whether time-stamps should be
-   * generated using sensor or system time.
-   *
-   */
-
-  bool useDeviceTimeStamps_;
 
   /**
    * @var boost::thread connectionThread_
@@ -1150,7 +1149,6 @@ private:
    */
   //! Internal flags/indicators
   boost::atomic<bool> isRunning_;
-  // boost::atomic<bool> isReceivingOffset_;
 
   /**
    * @var unsigned long pollingSyncErrorCounter_
@@ -1278,6 +1276,30 @@ private:
    *
    */
   unsigned int maxTimeoutCounts_;
+
+  /**
+   * @var std::condition_variable newFrameIsAvailable_
+   *
+   * @brief The condition variable that is used between the publishing and the polling thread to synchronize on new
+   * data.
+   *
+   */
+  std::condition_variable newFrameIsAvailable_;
+
+  /**
+   * @var bool dataReady_
+   *
+   * @brief This flag is on when new data are ready to be published.
+   *
+   */
+  bool dataReady_;
+  /**
+   * @var std::atomic<bool> runsAsync_
+   *
+   * @brief The flag that represents whether the driver runs asynchronously or not.
+   *
+   */
+  std::atomic<bool> runsAsync_;
 };
 
 using RokubiminiSerialImplPtr = std::shared_ptr<RokubiminiSerialImpl>;
