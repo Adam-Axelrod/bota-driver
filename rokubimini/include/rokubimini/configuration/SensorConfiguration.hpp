@@ -56,7 +56,7 @@ public:
    * @param nh The ROS NodeHandle to access the parameter server.
    * @return True if the sensor configuration was loaded successfully.
    */
-  bool load(const std::string& key, NodeHandlePtr nh);
+  bool load(const std::string& key, const NodeHandlePtr& nh);
 
   /**
    * @fn uint8_t getCalibrationMatrixActive() const

@@ -16,21 +16,45 @@ void RokubiminiSerial::doStartupWithCommunication()
   ROS_DEBUG_STREAM("[" << name_.c_str() << "] Calibration Matrix of the sensor: "
                        << configuration_.getSensorCalibration().getCalibrationMatrix() << std::endl);
 
+  if (implPtr_->runsAsync())
+  {
+    // start publishing thread
+    if (!publishingThread_.joinable())
+    {
+      ROS_INFO("[%s] Launching publishing thread.", name_.c_str());
+      publishingThread_ = std::thread{ &RokubiminiSerial::update, this };
+    }
+  }
   implPtr_->startup();
+}
+
+bool RokubiminiSerial::setPublishMode(double timeStep)
+{
+  // if the timeStep variable is 0, we set the flag 'runsAsync' to true. By default the 'runsAsync' flag is false.
+  if (timeStep == 0)
+  {
+    implPtr_->setRunsAsync(true);
+  }
+  else
+  {
+    implPtr_->setPollingTimeStep(timeStep);
+  }
+  return true;
 }
 
 bool RokubiminiSerial::init()
 {
-  double time_step;
-  if (!nh_->getParam("time_step", time_step))
-  {
-    ROS_ERROR("[%s] Failed to retrieve 'time_step' parameter", name_.c_str());
-    return false;
-  }
-  implPtr_->setPollingTimeStep(time_step);
   return implPtr_->init();
 }
 
+void RokubiminiSerial::update()
+{
+  while (implPtr_->isRunning())
+  {
+    updateProcessReading();
+    publishRosMessages();
+  }
+}
 void RokubiminiSerial::updateProcessReading()
 {
   /* ATTENTION
@@ -38,6 +62,7 @@ void RokubiminiSerial::updateProcessReading()
   ** All of this is legacy code
   **
   */
+  // if the polling is async and the thread reaching this method is from application, return immediately.
   {
     std::lock_guard<std::recursive_mutex> lock(readingMutex_);
     implPtr_->getReading(reading_);
@@ -88,6 +113,14 @@ void RokubiminiSerial::updateProcessReading()
 void RokubiminiSerial::shutdownWithCommunication()
 {
   implPtr_->shutdown();
+  if (implPtr_->runsAsync())
+  {
+    // Shutdown the publishing thread if running
+    if (publishingThread_.joinable())
+    {
+      publishingThread_.join();
+    }
+  }
 }
 
 bool RokubiminiSerial::deviceIsMissing() const

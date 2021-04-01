@@ -32,11 +32,14 @@ bool RokubiminiBusManager::init()
   options.defaultPriority_ = 10;  // this has high priority
   options.name_ = "RokubiminiBusManager::updateWorker";
   options.timeStep_ = loadTimeStep();
-  ROS_WARN_STREAM("Starting Worker at " << 1 / options.timeStep_ << " Hz, based on force/torque sampling rate.");
-  if (!this->addWorker(options))
+  if (options.timeStep_ != 0)
   {
-    ROS_ERROR_STREAM("[RokubiminiBusManager] Worker " << options.name_ << "could not be added!");
-    return false;
+    ROS_WARN_STREAM("Starting Worker at " << 1 / options.timeStep_ << " Hz, based on force/torque sampling rate.");
+    if (!this->addWorker(options))
+    {
+      ROS_ERROR_STREAM("[RokubiminiBusManager] Worker " << options.name_ << "could not be added!");
+      return false;
+    }
   }
   return true;
 }
@@ -90,7 +93,7 @@ void RokubiminiBusManager::shutdown()
   isRunning_ = false;
 }
 
-bool RokubiminiBusManager::addRokubiminiToBus(std::shared_ptr<Rokubimini> rokubimini) const
+bool RokubiminiBusManager::addRokubiminiToBus(const std::shared_ptr<Rokubimini>& rokubimini) const
 {
   return true;
 };

@@ -7,13 +7,16 @@ namespace serial
 {
 double RokubiminiSerialBusManager::loadTimeStep()
 {
-  double time_step;
-  if (!nh_->getParam("time_step", time_step))
+  return timeStep_;
+}
+void RokubiminiSerialBusManager::fetchTimeStep()
+{
+  if (!nh_->getParam("time_step", timeStep_))
   {
-    ROS_WARN("[%s] Could not find the 'time_step' parameter in Parameter Server. Setting it to 0.01", name_.c_str());
-    time_step = 0.01;
+    ROS_WARN("[%s] Could not find the 'time_step' parameter in Parameter Server. Running asynchronously",
+             name_.c_str());
+    timeStep_ = 0;
   }
-  return time_step;
 }
 
 bool RokubiminiSerialBusManager::createRokubimini(const std::string& rokubiminiName)
@@ -57,6 +60,13 @@ bool RokubiminiSerialBusManager::startupCommunication()
   for (auto& rokubimini : rokubiminis_)
   {
     auto rokubimini_serial = std::dynamic_pointer_cast<RokubiminiSerial>(rokubimini);
+    fetchTimeStep();
+    if (!rokubimini_serial->setPublishMode(timeStep_))
+    {
+      ROS_ERROR("[%s] Failed to set publish mode (sync vs async) to the serial device",
+                rokubimini_serial->getName().c_str());
+      return false;
+    }
     if (!rokubimini_serial->init())
     {
       ROS_ERROR("[%s] Failed to initialize the serial device", rokubimini_serial->getName().c_str());
