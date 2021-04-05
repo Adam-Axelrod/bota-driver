@@ -65,25 +65,35 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
 
 bool RokubiminiSerialImpl::init()
 {
-  ROS_DEBUG("[%s] Attempting to start-up device.", name_.c_str());
+  ROS_DEBUG("[%s] Attempting to init device.", name_.c_str());
 
   // Connect to serial port
   if (connect())
   {
-    // Sleep for 16 seconds for the sensor to boot and start sending data.
-    std::this_thread::sleep_for(std::chrono::seconds(16));
+    // If running in threaded mode, wait for the connection thread to finish. This either means that connection has been
+    // established or failed.
+    if (runInThreadedMode_ && connectionThread_.joinable())
+    {
+      connectionThread_.join();
+      if (!isConnected())
+      {
+        ROS_ERROR("[%s] Could not establish connection with device. Init failed.", name_.c_str());
+        return false;
+      }
+    }
+    // Sleep for 3 seconds for the sensor to boot and start sending data.
+    std::this_thread::sleep_for(std::chrono::seconds(3));
   }
   else
   {
-    ROS_ERROR("[%s] Could not establish connection with device. Start-up failed.", name_.c_str());
+    ROS_ERROR("[%s] Could not establish connection with device. Init failed.", name_.c_str());
     return false;
   }
   if (!setInitMode())
   {
-    ROS_ERROR("[%s] Could not bring device to INIT mode.", name_.c_str());
+    ROS_ERROR("[%s] Could not bring device to INIT mode. Init failed.", name_.c_str());
     return false;
   }
-  // std::this_thread::sleep_for(std::chrono::microseconds(2000000));
   return true;
 }
 
