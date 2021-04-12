@@ -868,28 +868,28 @@ private:
   std::string getErrorString() const;
 
   /**
-   * @fn bool connectWithSerialPort()
+   * @fn bool openSerialPort()
    *
-   * @brief Connects with the serial port.
-   * @param keepConnecting Set if there will be multiple attempts
+   * @brief Opens the serial port.
+   * @param keepOpening Set if there will be multiple attempts
    * or only one.
-   * @return True if the connection with the serial port was successful.
+   * @return True if the serial port was openned successfully.
    *
    */
-  bool connectWithSerialPort(bool keepConnecting);
+  bool openSerialPort(bool keepOpening);
   /**
-   * @fn bool initSensorCommunication(bool keepConnecting)
+   * @fn bool initSensorCommunication(bool keepOpening)
    *
    * @brief Initializes communication with the sensor.
    *
-   * @param keepConnecting Set if there will be multiple attempts
+   * @param keepOpening Set if there will be multiple attempts
    * or only one.
    * @return True if initialization of the communication was
    * successful.
    *
    */
 
-  bool initSensorCommunication(bool keepConnecting);
+  bool initSensorCommunication(bool keepOpening);
 
   /**
    * @fn bool initSerialPort(const std::string &port)
