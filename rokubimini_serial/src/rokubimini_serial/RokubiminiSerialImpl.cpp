@@ -58,8 +58,6 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , dataReady_{ false }
   , runsAsync_{ false }
 {
-  ROS_DEBUG("[%s] Device connected to serial port: %s with baudrate: %u and product name: %s\n", name_.c_str(),
-            port_.c_str(), baudRate_, productName_.c_str());
   ros::Time::init();
 }
 
@@ -434,26 +432,26 @@ std::string RokubiminiSerialImpl::getErrorString() const
   return std::string{ "No Error" };
 }
 
-bool RokubiminiSerialImpl::connectWithSerialPort(bool keepConnecting)
+bool RokubiminiSerialImpl::openSerialPort(bool keepOpening)
 {
-  // Block, continuously trying to connect to the serial-port, until
-  // signaled to stop or connection is established
-  bool connected;
+  // Block, continuously trying to open and initialize the serial-port, until signaled to stop or the serial port has
+  // been opened
+  bool open_port;
   do
   {
-    connected = initSerialPort(port_);
+    open_port = initSerialPort(port_);
     std::this_thread::sleep_for(std::chrono::microseconds(100000));
-  } while (isRunning_ && keepConnecting && !connected);
+  } while (isRunning_ && keepOpening && !open_port);
   if (!isRunning_)
   {
-    // connection process was cancelled from somewhere else
+    // opening process was cancelled from somewhere else
     ROS_ERROR("[%s] Sensor is disconnected.", name_.c_str());
     connectionState_ = ConnectionState::DISCONNECTED;
     return false;
   }
   return true;
 }
-bool RokubiminiSerialImpl::initSensorCommunication(bool keepConnecting)
+bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
 {
   ROS_DEBUG("[%s] Initializing serial-port at: %s", name_.c_str(), port_.c_str());
   bool success;
@@ -465,10 +463,10 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepConnecting)
   for (const auto& baud_rate_option : CODE_TO_BAUD_RATE_MAP)
   {
     baudRate_ = baud_rate_option.second.baudRateMask;
-    success = connectWithSerialPort(keepConnecting);
+    success = openSerialPort(keepOpening);
     if (!success)
     {
-      ROS_ERROR("[%s] Could not connect with serial port %s with baud rate %u", name_.c_str(), port_.c_str(),
+      ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(),
                 baud_rate_option.second.baudRateInt);
       return false;
     }
@@ -486,10 +484,11 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepConnecting)
    */
 
   baudRate_ = CODE_TO_BAUD_RATE_MAP.find(DEFAULT_BAUD_RATE_OPTION)->second.baudRateMask;
-  success = connectWithSerialPort(keepConnecting);
+  success = openSerialPort(keepOpening);
   if (!success)
   {
-    ROS_ERROR("[%s] Could not connect with serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_);
+    ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(),
+              CODE_TO_BAUD_RATE_MAP.find(DEFAULT_BAUD_RATE_OPTION)->second.baudRateInt);
     return false;
   }
 
@@ -522,11 +521,11 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepConnecting)
     {
       closeSerialPort();
       baudRate_ = CODE_TO_BAUD_RATE_MAP.find((comm_setup.getBaudRate()))->second.baudRateMask;
-      success = connectWithSerialPort(keepConnecting);
+      success = openSerialPort(keepOpening);
       if (!success)
       {
-        ROS_ERROR("[%s] Could not connect with serial port %s with baud rate %u", name_.c_str(), port_.c_str(),
-                  baudRate_);
+        ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(),
+                  CODE_TO_BAUD_RATE_MAP.find((comm_setup.getBaudRate()))->second.baudRateInt);
         return false;
       }
       ROS_DEBUG("[%s] Successful initialization of second communication with baud rate %u", name_.c_str(),
@@ -578,12 +577,14 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepConnecting)
   ROS_DEBUG("[%s] Re-initializing serial-port at: %s with maximum baud rate", name_.c_str(), port_.c_str());
 
   baudRate_ = CODE_TO_BAUD_RATE_MAP.find(MAX_BAUD_RATE_OPTION)->second.baudRateMask;
-  success = connectWithSerialPort(keepConnecting);
+  success = openSerialPort(keepOpening);
   if (!success)
   {
-    ROS_ERROR("[%s] Could not connect with serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_);
+    ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(),
+              CODE_TO_BAUD_RATE_MAP.find(MAX_BAUD_RATE_OPTION)->second.baudRateInt);
     return false;
   }
+  // Finally if the whole process succeeded, change the connection state to CONNECTED.
   connectionState_ = ConnectionState::CONNECTED;
   return true;
 }
