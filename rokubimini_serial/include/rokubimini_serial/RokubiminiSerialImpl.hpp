@@ -107,8 +107,8 @@ struct BaudRates
 const static std::map<uint32_t, BaudRates> CODE_TO_BAUD_RATE_MAP = {
   { 0, { 9600, B9600 } },
   { 1, { 57600, B57600 } },
-  // WARNING: The option no. 2, is used in the code as the default option. Be careful if you change this struct.
   { 2, { 115200, B115200 } },
+  // WARNING: The option no. 3, is used in the code as the default option. Be careful if you change this struct.
   { 3, { 230400, B230400 } },
   // WARNING: The option no. 4, is used in the code as the max option. Be careful if you change this struct.
   { 4, { 460800, B460800 } }
@@ -1208,12 +1208,12 @@ private:
    */
   const static uint64_t NSEC_PER_SEC = 1000000000;
   /**
-   * @var const static uint8_t DEFAULT_BAUD_RATE_OPTION = 2
+   * @var const static uint8_t DEFAULT_BAUD_RATE_OPTION = 3
    *
    * @brief The default baud rate option.
    *
    */
-  const static uint8_t DEFAULT_BAUD_RATE_OPTION = 2;
+  const static uint8_t DEFAULT_BAUD_RATE_OPTION = 3;
   /**
    * @var const static uint8_t MAX_BAUD_RATE_OPTION = 4
    *
