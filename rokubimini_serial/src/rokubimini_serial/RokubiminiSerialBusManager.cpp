@@ -13,7 +13,7 @@ void RokubiminiSerialBusManager::fetchTimeStep()
 {
   if (!nh_->getParam("time_step", timeStep_))
   {
-    ROS_WARN("[%s] Could not find the 'time_step' parameter in Parameter Server. Running asynchronously",
+    ROS_INFO("[%s] Could not find the 'time_step' parameter in Parameter Server. Running asynchronously",
              name_.c_str());
     timeStep_ = 0;
   }

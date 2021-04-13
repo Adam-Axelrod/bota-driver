@@ -9,7 +9,7 @@ double RokubiminiEthercatBusManager::loadTimeStep()
   double time_step;
   if (!nh_->getParam("time_step", time_step))
   {
-    ROS_WARN("[%s] Could not find the 'time_step' parameter in Parameter Server. Setting it to minimum sampling rate.",
+    ROS_INFO("[%s] Could not find the 'time_step' parameter in Parameter Server. Setting it to minimum sampling rate.",
              name_.c_str());
 
     int minimumft_sampling_rate = std::numeric_limits<int>::max();
