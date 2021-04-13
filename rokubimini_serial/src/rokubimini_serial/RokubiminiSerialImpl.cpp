@@ -599,7 +599,6 @@ bool RokubiminiSerialImpl::readSerialNoWait(const uint32_t& numChars, std::strin
   char buffer[numChars];
   uint32_t stored_chars;
   stored_chars = usbStreamIn_.readsome(buffer, sizeof(buffer));
-  ROS_DEBUG("[%s] Number of characters received are: %u", name_.c_str(), stored_chars);
   str.assign(buffer, stored_chars);
   // return whether there were any chars to read
   return (stored_chars != 0);
@@ -618,7 +617,6 @@ bool RokubiminiSerialImpl::readSerialWaitTimeout(const uint32_t& numChars, std::
     if (usbStreamIn_.rdbuf()->in_avail() > 0)
     {
       stored_chars = usbStreamIn_.readsome((char*)&buffer[read_offset], sizeof(buffer) - read_offset);
-      ROS_DEBUG("Read buffer: Number of characters received are: %u", stored_chars);
       read_offset += stored_chars;
     }
     clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
