@@ -553,14 +553,24 @@ public:
 
 protected:
   /**
-   * @fn virtual void dostartupWithCommunication()
+   * @fn virtual void preSetupConfiguration()
    *
-   * @brief Starts up a Rokubimini device after communication has been established.
+   * @brief Pre-setup configuration hook.
    *
    * This method is virtual because it's implementation-specific.
    *
    */
-  virtual void doStartupWithCommunication() = 0;
+  virtual void preSetupConfiguration() = 0;
+
+  /**
+   * @fn virtual void postSetupConfiguration()
+   *
+   * @brief Post-setup configuration hook.
+   *
+   * This method is virtual because it's implementation-specific.
+   *
+   */
+  virtual void postSetupConfiguration() = 0;
 
   /**
    * @fn void setStatusword(Statusword &statusword)

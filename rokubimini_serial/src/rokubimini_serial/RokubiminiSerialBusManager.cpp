@@ -81,8 +81,7 @@ void RokubiminiSerialBusManager::setConfigMode()
   for (const auto& rokubimini : rokubiminis_)
   {
     auto rokubimini_serial = std::dynamic_pointer_cast<RokubiminiSerial>(rokubimini);
-    bool parse_boot_msgs = true;
-    if (!rokubimini_serial->setConfigMode(parse_boot_msgs))
+    if (!rokubimini_serial->setConfigMode())
     {
       ROS_ERROR("[%s] The Serial device could not switch to configuration mode", rokubimini_serial->getName().c_str());
     }
