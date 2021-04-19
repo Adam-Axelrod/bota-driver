@@ -157,7 +157,6 @@ bool RokubiminiSerialResponseRegexCommSetup::matchInString(const std::string& st
   success = regex_search(str, matches, stringRegex_);
   if (matches.empty() || !matches.ready())
   {
-    ROS_ERROR("No matches were found");
     return false;
   }
   ROS_DEBUG("Match size is: %lu", matches.size());
@@ -192,7 +191,6 @@ bool RokubiminiSerialResponseRegexAck::matchInString(const std::string& str)
   success = regex_search(str, matches, stringRegex_);
   if (matches.empty() || !matches.ready())
   {
-    ROS_ERROR("No matches were found");
     return false;
   }
   ROS_DEBUG("Match size is: %lu", matches.size());
@@ -224,7 +222,6 @@ bool RokubiminiSerialResponseRegexProductName::matchInString(const std::string& 
   success = regex_search(str, matches, stringRegex_);
   if (matches.empty() || !matches.ready())
   {
-    ROS_ERROR("No matches were found");
     return false;
   }
   ROS_DEBUG("Match size is: %lu", matches.size());

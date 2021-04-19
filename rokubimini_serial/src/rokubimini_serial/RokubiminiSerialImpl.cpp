@@ -79,8 +79,8 @@ bool RokubiminiSerialImpl::init()
         return false;
       }
     }
-    // Sleep for 3 seconds for the sensor to boot and start sending data.
-    std::this_thread::sleep_for(std::chrono::seconds(3));
+    // Sleep for 2.0 seconds for the sensor to boot and start sending data.
+    std::this_thread::sleep_for(std::chrono::seconds(2));
   }
   else
   {
@@ -436,11 +436,10 @@ bool RokubiminiSerialImpl::openSerialPort(bool keepOpening)
 {
   // Block, continuously trying to open and initialize the serial-port, until signaled to stop or the serial port has
   // been opened
-  bool open_port;
+  bool open_port = false;
   do
   {
     open_port = initSerialPort(port_);
-    std::this_thread::sleep_for(std::chrono::microseconds(100000));
   } while (isRunning_ && keepOpening && !open_port);
   if (!isRunning_)
   {
@@ -472,8 +471,6 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
     }
     ROS_DEBUG("[%s] Successful initialization of first communication with baud rate %u", name_.c_str(),
               baud_rate_option.second.baudRateInt);
-    // Sleep for 20 milliseconds for the sensor to boot and start sending data.
-    std::this_thread::sleep_for(std::chrono::microseconds(20000));
     setHardwareReset();
     closeSerialPort();
   }
@@ -493,14 +490,9 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
   }
 
   ROS_DEBUG("[%s] Successful initialization of first communication with default baud rate.", name_.c_str());
-  // Sleep for 2.0 seconds for the sensor to boot and start sending data.
-  std::this_thread::sleep_for(std::chrono::microseconds(2000000));
 
   RokubiminiSerialResponseRegexCommSetup comm_setup;
-  std::string str;
-  const uint32_t num_chars = 512;
-  success = readSerialNoWait(num_chars, str);
-  success &= parseCommSetup(str, comm_setup);
+  success = parseRegexWaitTimeout(comm_setup, 2);
   if (!success)
   {
     ROS_ERROR("[%s] Failed to parse successfully the communication setup", name_.c_str());
@@ -531,7 +523,7 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
       ROS_DEBUG("[%s] Successful initialization of second communication with baud rate %u", name_.c_str(),
                 CODE_TO_BAUD_RATE_MAP.find((comm_setup.getBaudRate()))->second.baudRateInt);
       // Sleep for 2.0 seconds for the sensor to boot and start sending data.
-      std::this_thread::sleep_for(std::chrono::microseconds(2000000));
+      std::this_thread::sleep_for(std::chrono::seconds(2));
     }
     ROS_DEBUG("[%s] Setting max baud rate to device", name_.c_str());
     // set the maximum baud rate
@@ -589,11 +581,25 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
   return true;
 }
 
-bool RokubiminiSerialImpl::parseCommSetup(const std::string& str, RokubiminiSerialResponseRegexCommSetup& commSetup)
+bool RokubiminiSerialImpl::parseRegexWaitTimeout(RokubiminiSerialResponseRegex& reg, const double& timeout)
 {
-  return commSetup.matchInString(str);
+  std::string str, tmp_str;
+  timespec t_start, t_current;
+  clock_gettime(CLOCK_MONOTONIC_RAW, &t_start);
+  t_current = t_start;
+  while (diffSec(t_start, t_current) < timeout)  // run the loop for timeout seconds.
+  {
+    readSerialNoWait(1, tmp_str);
+    str.append(tmp_str);
+    if (reg.matchInString(str))
+    {
+      ROS_DEBUG("[%s] Found exact match: %s, time: %f", name_.c_str(), str.c_str(), diffSec(t_start, t_current));
+      return true;
+    }
+    clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+  }
+  return false;
 }
-
 bool RokubiminiSerialImpl::readSerialNoWait(const uint32_t& numChars, std::string& str)
 {
   char buffer[numChars];
@@ -604,7 +610,7 @@ bool RokubiminiSerialImpl::readSerialNoWait(const uint32_t& numChars, std::strin
   return (stored_chars != 0);
 }
 
-bool RokubiminiSerialImpl::readSerialWaitTimeout(const uint32_t& numChars, std::string& str, double timeout)
+bool RokubiminiSerialImpl::readSerialWaitTimeout(const uint32_t& numChars, std::string& str, const double& timeout)
 {
   char buffer[numChars];
   uint32_t read_offset = 0, stored_chars;
@@ -625,10 +631,11 @@ bool RokubiminiSerialImpl::readSerialWaitTimeout(const uint32_t& numChars, std::
   // return whether there were any chars to read
   return (read_offset != 0);
 }
-bool RokubiminiSerialImpl::parseBootMsgs(const std::string& str)
+bool RokubiminiSerialImpl::parseBootMsgs(const double& timeout)
 {
   RokubiminiSerialResponseRegexProductName product_name_regex;
-  if (!product_name_regex.matchInString(str))
+  bool success = parseRegexWaitTimeout(product_name_regex);
+  if (!success)
   {
     ROS_ERROR("[%s] Failed to parse Product Name of the serial device", name_.c_str());
     return false;
@@ -702,9 +709,6 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
     ROS_ERROR("[%s] Failed to open file streams.", name_.c_str());
     return false;
   }
-
-  // wait another second to get measurements
-  std::this_thread::sleep_for(std::chrono::seconds(1));
   return true;
 }
 
@@ -894,11 +898,8 @@ bool RokubiminiSerialImpl::setConfigMode(const bool& parseBootMessages)
   {
     success &= clearReadBuffer();
     success &= writeSerial(str);
-    std::string raw_input;
-    const uint32_t num_chars = 512;
-    success &= readSerialWaitTimeout(num_chars, raw_input);
-    success &= parseBootMsgs(raw_input);
-    success &= parseAcknowledgement(raw_input, str.front());
+    success &= parseAcknowledgement(str.front());
+    success &= parseBootMsgs();
   }
   else
   {
@@ -1195,10 +1196,7 @@ bool RokubiminiSerialImpl::sendCommand(const std::string& command)
   bool success = true;
   success &= clearReadBuffer();
   success &= writeSerial(command);
-  std::string str;
-  const uint32_t num_chars = 512;
-  success &= readSerialWaitTimeout(num_chars, str);
-  success &= parseAcknowledgement(str, command.front());  // the first character represents the type of command
+  success &= parseAcknowledgement(command.front());  // the first character represents the type of command
   return success;
 }
 
@@ -1214,10 +1212,11 @@ bool RokubiminiSerialImpl::clearReadBuffer()
   return true;
 }
 
-bool RokubiminiSerialImpl::parseAcknowledgement(const std::string& str, const char& command_code)
+bool RokubiminiSerialImpl::parseAcknowledgement(const char& command_code, const double& timeout)
 {
   RokubiminiSerialResponseRegexAck ack;
-  if (!ack.matchInString(str))
+  bool success = parseRegexWaitTimeout(ack);
+  if (!success)
   {
     ROS_ERROR("[%s] Command not found in ACK", name_.c_str());
     return false;
