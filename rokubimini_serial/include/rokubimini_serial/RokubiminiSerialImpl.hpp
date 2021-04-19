@@ -556,7 +556,7 @@ public:
    * @param str The string to parse the boot messages from.
    * @return True if the operation was successful.
    */
-  bool parseBootMsgs(const std::string& str);
+  bool parseBootMsgs(const double& timeout = 1.0);
 
   /**
    * @fn std::string getProductName() const
@@ -634,20 +634,21 @@ private:
    * not guaranteed to be equal with the number of characters given as parameter.
    * @param numChars The number of chars to read.
    * @param str The string to read.
-   * @param timeout The timeout in seconds to wait before parsing the acknowledgement. By default this is set to 1
-   * seconds.
+   * @param timeout The timeout in seconds to wait. By default this is set to 1 seconds.
    * @return True if new characters were read from the serial device.
    */
-  bool readSerialWaitTimeout(const uint32_t& numChars, std::string& str, double timeout = 1.0);
+  bool readSerialWaitTimeout(const uint32_t& numChars, std::string& str, const double& timeout = 1.0);
 
   /**
    * @fn bool parseAcknowledgement(const char& command_code)
    *
    * @brief Parses the acknowledgement from the serial device.
    * @param command_code The command code to parse the ACK for.
+   * @param timeout The timeout in seconds to wait before parsing the acknowledgement. By default this is set to 1
+   * seconds.
    * @return True if the acknowledgement was received successfully.
    */
-  bool parseAcknowledgement(const std::string& str, const char& command_code);
+  bool parseAcknowledgement(const char& command_code, const double& timeout = 1.0);
 
   /**
    * @fn bool clearReadBuffer()
@@ -686,14 +687,14 @@ private:
   }
 
   /**
-   * @fn bool parseCommSetup(const std::string& str, RokubiminiSerialResponseRegexCommSetup& commSetup)
+   * @fn bool parseRegexWaitTimeout(RokubiminiSerialResponseRegex& reg, const double& timeout = 1.0)
    *
-   * @brief Parses the communication setup from the boot messages of the serial sensor.
-   * @param str The string to parse the communication setup from.
-   * @param commSetup The parsed communication setup.
+   * @brief Parses a regex from the serial sensor input stream.
+   * @param regex The regex to be parsed.
+   * @param timeout The timeout in seconds to wait before parsing the regex. By default this is set to 1 seconds.
    * @return True if the operation was successful.
    */
-  bool parseCommSetup(const std::string& str, RokubiminiSerialResponseRegexCommSetup& commSetup);
+  bool parseRegexWaitTimeout(RokubiminiSerialResponseRegex& reg, const double& timeout = 1.0);
 
   using timespec = struct timespec;
 
