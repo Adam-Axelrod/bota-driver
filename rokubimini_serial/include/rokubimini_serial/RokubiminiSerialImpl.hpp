@@ -425,14 +425,12 @@ public:
   void getReading(rokubimini::Reading& reading);
 
   /**
-   * @fn bool setConfigMode(const bool& parseBootMessages);
+   * @fn bool setConfigMode();
    *
    * @brief Sets the device in config mode.
-   * @param parseBootMessages Flag to be set to true when the parsing of boot messages is desired. By default it is
-   * false.
    * @return True if the operation was successful.
    */
-  bool setConfigMode(const bool& parseBootMessages = false);
+  bool setConfigMode();
 
   /**
    * @fn bool setRunMode()
@@ -550,13 +548,13 @@ public:
   }
 
   /**
-   * @fn bool parseBootMsgs(const std::string& str)
+   * @fn bool parseCommunicationMsgs(const double& timeout)
    *
-   * @brief Parses the Boot Messages of the serial sensor.
-   * @param str The string to parse the boot messages from.
+   * @brief Parses the Communication Messages of the serial sensor.
+   * @param timeout The timeout in seconds to wait. By default this is set to 1 seconds.
    * @return True if the operation was successful.
    */
-  bool parseBootMsgs(const double& timeout = 1.0);
+  bool parseCommunicationMsgs(const double& timeout = 1.0);
 
   /**
    * @fn std::string getProductName() const
@@ -617,7 +615,7 @@ private:
   bool writeSerial(const std::string& str);
 
   /**
-   * @fn bool readSerialNoWait(const uint32_t& numChars, std::string& str, double timeout)
+   * @fn bool readSerialNoWait(const uint32_t& numChars, std::string& str)
    *
    * @brief Reads a string from the serial device without waiting. The number of characters of the string is not
    * guaranteed to be equal with the number of characters given as parameter.

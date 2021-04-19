@@ -23,6 +23,7 @@ void Rokubimini::load()
 
 void Rokubimini::startupWithCommunication()
 {
+  preSetupConfiguration();
   if (configuration_.hasForceTorqueFilter())
   {
     setForceTorqueFilter(configuration_.getForceTorqueFilter());
@@ -64,7 +65,7 @@ void Rokubimini::startupWithCommunication()
       saveConfigParameter();
     }
   }
-  doStartupWithCommunication();
+  postSetupConfiguration();
 }
 
 void Rokubimini::startupWithoutCommunication()

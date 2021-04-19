@@ -7,7 +7,7 @@ namespace rokubimini
 {
 namespace serial
 {
-void RokubiminiSerial::doStartupWithCommunication()
+void RokubiminiSerial::postSetupConfiguration()
 {
   /*
   ** Print configurations of the sensor
@@ -26,6 +26,24 @@ void RokubiminiSerial::doStartupWithCommunication()
     }
   }
   implPtr_->startup();
+}
+
+void RokubiminiSerial::preSetupConfiguration()
+{
+  parseCommunicationMsgs();
+}
+
+void RokubiminiSerial::parseCommunicationMsgs()
+{
+  if (!implPtr_->parseCommunicationMsgs())
+  {
+    ROS_ERROR("[%s] Failed to parse communication messages", name_.c_str());
+  }
+  if (productName_ != implPtr_->getProductName())
+  {
+    ROS_FATAL("[%s] Invalid product name '%s' given, didn't match the actual product name of the device: '%s'",
+              name_.c_str(), productName_.c_str(), implPtr_->getProductName().c_str());
+  }
 }
 
 bool RokubiminiSerial::setPublishMode(double timeStep)
@@ -187,24 +205,10 @@ bool RokubiminiSerial::setSensorCalibration(const calibration::SensorCalibration
   getConfiguration().setSensorCalibration(sensorCalibration);
   return true;
 }
-bool RokubiminiSerial::setConfigMode(const bool& parseBootMessages)
-{
-  if (!implPtr_->setConfigMode(parseBootMessages))
-  {
-    return false;
-  }
-  if (productName_ != implPtr_->getProductName())
-  {
-    ROS_FATAL("[%s] Invalid product name '%s' given, didn't match the actual product name of the device: '%s'",
-              name_.c_str(), productName_.c_str(), implPtr_->getProductName().c_str());
-    return false;
-  }
-  return true;
-}
 
 bool RokubiminiSerial::setConfigMode()
 {
-  return implPtr_->setConfigMode(false);
+  return implPtr_->setConfigMode();
 }
 
 bool RokubiminiSerial::setRunMode()
@@ -340,7 +344,7 @@ bool RokubiminiSerial::resetWrenchCallback(rokubimini_msgs::ResetWrench::Request
   // disable the computation of the mean wrench
   computeMeanWrenchFlag_ = false;
 
-  if (!setConfigMode(false))
+  if (!setConfigMode())
   {
     ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
     response.success = false;

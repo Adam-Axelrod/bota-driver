@@ -46,16 +46,23 @@ public:
   ~RokubiminiEthercat() override = default;
 
   /**
-   * @fn void doStartupWithCommunication()
+   * @fn virtual void preSetupConfiguration()
    *
-   * @brief Starts up a Rokubimini Ethercat device after communication has been established.
+   * @brief Post-setup configuration hook.
    *
-   * This method starts up a Rokubimini Ethercat device after the
-   * EthercatBusManager has established communication with the device.
+   *
+   */
+  void preSetupConfiguration() override;
+
+  /**
+   * @fn void postSetupConfiguration()
+   *
+   * @brief Post-setup configuration hook.
+   *
    *
    */
 
-  void doStartupWithCommunication() override;
+  void postSetupConfiguration() override;
 
   /**
    * @fn void updateProcessReading()
