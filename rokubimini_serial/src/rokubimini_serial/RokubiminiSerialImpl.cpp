@@ -535,9 +535,7 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
       return false;
     }
     // set the sensor in configuration mode.
-    // The false here is given since the parsing of boot messages is systematically done later
-    bool parse_boot_msgs = false;
-    if (!setConfigMode(parse_boot_msgs))
+    if (!setConfigMode())
     {
       ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
       return false;
@@ -631,7 +629,7 @@ bool RokubiminiSerialImpl::readSerialWaitTimeout(const uint32_t& numChars, std::
   // return whether there were any chars to read
   return (read_offset != 0);
 }
-bool RokubiminiSerialImpl::parseBootMsgs(const double& timeout)
+bool RokubiminiSerialImpl::parseCommunicationMsgs(const double& timeout)
 {
   RokubiminiSerialResponseRegexProductName product_name_regex;
   bool success = parseRegexWaitTimeout(product_name_regex);
@@ -883,7 +881,7 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
   }
 }
 
-bool RokubiminiSerialImpl::setConfigMode(const bool& parseBootMessages)
+bool RokubiminiSerialImpl::setConfigMode()
 {
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
   auto config_command = RokubiminiSerialCommandConfig();
@@ -894,17 +892,7 @@ bool RokubiminiSerialImpl::setConfigMode(const bool& parseBootMessages)
     ROS_ERROR("[%s] Could not format the config command", name_.c_str());
     return false;
   }
-  if (parseBootMessages)
-  {
-    success &= clearReadBuffer();
-    success &= writeSerial(str);
-    success &= parseAcknowledgement(str.front());
-    success &= parseBootMsgs();
-  }
-  else
-  {
-    success &= sendCommand(str);
-  }
+  success &= sendCommand(str);
   if (!success)
   {
     lock.unlock();

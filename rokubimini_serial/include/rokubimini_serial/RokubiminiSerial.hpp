@@ -46,15 +46,21 @@ public:
   ~RokubiminiSerial() override = default;
 
   /**
-   * @fn void doStartupWithCommunication()
+   * @fn virtual void preSetupConfiguration()
    *
-   * @brief Starts up a Rokubimini Serial device after communication has been established.
-   *
-   * This method starts up a Rokubimini Serial device after the
-   * SerialBusManager has established communication with the device.
+   * @brief Post-setup configuration hook.
    *
    */
-  void doStartupWithCommunication() override;
+  void preSetupConfiguration() override;
+
+  /**
+   * @fn void postSetupConfiguration()
+   *
+   * @brief Post-setup configuration hook.
+   *
+   */
+
+  void postSetupConfiguration() override;
 
   /**
    * @fn bool setPublishMode(double timeStep)
@@ -418,15 +424,6 @@ public:
   void publishRosMessages() override;
 
   /**
-   * @fn bool setConfigMode(const bool& parseBootMessages);
-   *
-   * @brief Sets the device in config mode.
-   * @param parseBootMessages Flag to be set to true when the parsing of boot messages is desired. By default it is
-   * false.
-   * @return True if the operation was successful.
-   */
-  bool setConfigMode(const bool& parseBootMessages = false);
-  /**
    * @fn void update()
    *
    * @brief Updates the internal Reading with new measurements and publishes them to ROS.
@@ -434,6 +431,8 @@ public:
    *
    */
   void update();
+
+  void parseCommunicationMsgs();
 
 protected:
   /**
