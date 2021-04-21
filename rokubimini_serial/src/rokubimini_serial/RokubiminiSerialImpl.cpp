@@ -57,8 +57,10 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , maxTimeoutCounts_(100)
   , dataReady_{ false }
   , runsAsync_{ false }
+  , frameTimestampOffset_()
+  , frameTimestampSecs_(0)
+  , frameTimestampOffsetIsValid_{ false }
 {
-  ros::Time::init();
 }
 
 bool RokubiminiSerialImpl::init()
@@ -301,6 +303,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
             }
             frameOffset_ = remainder_bytes;
             read_finished = true;
+            frameReceivedCounter_++;
           }
           // // reset the timeout counter
           // timeoutCounter_ = 0;
@@ -758,8 +761,7 @@ void RokubiminiSerialImpl::pollingWorker()
   double time_stamp_previous, time_stamp_diff;
 
   // Variables for timing
-  timespec t_current, t_previous, t_cycle, t_loop;
-  double time_delta;
+  timespec t_current, t_cycle, t_loop;
   bool run_processing = true;
   unsigned long loop_counter = 0;
   pollingSyncErrorCounter_ = 0;
@@ -769,19 +771,14 @@ void RokubiminiSerialImpl::pollingWorker()
     // create timespec for the cycle time by breaking the time step into integral and fractional part with modf()
     t_cycle.tv_nsec = NSEC_PER_SEC * modf(pollingThreadTimeStep_, &int_part);
     t_cycle.tv_sec = static_cast<uint64_t>(int_part);
+    // make the read timeout depend on the input time step padded with a margin
+    readTimeout_ = (1 + TIMEOUT_MARGIN) * pollingThreadTimeStep_;
   }
 
   // Start sensor polling
   while (isRunning_ && modeState_ == ModeState::RUN_MODE)
   {
-    t_previous = t_current;
     clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
-    time_delta = diffSec(t_previous, t_current);
-    if (time_delta > pollingThreadTimeStep_ && loop_counter > 0 && !runsAsync())
-    {
-      pollingSyncErrorCounter_++;
-      ROS_WARN("[%s] Polling is out of sync! TimeDelta=%f", name_.c_str(), time_delta);
-    }
     // Poll the serial device, skipping processing in current iteration if no valid data has been received
     RxFrame frame;
 
@@ -796,14 +793,27 @@ void RokubiminiSerialImpl::pollingWorker()
       /* Set the time-stamp */
       time_stamp_previous = time_stamp;
       time_stamp = (double)frame.data.timestamp * 1e-6;
+      time_stamp_diff = time_stamp - time_stamp_previous;
+      // check for polling errors
+      if ((fabs(time_stamp_diff - pollingThreadTimeStep_) > TIMEOUT_MARGIN * pollingThreadTimeStep_) &&
+          frameSuccessCounter_ > 1 && !runsAsync())
+      {
+        pollingSyncErrorCounter_++;
+        ROS_WARN("[%s] Polling is out of sync! time step=%f and time stamp diff=%f", name_.c_str(),
+                 pollingThreadTimeStep_, time_stamp_diff);
+      }
+      if (frameTimestampOffset_.sec == 0 && frameTimestampOffset_.nsec == 0)
+      {
+        frameTimestampOffset_ = ros::Time::now();
+        frameTimestampOffsetIsValid_ = true;
+      }
       if (runsAsync())
       {
         // change the t_cycle so that the loop time can adapt to the Hz of the sensor
-        time_stamp_diff = time_stamp - time_stamp_previous;
         readTimeout_ = (time_stamp_diff < MAXIMUM_ACCEPTABLE_TIMEOUT) ? (1 + TIMEOUT_MARGIN) * time_stamp_diff :
                                                                         MAXIMUM_ACCEPTABLE_TIMEOUT;
-        // make the difference zero in the first time
-        if (loop_counter == 0)
+        // make the time stamp difference zero in the first time
+        if (frameSuccessCounter_ == 1)
         {
           time_stamp_diff = 0;
         }
@@ -814,6 +824,7 @@ void RokubiminiSerialImpl::pollingWorker()
       {
         std::lock_guard<std::mutex> lock(readingMutex_);
         frame_ = frame;
+        frameTimestampSecs_ = time_stamp;
         dataReady_ = true;
       }
       if (runsAsync())
@@ -859,9 +870,7 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
       if (isRunning_)
       {
         dataReady_ = false;
-
-        const auto& stamp = ros::Time::now();
-
+        const auto& stamp = frameTimestampOffset_ + ros::Duration(frameTimestampSecs_);
         serialImplReading_.getWrench().header.stamp = stamp;
         serialImplReading_.getWrench().header.frame_id = name_ + "_wrench";
         serialImplReading_.getWrench().wrench.force.x = frame_.data.forces[0];
