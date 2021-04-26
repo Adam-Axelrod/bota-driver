@@ -802,11 +802,6 @@ void RokubiminiSerialImpl::pollingWorker()
         ROS_WARN("[%s] Polling is out of sync! time step=%f and time stamp diff=%f", name_.c_str(),
                  pollingThreadTimeStep_, time_stamp_diff);
       }
-      if (frameTimestampOffset_.sec == 0 && frameTimestampOffset_.nsec == 0)
-      {
-        frameTimestampOffset_ = ros::Time::now();
-        frameTimestampOffsetIsValid_ = true;
-      }
       if (runsAsync())
       {
         // change the t_cycle so that the loop time can adapt to the Hz of the sensor
@@ -823,6 +818,11 @@ void RokubiminiSerialImpl::pollingWorker()
       // Store the final measurement into the primary buffer
       {
         std::lock_guard<std::mutex> lock(readingMutex_);
+        if (frameTimestampOffset_.sec == 0 && frameTimestampOffset_.nsec == 0)
+        {
+          frameTimestampOffset_ = ros::Time::now();
+          frameTimestampOffsetIsValid_ = true;
+        }
         frame_ = frame;
         frameTimestampSecs_ = time_stamp;
         dataReady_ = true;
