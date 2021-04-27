@@ -23,6 +23,7 @@
 #include <fstream>
 #include <string>
 #include <condition_variable>
+#include <boost/asio.hpp>
 
 //! Device driver specific dependencies
 // #include "rokubimini_serial/RokubiminiSerialImplOptions.hpp"
@@ -612,7 +613,7 @@ private:
    *
    */
 
-  bool startPollingThread();
+  bool startReadThread();
 
   /**
    * @fn bool writeSerial(const std::string& str)
@@ -798,7 +799,7 @@ private:
    *
    */
 
-  bool readDevice(RxFrame& frame);
+  bool readDeviceSync(RxFrame& frame);
 
   /**
    * @fn bool isConnected() const
@@ -955,8 +956,15 @@ private:
    * @brief Worker threads for polling the sensors.
    *
    */
-  void pollingWorker();
+  void readSyncWorker();
 
+  /**
+   * @fn void readAsyncWorker()
+   *
+   * @brief Worker thread for reading asynchronously the sensors.
+   *
+   */
+  void readAsyncWorker();
   /**
    * @fn void increaseAndCheckTimeoutCounter()
    *
@@ -964,6 +972,18 @@ private:
    *
    */
   void increaseAndCheckTimeoutCounter();
+
+  bool syncFrame(RxFrame& frame);
+
+  bool readSyncSingleFrame(RxFrame& frame);
+
+  bool postReadFrameCheck(RxFrame& frame);
+
+  bool readDeviceAsync();
+
+  void readDeviceAsyncCallback(const boost::system::error_code& error);
+
+  void showErrorStatistics(const unsigned long& loopCounter);
 
   /**
    * @var std::string name_
@@ -1124,7 +1144,7 @@ private:
    *
    */
 
-  boost::thread pollingThread_;
+  boost::thread readThread_;
 
   /**
    * @var boost::atomic<ConnectionState> connectionState_
@@ -1333,6 +1353,35 @@ private:
    *
    */
   std::atomic<bool> frameTimestampOffsetIsValid_;
+
+  boost::asio::io_service ioService_;
+  boost::asio::serial_port asioPort_;
+
+  /**
+   * @var std::condition_variable asyncCallbackFinished_
+   *
+   * @brief The condition variable that is used between the publishing and the polling thread to synchronize on new
+   * data.
+   *
+   */
+  std::condition_variable asyncCallbackFinished_;
+
+  /**
+   * @var bool asyncReadUnblocked_
+   *
+   * @brief This flag is on when new data are ready to be published.
+   *
+   */
+  bool asyncReadUnblocked_;
+
+  /**
+   * @var mutable std::recursive_mutex asyncReadMutex_
+   *
+   * @brief Mutex prohibiting simultaneous access the internal Reading variable.
+   *
+   */
+
+  mutable std::mutex asyncReadMutex_;
 };
 
 using RokubiminiSerialImplPtr = std::shared_ptr<RokubiminiSerialImpl>;
