@@ -231,21 +231,16 @@ bool RokubiminiSerialResponseRegexProductName::matchInString(const std::string& 
     ROS_DEBUG_STREAM(" (with a length of " << matches[i].length() << ")");
   }
   std::string s = matches[0];
-  productName_ = s;
-  char first_word[3], second_word[2], third_word[2], fourth_word[2];
+  char product_name[20];
   ROS_DEBUG_STREAM("String is: " << s << " and format is: " << format_);
-  int bytes_count = sscanf(s.c_str(), format_.c_str(), &first_word, &second_word, &third_word, &fourth_word);
-  if (bytes_count < 4)
+  int ret = sscanf(s.c_str(), format_.c_str(), &product_name);
+  if (ret < 1)
   {
     ROS_ERROR("Failed to format product name");
     return false;
   }
-  firstWord_.assign(first_word, sizeof(first_word));
-  secondWord_.assign(second_word, sizeof(second_word));
-  thirdWord_.assign(third_word, sizeof(third_word));
-  fourthWord_.assign(fourth_word, sizeof(fourth_word));
-  ROS_DEBUG("Product name fields are: %s, %s, %s, %s", getFirstWord().c_str(), getSecondWord().c_str(),
-            getThirdWord().c_str(), getFourthWord().c_str());
+  productName_.assign(product_name);
+  ROS_DEBUG("Product name is: %s", getProductName().c_str());
   return success;
 }
 }  // namespace serial
