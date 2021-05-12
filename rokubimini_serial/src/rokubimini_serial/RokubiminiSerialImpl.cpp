@@ -772,7 +772,7 @@ void RokubiminiSerialImpl::pollingWorker()
     t_cycle.tv_nsec = NSEC_PER_SEC * modf(pollingThreadTimeStep_, &int_part);
     t_cycle.tv_sec = static_cast<uint64_t>(int_part);
     // make the read timeout depend on the input time step padded with a margin
-    readTimeout_ = (1 + TIMEOUT_MARGIN) * pollingThreadTimeStep_;
+    readTimeout_ = FTDI_DRIVER_LATENCY + (1 + TIMEOUT_MARGIN) * pollingThreadTimeStep_;
   }
 
   // Start sensor polling
@@ -795,7 +795,8 @@ void RokubiminiSerialImpl::pollingWorker()
       time_stamp = (double)frame.data.timestamp * 1e-6;
       time_stamp_diff = time_stamp - time_stamp_previous;
       // check for polling errors
-      if ((fabs(time_stamp_diff - pollingThreadTimeStep_) > TIMEOUT_MARGIN * pollingThreadTimeStep_) &&
+      if ((fabs(time_stamp_diff - pollingThreadTimeStep_) >
+           FTDI_DRIVER_LATENCY + TIMEOUT_MARGIN * pollingThreadTimeStep_) &&
           frameSuccessCounter_ > 1 && !runsAsync())
       {
         pollingSyncErrorCounter_++;
@@ -805,8 +806,9 @@ void RokubiminiSerialImpl::pollingWorker()
       if (runsAsync())
       {
         // change the t_cycle so that the loop time can adapt to the Hz of the sensor
-        readTimeout_ = (time_stamp_diff < MAXIMUM_ACCEPTABLE_TIMEOUT) ? (1 + TIMEOUT_MARGIN) * time_stamp_diff :
-                                                                        MAXIMUM_ACCEPTABLE_TIMEOUT;
+        readTimeout_ = (time_stamp_diff < MAXIMUM_ACCEPTABLE_TIMEOUT) ?
+                           FTDI_DRIVER_LATENCY + (1 + TIMEOUT_MARGIN) * time_stamp_diff :
+                           MAXIMUM_ACCEPTABLE_TIMEOUT;
         // make the time stamp difference zero in the first time
         if (frameSuccessCounter_ == 1)
         {
