@@ -1247,6 +1247,19 @@ private:
    *
    */
   RxFrame placeholder_;
+
+  /**
+   * @var constexpr static double FTDI_DRIVER_LATENCY = 0.001
+   *
+   * @brief The ftdi driver latency for reading a frame from the device (in seconds).
+   *
+   * This latency has been set to 1ms because that is the ftdi's latency timer resolution, since we set the
+   * "ASYNC_LOW_LATENCY" flag.
+   *
+   *
+   */
+  constexpr static double FTDI_DRIVER_LATENCY = 0.001;
+
   /**
    * @var constexpr static double TIMEOUT_MARGIN = 0.1;
    *
