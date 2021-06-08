@@ -493,7 +493,6 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
   }
 
   ROS_DEBUG("[%s] Successful initialization of first communication with default baud rate.", name_.c_str());
-
   RokubiminiSerialResponseRegexCommSetup comm_setup;
   success = parseRegexWaitTimeout(comm_setup, 2);
   if (!success)
@@ -547,8 +546,9 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
     configuration::SensorConfiguration sensor_config;
     sensor_config.setTemperatureCompensationActive(comm_setup.getTempComp());
     sensor_config.setCalibrationMatrixActive(comm_setup.getCalibration());
+    uint8_t data_format = 0;  // this is required for the driver to operate in binary mode
     // set the communication setup with the new max baud rate
-    if (!setCommunicationSetup(sensor_config, comm_setup.getDataFormat(), comm_setup.getBaudRate()))
+    if (!setCommunicationSetup(sensor_config, data_format, comm_setup.getBaudRate()))
     {
       ROS_ERROR("[%s] Could not set the communication setup", name_.c_str());
       return false;
