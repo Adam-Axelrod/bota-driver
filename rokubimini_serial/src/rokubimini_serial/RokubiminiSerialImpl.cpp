@@ -807,9 +807,11 @@ void RokubiminiSerialImpl::pollingWorker()
       }
       if (runsAsync())
       {
+        // save the new time_stamp_diff to the queue
         time_stamp_diff_queue.emplace_back(time_stamp_diff);
         if (time_stamp_diff_queue.size() > TIMESTAMP_DIFF_QUEUE_SIZE)
         {
+          // get the max element and store it back to the time_stamp_diff variable
           time_stamp_diff = *std::max_element(time_stamp_diff_queue.begin(), time_stamp_diff_queue.end());
           time_stamp_diff_queue.pop_front();
         }
