@@ -20,6 +20,7 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <numeric>
 
 #include "ros/ros.h"
 //! Class header file
@@ -759,6 +760,7 @@ void RokubiminiSerialImpl::pollingWorker()
   }
   double time_stamp = 0.0;
   double time_stamp_previous, time_stamp_diff;
+  std::deque<double> time_stamp_diff_queue;
 
   // Variables for timing
   timespec t_current, t_cycle, t_loop;
@@ -805,6 +807,12 @@ void RokubiminiSerialImpl::pollingWorker()
       }
       if (runsAsync())
       {
+        time_stamp_diff_queue.emplace_back(time_stamp_diff);
+        if (time_stamp_diff_queue.size() > TIMESTAMP_DIFF_QUEUE_SIZE)
+        {
+          time_stamp_diff = *std::max_element(time_stamp_diff_queue.begin(), time_stamp_diff_queue.end());
+          time_stamp_diff_queue.pop_front();
+        }
         // change the t_cycle so that the loop time can adapt to the Hz of the sensor
         readTimeout_ = (time_stamp_diff < MAXIMUM_ACCEPTABLE_TIMEOUT) ?
                            FTDI_DRIVER_LATENCY + (1 + TIMEOUT_MARGIN) * time_stamp_diff :

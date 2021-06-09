@@ -1346,6 +1346,14 @@ private:
    *
    */
   std::atomic<bool> frameTimestampOffsetIsValid_;
+
+  /**
+   * @var constexpr static std::uint32_t TIMESTAMP_DIFF_QUEUE_SIZE
+   *
+   * @brief The size of the timestamp_diff queue which keeps the last timestamp_diffs for avoiding unnecessary timeouts.
+   *
+   */
+  constexpr static std::uint32_t TIMESTAMP_DIFF_QUEUE_SIZE = 40;
 };
 
 using RokubiminiSerialImplPtr = std::shared_ptr<RokubiminiSerialImpl>;
