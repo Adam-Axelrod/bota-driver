@@ -524,9 +524,9 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
       }
       ROS_DEBUG("[%s] Successful initialization of second communication with baud rate %u", name_.c_str(),
                 CODE_TO_BAUD_RATE_MAP.find((comm_setup.getBaudRate()))->second.baudRateInt);
-      // Sleep for 2.0 seconds for the sensor to boot and start sending data.
-      std::this_thread::sleep_for(std::chrono::seconds(2));
     }
+    // Sleep for 2.0 seconds for the sensor to boot and start sending data.
+    std::this_thread::sleep_for(std::chrono::seconds(2));
     ROS_DEBUG("[%s] Setting max baud rate to device", name_.c_str());
     // set the maximum baud rate
     uint8_t max_baud_rate = MAX_BAUD_RATE_OPTION;
@@ -1214,7 +1214,7 @@ bool RokubiminiSerialImpl::clearReadBuffer()
 bool RokubiminiSerialImpl::parseAcknowledgement(const char& command_code, const double& timeout)
 {
   RokubiminiSerialResponseRegexAck ack;
-  bool success = parseRegexWaitTimeout(ack);
+  bool success = parseRegexWaitTimeout(ack, timeout);
   if (!success)
   {
     ROS_ERROR("[%s] Command not found in ACK", name_.c_str());
