@@ -41,7 +41,7 @@ void RokubiminiSerial::parseCommunicationMsgs()
   }
   if (productName_ != implPtr_->getProductName())
   {
-    ROS_FATAL("[%s] Invalid product name '%s' given, didn't match the actual product name of the device: '%s'",
+    ROS_ERROR("[%s] Invalid product name '%s' given, didn't match the actual product name of the device: '%s'",
               name_.c_str(), productName_.c_str(), implPtr_->getProductName().c_str());
   }
 }
