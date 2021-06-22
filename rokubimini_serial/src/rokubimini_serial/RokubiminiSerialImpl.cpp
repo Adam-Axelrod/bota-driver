@@ -761,7 +761,7 @@ void RokubiminiSerialImpl::pollingWorker()
   double time_stamp_previous, time_stamp_diff;
 
   // Variables for timing
-  timespec t_current, t_cycle, t_loop;
+  timespec t_current, t_cycle = { 0 /* initialize t_cycle to avoid may-be-uninitialized errors */ }, t_loop;
   bool run_processing = true;
   unsigned long loop_counter = 0;
   pollingSyncErrorCounter_ = 0;
