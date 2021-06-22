@@ -59,7 +59,7 @@ public:
    * @param nh The ROS NodeHandle to access the parameter server.
    *
    */
-  void load(const std::string& key, NodeHandlePtr nh);
+  void load(const std::string& key, const NodeHandlePtr& nh);
 
   /**
    * @fn void setSetReadingToNanOnDisconnect(const bool setReadingToNanOnDisconnect)

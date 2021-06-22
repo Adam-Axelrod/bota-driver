@@ -10,7 +10,7 @@ ForceTorqueFilter::ForceTorqueFilter(const uint16_t sincFilterSize, const uint8_
 {
 }
 
-bool ForceTorqueFilter::load(const std::string& key, NodeHandlePtr nh)
+bool ForceTorqueFilter::load(const std::string& key, const NodeHandlePtr& nh)
 {
   bool success = false;
   std::string local_key;

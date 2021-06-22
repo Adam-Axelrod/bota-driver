@@ -1,62 +1,84 @@
 #include <rokubimini_ethercat/RokubiminiEthercatBusManager.hpp>
-
+#include <thread>
 namespace rokubimini
 {
 namespace ethercat
 {
-bool RokubiminiEthercatBusManager::loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>>& rokubiminis)
+double RokubiminiEthercatBusManager::loadTimeStep()
 {
-  // Loop through all Rokubiminis and create their buses.
-  for (const auto& rokubimini_setup : attachedRokubiminiSetups_)
+  double time_step;
+  if (!nh_->getParam("time_step", time_step))
   {
-    const auto rokubimini_ethercat_setup = std::dynamic_pointer_cast<setup::RokubiminiEthercat>(rokubimini_setup);
+    ROS_INFO("[%s] Could not find the 'time_step' parameter in Parameter Server. Setting it to minimum sampling rate.",
+             name_.c_str());
 
-    const std::string bus_name = rokubimini_ethercat_setup->ethercatBus_;
-    if (bus_name.empty())
+    int minimumft_sampling_rate = std::numeric_limits<int>::max();
+    /* the following function has to be after setting the filter in order Sampling rate Object to be updated.
+     * The filters are set inside the startup function above */
+    for (const auto& rokubimini : rokubiminis_)
     {
-      ROS_ERROR("[%s] The name of the bus is empty.", rokubimini_setup->name_.c_str());
-      return false;
+      int ft_sampling_rate;
+      rokubimini->getForceTorqueSamplingRate(ft_sampling_rate);
+      minimumft_sampling_rate = std::min(minimumft_sampling_rate, ft_sampling_rate);
     }
-    rokubimini::soem_interface::EthercatBusBase* bus;
-    const auto& it = buses_.find(bus_name);
-    if (it == buses_.end())
-    {
-      // Create a new bus.
-      bus = new rokubimini::soem_interface::EthercatBusBase(bus_name);
-      buses_.insert(std::make_pair(bus_name, std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>(bus)));
-    }
-    else
-    {
-      // Take existing bus.
-      bus = it->second.get();
-    }
-
-    for (const auto& rokubimini : rokubiminis)
-    {
-      if (rokubimini->getName() == rokubimini_ethercat_setup->name_)
-      {
-        auto rokubimini_ethercat = (RokubiminiEthercat*)(rokubimini.get());
-        if (!addRokubiminiToBus(rokubimini_ethercat, bus, rokubimini_ethercat_setup))
-        {
-          return false;
-        }
-      }
-    }
-    // const auto rokubimini = dynamic_cast<RokubiminiEthercat *>(rokubiminis[i].get());
-    // std::dynamic_pointer_cast<rokubimini::ethercat::RokubiminiEthercat>(rokubiminis[i]);
+    time_step = 1.0 / static_cast<float>(minimumft_sampling_rate);
   }
-
+  return time_step;
+}
+bool RokubiminiEthercatBusManager::createRokubimini(const std::string& rokubiminiName)
+{
+  auto rokubimini = std::make_shared<RokubiminiEthercat>(rokubiminiName, nh_);
+  rokubimini->load();
+  rokubiminis_.emplace_back(rokubimini);
+  // Create a new bus.
+  auto bus = new rokubimini::soem_interface::EthercatBusBase(ethercatBusName_);
+  bus_ = std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>(bus);
+  if (!addRokubiminiToBus(rokubimini, bus))
+  {
+    ROS_ERROR("[%s] Could not add rokubimini to bus", name_.c_str());
+    return false;
+  }
   return true;
 }
 
-bool RokubiminiEthercatBusManager::addRokubiminiToBus(
-    RokubiminiEthercat* rokubimini, rokubimini::soem_interface::EthercatBusBase* bus,
-    const std::shared_ptr<setup::RokubiminiEthercat>& rokubiminiEthercatSetup) const
+bool RokubiminiEthercatBusManager::loadBusParameters()
 {
-  auto slave = std::make_shared<RokubiminiEthercatSlave>(rokubiminiEthercatSetup->name_, bus,
-                                                         rokubiminiEthercatSetup->ethercatAddress_,
-                                                         rokubiminiEthercatSetup->ethercatPdoTypeEnum_);
+  std::string ethercat_bus_string = name_ + "/ethercat_bus";
+  if (nh_->hasParam(ethercat_bus_string))
+  {
+    nh_->getParam(ethercat_bus_string, ethercatBusName_);
+  }
+  else
+  {
+    ROS_ERROR("[%s] Could not find ethercat bus in Parameter Server: %s", name_.c_str(), ethercat_bus_string.c_str());
+    return false;
+  }
+  return true;
+}
 
+bool RokubiminiEthercatBusManager::addRokubiminiToBus(const std::shared_ptr<RokubiminiEthercat>& rokubimini,
+                                                      rokubimini::soem_interface::EthercatBusBase* bus) const
+{
+  std::string ethercat_address_string = name_ + "/rokubiminis/" + rokubimini->getName() + "/ethercat_address";
+  uint32_t ethercat_addr;
+  if (nh_->hasParam(ethercat_address_string))
+  {
+    int ethercat_address;
+    nh_->getParam(ethercat_address_string, ethercat_address);
+    if (ethercat_address <= 0)
+    {
+      throw ros::Exception("The EtherCAT address is not a positive number");
+    }
+    ethercat_addr = static_cast<uint32_t>(ethercat_address);
+  }
+  else
+  {
+    ROS_ERROR("Could not find ethercat address in Parameter Server: %s", ethercat_address_string.c_str());
+    return false;
+  }
+  PdoTypeEnum ethercat_pdo_enum = PdoTypeEnum::A;
+  auto slave = std::make_shared<RokubiminiEthercatSlave>(rokubimini->getName(), bus, ethercat_addr, ethercat_pdo_enum);
+  slave->setProductName(rokubimini->getProductName());
   if (!bus->addSlave(slave))
   {
     return false;
@@ -68,171 +90,78 @@ bool RokubiminiEthercatBusManager::addRokubiminiToBus(
 
 void RokubiminiEthercatBusManager::setConfigMode()
 {
-  setBussesPreOperational();
+  setBusPreOperational();
   // Sleep for some time to give the slave time to execute the pre-op cb
-  soem_interface::threadSleep(0.5);
+  std::this_thread::sleep_for(std::chrono::milliseconds(500));
 }
 void RokubiminiEthercatBusManager::setRunMode()
 {
-  setBussesSafeOperational();
-  setBussesOperational();
-}
-bool RokubiminiEthercatBusManager::addEthercatBus(rokubimini::soem_interface::EthercatBusBase* bus)
-{
-  if (bus == nullptr)
-  {
-    ROS_ERROR_STREAM("[RokubiminiEthercatBusManager::addEthercatBus] bus is nullptr");
-    return false;
-  }
-
-  std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  const auto& it = buses_.find(bus->getName());
-  if (it == buses_.end())
-  {
-    buses_.insert(std::make_pair(bus->getName(), std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>(bus)));
-    return true;
-  }
-  else
-  {
-    return false;
-  }
+  setBusSafeOperational();
+  setBusOperational();
 }
 
-bool RokubiminiEthercatBusManager::addEthercatBus(std::unique_ptr<rokubimini::soem_interface::EthercatBusBase> bus)
-{
-  if (bus == nullptr)
-  {
-    ROS_ERROR_STREAM("[RokubiminiEthercatBusManager::addEthercatBus] bus is nullptr");
-    return false;
-  }
-
-  std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  const auto& it = buses_.find(bus->getName());
-  if (it == buses_.end())
-  {
-    buses_.insert(std::make_pair(bus->getName(), std::move(bus)));
-    return true;
-  }
-  else
-  {
-    return false;
-  }
-}
-
-bool RokubiminiEthercatBusManager::startupAllBuses()
+bool RokubiminiEthercatBusManager::startupBus()
 {
   bool success = startupCommunication();
-  setBussesOperational();
+  setBusOperational();
   return success;
 }
 
-void RokubiminiEthercatBusManager::setBussesOperational()
+void RokubiminiEthercatBusManager::setBusOperational()
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
   // Only set the state but do not wait for it, since some devices (e.g. junctions) might not be able to reach it.
-  for (auto& bus : buses_)
-  {
-    bus.second->setState(EC_STATE_OPERATIONAL);
-  }
+  bus_->setState(EC_STATE_OPERATIONAL);
 }
 
-void RokubiminiEthercatBusManager::setBussesPreOperational()
+void RokubiminiEthercatBusManager::setBusPreOperational()
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
   // Only set the state but do not wait for it, since some devices (e.g. junctions) might not be able to reach it.
-  for (auto& bus : buses_)
-  {
-    bus.second->setState(EC_STATE_PRE_OP);
-  }
+  bus_->setState(EC_STATE_PRE_OP);
 }
 
-void RokubiminiEthercatBusManager::setBussesSafeOperational()
+void RokubiminiEthercatBusManager::setBusSafeOperational()
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
   // Only set the state but do not wait for it, since some devices (e.g. junctions) might not be able to reach it.
-  for (auto& bus : buses_)
-  {
-    bus.second->setState(EC_STATE_SAFE_OP);
-  }
+  bus_->setState(EC_STATE_SAFE_OP);
 }
 
-void RokubiminiEthercatBusManager::waitForState(const uint16_t state, const uint16_t slave, const std::string& busName,
+void RokubiminiEthercatBusManager::waitForState(const uint16_t state, const uint16_t slave,
                                                 const unsigned int maxRetries, const double retrySleep)
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  if (busName.empty())
-  {
-    for (auto& bus : buses_)
-    {
-      bus.second->waitForState(state, slave, maxRetries, retrySleep);
-    }
-  }
-  else
-  {
-    buses_.at(busName)->waitForState(state, slave, maxRetries, retrySleep);
-  }
+  bus_->waitForState(state, slave, maxRetries, retrySleep);
 }
 
 bool RokubiminiEthercatBusManager::startupCommunication()
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  for (auto& bus : buses_)
+  if (!bus_->startup())
   {
-    if (!bus.second->startup())
-    {
-      ROS_ERROR("Failed to startup bus %s.", bus.first.c_str());
-      return false;
-    }
+    ROS_ERROR("Failed to startup bus %s.", ethercatBusName_.c_str());
+    return false;
   }
   return true;
 }
 
-void RokubiminiEthercatBusManager::readAllBuses()
+void RokubiminiEthercatBusManager::readBus()
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  for (auto& bus : buses_)
-  {
-    bus.second->updateRead();
-  }
+  bus_->updateRead();
 }
 
-void RokubiminiEthercatBusManager::writeToAllBuses()
+void RokubiminiEthercatBusManager::writeToBus()
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  for (auto& bus : buses_)
-  {
-    bus.second->updateWrite();
-  }
+  bus_->updateWrite();
 }
 
-void RokubiminiEthercatBusManager::shutdownAllBuses()
+void RokubiminiEthercatBusManager::shutdownBus()
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  for (auto& bus : buses_)
-  {
-    bus.second->shutdown();
-  }
-}
-
-std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>
-RokubiminiEthercatBusManager::extractBusByName(const std::string& name)
-{
-  std::unique_ptr<rokubimini::soem_interface::EthercatBusBase> bus_out = std::move(buses_.at(name));
-  buses_.erase(name);
-  return bus_out;
-}
-
-RokubiminiEthercatBusManager::BusMap RokubiminiEthercatBusManager::extractBuses()
-{
-  BusMap bus_map_out;
-
-  for (auto& bus : buses_)
-  {
-    bus_map_out.insert(std::make_pair(bus.first, std::move(bus.second)));
-  }
-
-  buses_.clear();
-  return bus_map_out;
+  bus_->shutdown();
 }
 
 }  // namespace ethercat

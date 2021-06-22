@@ -157,14 +157,13 @@ bool RokubiminiSerialResponseRegexCommSetup::matchInString(const std::string& st
   success = regex_search(str, matches, stringRegex_);
   if (matches.empty() || !matches.ready())
   {
-    ROS_ERROR("No matches were found");
     return false;
   }
-  ROS_INFO("Match size is: %lu", matches.size());
+  ROS_DEBUG("Match size is: %lu", matches.size());
   for (unsigned i = 0; i < matches.size(); ++i)
   {
-    ROS_INFO_STREAM("match " << i << ": " << matches[i]);
-    ROS_INFO_STREAM(" (with a length of " << matches[i].length() << ")");
+    ROS_DEBUG_STREAM("match " << i << ": " << matches[i]);
+    ROS_DEBUG_STREAM(" (with a length of " << matches[i].length() << ")");
   }
   std::string s = matches[0];
   char temp_comp, calibration, data_format, baud_rate;
@@ -180,10 +179,69 @@ bool RokubiminiSerialResponseRegexCommSetup::matchInString(const std::string& st
   calibration_ = calibration - '0';
   dataFormat_ = data_format - '0';
   baudRate_ = baud_rate - '0';
-  ROS_INFO("Baud rate is: %u, data format is: %u, temp comp: %u, calibration: %u", getBaudRate(), getDataFormat(),
-           getTempComp(), getCalibration());
+  ROS_DEBUG("Baud rate is: %u, data format is: %u, temp comp: %u, calibration: %u", getBaudRate(), getDataFormat(),
+            getTempComp(), getCalibration());
   return success;
 }
 
+bool RokubiminiSerialResponseRegexAck::matchInString(const std::string& str)
+{
+  bool success = false;
+  std::smatch matches;
+  success = regex_search(str, matches, stringRegex_);
+  if (matches.empty() || !matches.ready())
+  {
+    return false;
+  }
+  ROS_DEBUG("Match size is: %lu", matches.size());
+  for (unsigned i = 0; i < matches.size(); ++i)
+  {
+    ROS_DEBUG_STREAM("match " << i << ": " << matches[i]);
+    ROS_DEBUG_STREAM(" (with a length of " << matches[i].length() << ")");
+  }
+  std::string s = matches[0];
+  char first_number, return_code;
+  ROS_DEBUG_STREAM("String is: " << s << " and format is: " << format_.c_str());
+  int bytes_count = sscanf(s.c_str(), format_.c_str(), &first_number, &command_, &return_code);
+  if (bytes_count < 3)
+  {
+    ROS_ERROR("Failed to format ACK fields");
+    return false;
+  }
+  // use character arithmetic for extracting integer from ASCII codes.
+  firstNumber_ = first_number - '0';
+  returnCode_ = return_code - '0';
+  ROS_DEBUG("First number is: %u, command is: %c, return code: %u", getFirstNumber(), getCommand(), getReturnCode());
+  return success;
+}
+
+bool RokubiminiSerialResponseRegexProductName::matchInString(const std::string& str)
+{
+  bool success = false;
+  std::smatch matches;
+  success = regex_search(str, matches, stringRegex_);
+  if (matches.empty() || !matches.ready())
+  {
+    return false;
+  }
+  ROS_DEBUG("Match size is: %lu", matches.size());
+  for (unsigned i = 0; i < matches.size(); ++i)
+  {
+    ROS_DEBUG_STREAM("match " << i << ": " << matches[i]);
+    ROS_DEBUG_STREAM(" (with a length of " << matches[i].length() << ")");
+  }
+  std::string s = matches[0];
+  char product_name[20];
+  ROS_DEBUG_STREAM("String is: " << s << " and format is: " << format_);
+  int ret = sscanf(s.c_str(), format_.c_str(), &product_name);
+  if (ret < 1)
+  {
+    ROS_ERROR("Failed to format product name");
+    return false;
+  }
+  productName_.assign(product_name);
+  ROS_DEBUG("Product name is: %s", getProductName().c_str());
+  return success;
+}
 }  // namespace serial
 }  // namespace rokubimini

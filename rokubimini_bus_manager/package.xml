@@ -13,4 +13,5 @@
   <buildtool_depend>catkin</buildtool_depend>
 
   <depend>rokubimini</depend>
+  <depend>bota_node</depend>
 </package>

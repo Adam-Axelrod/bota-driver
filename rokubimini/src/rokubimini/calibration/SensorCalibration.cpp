@@ -4,7 +4,7 @@ namespace rokubimini
 {
 namespace calibration
 {
-bool SensorCalibration::load(const std::string& key, NodeHandlePtr nh)
+bool SensorCalibration::load(const std::string& key, const NodeHandlePtr& nh)
 {
   // Do something
   bool success = false;

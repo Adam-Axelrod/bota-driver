@@ -13,7 +13,6 @@
 
 // soem_interface
 #include <rokubimini_ethercat/soem_interface/EthercatSlaveBase.hpp>
-#include <rokubimini_ethercat/soem_interface/common/ThreadSleep.hpp>
 
 #include <ros/ros.h>
 #include <ros/console.h>
@@ -280,6 +279,24 @@ public:
    * @return True if the working counter is equal or higher than expected.
    */
   bool workingCounterIsOk() const;
+
+  /*!
+   * Return the device name of the provided slave.
+   * @return The device name.
+   */
+  std::string getDeviceName(const uint16_t& slave) const
+  {
+    return std::string(ecatContext_.slavelist[slave].name);
+  }
+
+  /*!
+   * Check whether the provided device name matches that of the provided slave.
+   * @return True if the provided device name matches the name of the given slave.
+   */
+  bool isCorrectDeviceName(const uint16_t& slave, const std::string& deviceName) const
+  {
+    return getDeviceName(slave) == deviceName;
+  }
 
   /*!
    * Read a TxPDO from the buffer.
