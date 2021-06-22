@@ -3,10 +3,9 @@
 // std
 #include <memory>
 #include <mutex>
-
-#include <rokubimini/setup/Setup.hpp>
-#include <rokubimini/setup/Rokubimini.hpp>
+#include <bota_node/bota_node.hpp>
 #include <rokubimini/Rokubimini.hpp>
+#include <utility>
 
 namespace rokubimini
 {
@@ -20,40 +19,53 @@ namespace rokubimini
  * communication protocol.
  *
  */
-class RokubiminiBusManager
+class RokubiminiBusManager : public bota_node::Node
 {
 public:
+  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
   /**
    * @fn RokubiminiBusManager()
    *
    * @brief Default constructor.
    *
-   * This method constructs a \a RokubiminiBusManager and clears
-   * the contents of the protected vector \a attachedRokubiminiSetups_.
-   *
    */
 
-  RokubiminiBusManager()
-  {
-    attachedRokubiminiSetups_.clear();
-  };
-  virtual ~RokubiminiBusManager() = default;
+  RokubiminiBusManager() = default;
 
   /**
-   * @fn virtual bool loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>> & rokubiminis)
-   * @brief Loads the Rokubimini Setups.
+   * @fn RokubiminiBusManager(const std::string& busName, NodeHandlePtr nh)
    *
-   * This method is used for loading the Rokubimini Setups assigned to the Bus Manager
-   * and then attaching them to the existing bus. This method is implementation-specific,
-   * therefore it's pure virtual in the \a RokubiminiBusManager class.
-   * It's given as input the vector with pointers to every rokubimini, from which
-   * the implementation should grub the ones which are relevenant to it and attach
-   * them to the bus. This is done by calling \a addRokubiminiToBus.
+   * @brief Constructor with initialization list for the name and NodeHandle
    *
-   * @param rokubiminis The vector holding all the pointers to the existing Rokubiminis.
+   * This method constructs a \a RokubiminiBusManager and clears
+   * the contents of the protected vector \a rokubiminis_.
    */
+  explicit RokubiminiBusManager(const std::string& busName, NodeHandlePtr nh)
+    : bota_node::Node(nh), name_(busName), nh_(std::move(nh))
+  {
+    rokubiminis_.clear();
+  };
 
-  virtual bool loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>>& rokubiminis) = 0;
+  /**
+   * @fn RokubiminiBusManager(const NodeHandlePtr& nh)
+   *
+   * @brief Constructor with initialization list for the NodeHandle
+   *
+   * This method constructs a \a RokubiminiBusManager and clears
+   * the contents of the protected vector \a rokubiminis_.
+   */
+  explicit RokubiminiBusManager(const NodeHandlePtr& nh) : bota_node::Node(nh), nh_(nh)
+  {
+    rokubiminis_.clear();
+  };
+
+  /**
+   * @fn virtual ~RokubiminiBusManager()
+   *
+   * @brief Default Destructor.
+   *
+   */
+  ~RokubiminiBusManager() override = default;
 
   /**
    * @fn virtual bool addRokubiminiToBus(Rokubimini *rokubimini,
@@ -61,32 +73,18 @@ public:
    *
    * @brief Adds a Rokubimini to Bus.
    *
-   * This method is used for adding a Rokubimini (implementation-specific) to
-   * the Bus (implementation-specific). This method is bound to each implementation
-   * and the reason that it's here, is because of runtime polymorphism through
-   * inheritance. It should be pointed that the methods in the children of this class,
-   * add the implementation pointer to the Rokubimini implementation
-   * (e.g. RokubiminiSerialImplPtr to the RokubiminiSerial instance).
+   * This method is used for adding a Rokubimini (implementation-specific)
+   * to the Bus (implementation-specific). This method is bound to each
+   * implementation and the reason that it's here, is because of runtime
+   * polymorphism through inheritance. It should be pointed that the methods
+   * in the children of this class, add the implementation pointer to
+   * the Rokubimini implementation (e.g. RokubiminiSerialImplPtr to the
+   * RokubiminiSerial instance).
    *
    * @param rokubimini The Rokubimini instance.
-   * @param rokubiminiSetup The corresponding Rokubimini Setup instance.
    */
 
-  virtual bool addRokubiminiToBus(Rokubimini* rokubimini,
-                                  const std::shared_ptr<setup::Rokubimini>& rokubiminiSetup) const;
-
-  /**
-   * @fn virtual void addRokubiminiSetupToList(std::shared_ptr<setup::Rokubimini> rokubiminiSetup)
-   *
-   * @brief Adds a RokubiminiSetup to the internal list.
-   *
-   * This setter method is used for adding a Rokubimini Setup (implementation-specific) to
-   * the internal list.
-   *
-   * @param rokubiminiSetup The RokubiminiSetup instance.
-   */
-
-  virtual void addRokubiminiSetupToList(const std::shared_ptr<setup::Rokubimini>& rokubiminiSetup);
+  virtual bool addRokubiminiToBus(const std::shared_ptr<Rokubimini>& rokubimini) const;
 
   /**
    * @fn virtual bool startupCommunication()
@@ -104,39 +102,97 @@ public:
   };
 
   /**
-   * @fn virtual void shutdownAllBuses()
+   * @fn bool init()
    *
-   * @brief Shuts down all the buses.
+   * @brief Initializes the Bus Manager Node.
    *
-   * This method shuts down all the buses
-   * which have been created by the BusManager.
+   * Implements the initialization phase of the Bus Manager.
    *
    */
-
-  virtual void shutdownAllBuses(){};
+  bool init() override;
 
   /**
-   * @fn virtual void writeToAllBuses()
+   * @fn void cleanup()
    *
-   * @brief Writes to all the buses.
+   * @brief Cleans up the Bus Manager Node.
    *
-   * This method writes to all the buses
-   * which have been created by the BusManager.
+   * Used for shutting down the Bus Manager.
    *
    */
-
-  virtual void writeToAllBuses(){};
+  void cleanup() override;
 
   /**
-   * @fn virtual void readAllBuses()
+   * @fn bool startup()
    *
-   * @brief Reads all the buses.
+   * @brief Starts the communication with all the Rokubimini devices.
    *
-   * This method reads all the buses
-   * which have been created by the BusManager.
+   * This method starts the communication with all the Rokubimini
+   * devices.
+   *
    */
 
-  virtual void readAllBuses(){};
+  virtual bool startup();
+
+  /**
+   * @fn bool update(const bota_worker::WorkerEvent& event);
+   *
+   * @brief Updates with new values from/to the Rokubiminis.
+   *
+   * This method updates the Manager with new values
+   * (\a Readings) from the Rokubimini devices.
+   *
+   * @param event The worker event.
+   */
+
+  virtual bool update(const bota_worker::WorkerEvent& event);
+
+  /**
+   * @fn void shutdown()
+   *
+   * @brief Shuts down everything.
+   *
+   * Shuts down all the Rokubimini devices.
+   * Also stops the \a updateWorker thread that is
+   * running in parallel.
+   *
+   */
+
+  virtual void shutdown();
+
+  /**
+   * @fn virtual void shutdownBus()
+   *
+   * @brief Shuts down the bus.
+   *
+   * This method shuts down the bus
+   * which has been created by the BusManager.
+   *
+   */
+
+  virtual void shutdownBus(){ /* do nothing */ };
+
+  /**
+   * @fn virtual void writeToBus()
+   *
+   * @brief Writes to the buses.
+   *
+   * This method writes to the bus
+   * which has been created by the BusManager.
+   *
+   */
+
+  virtual void writeToBus(){ /* do nothing */ };
+
+  /**
+   * @fn virtual void readBus()
+   *
+   * @brief Reads the bus.
+   *
+   * This method reads the bus
+   * which has been created by the BusManager.
+   */
+
+  virtual void readBus(){ /* do nothing */ };
 
   /**
    * @fn virtual void setConfigMode()
@@ -148,7 +204,7 @@ public:
    *
    */
 
-  virtual void setConfigMode(){};
+  virtual void setConfigMode(){ /* do nothing */ };
 
   /**
    * @fn virtual void setRunMode()
@@ -160,32 +216,300 @@ public:
    *
    */
 
-  virtual void setRunMode(){};
+  virtual void setRunMode(){ /* do nothing */ };
 
   /**
-   * @fn virtual void getRokubiminiSetups()
+   * @fn virtual bool createRokubimini(const std::string& rokubiminiName)
    *
-   * @brief Gets all the Rokubimini Setup instances from the BusManager.
+   * @brief Creates an implementation-specific Rokubimini instance
    *
-   * This getter method returns all the Rokubimini Setups attached
-   * to the BusManager.
+   * This function creates a Rokubimini instance based on a given name.
+   * It's virtual because it's implementation-specific.
+   *
+   * @param rokubiminiName The name of the Rokubimini.
+   * @return True if the operation succeeded.
    *
    */
+  virtual bool createRokubimini(const std::string& rokubiminiName) = 0;
 
-  std::vector<std::shared_ptr<setup::Rokubimini>> getRokubiminiSetups()
+  /**
+   * @fn virtual bool createRokubiminisFromParamServer()
+   *
+   * @brief Creates rokubiminis from the parameter server.
+   *
+   */
+  virtual bool createRokubiminisFromParamServer();
+
+  /**
+   * @fn virtual bool loadBusParameters()
+   *
+   * @brief Loads bus-specific parameters from parameter server.
+   * It's pure virtual since it's implementation-specific.
+   *
+   */
+  virtual bool loadBusParameters() = 0;
+
+  /**
+   * @fn virtual bool load()
+   *
+   * @brief Loads the configuration of the bus (bus parameters and rokubiminis).
+   *
+   */
+  virtual bool load();
+
+  /**
+   * @fn std::string getName() const
+   *
+   * @brief Gets the \a name of the bus.
+   * @return The \a name value.
+   *
+   */
+  inline std::string getName() const
   {
-    return attachedRokubiminiSetups_;
-  };
+    return name_;
+  }
+
+  /**
+   * @fn void setNodeHandle(NodeHandlePtr& nh) const;
+   *
+   * @brief Sets the nodeHandle of the device.
+   *
+   * @param nh The nodeHanlde of the device.
+   *
+   */
+  void setNodeHandle(const NodeHandlePtr& nh)
+  {
+    nh_ = nh;
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      rokubimini->setNodeHandle(nh);
+    }
+  }
+
+  /**
+   * @fn inline bool hasRokubimini(const std::string& name)
+   * @brief Returns true if the rokubimini with \a name is found.
+   *
+   * @param name The name of the Rokubimini to be found.
+   * @return True if the rokubimini with \a name is found.
+   */
+
+  inline bool hasRokubimini(const std::string& name)
+  {
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      if (rokubimini->getName() == name)
+      {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * @fn std::shared_ptr<Rokubimini> getRokubimini(const std::string &name) const
+   * @brief Returns the Rokubimini instance with name \a name.
+   *
+   * This method is used for getting a Rokubimini instance based on
+   * its name. If there isn't such a Rokubimini in the Manager's list,
+   * a \a nullptr is returned.
+   *
+   * @param name The name of the Rokubimini to be found.
+   */
+
+  inline std::shared_ptr<Rokubimini> getRokubimini(const std::string& name) const
+  {
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      if (rokubimini->getName() == name)
+      {
+        return rokubimini;
+      }
+    }
+    return nullptr;
+  }
+
+  /**
+   * @fn std::vector<std::shared_ptr<Rokubimini>> getRokubiminis() const
+   *
+   * @brief Returns all the Rokubimini instances located in the
+   * Bus Manager's list.
+   *
+   * This getter method is used for getting all the Rokubimini
+   * instances of the Bus Manager.
+   *
+   */
+  inline std::vector<std::shared_ptr<Rokubimini>> getRokubiminis() const
+  {
+    return rokubiminis_;
+  }
+
+  /**
+   * @fn void createRokubiminiRosPublishers() const
+   *
+   * @brief Creates ROS Publishers for each attached rokubimini.
+   *
+   */
+  inline void createRokubiminiRosPublishers() const
+  {
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      rokubimini->createRosPublishers();
+    }
+  }
+
+  /**
+   * @fn void createRokubiminiRosServices() const
+   *
+   * @brief Creates ROS Services for each attached rokubimini.
+   *
+   */
+  inline void createRokubiminiRosServices() const
+  {
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      rokubimini->createRosServices();
+    }
+  }
+
+  /**
+   * @fn void publishRosMessages() const
+   *
+   * @brief Publishes the ROS messages for each attached rokubimini.
+   *
+   */
+  inline void publishRosMessages() const
+  {
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      rokubimini->publishRosMessages();
+    }
+  }
+
+  /**
+   * @fn void startupWithoutCommunication() const
+   *
+   * @brief Starts up all Rokubimini devices before communication has been established by the Bus Manager.
+   *
+   */
+  inline void startupWithoutCommunication() const
+  {
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      rokubimini->startupWithoutCommunication();
+    }
+  }
+
+  /**
+   * @fn void shutdownWithCommunication()
+   *
+   * @brief Shuts down every Rokubimini device after
+   * communication has been closed.
+   *
+   * This method shuts down every Rokubimini device after the
+   * BusManager has terminated communication with the device. It's virtual since it's implementation-specific.
+   *
+   */
+  inline void shutdownWithoutCommunication() const
+  {
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      rokubimini->shutdownWithoutCommunication();
+    }
+  }
+
+  /**
+   * @fn void shutdownWithCommunication()
+   *
+   * @brief Shuts down every Rokubimini device before
+   * communication has been closed.
+   *
+   * This method shuts down every Rokubimini device before the
+   * BusManager has terminated communication with the device. It's virtual since it's implementation-specific.
+   *
+   */
+  inline void shutdownWithCommunication() const
+  {
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      rokubimini->shutdownWithCommunication();
+    }
+  }
+
+  /**
+   * @fn virtual void startupWithCommunication()
+   *
+   * @brief Starts up all Rokubimini devices after communication has been established from the Bus Manager.
+   *
+   * This method is virtual because it's implementation-specific.
+   *
+   */
+  inline void startupWithCommunication() const
+  {
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      rokubimini->startupWithCommunication();
+    }
+  }
+
+  /**
+   * @fn virtual void updateProcessReading()
+   *
+   * @brief Updates all \a Rokubimini instances with new measurements.
+   *
+   * This method updates the internal \a Reading variable of all \a Rokubiminis, by getting the new values from its
+   * implementation.
+   */
+  inline void updateProcessReading() const
+  {
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      rokubimini->updateProcessReading();
+    }
+  }
+
+  /**
+   * @fn double loadTimeStep()
+   *
+   * @brief Loads the time_step from the Parameter Server.
+   *
+   * It's virtual since it's implementation-specific.
+   */
+  virtual double loadTimeStep() = 0;
 
 protected:
   /**
-   * @var std::vector<std::shared_ptr<setup::Rokubimini>> attachedRokubiminiSetups_
+   * @var std::vector<std::shared_ptr<Rokubimini>> rokubiminis_
    *
-   * @brief List of attached Rokubimini Setups.
+   * @brief List of attached Rokubiminis.
+   *
+   */
+  std::vector<std::shared_ptr<Rokubimini>> rokubiminis_;
+
+  /**
+   * @var std::string name_
+   *
+   * @brief The name of the bus.
+   *
+   */
+  std::string name_;
+  /**
+   * @var NodeHandlePtr nh_
+   *
+   * @brief The internal NodeHandle variable.
+   *
+   */
+  NodeHandlePtr nh_;
+
+  /**
+   * @var std::atomic<bool> isRunning_
+   *
+   * @brief Boolean that specifies if the Manager is already running.
    *
    *
    */
-  std::vector<std::shared_ptr<setup::Rokubimini>> attachedRokubiminiSetups_;
+
+  std::atomic<bool> isRunning_{ false };
 };
 
 }  // namespace rokubimini

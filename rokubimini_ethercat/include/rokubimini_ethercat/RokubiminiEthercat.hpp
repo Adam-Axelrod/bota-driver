@@ -2,6 +2,7 @@
 
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercatSlave.hpp>
+#include <utility>
 #include <rokubimini_msgs/FirmwareUpdateEthercat.h>
 #include <rokubimini_msgs/ResetWrench.h>
 
@@ -33,19 +34,35 @@ public:
    */
 
   RokubiminiEthercat() = default;
+
+  /**
+   * @fn RokubiminiEthercat(const std::string name, NodeHandlePtr nh)
+   *
+   * @brief Constructor with initialization list for the name and nh
+   *
+   */
+  RokubiminiEthercat(const std::string& name, NodeHandlePtr nh) : Rokubimini(name, std::move(nh)){ /* do nothing */ };
+  // RokubiminiEthercat() = default;
   ~RokubiminiEthercat() override = default;
 
   /**
-   * @fn void startupWithCommunication()
+   * @fn virtual void preSetupConfiguration()
    *
-   * @brief Starts up a Rokubimini Ethercat device after communication has been established.
+   * @brief Post-setup configuration hook.
    *
-   * This method starts up a Rokubimini Ethercat device after the
-   * EthercatBusManager has established communication with the device.
+   *
+   */
+  void preSetupConfiguration() override;
+
+  /**
+   * @fn void postSetupConfiguration()
+   *
+   * @brief Post-setup configuration hook.
+   *
    *
    */
 
-  void doStartupWithCommunication() override;
+  void postSetupConfiguration() override;
 
   /**
    * @fn void updateProcessReading()

@@ -22,6 +22,7 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <condition_variable>
 
 //! Device driver specific dependencies
 // #include "rokubimini_serial/RokubiminiSerialImplOptions.hpp"
@@ -98,7 +99,21 @@ union RxFrame
   };
   uint8_t bytes[1];
 };
+struct BaudRates
+{
+  uint32_t baudRateInt;
+  uint32_t baudRateMask;
+};
+const static std::map<uint32_t, BaudRates> CODE_TO_BAUD_RATE_MAP = {
+  { 0, { 9600, B9600 } },
+  { 1, { 57600, B57600 } },
+  { 2, { 115200, B115200 } },
+  // WARNING: The option no. 3, is used in the code as the default option. Be careful if you change this struct.
+  { 3, { 230400, B230400 } },
+  // WARNING: The option no. 4, is used in the code as the max option. Be careful if you change this struct.
+  { 4, { 460800, B460800 } }
 
+};
 /**
  *@class RokubiminiSerialImpl
  *
@@ -134,7 +149,7 @@ public:
    *
    */
 
-  RokubiminiSerialImpl(const std::string& name, const std::string& port, const std::uint32_t& baudRate);
+  RokubiminiSerialImpl(const std::string& name, const std::string& port);
 
   ~RokubiminiSerialImpl() = default;
 
@@ -170,7 +185,7 @@ public:
    *
    */
 
-  void updateRead(){};
+  void updateRead(){ /* do nothing */ };
 
   /**
    * @fn void updateWrite()
@@ -181,7 +196,17 @@ public:
    *
    */
 
-  void updateWrite(){};
+  void updateWrite(){ /* do nothing */ };
+
+  /**
+   * @fn void closeSerialPort()
+   *
+   * @brief Closes the serial port.
+   *
+   *
+   */
+
+  void closeSerialPort();
 
   /**
    * @fn void shutdown()
@@ -205,7 +230,7 @@ public:
    *
    */
 
-  void setState(const uint16_t state){};
+  void setState(const uint16_t state){ /* do nothing */ };
 
   /**
    * @fn bool waitForState(const uint16_t state)
@@ -400,10 +425,9 @@ public:
   void getReading(rokubimini::Reading& reading);
 
   /**
-   * @fn bool setConfigMode()
+   * @fn bool setConfigMode();
    *
    * @brief Sets the device in config mode.
-   *
    * @return True if the operation was successful.
    */
   bool setConfigMode();
@@ -450,7 +474,7 @@ public:
    * @return True if the operation was successful.
    */
   bool setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration, const uint8_t& dataFormat,
-                             const uint32_t& baudRate);
+                             const uint8_t& baudRate);
   /**
    * @fn bool saveConfigParameter()
    *
@@ -509,6 +533,7 @@ public:
   void setPollingTimeStep(double timeStep)
   {
     pollingThreadTimeStep_ = timeStep;
+    setRunsAsync(false);
   }
 
   /**
@@ -520,6 +545,60 @@ public:
   bool hasFrameSync()
   {
     return frameSync_;
+  }
+
+  /**
+   * @fn bool parseCommunicationMsgs(const double& timeout)
+   *
+   * @brief Parses the Communication Messages of the serial sensor.
+   * @param timeout The timeout in seconds to wait. By default this is set to 1 seconds.
+   * @return True if the operation was successful.
+   */
+  bool parseCommunicationMsgs(const double& timeout = 1.0);
+
+  /**
+   * @fn std::string getProductName() const
+   *
+   * @brief Gets the product name of the device.
+   * @return The product name.
+   *
+   */
+  std::string getProductName() const
+  {
+    return productName_;
+  }
+
+  /**
+   * @fn bool runsAsync()
+   *
+   * @brief Returns if the driver runs asynchronously.
+   * @return True if there is.
+   */
+  bool runsAsync()
+  {
+    return runsAsync_;
+  }
+
+  /**
+   * @fn void setRunsAsync(bool runsAsync)
+   *
+   * @brief Sets the runsAsync_ variable.
+   * @param runsAsync The variable to set.
+   */
+  void setRunsAsync(bool runsAsync)
+  {
+    runsAsync_ = runsAsync;
+  }
+
+  /**
+   * @fn bool FrameTimestampOffsetIsValid()
+   *
+   * @brief Returns whether the frame timestamp offset has been set.
+   * @return True if there is.
+   */
+  bool frameTimestampOffsetIsValid()
+  {
+    return frameTimestampOffsetIsValid_;
   }
 
 private:
@@ -547,6 +626,60 @@ private:
   bool writeSerial(const std::string& str);
 
   /**
+   * @fn bool readSerialNoWait(const uint32_t& numChars, std::string& str)
+   *
+   * @brief Reads a string from the serial device without waiting. The number of characters of the string is not
+   * guaranteed to be equal with the number of characters given as parameter.
+   * @param numChars The number of chars to read.
+   * @param str The string to read.
+   * @return True if new characters were read from the serial device.
+   */
+  bool readSerialNoWait(const uint32_t& numChars, std::string& str);
+
+  /**
+   * @fn bool readSerialWaitTimeout(const uint32_t& numChars, std::string& str, double timeout)
+   *
+   * @brief Reads a string from the serial device waiting a timeout duration. The number of characters of the string is
+   * not guaranteed to be equal with the number of characters given as parameter.
+   * @param numChars The number of chars to read.
+   * @param str The string to read.
+   * @param timeout The timeout in seconds to wait. By default this is set to 1 seconds.
+   * @return True if new characters were read from the serial device.
+   */
+  bool readSerialWaitTimeout(const uint32_t& numChars, std::string& str, const double& timeout = 1.0);
+
+  /**
+   * @fn bool parseAcknowledgement(const char& command_code)
+   *
+   * @brief Parses the acknowledgement from the serial device.
+   * @param command_code The command code to parse the ACK for.
+   * @param timeout The timeout in seconds to wait before parsing the acknowledgement. By default this is set to 1
+   * seconds.
+   * @return True if the acknowledgement was received successfully.
+   */
+  bool parseAcknowledgement(const char& command_code, const double& timeout = 1.0);
+
+  /**
+   * @fn bool clearReadBuffer()
+   *
+   * @brief Clears the Read Serial buffer by extracting every character available.
+   *
+   * @return True if the acknowledgement was received successfully.
+   */
+  bool clearReadBuffer();
+
+  /**
+   * @fn bool sendCommand(const std::string& command)
+   *
+   * @brief Sends a command to the serial device.
+   *
+   * @param command The command to send.
+   *
+   * @return True if the operation was successful.
+   */
+  bool sendCommand(const std::string& command);
+
+  /**
    * @fn bool sendCalibrationMatrixEntry(const uint8_t subId, const double entry)
    *
    * @brief Sends a calibration matrix entry to device.
@@ -561,6 +694,16 @@ private:
   {
     return false;
   }
+
+  /**
+   * @fn bool parseRegexWaitTimeout(RokubiminiSerialResponseRegex& reg, const double& timeout = 1.0)
+   *
+   * @brief Parses a regex from the serial sensor input stream.
+   * @param regex The regex to be parsed.
+   * @param timeout The timeout in seconds to wait before parsing the regex. By default this is set to 1 seconds.
+   * @return True if the operation was successful.
+   */
+  bool parseRegexWaitTimeout(RokubiminiSerialResponseRegex& reg, const double& timeout = 1.0);
 
   using timespec = struct timespec;
 
@@ -655,7 +798,6 @@ private:
    *
    */
 
-  //!
   bool readDevice(RxFrame& frame);
 
   /**
@@ -667,7 +809,6 @@ private:
    *
    */
 
-  //! Quick sensor/state testers
   bool isConnected() const;
 
   /**
@@ -703,8 +844,6 @@ private:
 
   bool isInConfigMode() const;
 
-  //! Retreive sensor state/status
-
   /**
    * @fn ConnectionState getConnectionState() const
    *
@@ -738,33 +877,29 @@ private:
 
   std::string getErrorString() const;
 
-  //! Initializatin-time helper functions
-
   /**
-   * @fn bool initSensorCommunication(bool keepConnecting)
+   * @fn bool openSerialPort()
+   *
+   * @brief Opens the serial port.
+   * @param keepOpening Set if there will be multiple attempts
+   * or only one.
+   * @return True if the serial port was openned successfully.
+   *
+   */
+  bool openSerialPort(bool keepOpening);
+  /**
+   * @fn bool initSensorCommunication(bool keepOpening)
    *
    * @brief Initializes communication with the sensor.
    *
-   * @param keepConnecting Set if there will be multiple attempts
+   * @param keepOpening Set if there will be multiple attempts
    * or only one.
    * @return True if initialization of the communication was
    * successful.
    *
    */
 
-  bool initSensorCommunication(bool keepConnecting);
-
-  /**
-   * @fn std::uint32_t getBaudRateDefinition(const uint32_t& baudRate)
-   *
-   * @brief Returns the system definition for the given @a baudRate.
-   *
-   * @param baudRate The baudRate to find the definition for.
-   * @return The system definition.
-   *
-   */
-
-  std::uint32_t getBaudRateDefinition(const uint32_t& baudRate);
+  bool initSensorCommunication(bool keepOpening);
 
   /**
    * @fn bool initSerialPort(const std::string &port)
@@ -812,7 +947,6 @@ private:
    * @brief Worker threads for managing sensor connections.
    *
    */
-  //!
   void connectionWorker();
 
   /**
@@ -821,10 +955,15 @@ private:
    * @brief Worker threads for polling the sensors.
    *
    */
-  //!
   void pollingWorker();
 
-  /************ rokubimini_interface methods **************/
+  /**
+   * @fn void increaseAndCheckTimeoutCounter()
+   *
+   * @brief Increases the timeout counter and checks if it has passed the maximum available timeouts.
+   *
+   */
+  void increaseAndCheckTimeoutCounter();
 
   /**
    * @var std::string name_
@@ -858,11 +997,20 @@ private:
   /**
    * @var std::uint32_t baudRate_
    *
-   * @brief The baud rate of the serial communication.
+   * @brief The baud rate of the serial communication, as a termios bit mask.
    *
    */
 
   std::uint32_t baudRate_;
+
+  /**
+   * @var std:string productName_
+   *
+   * @brief The product name of the device.
+   *
+   */
+
+  std::string productName_;
 
   /**
    * @var mutable std::recursive_mutex readingMutex_
@@ -871,7 +1019,7 @@ private:
    *
    */
 
-  mutable std::recursive_mutex readingMutex_;
+  mutable std::mutex readingMutex_;
 
   /**
    * @var mutable std::recursive_mutex serialMutex_
@@ -881,13 +1029,6 @@ private:
    */
 
   mutable std::recursive_mutex serialMutex_;
-
-  /************ rokubimini_interface variables **************/
-  /*
-   * Device USB communication inteface
-   */
-  // int deviceId_;
-  // boost::atomic<int> productId_;
 
   /**
    * @var boost::atomic<int> usbFileDescriptor_
@@ -949,14 +1090,6 @@ private:
    */
 
   /**
-   * @var double timeStampSecs_
-   *
-   * @brief Sample time-stamp.
-   *
-   */
-  double timeStampSecs_;
-
-  /**
    * @var bool runInThreadedMode_
    *
    * @brief Flag to indicate whether the driver should setup worker
@@ -974,16 +1107,6 @@ private:
    */
 
   double pollingThreadTimeStep_;
-
-  /**
-   * @var bool useDeviceTimeStamps_
-   *
-   * @brief Flag to indicate whether time-stamps should be
-   * generated using sensor or system time.
-   *
-   */
-
-  bool useDeviceTimeStamps_;
 
   /**
    * @var boost::thread connectionThread_
@@ -1036,7 +1159,6 @@ private:
    */
   //! Internal flags/indicators
   boost::atomic<bool> isRunning_;
-  // boost::atomic<bool> isReceivingOffset_;
 
   /**
    * @var unsigned long pollingSyncErrorCounter_
@@ -1095,6 +1217,135 @@ private:
    *
    */
   const static uint64_t NSEC_PER_SEC = 1000000000;
+  /**
+   * @var const static uint8_t DEFAULT_BAUD_RATE_OPTION = 3
+   *
+   * @brief The default baud rate option.
+   *
+   */
+  const static uint8_t DEFAULT_BAUD_RATE_OPTION = 3;
+  /**
+   * @var const static uint8_t MAX_BAUD_RATE_OPTION = 4
+   *
+   * @brief The max baud rate option.
+   *
+   */
+  const static uint8_t MAX_BAUD_RATE_OPTION = 4;
+
+  /**
+   * @var uint32_t frameOffset_
+   *
+   * @brief The frame offset to start reading (in bytes).
+   *
+   */
+  uint32_t frameOffset_;
+
+  /**
+   * @var RxFrame placeholder_
+   *
+   * @brief A placeholder to save unfinished frames.
+   *
+   */
+  RxFrame placeholder_;
+
+  /**
+   * @var constexpr static double FTDI_DRIVER_LATENCY = 0.001
+   *
+   * @brief The ftdi driver latency for reading a frame from the device (in seconds).
+   *
+   * This latency has been set to 1ms because that is the ftdi's latency timer resolution, since we set the
+   * "ASYNC_LOW_LATENCY" flag.
+   *
+   *
+   */
+  constexpr static double FTDI_DRIVER_LATENCY = 0.001;
+
+  /**
+   * @var constexpr static double TIMEOUT_MARGIN = 0.1;
+   *
+   * @brief The timeout margin to read from device (in seconds).
+   *
+   */
+  constexpr static double TIMEOUT_MARGIN = 0.15;
+
+  /**
+   * @var constexpr static double MAXIMUM_ACCEPTABLE_TIMEOUT = 1.77;
+   *
+   * @brief The maximum acceptable timeout to read from device (in seconds). This upper-bound timeout was computed with
+   * the following settings: fir_disabled: false, sinc length: 4096, chop_enabled: true
+   *
+   */
+  constexpr static double MAXIMUM_ACCEPTABLE_TIMEOUT = 1.77;
+
+  /**
+   * @var double readTimeout_
+   *
+   * @brief The timeout to read from device (in seconds).
+   *
+   */
+  double readTimeout_;
+
+  /**
+   * @var unsigned int timeoutCounter_
+   *
+   * @brief Timeout counter.
+   *
+   */
+  unsigned int timeoutCounter_;
+  /**
+   * @var unsigned int maxTimeoutCounts_
+   *
+   * @brief Maximum acceptable timeouts.
+   *
+   */
+  unsigned int maxTimeoutCounts_;
+
+  /**
+   * @var std::condition_variable newFrameIsAvailable_
+   *
+   * @brief The condition variable that is used between the publishing and the polling thread to synchronize on new
+   * data.
+   *
+   */
+  std::condition_variable newFrameIsAvailable_;
+
+  /**
+   * @var bool dataReady_
+   *
+   * @brief This flag is on when new data are ready to be published.
+   *
+   */
+  bool dataReady_;
+  /**
+   * @var std::atomic<bool> runsAsync_
+   *
+   * @brief The flag that represents whether the driver runs asynchronously or not.
+   *
+   */
+  std::atomic<bool> runsAsync_;
+  /**
+   * @var ros::Time frameTimestampOffset_
+   *
+   * @brief The time offset used for bringing time stamps of measurements in current running time.
+   *
+   */
+  ros::Time frameTimestampOffset_;
+
+  /**
+   * @var double frameTimestampSecs__
+   *
+   * @brief The time stamp of the frame in seconds.
+   *
+   */
+  double frameTimestampSecs_;
+
+  /**
+   * @var std::atomic<bool> frameTimestampOffsetIsValid_
+   *
+   * @brief A flag to indicate if the frame timestamp offset has been set.
+   *
+   */
+  std::atomic<bool> frameTimestampOffsetIsValid_;
 };
 
 using RokubiminiSerialImplPtr = std::shared_ptr<RokubiminiSerialImpl>;

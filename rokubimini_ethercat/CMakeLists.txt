@@ -37,14 +37,11 @@ include_directories(
 
 add_library(
   ${PROJECT_NAME}
-  src/${PROJECT_NAME}/setup/RokubiminiEthercat.cpp
   src/${PROJECT_NAME}/RokubiminiEthercat.cpp
   src/${PROJECT_NAME}/RokubiminiEthercatBusManager.cpp
   src/${PROJECT_NAME}/RokubiminiEthercatSlave.cpp
   src/${PROJECT_NAME}/soem_interface/EthercatBusBase.cpp
   src/${PROJECT_NAME}/soem_interface/EthercatSlaveBase.cpp
-  src/${PROJECT_NAME}/soem_interface/common/ThreadSleep.cpp
-  src/${PROJECT_NAME}/soem_interface/examples/ExampleSlave.cpp
 )
 
 add_dependencies(
@@ -57,23 +54,15 @@ target_link_libraries(
   ${PROJECT_NAME}
   ${catkin_LIBRARIES}
 )
-  
-add_executable(
-  ${PROJECT_NAME}_soem_interface_example
-  src/${PROJECT_NAME}/soem_interface/examples/example_slave.cpp
-)
-add_dependencies(
-  ${PROJECT_NAME}_soem_interface_example
-  ${PROJECT_NAME}
-  ${catkin_EXPORTED_TARGETS}
-)
-target_link_libraries(
-  ${PROJECT_NAME}_soem_interface_example
-  ${PROJECT_NAME}
-  ${catkin_LIBRARIES}
+
+add_executable(${PROJECT_NAME}_bus_manager_node src/${PROJECT_NAME}/${PROJECT_NAME}_bus_manager_node.cpp)
+add_dependencies(${PROJECT_NAME}_bus_manager_node ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
+target_link_libraries(${PROJECT_NAME}_bus_manager_node
+   ${PROJECT_NAME}
+   ${catkin_LIBRARIES}
 )
 
-install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_soem_interface_example
+install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_bus_manager_node
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

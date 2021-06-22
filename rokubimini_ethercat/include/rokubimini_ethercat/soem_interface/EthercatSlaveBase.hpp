@@ -87,6 +87,29 @@ public:
     return address_;
   }
 
+  /**
+   * @fn std::string getProductName() const
+   *
+   * @brief Gets the product name of the device.
+   * @return The product name.
+   *
+   */
+  std::string getProductName() const
+  {
+    return productName_;
+  }
+
+  /**
+   * @fn void setProductName(const std::string& productName)
+   *
+   * @brief Sets the product name of the device.
+   * @param productName The product name to set.
+   *
+   */
+  void setProductName(const std::string& productName)
+  {
+    productName_ = productName;
+  }
   /*!
    * Send a writing SDO.
    * @param index          Index of the SDO.
@@ -243,6 +266,13 @@ protected:
   EthercatBusBase* bus_;
   // The bus address
   const uint32_t address_{ 0 };
+  /**
+   * @var std::string productName_
+   *
+   * @brief The product name of the slave.
+   *
+   */
+  std::string productName_{ "" };
 };
 
 using EthercatSlaveBasePtr = std::shared_ptr<EthercatSlaveBase>;

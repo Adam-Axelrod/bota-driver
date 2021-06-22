@@ -7,7 +7,10 @@ namespace rokubimini
 {
 namespace ethercat
 {
-void RokubiminiEthercat::doStartupWithCommunication()
+void RokubiminiEthercat::postSetupConfiguration()
+{
+}
+void RokubiminiEthercat::preSetupConfiguration()
 {
 }
 

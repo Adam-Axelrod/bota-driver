@@ -214,31 +214,15 @@ class RokubiminiSerialResponseRegexProductName : public RokubiminiSerialResponse
 {
 public:
   bool matchInString(const std::string& str) override;
-
-  inline const std::string& getFirstWord()
+  inline const std::string& getProductName()
   {
-    return firstWord_;
-  }
-  inline const std::string& getSecondWord()
-  {
-    return secondWord_;
-  }
-  inline const std::string& getThirdWord()
-  {
-    return thirdWord_;
-  }
-  inline const std::string& getFourthWord()
-  {
-    return fourthWord_;
+    return productName_;
   }
 
 private:
-  const std::regex stringRegex_ = std::regex("name: BFF-\\w{3}(-\\w{2}){3}");
-  const std::string format_ = "name: BFF-%s-%s-%s";
-  std::string firstWord_;
-  std::string secondWord_;
-  std::string thirdWord_;
-  std::string fourthWord_;
+  const std::regex stringRegex_ = std::regex("name:\\s(.*)\\r");
+  const std::string format_ = "name: %s\r";
+  std::string productName_;
 };
 
 class RokubiminiSerialResponseRegexAck : public RokubiminiSerialResponseRegex
@@ -250,7 +234,7 @@ public:
   {
     return firstNumber_;
   }
-  inline const std::string& getCommand()
+  inline const char& getCommand()
   {
     return command_;
   }
@@ -260,10 +244,10 @@ public:
   }
 
 private:
-  const std::regex stringRegex_ = std::regex("\\br,\\d,\\w,\\d\\b");
+  const std::regex stringRegex_ = std::regex("r,\\d,\\w,\\d");
   const std::string format_ = "r,%c,%c,%c";
   uint8_t firstNumber_;
-  std::string command_;
+  char command_;
   std::uint8_t returnCode_;
 };
 }  // namespace serial

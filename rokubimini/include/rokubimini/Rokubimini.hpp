@@ -10,7 +10,7 @@
 #include <rokubimini/configuration/Configuration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
-#include <rokubimini/setup/Rokubimini.hpp>
+#include <utility>
 
 #include <ros/node_handle.h>
 
@@ -45,6 +45,14 @@ public:
    *
    */
   Rokubimini() = default;
+
+  /**
+   * @fn Rokubimini(const std::string name, NodeHandlePtr nh)
+   *
+   * @brief Constructor with initialization list for the name and nh
+   *
+   */
+  Rokubimini(const std::string& name, NodeHandlePtr nh) : name_(name), nh_(std::move(nh)){ /* do nothing */ };
   virtual ~Rokubimini() = default;
 
   /**
@@ -82,16 +90,6 @@ public:
   {
     return configuration_;
   }
-
-  /**
-   * @fn bool loadRokubiminiSetup(std::shared_ptr<rokubimini::setup::Rokubimini> setup)
-   *
-   * @brief Loads the configuration of the device from the \a {Rokubimini Setup} provided.
-   * @param setup The \a {Rokubimini Setup} to load.
-   *
-   * @return True if the load was successful.
-   */
-  bool loadRokubiminiSetup(std::shared_ptr<rokubimini::setup::Rokubimini> setup);
 
   /**
    * @fn void addReadingCb(const ReadingCb &readingCb, const int priority = 0)
@@ -532,16 +530,47 @@ public:
    */
   virtual void publishRosMessages() = 0;
 
+  /**
+   * @fn void load(const std::string& busName, NodeHandlePtr nh)
+   *
+   * @brief Loads the rokubimini configuration from the parameter server.
+   *
+   *
+   */
+  virtual void load();
+
+  /**
+   * @fn std::string getProductName() const
+   *
+   * @brief Gets the product name of the device.
+   * @return The product name.
+   *
+   */
+  std::string getProductName() const
+  {
+    return productName_;
+  }
+
 protected:
   /**
-   * @fn virtual void dostartupWithCommunication()
+   * @fn virtual void preSetupConfiguration()
    *
-   * @brief Starts up a Rokubimini device after communication has been established.
+   * @brief Pre-setup configuration hook.
    *
    * This method is virtual because it's implementation-specific.
    *
    */
-  virtual void doStartupWithCommunication() = 0;
+  virtual void preSetupConfiguration() = 0;
+
+  /**
+   * @fn virtual void postSetupConfiguration()
+   *
+   * @brief Post-setup configuration hook.
+   *
+   * This method is virtual because it's implementation-specific.
+   *
+   */
+  virtual void postSetupConfiguration() = 0;
 
   /**
    * @fn void setStatusword(Statusword &statusword)
@@ -618,6 +647,14 @@ protected:
    *
    */
   NodeHandlePtr nh_;
+
+  /**
+   * @var std::string productName_
+   *
+   * @brief The product name of the rokubimini.
+   *
+   */
+  std::string productName_;
 
   /**
    * @var std::multimap<int, ReadingCb, std::greater<int>> readingCbs_

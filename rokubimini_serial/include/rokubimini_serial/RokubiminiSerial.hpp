@@ -2,9 +2,11 @@
 
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_serial/RokubiminiSerialImpl.hpp>
+#include <utility>
 #include <rokubimini_msgs/FirmwareUpdateSerial.h>
 #include <rokubimini_msgs/ResetWrench.h>
 #include <geometry_msgs/Wrench.h>
+#include <thread>
 
 namespace rokubimini
 {
@@ -33,19 +35,44 @@ public:
    * The default constructor of the RokubiminiSerial class.
    */
   RokubiminiSerial() = default;
+
+  /**
+   * @fn RokubiminiSerial(const std::string name, NodeHandlePtr nh)
+   *
+   * @brief Constructor with initialization list for the name and nh
+   *
+   */
+  RokubiminiSerial(const std::string& name, NodeHandlePtr nh) : Rokubimini(name, std::move(nh)){ /* do nothing */ };
   ~RokubiminiSerial() override = default;
 
   /**
-   * @fn void doStartupWithCommunication()
+   * @fn virtual void preSetupConfiguration()
    *
-   * @brief Starts up a Rokubimini Serial device after communication has been established.
-   *
-   * This method starts up a Rokubimini Serial device after the
-   * SerialBusManager has established communication with the device.
+   * @brief Post-setup configuration hook.
    *
    */
-  void doStartupWithCommunication() override;
+  void preSetupConfiguration() override;
 
+  /**
+   * @fn void postSetupConfiguration()
+   *
+   * @brief Post-setup configuration hook.
+   *
+   */
+
+  void postSetupConfiguration() override;
+
+  /**
+   * @fn bool setPublishMode(double timeStep)
+   *
+   * @brief Sets the publishing mode (synchronous or async) of the serial device.
+   *
+   * @param timeStep The time step to set for synchronous publishing, provided it's not 0. If it's 0, this means
+   * asynchronous publishing.
+   * @return True if the operation was successful.
+   *
+   */
+  bool setPublishMode(double timeStep);
   /**
    * @fn bool init();
    *
@@ -390,11 +417,22 @@ public:
   /**
    * @fn void publishRosMessages()
    *
-   * @brief Publishes ROS messages with data from the rokubimini device.
-   *
+   * @brief Publishes ROS messages with data from the
+   * rokubimini device.
    *
    */
   void publishRosMessages() override;
+
+  /**
+   * @fn void update()
+   *
+   * @brief Updates the internal Reading with new measurements and publishes them to ROS.
+   *
+   *
+   */
+  void update();
+
+  void parseCommunicationMsgs();
 
 protected:
   /**
@@ -498,6 +536,14 @@ protected:
    *
    */
   geometry_msgs::Wrench meanWrenchOffset_;
+
+  /**
+   * @var std::thread publishingThread_
+   *
+   * @brief The thread that publishes the sensor messages to ROS.
+   *
+   */
+  std::thread publishingThread_;
 };
 
 }  // namespace serial
