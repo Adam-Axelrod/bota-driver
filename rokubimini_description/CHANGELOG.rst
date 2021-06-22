@@ -73,8 +73,8 @@ Changelog for package rokubimini_description
 * Added rokubi urdf form solidworks
 * Contributors: Lefteris Kotsonis, Mike Karamousadakis
 
-Forthcoming
------------
+0.6.0 (2021-06-22)
+------------------
 
 0.5.0 (2020-10-20)
 ------------------

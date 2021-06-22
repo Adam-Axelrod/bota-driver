@@ -78,8 +78,8 @@ Changelog for package rokubimini_serial
 * fix bug on startup related to modeState
 * Contributors: Ilias Patsiaouras, Lefteris Kotsonis, Mike Karamousadakis
 
-Forthcoming
------------
+0.6.0 (2021-06-22)
+------------------
 * Fix bugs
 * Acknowledgement of serial commands
 * Parsing of product name and boot messages of serial sensor

@@ -83,8 +83,8 @@ Changelog for package rokubimini_ethercat
 * fix catkin_lint warning: variable CMAKE_CXX_FLAGS is modified
 * Contributors: Ilias Patsiaouras, Lefteris Kotsonis, Martin, Mike Karamousadakis
 
-Forthcoming
------------
+0.6.0 (2021-06-22)
+------------------
 * Fix - mean wrench before reset
 * New launch interface - the topology is in the launch file
 * Fix bugs
