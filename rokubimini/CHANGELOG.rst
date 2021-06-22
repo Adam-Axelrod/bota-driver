@@ -82,6 +82,11 @@ Changelog for package rokubimini
 * fix catkin_lint warning: variable CMAKE_CXX_FLAGS is modified
 * Contributors: Mike Karam, Mike Karamousadakis
 
+Forthcoming
+-----------
+* New launch interface - the topology is in the launch file
+* Contributors: Mike Karam, Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/move-publishers-to-instances'

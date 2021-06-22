@@ -69,5 +69,8 @@ Changelog for package bota_signal_handler
 * fix catkin_lint warning: variable CMAKE_CXX_FLAGS is modified
 * Contributors: Mike Karamousadakis
 
+Forthcoming
+-----------
+
 0.5.0 (2020-10-22)
 ------------------

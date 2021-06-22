@@ -83,6 +83,13 @@ Changelog for package rokubimini_ethercat
 * fix catkin_lint warning: variable CMAKE_CXX_FLAGS is modified
 * Contributors: Ilias Patsiaouras, Lefteris Kotsonis, Martin, Mike Karamousadakis
 
+Forthcoming
+-----------
+* Fix - mean wrench before reset
+* New launch interface - the topology is in the launch file
+* Fix bugs
+* Contributors: Ilias Patsiaouras, Lefteris Kotsonis, Martin, Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/remove-redundant-ethercat-pdos'

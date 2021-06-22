@@ -73,6 +73,9 @@ Changelog for package rokubimini_description
 * Added rokubi urdf form solidworks
 * Contributors: Lefteris Kotsonis, Mike Karamousadakis
 
+Forthcoming
+-----------
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/remove-message-logger-dependency'
