@@ -30,7 +30,7 @@ public:
    *
    */
 
-  RokubiminiBusManager() = default;
+  RokubiminiBusManager() = delete;
 
   /**
    * @fn RokubiminiBusManager(const std::string& busName, NodeHandlePtr nh)

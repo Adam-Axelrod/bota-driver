@@ -31,7 +31,7 @@ public:
    * @brief Default constructor of RokubiminiSerialBusManager.
    *
    */
-  RokubiminiSerialBusManager() = default;
+  RokubiminiSerialBusManager() = delete;
 
   /**
    * @fn RokubiminiSerialBusManager(const std::string& busName, NodeHandlePtr nh)
