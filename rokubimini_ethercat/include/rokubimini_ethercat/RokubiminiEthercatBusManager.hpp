@@ -33,7 +33,7 @@ public:
    * @brief Default constructor of RokubiminiEthercatBusManager.
    *
    */
-  RokubiminiEthercatBusManager() = default;
+  RokubiminiEthercatBusManager() = delete;
 
   /**
    * @fn RokubiminiEthercatBusManager(const std::string& busName, NodeHandlePtr nh)

@@ -73,6 +73,7 @@ public:
    *
    */
   bool setPublishMode(double timeStep);
+
   /**
    * @fn bool init();
    *

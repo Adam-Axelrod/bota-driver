@@ -23,6 +23,8 @@
 #include <fstream>
 #include <string>
 #include <condition_variable>
+#include <atomic>
+#include <memory>
 
 //! Device driver specific dependencies
 // #include "rokubimini_serial/RokubiminiSerialImplOptions.hpp"
