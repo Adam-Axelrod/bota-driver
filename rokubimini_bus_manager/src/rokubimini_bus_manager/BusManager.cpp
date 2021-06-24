@@ -120,7 +120,7 @@ bool RokubiminiBusManager::createRokubiminisFromParamServer()
   for (const auto& key : keys)
   {
     // append only parameter names with "/bus_name/rokubiminis" and have "/name"
-    if (key.find("/rokubiminis") != std::string::npos && key.find("/name") != std::string::npos)
+    if (key.find(nh_->getNamespace() + "/rokubiminis") != std::string::npos && key.find("/name") != std::string::npos)
     {
       nh_->getParam(key, rokubimini_name);
       ROS_DEBUG("[%s] Key is: %s and name is: %s", name_.c_str(), key.c_str(), rokubimini_name.c_str());
