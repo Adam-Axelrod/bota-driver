@@ -78,6 +78,11 @@ Changelog for package bota_driver
 * add url to wiki
 * Contributors: Mike Karamousadakis
 
+0.6.0 (2021-06-22)
+------------------
+* New launch interface - the topology is in the launch file
+* Contributors: Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/rename-project' into 'master'
