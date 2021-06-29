@@ -78,6 +78,19 @@ Changelog for package rokubimini_serial
 * fix bug on startup related to modeState
 * Contributors: Ilias Patsiaouras, Lefteris Kotsonis, Mike Karamousadakis
 
+0.6.0 (2021-06-22)
+------------------
+* Fix bugs
+* Acknowledgement of serial commands
+* Parsing of product name and boot messages of serial sensor
+* Publishing based on the timestamp of serial sensor
+* Automatically change to the maximum available baud rate
+* New launch interface - the topology is in the launch file
+* Feature - add format of commands based on command classes
+* Feature - add regex and command classes
+* Fix - mean wrench before reset
+* Contributors: Ilias Patsiaouras, Lefteris Kotsonis, Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/move-publishers-to-instances'

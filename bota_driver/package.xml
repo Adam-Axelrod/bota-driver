@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="2">
   <name>bota_driver</name>
-  <version>0.5.9</version>
+  <version>0.6.0</version>
   <description>Meta package that contains all essential packages of BOTA driver.</description>
   <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
   <license>Apache 2.0</license>
