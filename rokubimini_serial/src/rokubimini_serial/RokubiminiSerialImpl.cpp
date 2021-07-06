@@ -34,6 +34,7 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   : name_(name)
   , port_(port)
   , productName_("")
+  , serialNumber_(-1)
   , usbFileDescriptor_{ -1 }
   , frameSync_{ false }
   , usbStreamIn_{ nullptr }
@@ -114,7 +115,11 @@ bool RokubiminiSerialImpl::startup()
   ROS_INFO_STREAM("[" << getName() << "] "
                       << "The following serial device has been found and initialized:");
   ROS_INFO_STREAM("[" << getName() << "] "
-                      << "Port: " << port_ << " - Name: '" << productName_ << "'");
+                      << "Port: " << port_);
+  ROS_INFO_STREAM("[" << getName() << "] "
+                      << "Name: '" << productName_ << "'");
+  ROS_INFO_STREAM("[" << getName() << "] "
+                      << "S/N: " << serialNumber_);
   return true;
 }
 
@@ -642,6 +647,14 @@ bool RokubiminiSerialImpl::parseCommunicationMsgs(const double& timeout)
     return false;
   }
   productName_ = product_name_regex.getProductName();
+  RokubiminiSerialResponseRegexSerialNumber serial_number_regex;
+  success &= parseRegexWaitTimeout(serial_number_regex);
+  if (!success)
+  {
+    ROS_ERROR("[%s] Failed to parse Serial Number of the serial device", name_.c_str());
+    return false;
+  }
+  serialNumber_ = serial_number_regex.getSerialNumber();
   return true;
 }
 

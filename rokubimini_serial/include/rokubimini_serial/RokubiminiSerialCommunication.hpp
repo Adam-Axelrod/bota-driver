@@ -250,5 +250,20 @@ private:
   char command_;
   std::uint8_t returnCode_;
 };
+
+class RokubiminiSerialResponseRegexSerialNumber : public RokubiminiSerialResponseRegex
+{
+public:
+  bool matchInString(const std::string& str) override;
+  inline const uint32_t& getSerialNumber()
+  {
+    return serialNumber_;
+  }
+
+private:
+  const std::regex stringRegex_ = std::regex("S/N:\\s(.*)\\r");
+  const std::string format_ = "S/N: %u\r";
+  uint32_t serialNumber_;
+};
 }  // namespace serial
 }  // namespace rokubimini

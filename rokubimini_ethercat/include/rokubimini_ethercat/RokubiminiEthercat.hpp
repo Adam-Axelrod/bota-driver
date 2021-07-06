@@ -48,7 +48,7 @@ public:
   /**
    * @fn virtual void preSetupConfiguration()
    *
-   * @brief Post-setup configuration hook.
+   * @brief Pre-setup configuration hook.
    *
    *
    */

@@ -38,6 +38,9 @@ bool RokubiminiEthercatSlave::startup()
   return configurePdo(pdoTypeEnum_);
 }
 
+void RokubiminiEthercatSlave::preSetupConfiguration()
+{
+}
 void RokubiminiEthercatSlave::updateRead()
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);

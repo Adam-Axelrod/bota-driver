@@ -12,6 +12,7 @@ void RokubiminiEthercat::postSetupConfiguration()
 }
 void RokubiminiEthercat::preSetupConfiguration()
 {
+  slavePtr_->preSetupConfiguration();
 }
 
 void RokubiminiEthercat::updateProcessReading()

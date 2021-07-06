@@ -263,8 +263,6 @@ public:
     return name_;
   }
 
-  // Methods for all the SDOs
-
   /**
    * @fn bool getSerialNumber(unsigned int &serialNumber)
    *
@@ -278,7 +276,8 @@ public:
 
   bool getSerialNumber(unsigned int& serialNumber)
   {
-    return false;
+    serialNumber = serialNumber_;
+    return true;
   }
 
   /**
@@ -1013,6 +1012,15 @@ private:
    */
 
   std::string productName_;
+
+  /**
+   * @var uint32_t serialNumber_
+   *
+   * @brief The serial number of the device.
+   *
+   */
+
+  uint32_t serialNumber_;
 
   /**
    * @var mutable std::recursive_mutex readingMutex_

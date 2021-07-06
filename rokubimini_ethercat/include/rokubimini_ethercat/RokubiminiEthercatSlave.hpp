@@ -72,6 +72,15 @@ public:
   bool startup() override;
 
   /**
+   * @fn void preSetupConfiguration()
+   *
+   * @brief Pre-setup configuration hook.
+   *
+   *
+   */
+  void preSetupConfiguration();
+
+  /**
    * @fn void updateRead()
    *
    * @brief This method is called by the EthercatBusManager. Each device attached to this bus reads its data from the
@@ -165,8 +174,6 @@ public:
     return currentPdoTypeEnum_;
   }
 
-  // Methods for all the SDOs
-
   /**
    * @fn bool getSerialNumber(unsigned int &serialNumber)
    *
@@ -178,7 +185,7 @@ public:
    *
    */
 
-  bool getSerialNumber(unsigned int& serialNumber);
+  bool getSerialNumber(unsigned int& serialNumber) override;
 
   /**
    * @fn bool getForceTorqueSamplingRate(int &samplingRate)
