@@ -122,16 +122,6 @@ bool EthercatBusBase::startup(const bool sizeCheck)
                         << " ...");
   }
 
-  // Print the slaves which have been detected.
-  ROS_INFO_STREAM("[" << getName() << "] "
-                      << "The following " << getNumberOfSlaves() << " slaves have been found and configured:");
-  for (int slave = 1; slave <= getNumberOfSlaves(); slave++)
-  {
-    ROS_INFO_STREAM("[" << getName() << "] "
-                        << "Address: " << slave << " - Name: '" << std::string(ecatContext_.slavelist[slave].name)
-                        << "'");
-  }
-
   // Check if the given slave addresses are valid.
   bool slave_addresses_are_ok = true;
   for (const auto& slave : slaves_)
@@ -166,6 +156,7 @@ bool EthercatBusBase::startup(const bool sizeCheck)
                            << "Slave '" << slave->getName() << "': Invalid product name '" << product_name
                            << "' given, didn't match the actual product name of the device: '"
                            << getDeviceName(slave->getAddress()) << "'");
+      slave->setProductName(getDeviceName(slave->getAddress()));
     }
   }
   // Disable symmetrical transfers.
@@ -181,7 +172,21 @@ bool EthercatBusBase::startup(const bool sizeCheck)
       return false;
     }
   }
-
+  // wait for the slaves to reach PREOP state
+  waitForState(EC_STATE_PRE_OP);
+  // Print how many slaves have been detected.
+  ROS_INFO_STREAM("[" << getName() << "] "
+                      << "The following " << getNumberOfSlaves() << " slaves have been found and configured:");
+  unsigned int serial_number;
+  for (auto& slave : slaves_)
+  {
+    ROS_INFO_STREAM("[" << getName() << "] "
+                        << "Address: " << slave->getAddress());
+    ROS_INFO_STREAM("[" << getName() << "] "
+                        << "Name: '" << slave->getProductName() << "'");
+    ROS_INFO_STREAM("[" << getName() << "] "
+                        << "S/N: " << slave->getSerialNumber(serial_number));
+  }
   // Set up the communication IO mapping.
   // Note: ecx_config_map_group(..) requests the slaves to go to SAFE-OP.
   ecx_config_map_group(&ecatContext_, &ioMap_, 0);

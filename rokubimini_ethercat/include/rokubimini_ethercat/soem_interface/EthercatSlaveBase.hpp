@@ -100,6 +100,19 @@ public:
   }
 
   /**
+   * @fn virtual bool getSerialNumber(unsigned int& serialNumber) = 0;
+   *
+   * @brief Accessor for device serial number. It's abstract because it's implementation specific.
+   *
+   * @param serialNumber The serial number to get.
+   * @return True if the serial number could be
+   * successfully fetched.
+   *
+   */
+
+  virtual bool getSerialNumber(unsigned int& serialNumber) = 0;
+
+  /**
    * @fn void setProductName(const std::string& productName)
    *
    * @brief Sets the product name of the device.
