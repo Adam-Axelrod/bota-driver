@@ -574,6 +574,28 @@ public:
     return frameTimestampOffsetIsValid_;
   }
 
+  /**
+   * @fn std::string getErrorString() const
+   *
+   * @brief Retrieves detailed error indication.
+   *
+   * @return The error string.
+   *
+   */
+
+  std::string getErrorString() const;
+
+  /**
+   * @fn bool hasError() const
+   *
+   * @brief Checks the connection has errors.
+   *
+   * @return True if the connection has errors.
+   *
+   */
+
+  bool hasError() const;
+
 private:
   /**
    * @fn bool startPollingThread()
@@ -796,17 +818,6 @@ private:
   bool isConnecting() const;
 
   /**
-   * @fn bool hasError() const
-   *
-   * @brief Checks the connection has errors.
-   *
-   * @return True if the connection has errors.
-   *
-   */
-
-  bool hasError() const;
-
-  /**
    * @fn bool isInConfigMode() const
    *
    * @brief Checks if the ModeState is Config Mode.
@@ -838,17 +849,6 @@ private:
    */
 
   ErrorState getErrorState() const;
-
-  /**
-   * @fn std::string getErrorString() const
-   *
-   * @brief Retrieves detailed error indication.
-   *
-   * @return The error string.
-   *
-   */
-
-  std::string getErrorString() const;
 
   /**
    * @fn bool openSerialPort()

@@ -393,6 +393,33 @@ void RokubiminiSerial::createRosServices()
   resetWrenchService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
                                               &RokubiminiSerial::resetWrenchCallback, this);
 }
+void RokubiminiSerial::checkErrorState(diagnostic_updater::DiagnosticStatusWrapper& stat)
+{
+  if (implPtr_->hasError())
+  {
+    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, implPtr_->getErrorString());
+  }
+  else
+  {
+    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, implPtr_->getErrorString());
+  }
+  stat.add("Error State", implPtr_->hasError());
+}
 
+void RokubiminiSerial::createRosDiagnostics()
+{
+  updater_ = std::make_shared<diagnostic_updater::Updater>(*nh_);
+  updater_->setHardwareID(productName_.c_str());
+  updater_->add("Error State updater", this, &RokubiminiSerial::checkErrorState);
+  // if (!implPtr_->runsAsync())
+  // {
+  //   diagnostic_updater::HeaderlessTopicDiagnostic pub1_freq(
+  //       "topic1", updater_, diagnostic_updater::FrequencyStatusParam(&minFreq_, &maxFreq_, tolerance_, windowSize_));
+  // }
+}
+void RokubiminiSerial::publishRosDiagnostics()
+{
+  updater_->update();
+}
 }  // namespace serial
 }  // namespace rokubimini

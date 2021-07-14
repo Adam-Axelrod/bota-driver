@@ -373,6 +373,19 @@ public:
   }
 
   /**
+   * @fn void createRokubiminiRosDiagnostics() const
+   *
+   * @brief Creates ROS Diagnostics for each attached rokubimini.
+   *
+   */
+  inline void createRokubiminiRosDiagnostics() const
+  {
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      rokubimini->createRosDiagnostics();
+    }
+  }
+  /**
    * @fn void publishRosMessages() const
    *
    * @brief Publishes the ROS messages for each attached rokubimini.
@@ -386,6 +399,19 @@ public:
     }
   }
 
+  /**
+   * @fn void publishRosDiagnostics() const
+   *
+   * @brief Publishes the ROS Diagnostics for each attached rokubimini.
+   *
+   */
+  inline void publishRosDiagnostics() const
+  {
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      rokubimini->publishRosDiagnostics();
+    }
+  }
   /**
    * @fn void startupWithoutCommunication() const
    *

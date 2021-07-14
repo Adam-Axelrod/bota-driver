@@ -346,6 +346,30 @@ public:
   void createRosPublishers() override;
 
   /**
+   * @fn void createRosDiagnostics()
+   *
+   * @brief Adds ROS diagnostics related to the operation of rokubimini.
+   *
+   */
+  void createRosDiagnostics() override;
+
+  /**
+   * @fn void publishRosDiagnostics()
+   *
+   * @brief Publish ROS diagnostics related to the operation of rokubimini.
+   *
+   */
+  void publishRosDiagnostics() override;
+
+  /**
+   * @fn void checkErrorState(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   *
+   * @brief Checks the Error State of the device and adds it to the diagnostics status.
+   *
+   */
+  void checkErrorState(diagnostic_updater::DiagnosticStatusWrapper& stat);
+
+  /**
    * @fn void signalShutdown()
    *
    * @brief Signals shutdown for the ROS node. It's used if a firmware update was successful.

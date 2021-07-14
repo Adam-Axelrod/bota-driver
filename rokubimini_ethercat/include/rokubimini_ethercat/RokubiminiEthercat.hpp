@@ -365,6 +365,21 @@ public:
   void publishRosMessages() override;
 
   /**
+   * @fn void createRosDiagnostics()
+   *
+   * @brief Adds ROS diagnostics related to the device.
+   *
+   */
+  void createRosDiagnostics() override{};
+
+  /**
+   * @fn void publishRosDiagnostics()
+   *
+   * @brief Publishes ROS diagnostics related to the device.
+   *
+   */
+  void publishRosDiagnostics() override{};
+  /**
    * @fn template <typename Value>
   bool sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, Value &value)
    *

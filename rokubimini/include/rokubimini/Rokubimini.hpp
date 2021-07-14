@@ -12,6 +12,8 @@
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
 #include <utility>
 
+#include <diagnostic_updater/diagnostic_updater.h>
+#include <diagnostic_updater/publisher.h>
 #include <ros/node_handle.h>
 
 namespace rokubimini
@@ -26,6 +28,7 @@ class Rokubimini
 {
 public:
   using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
+  using DiagnosticsUpdaterPtr = std::shared_ptr<diagnostic_updater::Updater>;
   using ReadingCb = std::function<void(const std::string&, const Reading&)>;
   using ErrorCb = std::function<void(const std::string&)>;
   using ErrorRecoveredCb = std::function<void(const std::string&)>;
@@ -551,6 +554,25 @@ public:
     return productName_;
   }
 
+  /**
+   * @fn void createRosDiagnostics()
+   *
+   * @brief Creates ROS diagnostics for the rokubimini device. It's virtual because it's implementation specific.
+   *
+   *
+   */
+  virtual void createRosDiagnostics() = 0;
+
+  /**
+   * @fn void publishRosDiagnostics()
+   *
+   * @brief Publishes ROS diagnostics from the rokubimini device. It's virtual because it's implementation
+   * specific.
+   *
+   *
+   */
+  virtual void publishRosDiagnostics() = 0;
+
 protected:
   /**
    * @fn virtual void preSetupConfiguration()
@@ -711,6 +733,14 @@ protected:
    *
    */
   std::multimap<int, DeviceReconnectedCb, std::greater<int>> deviceReconnectedCbs_;
+
+  /**
+   * @var DiagnosticsUpdaterPtr updater_
+   *
+   * @brief The ROS diagnostics updater
+   *
+   */
+  DiagnosticsUpdaterPtr updater_;
 };
 
 }  // namespace rokubimini
