@@ -13,6 +13,7 @@ set(PACKAGE_DEPENDENCIES
     roscpp
     sensor_msgs
     geometry_msgs
+    diagnostic_updater
 )
 find_package(Eigen3 REQUIRED)
 
