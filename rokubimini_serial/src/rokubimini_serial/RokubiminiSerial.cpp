@@ -409,7 +409,7 @@ void RokubiminiSerial::checkErrorState(diagnostic_updater::DiagnosticStatusWrapp
 void RokubiminiSerial::createRosDiagnostics()
 {
   updater_ = std::make_shared<diagnostic_updater::Updater>(*nh_);
-  updater_->setHardwareID(productName_.c_str());
+  updater_->setHardwareID(productName_);
   updater_->add("Error State updater", this, &RokubiminiSerial::checkErrorState);
   // if (!implPtr_->runsAsync())
   // {
@@ -417,9 +417,9 @@ void RokubiminiSerial::createRosDiagnostics()
   //       "topic1", updater_, diagnostic_updater::FrequencyStatusParam(&minFreq_, &maxFreq_, tolerance_, windowSize_));
   // }
 }
-void RokubiminiSerial::publishRosDiagnostics()
-{
-  updater_->update();
-}
+// void RokubiminiSerial::publishRosDiagnostics()
+// {
+//   updater_->update();
+// }
 }  // namespace serial
 }  // namespace rokubimini

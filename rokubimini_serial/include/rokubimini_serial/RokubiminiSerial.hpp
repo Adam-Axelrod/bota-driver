@@ -359,7 +359,7 @@ public:
    * @brief Publish ROS diagnostics related to the operation of rokubimini.
    *
    */
-  void publishRosDiagnostics() override;
+  // void publishRosDiagnostics() override;
 
   /**
    * @fn void checkErrorState(diagnostic_updater::DiagnosticStatusWrapper& stat)

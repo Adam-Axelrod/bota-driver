@@ -184,6 +184,8 @@ public:
    */
   double loadTimeStep() override;
 
+  void createBusManagerRosDiagnostics() override{ /* do nothing */ };
+
 protected:
   /**
    *@var std::recursive_mutex busMutex_

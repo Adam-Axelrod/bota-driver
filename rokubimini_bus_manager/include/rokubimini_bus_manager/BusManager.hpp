@@ -22,6 +22,7 @@ namespace rokubimini
 class RokubiminiBusManager : public bota_node::Node
 {
 public:
+  using DiagnosticsUpdaterPtr = std::shared_ptr<diagnostic_updater::Updater>;
   using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
   /**
    * @fn RokubiminiBusManager()
@@ -373,6 +374,14 @@ public:
   }
 
   /**
+   * @fn void createBusManagerRosDiagnostics() const
+   *
+   * @brief Creates ROS Diagnostics for the Bus Manager. It's virtual since it's implementation specific.
+   *
+   */
+  virtual void createBusManagerRosDiagnostics() = 0;
+
+  /**
    * @fn void createRokubiminiRosDiagnostics() const
    *
    * @brief Creates ROS Diagnostics for each attached rokubimini.
@@ -398,14 +407,24 @@ public:
       rokubimini->publishRosMessages();
     }
   }
+  /**
+   * @fn void publishBusManagerRosDiagnostics()
+   *
+   * @brief Publish the ROS Diagnostics for the Bus Manager. It's virtual since it's implementation specific.
+   *
+   */
+  inline void publishBusManagerRosDiagnostics() const
+  {
+    updater_->update();
+  }
 
   /**
-   * @fn void publishRosDiagnostics() const
+   * @fn void publishRokubiminiRosDiagnostics() const
    *
    * @brief Publishes the ROS Diagnostics for each attached rokubimini.
    *
    */
-  inline void publishRosDiagnostics() const
+  inline void publishRokubiminiRosDiagnostics() const
   {
     for (const auto& rokubimini : rokubiminis_)
     {
@@ -536,6 +555,14 @@ protected:
    */
 
   std::atomic<bool> isRunning_{ false };
+
+  /**
+   * @var DiagnosticsUpdaterPtr updater_
+   *
+   * @brief The ROS diagnostics updater for the Bus Manager.
+   *
+   */
+  DiagnosticsUpdaterPtr updater_;
 };
 
 }  // namespace rokubimini

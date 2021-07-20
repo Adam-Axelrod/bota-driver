@@ -131,6 +131,8 @@ public:
    */
   double loadTimeStep() override;
 
+  void createBusManagerRosDiagnostics() override{ /* do nothing */ };
+
 protected:
   /**
    *@var std::string serialPort_
