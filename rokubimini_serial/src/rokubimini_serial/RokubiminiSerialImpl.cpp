@@ -770,8 +770,8 @@ void RokubiminiSerialImpl::pollingWorker()
       ROS_WARN_THROTTLE(4.0, "[%s] Polling thread waiting for connection. ", name_.c_str());
     }
   }
-  double time_stamp = 0.0;
-  double time_stamp_previous, time_stamp_diff;
+  uint32_t time_stamp_previous, time_stamp = 0;
+  double time_stamp_diff;
 
   // Variables for timing
   timespec t_current, t_cycle = { 0 /* initialize t_cycle to avoid may-be-uninitialized errors */ }, t_loop;
@@ -805,8 +805,15 @@ void RokubiminiSerialImpl::pollingWorker()
     {
       /* Set the time-stamp */
       time_stamp_previous = time_stamp;
-      time_stamp = (double)frame.data.timestamp * 1e-6;
-      time_stamp_diff = time_stamp - time_stamp_previous;
+      time_stamp = frame.data.timestamp;
+      time_stamp_diff = static_cast<double>(time_stamp - time_stamp_previous) * 1e-6;
+      if (time_stamp_previous > time_stamp)
+      {
+        ROS_WARN("[%s] Time stamp difference is negative: Time counter has wrapped: current time stamp=%u, previous "
+                 "time stamp=%u and  time "
+                 "stamp diff=%f",
+                 name_.c_str(), time_stamp, time_stamp_previous, time_stamp_diff);
+      }
       // check for polling errors
       if ((fabs(time_stamp_diff - pollingThreadTimeStep_) >
            FTDI_DRIVER_LATENCY + TIMEOUT_MARGIN * pollingThreadTimeStep_) &&
@@ -833,13 +840,17 @@ void RokubiminiSerialImpl::pollingWorker()
       // Store the final measurement into the primary buffer
       {
         std::lock_guard<std::mutex> lock(readingMutex_);
+        // check if it's the first frame received and set the timestamp offset
         if (frameTimestampOffset_.sec == 0 && frameTimestampOffset_.nsec == 0)
         {
           frameTimestampOffset_ = ros::Time::now();
           frameTimestampOffsetIsValid_ = true;
         }
+        else
+        {
+          frameTimestampSecs_ += time_stamp_diff;
+        }
         frame_ = frame;
-        frameTimestampSecs_ = time_stamp;
         dataReady_ = true;
       }
       if (runsAsync())
