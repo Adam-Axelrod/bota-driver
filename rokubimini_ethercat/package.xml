@@ -11,6 +11,7 @@
   
   <buildtool_depend>catkin</buildtool_depend>
 
+  <depend>ethercat_grant</depend>
   <depend>rokubimini</depend>
   <depend>rokubimini_bus_manager</depend>
   <depend>rokubimini_msgs</depend>

@@ -3,7 +3,7 @@
 ## Overview
 
 This software package will provide a driver and a ROS interface for the ethercat and serial version of the rokubi mini force-torque sensor.
-This is at the moment just a skeleton to connect to rokubi mini devices and support the driver development of its firmware. 
+This is at the moment just a skeleton to connect to rokubi mini devices and support the driver development of its firmware.
 
 **Authors(s):** Ilias Patsiaouras, Mike Karamousadakis
 
@@ -21,6 +21,7 @@ In order to use the `bota_driver` package, you need to download first the follow
 
 - [Robot Operating System (ROS)](http://wiki.ros.org) (middleware for robotics),
 - [soem](https://github.com/mgruhler/soem)
+- [ethercat_grant](https://github.com/shadow-robot/ethercat_grant)
 
 Before building, you need to make sure that all the binary dependencies are installed. To do so, run in a terminal:
 
@@ -33,7 +34,7 @@ cd catkin_workspace/ && rosdep update && rosdep install --from-path src --ignore
 To build the bota_driver from source, clone the latest version from this repository into your catkin workspace and compile the package using:
 
 1. The `catkin_tools` package:
-   
+
 	```bash
 	cd catkin_workspace/src
 	git clone https://gitlab.com/botasys/bota_driver.git
@@ -103,19 +104,43 @@ Contains the definitions of the ROS messages and services used for communication
 ## Usage
 
 ### Launching
-You need to have sudo rights to the network card, or you could run the driver without using your password (and without accessing the network card with sudo credentials though), with the following command (please select the most suitable to your case):
 
-```bash
-  roslaunch rokubimini_serial  rokubimini_serial.launch
-  # OR
-  roslaunch rokubimini_ethercat  rokubimini_ethercat.launch
-```
-**Note:** The above commands should be combined with escalated privileges (e.g. `su root` or `sudo su`, if you don't have set a `root` password) if you work with EtherCAT devices (and you selected the corresponding `launch` file). If no EtherCAT device is present, the `roslaunch` commands with only serial devices could work without `root` privileges provided that the user is in the `dialout` group. This can be done with:
+#### Serial
+
+If no EtherCAT device is present, the `roslaunch` commands with only serial devices works without `root` privileges provided that the user is in the `dialout` group. This can be done with:
 
 ```bash
 sudo usermod -a -G dialout username
 ```
 Please log off and log in again for the changes to take effect!
+
+To run the sensor you can use the following command:
+```bash
+  roslaunch rokubimini_serial rokubimini_serial.launch
+```
+
+#### EtherCAT
+The EtherCAT device driver is using SOEM which requires access to certain network capabilities as it is using raw sockets, and as such any executable linking
+against SOEM needs to be run with certain privileges.
+Typically, you would run any SOEM executables with `sudo` or as `root`.
+This is impractical for any ROS system, and as such there exists a tool called
+[`ethercat_grant`](https://github.com/shadow-robot/ethercat_grant) that helps with that.
+
+If you followed the installation instruction above `ethercat_grant` is already installed. Alternatively, you can install it with
+```bash
+sudo apt install ros-<DISTRO>-ethercat-grant
+```
+and add the following `launch prefix` to the `node` tag of the `rokubimini_ethercat_bus_manager_node` in your launchfile
+```xml
+launch-prefix="ethercat_grant
+```
+**Note:** This launch prefix is already added to the default launch file and you can run the driver of an EtherCAT device with:
+```bash
+  roslaunch rokubimini_ethercat rokubimini_ethercat.launch
+```
+
+##### (Alternative:) EtherCAT without launch prefix
+Instead of using the `ethercat_grant` launch prefix, the above command to run the EtherCAT device driver can also be combined with escalated privileges (e.g. `su root` or `sudo su`, if you don't have set a `root` password).
 
 ### Extra `launch` Arguments
 
@@ -133,7 +158,7 @@ username - nice -20
 Please log off and log in again for the changes to take effect!
 
 #### GDB
-For using a `launch` file with `gdb`, you need the following XML element: 
+For using a `launch` file with `gdb`, you need the following XML element:
 ```xml
   <arg name="launch_prefix_gdb" default="gdb -ex run --args" />
 ```
@@ -187,13 +212,13 @@ None
 
 - For Serial devices:
   * **`/<bus_name>/<rokubimini_name>/firmware_update`** (`rokubimini_msgs/FirmwareUpdateSerial`). Arguments:
-    * `file_path`: The path of the firmware update file. 
+    * `file_path`: The path of the firmware update file.
   * **`/<bus_name>/<rokubimini_name>/reset_wrench`** (`rokubimini_msgs/ResetWrench`). Arguments:
     * `desired_wrench`: The desired wrench to set.
 - For EtherCAT devices:
   * **`/<bus_name>/<rokubimini_name>/firmware_update`** (`rokubimini_msgs/FirmwareUpdateEthercat`). Arguments:
     * `file_name`: The name of the firmware file.
-    * `file_path`: The path of the firmware update file. 
+    * `file_path`: The path of the firmware update file.
 	* `password`: The password for authorization.
   * **`/<bus_name>/<rokubimini_name>/reset_wrench`** (`rokubimini_msgs/ResetWrench`). Arguments:
     * `desired_wrench`: The desired wrench to set.

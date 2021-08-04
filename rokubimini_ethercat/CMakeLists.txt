@@ -10,6 +10,7 @@ if(CMAKE_COMPILER_IS_GNUCXX)
 endif() 
 
 set(PACKAGE_DEPENDENCIES
+  ethercat_grant
   rokubimini
   rokubimini_bus_manager
   rokubimini_msgs
