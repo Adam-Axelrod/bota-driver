@@ -4,7 +4,7 @@
     <param name="time_step" type="double" value="0.01" />
     <param name="port" type="string" value="/dev/ttyUSB0" />
     <param name="rokubiminis/ft_sensor0/name" type="string" value="ft_sensor0" />
-    <param name="rokubiminis/ft_sensor0/product_name" type="string" value="BFT-SENS-SER-M8" />
+    <param name="rokubiminis/ft_sensor0/product_name" type="string" value="BFT-SEN-11-02-03" />
     <rosparam ns="rokubiminis/ft_sensor0" command="load" file="$(find bota_driver_testing)/config/rokubimini_sensor_test_default.yaml" />
   </node>
  
@@ -35,7 +35,7 @@
   </test>
   <test test-name="botaDriverParamTest_product_name" pkg="rostest" type="paramtest" name="product_name">
     <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/product_name" />
-    <param name="param_value_expected" value="BFT-SENS-SER-M8" />
+    <param name="param_value_expected" value="BFT-SEN-11-02-03" />
     <param name="test_duration" value="5.0" />
     <param name="wait_time" value="30.0" />
   </test>
