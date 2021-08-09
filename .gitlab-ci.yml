@@ -57,6 +57,14 @@ build_run_tests_check_lint:
     - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
     - docker push $DOCKER_TEST_IMAGE
 
+
+test_sast:
+  variables:
+    SAST_FLAWFINDER_LEVEL: '2'
+  stage: build-test-lint
+include:
+- template: Security/SAST.gitlab-ci.yml
+
 deploy_image:
   only:
     - master
