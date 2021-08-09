@@ -55,7 +55,6 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , frameOffset_(0)
   , readTimeout_(MAXIMUM_ACCEPTABLE_TIMEOUT)
   , timeoutCounter_(0)
-  , maxTimeoutCounts_(100)
   , dataReady_{ false }
   , runsAsync_{ false }
   , frameTimestampOffset_()
@@ -216,19 +215,8 @@ bool RokubiminiSerialImpl::connect(const std::string& port)
 }
 void RokubiminiSerialImpl::increaseAndCheckTimeoutCounter()
 {
-  if (++timeoutCounter_ > maxTimeoutCounts_)
-  {
-    ROS_ERROR("[%s] Too many timeouts received. Make sure that the connection settings provided are correct. "
-              "Disconnecting sensor.",
-              name_.c_str());
-    errorState_ = ErrorState::SYNC_ERROR;
-    connectionState_ = ConnectionState::DISCONNECTED;
-    isRunning_ = false;
-  }
-  else
-  {
-    ROS_WARN("[%s] Timeout reached and didn't get any valid data from the device.", name_.c_str());
-  }
+  ++timeoutCounter_;
+  ROS_WARN("[%s] Timeout reached and didn't get any valid data from the device.", name_.c_str());
 }
 bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
 {

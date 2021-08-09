@@ -138,35 +138,6 @@ public:
   }
 
   /**
-   * @fn void setState(const uint16_t state)
-   *
-   * @brief Sets the state of the device in the bus (unused).
-   *
-   *
-   * @param state Desired state.
-   *
-   */
-  void setState(const uint16_t state)
-  {
-    implPtr_->setState(state);
-  }
-
-  /**
-   * @fn bool waitForState(const uint16_t state)
-   *
-   * @brief Wait for a state to be reached (unused).
-   *
-   *
-   * @param state Desired state.
-   * @return True if the state has been reached within the timeout.
-   */
-
-  bool waitForState(const uint16_t state)
-  {
-    return implPtr_->waitForState(state);
-  }
-
-  /**
    * @fn bool getSerialNumber(unsigned int &serialNumber)
    *
    * @brief Gets the serial number of the device.
