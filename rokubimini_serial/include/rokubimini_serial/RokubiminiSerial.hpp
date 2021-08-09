@@ -359,15 +359,15 @@ public:
    * @brief Publish ROS diagnostics related to the operation of rokubimini.
    *
    */
-  // void publishRosDiagnostics() override;
+  void publishRosDiagnostics() override;
 
   /**
-   * @fn void checkErrorState(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   * @fn void showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
    *
    * @brief Checks the Error State of the device and adds it to the diagnostics status.
    *
    */
-  void checkErrorState(diagnostic_updater::DiagnosticStatusWrapper& stat);
+  void showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
 
   /**
    * @fn void signalShutdown()
@@ -540,6 +540,8 @@ protected:
    *
    */
   std::thread publishingThread_;
+
+  RosPublisherPtr dataStatusDiagnosticsPublisher_;
 };
 
 }  // namespace serial

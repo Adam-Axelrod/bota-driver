@@ -367,18 +367,27 @@ public:
   /**
    * @fn void createRosDiagnostics()
    *
-   * @brief Adds ROS diagnostics related to the device.
+   * @brief Adds ROS diagnostics related to the operation of rokubimini.
    *
    */
-  void createRosDiagnostics() override{};
+  void createRosDiagnostics() override;
 
   /**
    * @fn void publishRosDiagnostics()
    *
-   * @brief Publishes ROS diagnostics related to the device.
+   * @brief Publish ROS diagnostics related to the operation of rokubimini.
    *
    */
-  // void publishRosDiagnostics() override{};
+  void publishRosDiagnostics() override;
+
+  /**
+   * @fn void showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   *
+   * @brief Shows the Device Status of the rokubimini.
+   *
+   */
+  void showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
+
   /**
    * @fn template <typename Value>
   bool sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, Value &value)
@@ -392,6 +401,7 @@ public:
    * @return True if the SDO read was sent successfully.
    *
   */
+  void setRunsAsync(bool runsAsync);
 
   template <typename Value>
   bool sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, Value& value);
@@ -548,6 +558,9 @@ protected:
    *
    */
   geometry_msgs::Wrench meanWrenchOffset_;
+
+
+  RosPublisherPtr statusWordDiagnosticsPublisher_;
 };
 
 template <>

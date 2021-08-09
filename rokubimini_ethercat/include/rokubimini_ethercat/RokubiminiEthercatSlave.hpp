@@ -1,5 +1,6 @@
 #pragma once
 
+#include <diagnostic_updater/diagnostic_updater.h>
 // soem_interface
 #include <rokubimini_ethercat/soem_interface/EthercatBusBase.hpp>
 #include <rokubimini_ethercat/soem_interface/EthercatSlaveBase.hpp>
@@ -28,6 +29,11 @@ namespace ethercat
  * (RokubiminiEthercat) in order to communicate with the EtherCAT Device.
  *
  */
+
+const static std::map<uint8_t, std::string> STATE_TO_STRING = { { EC_STATE_INIT, "Initialization state" },
+                                                                { EC_STATE_PRE_OP, "Pre-operational state" },
+                                                                { EC_STATE_SAFE_OP, "Safe-operational state" },
+                                                                { EC_STATE_OPERATIONAL, "Operational state" } };
 class RokubiminiEthercatSlave : public rokubimini::soem_interface::EthercatSlaveBase
 {
 public:
@@ -368,6 +374,27 @@ public:
     return isRunning_;
   }
 
+  uint8_t getState();
+
+  std::string getSlaveStateString();
+
+  inline std::string getBusName() const
+  {
+    return bus_->getName();
+  }
+  void createStatusWordDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat);
+
+  void showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
+
+  bool runsAsync() const
+  {
+    return runsAsync_;
+  }
+  void setRunsAsync(bool runsAsync)
+  {
+    runsAsync_ = runsAsync;
+  }
+
 private:
   /**
    * @fn bool configurePdo(const PdoTypeEnum pdoTypeEnum)
@@ -475,6 +502,14 @@ private:
    *
    */
   std::atomic<bool> isRunning_;
+
+  /**
+   * @var std::atomic<bool> isRunning_
+   *
+   * @brief Internal flag to indicate if the instance is running asynchronously or not.
+   *
+   */
+  std::atomic<bool> runsAsync_;
 };
 
 using RokubiminiEthercatSlavePtr = std::shared_ptr<RokubiminiEthercatSlave>;

@@ -460,6 +460,13 @@ EthercatBusBase::PdoSizeMap EthercatBusBase::getHardwarePdoSizes()
   return pdo_map;
 }
 
+uint8_t EthercatBusBase::getSlaveState(uint16_t slave)
+{
+  std::lock_guard<std::recursive_mutex> guard(contextMutex_);
+  ecx_readstate(&ecatContext_);
+  return ecatSlavelist_[slave].state;
+}
+
 EthercatBusBase::PdoSizePair EthercatBusBase::getHardwarePdoSizes(const uint16_t slave)
 {
   return std::make_pair(ecatContext_.slavelist[slave].Obytes, ecatContext_.slavelist[slave].Ibytes);

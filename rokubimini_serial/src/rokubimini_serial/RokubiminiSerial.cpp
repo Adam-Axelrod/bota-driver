@@ -2,6 +2,8 @@
 #include <rokubimini_msgs/Reading.h>
 #include <csignal>
 #include <thread>
+#include <diagnostic_updater/DiagnosticStatusWrapper.h>
+#include <diagnostic_msgs/DiagnosticArray.h>
 
 namespace rokubimini
 {
@@ -43,6 +45,7 @@ void RokubiminiSerial::parseCommunicationMsgs()
   {
     ROS_ERROR("[%s] Invalid product name '%s' given, didn't match the actual product name of the device: '%s'",
               name_.c_str(), productName_.c_str(), implPtr_->getProductName().c_str());
+    productName_ = implPtr_->getProductName();
   }
 }
 
@@ -71,6 +74,7 @@ void RokubiminiSerial::update()
   {
     updateProcessReading();
     publishRosMessages();
+    publishRosDiagnostics();
   }
 }
 void RokubiminiSerial::updateProcessReading()
@@ -254,6 +258,8 @@ void RokubiminiSerial::createRosPublishers()
 
   temperaturePublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiTemperatureRos>(
       nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/temperature", 10, false));
+  dataStatusDiagnosticsPublisher_ =
+      std::make_shared<ros::Publisher>(nh_->advertise<diagnostic_msgs::DiagnosticArray>("/diagnostics", 10, false));
 }
 
 void RokubiminiSerial::publishRosMessages()
@@ -290,6 +296,24 @@ void RokubiminiSerial::publishRosMessages()
     readingPublisher_->publish(reading_msg);
     wrenchPublisher_->publish(reading.getWrench());
     temperaturePublisher_->publish(reading.getTemperature());
+
+    // publish the Data Status Diagnostics
+    diagnostic_updater::DiagnosticStatusWrapper stat;
+    implPtr_->createDataStatusDiagnostics(stat);
+    // set the namespace of the diagnostics status
+    stat.name = nh_->getNamespace().substr(1) + ": " + getName() + ": Data Status";
+    // set the hardware ID
+    unsigned int serial_number;
+    getSerialNumber(serial_number);
+    stat.hardware_id = std::to_string(serial_number);
+    // create the diagnostics array and fill it with the Diagnostics Status message
+    diagnostic_msgs::DiagnosticArray diagnostics_array;
+    diagnostics_array.status.emplace_back(stat);
+    // fill the Header
+    diagnostics_array.header.stamp = ros::Time::now();
+    dataStatusDiagnosticsPublisher_->publish(diagnostics_array);
+
+    // reset the "no-frame" counter
     noFrameSyncCounter_ = 0;
   }
   else
@@ -393,33 +417,23 @@ void RokubiminiSerial::createRosServices()
   resetWrenchService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
                                               &RokubiminiSerial::resetWrenchCallback, this);
 }
-void RokubiminiSerial::checkErrorState(diagnostic_updater::DiagnosticStatusWrapper& stat)
+void RokubiminiSerial::showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
 {
-  if (implPtr_->hasError())
-  {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, implPtr_->getErrorString());
-  }
-  else
-  {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, implPtr_->getErrorString());
-  }
-  stat.add("Error State", implPtr_->hasError());
+  implPtr_->showDeviceStatus(stat);
 }
 
 void RokubiminiSerial::createRosDiagnostics()
 {
   updater_ = std::make_shared<diagnostic_updater::Updater>(*nh_);
-  updater_->setHardwareID(productName_);
-  updater_->add("Error State updater", this, &RokubiminiSerial::checkErrorState);
-  // if (!implPtr_->runsAsync())
-  // {
-  //   diagnostic_updater::HeaderlessTopicDiagnostic pub1_freq(
-  //       "topic1", updater_, diagnostic_updater::FrequencyStatusParam(&minFreq_, &maxFreq_, tolerance_, windowSize_));
-  // }
+  unsigned int serial_number;
+  implPtr_->getSerialNumber(serial_number);
+  updater_->setHardwareID(std::to_string(serial_number));
+  updater_->add(getName() + ": Device Connection Status" , this, &RokubiminiSerial::showDeviceStatus);
 }
-// void RokubiminiSerial::publishRosDiagnostics()
-// {
-//   updater_->update();
-// }
+void RokubiminiSerial::publishRosDiagnostics()
+{
+  updater_->update();
+}
+
 }  // namespace serial
 }  // namespace rokubimini

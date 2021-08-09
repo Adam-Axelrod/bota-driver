@@ -133,6 +133,8 @@ public:
 
   void createBusManagerRosDiagnostics() override{ /* do nothing */ };
 
+  void publishBusManagerRosDiagnostics() override { /* do nothing */ };
+
 protected:
   /**
    *@var std::string serialPort_

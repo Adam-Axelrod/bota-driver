@@ -19,6 +19,8 @@ double RokubiminiEthercatBusManager::loadTimeStep()
     {
       int ft_sampling_rate;
       rokubimini->getForceTorqueSamplingRate(ft_sampling_rate);
+      auto rokubimini_ethercat = std::dynamic_pointer_cast<RokubiminiEthercat>(rokubimini);
+      rokubimini_ethercat->setRunsAsync(true);
       minimumft_sampling_rate = std::min(minimumft_sampling_rate, ft_sampling_rate);
     }
     time_step = 1.0 / static_cast<float>(minimumft_sampling_rate);
@@ -43,7 +45,7 @@ bool RokubiminiEthercatBusManager::createRokubimini(const std::string& rokubimin
 
 bool RokubiminiEthercatBusManager::loadBusParameters()
 {
-  std::string ethercat_bus_string = name_ + "/ethercat_bus";
+  std::string ethercat_bus_string = "ethercat_bus";
   if (nh_->hasParam(ethercat_bus_string))
   {
     nh_->getParam(ethercat_bus_string, ethercatBusName_);
@@ -59,7 +61,7 @@ bool RokubiminiEthercatBusManager::loadBusParameters()
 bool RokubiminiEthercatBusManager::addRokubiminiToBus(const std::shared_ptr<RokubiminiEthercat>& rokubimini,
                                                       rokubimini::soem_interface::EthercatBusBase* bus) const
 {
-  std::string ethercat_address_string = name_ + "/rokubiminis/" + rokubimini->getName() + "/ethercat_address";
+  std::string ethercat_address_string = "rokubiminis/" + rokubimini->getName() + "/ethercat_address";
   uint32_t ethercat_addr;
   if (nh_->hasParam(ethercat_address_string))
   {

@@ -571,10 +571,10 @@ public:
    *
    *
    */
-  inline void publishRosDiagnostics() const
-  {
-    updater_->update();
-  }
+  virtual void publishRosDiagnostics() = 0;
+  // {
+  //   updater_->update();
+  // }
 
 protected:
   /**

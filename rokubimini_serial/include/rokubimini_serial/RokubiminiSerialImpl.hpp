@@ -25,6 +25,7 @@
 #include <condition_variable>
 #include <atomic>
 #include <memory>
+#include <diagnostic_updater/diagnostic_updater.h>
 
 //! Device driver specific dependencies
 // #include "rokubimini_serial/RokubiminiSerialImplOptions.hpp"
@@ -101,12 +102,12 @@ union RxFrame
   };
   uint8_t bytes[1];
 };
-struct BaudRates
+struct BaudRateStruct
 {
-  uint32_t baudRateInt;
-  uint32_t baudRateMask;
+  uint32_t value; /* The baud rate of the serial communication, as a normal integer (e.g. 115200 etc) */
+  uint32_t mask;  /* The baud rate of the serial communication, as a termios bit mask. */
 };
-const static std::map<uint32_t, BaudRates> CODE_TO_BAUD_RATE_MAP = {
+const static std::map<uint32_t, BaudRateStruct> CODE_TO_BAUD_RATE_MAP = {
   { 0, { 9600, B9600 } },
   { 1, { 57600, B57600 } },
   { 2, { 115200, B115200 } },
@@ -233,6 +234,36 @@ public:
   std::string getName() const
   {
     return name_;
+  }
+
+  std::string getModeStateString() const
+  {
+    switch (modeState_)
+    {
+      case ModeState::CONFIG_MODE:
+        return "Config Mode";
+      case ModeState::RUN_MODE:
+        return "Run Mode";
+      case ModeState::INIT_MODE:
+        return "Init Mode";
+      default:
+        return "ERROR: Unrecognized mode state";
+    }
+  }
+
+  std::string getConnectionStateString() const
+  {
+    switch (connectionState_)
+    {
+      case ConnectionState::DISCONNECTED:
+        return "Disconnected";
+      case ConnectionState::ISCONNECTING:
+        return "Is Connecting";
+      case ConnectionState::CONNECTED:
+        return "Connected";
+      default:
+        return "ERROR: Unrecognized connection state";
+    }
   }
 
   /**
@@ -575,7 +606,7 @@ public:
   }
 
   /**
-   * @fn std::string getErrorString() const
+   * @fn std::string getErrorStrings() const
    *
    * @brief Retrieves detailed error indication.
    *
@@ -583,7 +614,7 @@ public:
    *
    */
 
-  std::string getErrorString() const;
+  std::vector<std::string> getErrorStrings() const;
 
   /**
    * @fn bool hasError() const
@@ -595,6 +626,18 @@ public:
    */
 
   bool hasError() const;
+
+  /**
+   * @fn void showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   *
+   * @brief Fills the Device Connection Status (ROS diagnostics).
+   *
+   */
+  void showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
+
+  void getFrameDataStatus(DataStatus& status);
+
+  void createDataStatusDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat);
 
 private:
   /**
@@ -848,7 +891,7 @@ private:
    *
    */
 
-  ErrorState getErrorState() const;
+  ErrorFlags getErrorFlags() const;
 
   /**
    * @fn bool openSerialPort()
@@ -968,13 +1011,13 @@ private:
   std::string port_;
 
   /**
-   * @var std::uint32_t baudRate_
+   * @var BaudRateStruct baudRate_
    *
    * @brief The baud rate of the serial communication, as a termios bit mask.
    *
    */
 
-  std::uint32_t baudRate_;
+  BaudRateStruct baudRate_;
 
   /**
    * @var std:string productName_
@@ -1118,13 +1161,12 @@ private:
   boost::atomic<ConnectionState> connectionState_;
 
   /**
-   * @var boost::atomic<ErrorState> errorState_
+   * @var ErrorFlags errorFlags_
    *
-   * @brief Internal error state.
+   * @brief Flags to indicate errors in serial communication.
    *
    */
-  boost::atomic<ErrorState> errorState_;
-
+  ErrorFlags errorFlags_;
   /**
    * @var boost::atomic<ModeState> modeState_
    *
@@ -1328,6 +1370,8 @@ private:
    *
    */
   std::atomic<bool> frameTimestampOffsetIsValid_;
+
+  DataStatus frameDataStatus_;
 };
 
 using RokubiminiSerialImplPtr = std::shared_ptr<RokubiminiSerialImpl>;

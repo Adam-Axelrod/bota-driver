@@ -7,7 +7,7 @@ bool RokubiminiBusManager::init()
 {
   std::string setup_file;
 
-  name_ = ros::this_node::getName();
+  name_ = ros::this_node::getName().substr(1);
   if (!load())
   {
     ROS_ERROR("[%s] Could not load bus configuration", name_.c_str());

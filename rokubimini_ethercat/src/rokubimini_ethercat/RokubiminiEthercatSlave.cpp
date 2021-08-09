@@ -21,6 +21,7 @@ RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name,
   , pdoTypeEnum_(pdoTypeEnum)
   , currentPdoTypeEnum_(PdoTypeEnum::NA)
   , isRunning_{ true }
+  , runsAsync_{ false }
 {
   PdoInfo pdo_info;
 
@@ -273,6 +274,96 @@ bool RokubiminiEthercatSlave::setConfigMode()
   return true;
 }
 
+uint8_t RokubiminiEthercatSlave::getState()
+{
+  return bus_->getSlaveState(address_);
+}
+
+std::string RokubiminiEthercatSlave::getSlaveStateString()
+{
+  uint8_t state = getState();
+  return STATE_TO_STRING.find(state)->second;
+}
+
+void RokubiminiEthercatSlave::showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+{
+  if (getState() == EC_STATE_INIT)
+  {
+    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, "Slave is in " + getSlaveStateString());
+  }
+  else if (getState() == EC_STATE_PRE_OP || !bus_->workingCounterIsOk())
+  {
+    if (getState() == EC_STATE_PRE_OP)
+    {
+      stat.summary(diagnostic_msgs::DiagnosticStatus::WARN, "Slave is in " + getSlaveStateString());
+    }
+    else if (!bus_->workingCounterIsOk())
+    {
+      stat.summary(diagnostic_msgs::DiagnosticStatus::WARN,
+                   "Working counter is too low, expected working counter is " + bus_->getExpectedWorkingCounter());
+    }
+  }
+  else if (getState() == EC_STATE_SAFE_OP || getState() == EC_STATE_OPERATIONAL)
+  {
+    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, "Slave is in " + getSlaveStateString());
+  }
+  stat.add("EtherCAT Slave State", getSlaveStateString());
+  stat.add("Product Name", getProductName());
+  unsigned int serial_number;
+  getSerialNumber(serial_number);
+  stat.add("Serial Number (S/N)", std::to_string(serial_number));
+  stat.add("EtherCAT Interface", bus_->getName());
+  stat.add("EtherCAT Address", std::to_string(address_));
+  stat.add("Runs Async", runsAsync() ? "Yes" : "No");
+}
+
+void RokubiminiEthercatSlave::createStatusWordDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat)
+{
+  Reading reading;
+  getReading(reading);
+  Statusword status_word = reading.getStatusword();
+  std::bitset<32> bits(status_word.getData());
+  if (bits.any())
+  {
+    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, "Errors in Statusword fields");
+  }
+  else
+  {
+    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, "No errors in Statusword fields");
+  }
+  stat.add("ADC Saturated", bits[0] ? "Yes" : "No");
+  stat.add("ACC Saturated", bits[1] ? "Yes" : "No");
+  stat.add("Gyroscope Saturated", bits[2] ? "Yes" : "No");
+  stat.add("ADC is out of sync", bits[3] ? "Yes" : "No");
+  stat.add("Sensing Range Exceeded", bits[4] ? "Yes" : "No");
+  stat.add("High temperature in Rokubimini Sensor", bits[5] ? "Yes" : "No");
+  stat.add("Supply voltage exceeds limits", bits[6] ? "Yes" : "No");
+  stat.add("Reserved 1", bits[7] ? "Yes" : "No");
+  stat.add("Reserved 2", bits[8] ? "Yes" : "No");
+  stat.add("Reserved 3", bits[9] ? "Yes" : "No");
+  stat.add("Reserved 4", bits[10] ? "Yes" : "No");
+  stat.add("Reserved 5", bits[11] ? "Yes" : "No");
+  stat.add("Reserved 6", bits[12] ? "Yes" : "No");
+  stat.add("Reserved 7", bits[13] ? "Yes" : "No");
+  stat.add("Reserved 8", bits[14] ? "Yes" : "No");
+  stat.add("Reserved 9", bits[15] ? "Yes" : "No");
+  stat.add("Reserved 10", bits[16] ? "Yes" : "No");
+  stat.add("Reserved 11", bits[17] ? "Yes" : "No");
+  stat.add("Reserved 12", bits[18] ? "Yes" : "No");
+  stat.add("Reserved 13", bits[19] ? "Yes" : "No");
+  stat.add("Reserved 14", bits[20] ? "Yes" : "No");
+  stat.add("Reserved 15", bits[21] ? "Yes" : "No");
+  stat.add("Reserved 16", bits[22] ? "Yes" : "No");
+  stat.add("Reserved 17", bits[23] ? "Yes" : "No");
+  stat.add("Reserved 18", bits[24] ? "Yes" : "No");
+  stat.add("Reserved 19", bits[25] ? "Yes" : "No");
+  stat.add("Reserved 20", bits[26] ? "Yes" : "No");
+  stat.add("Reserved 21", bits[27] ? "Yes" : "No");
+  stat.add("Reserved 22", bits[28] ? "Yes" : "No");
+  stat.add("Reserved 23", bits[29] ? "Yes" : "No");
+  stat.add("Reserved 24", bits[30] ? "Yes" : "No");
+  stat.add("Reserved 25", bits[31] ? "Yes" : "No");
+}
 bool RokubiminiEthercatSlave::setRunMode()
 {
   setState(EC_STATE_SAFE_OP);
