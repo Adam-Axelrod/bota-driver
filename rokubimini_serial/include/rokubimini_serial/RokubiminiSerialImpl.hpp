@@ -222,34 +222,6 @@ public:
   void shutdown();
 
   /**
-   * @fn void setState(const uint16_t state)
-   *
-   * @brief Sets the state of the device in the bus (unused).
-   *
-   * @param state Desired state.
-   * @return True if the angular rate filter was
-   * successfully set.
-   *
-   */
-
-  void setState(const uint16_t state){ /* do nothing */ };
-
-  /**
-   * @fn bool waitForState(const uint16_t state)
-   *
-   * @brief Wait for a state to be reached (unused).
-   *
-   *
-   * @param state Desired state.
-   * @return True if the state has been reached within the timeout.
-   */
-
-  bool waitForState(const uint16_t state)
-  {
-    return false;
-  }
-
-  /**
    * @fn std::string getName() const
    *
    * @brief Accessor for device name.
@@ -1302,13 +1274,6 @@ private:
    *
    */
   unsigned int timeoutCounter_;
-  /**
-   * @var unsigned int maxTimeoutCounts_
-   *
-   * @brief Maximum acceptable timeouts.
-   *
-   */
-  unsigned int maxTimeoutCounts_;
 
   /**
    * @var std::condition_variable newFrameIsAvailable_
