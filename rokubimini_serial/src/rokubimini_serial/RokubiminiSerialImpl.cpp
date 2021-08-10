@@ -52,6 +52,7 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , frameCrcErrorCounter_(0)
   , frameSyncErrorCounter_(0)
   , maxFrameSyncErrorCounts_(10000)
+  , maxCountOpenSerialPort_(10)
   , frameOffset_(0)
   , readTimeout_(MAXIMUM_ACCEPTABLE_TIMEOUT)
   , timeoutCounter_(0)
@@ -433,10 +434,11 @@ bool RokubiminiSerialImpl::openSerialPort(bool keepOpening)
   // Block, continuously trying to open and initialize the serial-port, until signaled to stop or the serial port has
   // been opened
   bool open_port = false;
+  unsigned int counter_open_serial_port = 0;
   do
   {
     open_port = initSerialPort(port_);
-  } while (isRunning_ && keepOpening && !open_port);
+  } while (isRunning_ && keepOpening && !open_port && counter_open_serial_port++ <= maxCountOpenSerialPort_);
   if (!isRunning_)
   {
     // opening process was cancelled from somewhere else
@@ -660,7 +662,7 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
   usbFileDescriptor_ = open(port.c_str(), O_RDWR | O_NOCTTY);
   if (usbFileDescriptor_ < 0)
   {
-    ROS_ERROR("[%s] Failed to open serial-port: '%s'", name_.c_str(), port.c_str());
+    ROS_ERROR_THROTTLE(1.0, "[%s] Failed to open serial-port: '%s'", name_.c_str(), port.c_str());
     return false;
   }
 
