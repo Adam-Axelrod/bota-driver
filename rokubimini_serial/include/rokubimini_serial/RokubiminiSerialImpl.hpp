@@ -1193,6 +1193,13 @@ private:
    */
   unsigned int maxFrameSyncErrorCounts_;
   /**
+   * @var unsigned int maxCountOpenSerialPort_
+   *
+   * @brief Maximum attempts to open serial port.
+   *
+   */
+  unsigned int maxCountOpenSerialPort_;
+  /**
    * @var static uint64_t nsecPerSec_
    *
    * @brief The number of nanoseconds in a second.
