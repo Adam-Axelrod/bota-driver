@@ -194,6 +194,20 @@ public:
   bool getSerialNumber(unsigned int& serialNumber) override;
 
   /**
+   * @fn unsigned int fetchSerialNumber()
+   *
+   * @brief Accessor for device serial number.
+   *
+   * @return The fetched serial number.
+   *
+   */
+
+  inline unsigned int fetchSerialNumber() const
+  {
+    return serialNumber_;
+  }
+
+  /**
    * @fn bool getForceTorqueSamplingRate(int &samplingRate)
    *
    * @brief Gets the force torque sampling rate of the device.
@@ -374,15 +388,6 @@ public:
     return isRunning_;
   }
 
-  uint8_t getState();
-
-  std::string getSlaveStateString();
-
-  inline std::string getBusName() const
-  {
-    return bus_->getName();
-  }
-
   /**
    * @fn void createDataFlagsDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat)
    *
@@ -403,10 +408,25 @@ public:
 
   void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
 
+  /**
+   * @fn bool runsAsync()
+   *
+   * @brief Returns if the driver runs asynchronously.
+   * @return True if there is.
+   */
+
   bool runsAsync() const
   {
     return runsAsync_;
   }
+
+  /**
+   * @fn void setRunsAsync(bool runsAsync)
+   *
+   * @brief Sets the runsAsync_ variable.
+   * @param runsAsync The variable to set.
+   */
+
   void setRunsAsync(bool runsAsync)
   {
     runsAsync_ = runsAsync;
@@ -465,6 +485,24 @@ private:
    */
 
   bool readFileToBuffer(const std::string& filePath);
+
+  /**
+   * @fn uint8_t getState()
+   *
+   * @brief Returns the EtherCAT State of the device.
+   * @return The EtherCAT State.
+   */
+
+  uint8_t getState();
+
+  /**
+   * @fn std::string getSlaveStateString()
+   *
+   * @brief Returns the EtherCAT State of the device in a string.
+   * @return A string containing the EtherCAT State.
+   */
+
+  std::string getSlaveStateString();
 
   using PdoInfos = std::map<PdoTypeEnum, PdoInfo>;
 

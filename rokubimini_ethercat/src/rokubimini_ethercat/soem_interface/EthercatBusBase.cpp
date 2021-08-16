@@ -187,6 +187,7 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     slave->getSerialNumber(serial_number);
     ROS_INFO_STREAM("[" << getName() << "] "
                         << "S/N: " << serial_number);
+    slave->setSerialNumber(serial_number);
   }
   // Set up the communication IO mapping.
   // Note: ecx_config_map_group(..) requests the slaves to go to SAFE-OP.

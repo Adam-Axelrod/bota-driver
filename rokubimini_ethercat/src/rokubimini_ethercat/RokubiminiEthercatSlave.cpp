@@ -309,9 +309,7 @@ void RokubiminiEthercatSlave::updateConnectionStatus(diagnostic_updater::Diagnos
   }
   stat.add("EtherCAT Slave State", getSlaveStateString());
   stat.add("Product Name", getProductName());
-  unsigned int serial_number;
-  getSerialNumber(serial_number);
-  stat.add("Serial Number (S/N)", std::to_string(serial_number));
+  stat.add("Serial Number (S/N)", std::to_string(fetchSerialNumber()));
   stat.add("EtherCAT Interface", bus_->getName());
   stat.add("EtherCAT Address", std::to_string(address_));
   stat.add("Runs Async", runsAsync() ? "Yes" : "No");
