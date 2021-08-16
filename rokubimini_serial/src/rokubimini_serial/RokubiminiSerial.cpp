@@ -411,7 +411,7 @@ void RokubiminiSerial::updateConnectionStatus(diagnostic_updater::DiagnosticStat
 
 void RokubiminiSerial::createRosDiagnostics()
 {
-  connectionStatusUpdater_ = std::make_shared<diagnostic_updater::Updater>(*nh_);
+  connectionStatusUpdater_ = std::make_shared<diagnostic_updater::Updater>();
   unsigned int serial_number;
   implPtr_->getSerialNumber(serial_number);
   connectionStatusUpdater_->setHardwareID(std::to_string(serial_number));

@@ -1274,7 +1274,7 @@ void RokubiminiSerialImpl::updateDataFlags()
 
 void RokubiminiSerialImpl::resetDataFlags()
 {
-  currentDataFlagsDiagnostics_ = { 0 };
+  currentDataFlagsDiagnostics_ = DataStatus();
 }
 
 void RokubiminiSerialImpl::createDataFlagsDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat)
