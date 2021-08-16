@@ -381,12 +381,12 @@ public:
   void publishRosDiagnostics() override;
 
   /**
-   * @fn void showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   * @fn void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
    *
    * @brief Shows the Device Status of the rokubimini.
    *
    */
-  void showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
+  void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
 
   /**
    * @fn template <typename Value>
@@ -402,6 +402,26 @@ public:
    *
   */
   void setRunsAsync(bool runsAsync);
+
+  /**
+   * @fn void publishConnectionStatusDiagnostics()
+   *
+   * @brief Publishes the Connection Status Diagnostics to the "/diagnostics" topic.
+   *
+   *
+   */
+
+  void publishConnectionStatusDiagnostics();
+
+  /**
+   * @fn void publishDataFlagsDiagnostics(const ros::TimerEvent& event)
+   *
+   * @brief Publishes the Data Flags Diagnostics to the "/diagnostics" topic.
+   *
+   *
+   */
+
+  void publishDataFlagsDiagnostics(const ros::TimerEvent& event);
 
   template <typename Value>
   bool sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, Value& value);
@@ -559,8 +579,6 @@ protected:
    */
   geometry_msgs::Wrench meanWrenchOffset_;
 
-
-  RosPublisherPtr statusWordDiagnosticsPublisher_;
 };
 
 template <>

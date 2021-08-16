@@ -147,6 +147,9 @@ void RokubiminiSerialImpl::shutdown()
   // Signal for termination (all background thread)
   isRunning_ = false;
 
+  // change the connection state for ros diagnostics
+  connectionState_ = ConnectionState::DISCONNECTED;
+
   if (runsAsync())
   {
     // notify the publishing thread to stop
@@ -1231,7 +1234,7 @@ bool RokubiminiSerialImpl::clearReadBuffer()
   }
   return true;
 }
-void RokubiminiSerialImpl::showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+void RokubiminiSerialImpl::updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
 {
   if (!isConnected() && !isConnecting())
   {
@@ -1261,18 +1264,34 @@ void RokubiminiSerialImpl::showDeviceStatus(diagnostic_updater::DiagnosticStatus
   stat.add("Timeout Errors", std::to_string(timeoutCounter_));
 }
 
-void RokubiminiSerialImpl::createDataStatusDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat)
+void RokubiminiSerialImpl::updateDataFlags()
 {
   DataStatus data_status;
   getFrameDataStatus(data_status);
+  data_status.byte |= currentDataFlagsDiagnostics_.load().byte;
+  currentDataFlagsDiagnostics_ = data_status;
+}
+
+void RokubiminiSerialImpl::resetDataFlags()
+{
+  currentDataFlagsDiagnostics_ = { 0 };
+}
+
+void RokubiminiSerialImpl::createDataFlagsDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat)
+{
+  DataStatus data_status = currentDataFlagsDiagnostics_;
   std::bitset<16> bits(data_status.byte);
-  if (bits.any())
+  if (data_status.invalid_measurements)
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, "Errors in Data Status fields");
+    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, "Errors in Data Flags");
+  }
+  else if (data_status.app_took_too_long || data_status.overrange || data_status.raw_measurements)
+  {
+    stat.summary(diagnostic_msgs::DiagnosticStatus::WARN, "Warnings in Data Flags");
   }
   else
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, "No errors in Data Status fields");
+    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, "No errors in Data Flags");
   }
   stat.add("Sensor is skipping measurements", data_status.app_took_too_long ? "Yes" : "No");
   stat.add("Measuring range exceeded", data_status.overrange ? "Yes" : "No");

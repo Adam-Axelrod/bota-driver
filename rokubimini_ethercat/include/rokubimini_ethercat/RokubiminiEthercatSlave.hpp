@@ -382,9 +382,27 @@ public:
   {
     return bus_->getName();
   }
-  void createStatusWordDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat);
 
-  void showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
+  /**
+   * @fn void createDataFlagsDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   *
+   * @brief Creates the Data Flags Diagnostics status
+   * @param stat The status to be filled with the new diagnostics
+   *
+   */
+
+  void createDataFlagsDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat);
+
+  /**
+   * @fn void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   *
+   * @brief Fills the Device Connection Status (ROS diagnostics).
+   * @param stat The status to be filled with the new diagnostics.
+   *
+   */
+
+
+  void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
 
   bool runsAsync() const
   {
@@ -394,6 +412,24 @@ public:
   {
     runsAsync_ = runsAsync;
   }
+
+  /**
+   * @fn void resetDataFlags()
+   *
+   * @brief Resets the Data Flags variable `currentDataFlagsDiagnostics_`.
+   *
+   */
+
+  void resetDataFlags();
+
+  /**
+   * @fn void updateDataFlags()
+   *
+   * @brief Updates the Data Flags variable `currentDataFlagsDiagnostics_`.
+   *
+   */
+
+  void updateDataFlags();
 
 private:
   /**
@@ -510,6 +546,24 @@ private:
    *
    */
   std::atomic<bool> runsAsync_;
+
+  /**
+   * @var Statusword currentDataFlagsDiagnostics_
+   *
+   * @brief The current Data Flags Diagnostics (Data Status) which is updated when a new frame is published and is
+   * published by the DataFlagsDiagnosticsPublisher.
+   *
+   */
+  Statusword currentDataFlagsDiagnostics_;
+
+  /**
+   * @var mutable std::recursive_mutex dataFlagsMutex_
+   *
+   * @brief Mutex prohibiting simultaneous access to the Data Flags structure.
+   *
+   */
+
+  mutable std::recursive_mutex dataFlagsMutex_;
 };
 
 using RokubiminiEthercatSlavePtr = std::shared_ptr<RokubiminiEthercatSlave>;

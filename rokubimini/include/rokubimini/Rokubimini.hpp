@@ -29,6 +29,8 @@ class Rokubimini
 public:
   using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
   using DiagnosticsUpdaterPtr = std::shared_ptr<diagnostic_updater::Updater>;
+  using RosPublisherPtr = std::shared_ptr<ros::Publisher>;
+  using TimerPtr = std::shared_ptr<ros::Timer>;
   using ReadingCb = std::function<void(const std::string&, const Reading&)>;
   using ErrorCb = std::function<void(const std::string&)>;
   using ErrorRecoveredCb = std::function<void(const std::string&)>;
@@ -572,9 +574,6 @@ public:
    *
    */
   virtual void publishRosDiagnostics() = 0;
-  // {
-  //   updater_->update();
-  // }
 
 protected:
   /**
@@ -738,12 +737,28 @@ protected:
   std::multimap<int, DeviceReconnectedCb, std::greater<int>> deviceReconnectedCbs_;
 
   /**
-   * @var DiagnosticsUpdaterPtr updater_
+   * @var DiagnosticsUpdaterPtr connectionStatusUpdater_
    *
-   * @brief The ROS diagnostics updater
+   * @brief The Connection Status diagnostics updater
    *
    */
-  DiagnosticsUpdaterPtr updater_;
+  DiagnosticsUpdaterPtr connectionStatusUpdater_;
+
+  /**
+   * @var TimerPtr dataFlagsDiagnosticsTimer_
+   *
+   * @brief A timer for running the Data Flags Diagnostics update callback.
+   *
+   */
+  TimerPtr dataFlagsDiagnosticsTimer_;
+
+  /**
+   * @var RosPublisherPtr dataFlagsDiagnosticsPublisher_
+   *
+   * @brief The Publisher for publishing Data Flags Diagnostics.
+   *
+   */
+  RosPublisherPtr dataFlagsDiagnosticsPublisher_;
 };
 
 }  // namespace rokubimini

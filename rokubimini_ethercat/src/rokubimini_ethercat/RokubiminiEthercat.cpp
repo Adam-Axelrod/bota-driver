@@ -69,6 +69,8 @@ void RokubiminiEthercat::updateProcessReading()
 void RokubiminiEthercat::shutdownWithCommunication()
 {
   slavePtr_->shutdown();
+  // publish the last diagnostics before shutdown
+  connectionStatusUpdater_->force_update();
 }
 
 bool RokubiminiEthercat::deviceIsMissing() const
@@ -168,7 +170,7 @@ void RokubiminiEthercat::createRosPublishers()
 
   temperaturePublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiTemperatureRos>(
       nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/temperature", 10, false));
-  statusWordDiagnosticsPublisher_ =
+  dataFlagsDiagnosticsPublisher_ =
       std::make_shared<ros::Publisher>(nh_->advertise<diagnostic_msgs::DiagnosticArray>("/diagnostics", 10, false));
 }
 
@@ -211,22 +213,8 @@ void RokubiminiEthercat::publishRosMessages()
   wrenchPublisher_->publish(reading.getWrench());
   imuPublisher_->publish(reading.getImu());
   temperaturePublisher_->publish(reading.getTemperature());
-
-  // publish the Data Status Diagnostics
-  diagnostic_updater::DiagnosticStatusWrapper stat;
-  slavePtr_->createStatusWordDiagnostics(stat);
-  // set the namespace of the diagnostics status
-  stat.name = nh_->getNamespace().substr(1) + ": " + getName() + ": Data Status";
-  // set the hardware ID
-  unsigned int serial_number;
-  getSerialNumber(serial_number);
-  stat.hardware_id = std::to_string(serial_number);
-  // create the diagnostics array and fill it with the Diagnostics Status message
-  diagnostic_msgs::DiagnosticArray diagnostics_array;
-  diagnostics_array.status.emplace_back(stat);
-  // fill the Header
-  diagnostics_array.header.stamp = ros::Time::now();
-  statusWordDiagnosticsPublisher_->publish(diagnostics_array);
+  // update the data flags to be used by diagnostics
+  slavePtr_->updateDataFlags();
 }
 
 void RokubiminiEthercat::signalShutdown()
@@ -236,22 +224,52 @@ void RokubiminiEthercat::signalShutdown()
   kill(getpid(), SIGINT);
 }
 
-void RokubiminiEthercat::showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+void RokubiminiEthercat::updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
 {
-  slavePtr_->showDeviceStatus(stat);
+  slavePtr_->updateConnectionStatus(stat);
 }
 
 void RokubiminiEthercat::createRosDiagnostics()
 {
-  updater_ = std::make_shared<diagnostic_updater::Updater>(*nh_);
+  connectionStatusUpdater_ = std::make_shared<diagnostic_updater::Updater>(*nh_);
   unsigned int serial_number;
   getSerialNumber(serial_number);
-  updater_->setHardwareID(std::to_string(serial_number));
-  updater_->add(getName() + ": Status", this, &RokubiminiEthercat::showDeviceStatus);
+  connectionStatusUpdater_->setHardwareID(std::to_string(serial_number));
+  connectionStatusUpdater_->add(getName() + ": Status", this, &RokubiminiEthercat::updateConnectionStatus);
+  // create the timer for the data flags diagnostics
+  dataFlagsDiagnosticsTimer_ = std::make_shared<ros::Timer>(
+      nh_->createTimer(ros::Duration(0.1), &RokubiminiEthercat::publishDataFlagsDiagnostics, this));
 }
+
 void RokubiminiEthercat::publishRosDiagnostics()
 {
-  updater_->update();
+  publishConnectionStatusDiagnostics();
+}
+
+void RokubiminiEthercat::publishConnectionStatusDiagnostics()
+{
+  connectionStatusUpdater_->update();
+}
+
+void RokubiminiEthercat::publishDataFlagsDiagnostics(const ros::TimerEvent& event)
+{
+  // publish the Data Status Diagnostics
+  diagnostic_updater::DiagnosticStatusWrapper stat;
+  slavePtr_->createDataFlagsDiagnostics(stat);
+  // reset the data flags
+  slavePtr_->resetDataFlags();
+  // set the namespace of the diagnostics status
+  stat.name = nh_->getNamespace().substr(1) + ": " + getName() + ": Data Flags";
+  // set the hardware ID
+  unsigned int serial_number;
+  getSerialNumber(serial_number);
+  stat.hardware_id = std::to_string(serial_number);
+  // create the diagnostics array and fill it with the Diagnostics Status message
+  diagnostic_msgs::DiagnosticArray diagnostics_array;
+  diagnostics_array.status.emplace_back(stat);
+  // fill the Header
+  diagnostics_array.header.stamp = ros::Time::now();
+  dataFlagsDiagnosticsPublisher_->publish(diagnostics_array);
 }
 
 bool RokubiminiEthercat::firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateEthercat::Request& request,

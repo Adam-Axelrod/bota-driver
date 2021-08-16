@@ -362,12 +362,12 @@ public:
   void publishRosDiagnostics() override;
 
   /**
-   * @fn void showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   * @fn void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
    *
-   * @brief Checks the Error State of the device and adds it to the diagnostics status.
+   * @brief Updates the Connection Status of the device and adds it to the diagnostics status.
    *
    */
-  void showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
+  void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
 
   /**
    * @fn void signalShutdown()
@@ -428,7 +428,35 @@ public:
    */
   void update();
 
+  /**
+   * @fn void parseCommunicationMsgs()
+   *
+   * @brief Parses the incoming communication msgs from the device. 
+   *
+   *
+   */
+
   void parseCommunicationMsgs();
+
+  /**
+   * @fn void publishDataFlagsDiagnostics(const ros::TimerEvent& event)
+   *
+   * @brief Publishes the Data Flags Diagnostics to the "/diagnostics" topic.
+   *
+   *
+   */
+
+  void publishDataFlagsDiagnostics(const ros::TimerEvent& event);
+
+  /**
+   * @fn void publishConnectionStatusDiagnostics()
+   *
+   * @brief Publishes the Connection Status Diagnostics to the "/diagnostics" topic.
+   *
+   *
+   */
+
+  void publishConnectionStatusDiagnostics();
 
 protected:
   /**
@@ -541,7 +569,6 @@ protected:
    */
   std::thread publishingThread_;
 
-  RosPublisherPtr dataStatusDiagnosticsPublisher_;
 };
 
 }  // namespace serial

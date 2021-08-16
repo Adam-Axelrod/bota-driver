@@ -285,7 +285,7 @@ std::string RokubiminiEthercatSlave::getSlaveStateString()
   return STATE_TO_STRING.find(state)->second;
 }
 
-void RokubiminiEthercatSlave::showDeviceStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+void RokubiminiEthercatSlave::updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
 {
   if (getState() == EC_STATE_INIT)
   {
@@ -317,19 +317,40 @@ void RokubiminiEthercatSlave::showDeviceStatus(diagnostic_updater::DiagnosticSta
   stat.add("Runs Async", runsAsync() ? "Yes" : "No");
 }
 
-void RokubiminiEthercatSlave::createStatusWordDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat)
+void RokubiminiEthercatSlave::updateDataFlags()
 {
   Reading reading;
   getReading(reading);
   Statusword status_word = reading.getStatusword();
+  std::lock_guard<std::recursive_mutex> lock(dataFlagsMutex_);
+  status_word.setData(status_word.getData() | currentDataFlagsDiagnostics_.getData());
+  currentDataFlagsDiagnostics_ = status_word;
+}
+
+void RokubiminiEthercatSlave::resetDataFlags()
+{
+  std::lock_guard<std::recursive_mutex> lock(dataFlagsMutex_);
+  currentDataFlagsDiagnostics_ = Statusword();
+}
+
+void RokubiminiEthercatSlave::createDataFlagsDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat)
+{
+  std::lock_guard<std::recursive_mutex> lock(dataFlagsMutex_);
+  Statusword status_word = currentDataFlagsDiagnostics_;
   std::bitset<32> bits(status_word.getData());
-  if (bits.any())
+  if (status_word.hasErrorAdcSaturated() || status_word.hasErrorAccSaturated() || status_word.hasErrorGyroSaturated() ||
+      status_word.hasErrorAdcOutOfSync() || status_word.hasErrorSensingRangeExceeded() ||
+      status_word.hasFatalSupplyVoltage())
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, "Errors in Statusword fields");
+    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, "Errors in Data Flags");
+  }
+  else if (status_word.hasWarningOvertemperature())
+  {
+    stat.summary(diagnostic_msgs::DiagnosticStatus::WARN, "Errors in Data Flags");
   }
   else
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, "No errors in Statusword fields");
+    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, "No errors in Data Flags");
   }
   stat.add("ADC Saturated", bits[0] ? "Yes" : "No");
   stat.add("ACC Saturated", bits[1] ? "Yes" : "No");
@@ -405,6 +426,17 @@ void RokubiminiEthercatSlave::updateWrite()
 
 void RokubiminiEthercatSlave::shutdown()
 {
+  /*
+  * In a normal shutdown this func is called first before the bus shutdown (it's called from shutdownWithCommunication of RokubiminiEthercat).
+  * This causes a race condition between the thread running the ros_diagnostics::Updater callback and the thread running the soem interface.
+  * If this code block doesn't exist, there will be a force update of the ros diagnostics BEFORE calling the bus shutdown.
+  * If the former (ros_diagnostics::Updater) locks before the latter (soem interface), the ros diagnostics won't be informed for the change of state.
+  * In the other case (bus shuts down first), there will be no bus (it has been shutdown) to call its function getState() to get the state and inform the ros_diagnostics::Updater.
+  * In this case, an error occurs with message "No message was set" (it fits our logic and goes to the error state, but not with the correct msg).
+  * If this logic is added here, the slave is going to INIT state (without the bus shutting down), the ros_diagnostics::Updater is informed and then the bus shuts down.
+  */
+  setState(EC_STATE_INIT);
+  waitForState(EC_STATE_INIT);
 }
 
 void RokubiminiEthercatSlave::setState(const uint16_t state)
