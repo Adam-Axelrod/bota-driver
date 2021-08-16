@@ -23,7 +23,6 @@ class RokubiminiBusManager : public bota_node::Node
 {
 public:
   using DiagnosticsUpdaterPtr = std::shared_ptr<diagnostic_updater::Updater>;
-  using DiagnosticStatusWrapperPtr = std::shared_ptr<diagnostic_updater::DiagnosticStatusWrapper>;
   using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
   /**
    * @fn RokubiminiBusManager()
@@ -415,9 +414,6 @@ public:
    *
    */
   virtual void publishBusManagerRosDiagnostics() = 0;
-  // {
-  //   updater_->update();
-  // }
 
   /**
    * @fn void publishRokubiminiRosDiagnostics() const
@@ -564,8 +560,6 @@ protected:
    *
    */
   DiagnosticsUpdaterPtr updater_;
-
-  // DiagnosticStatusWrapperPtr deviceInfo_;
 };
 
 }  // namespace rokubimini

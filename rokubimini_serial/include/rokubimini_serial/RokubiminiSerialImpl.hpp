@@ -917,7 +917,7 @@ private:
   ConnectionState getConnectionState() const;
 
   /**
-   * @fn ErrorState getErrorState() const
+   * @fn ErrorFlags getErrorFlags() const
    *
    * @brief Gets the current error status.
    *

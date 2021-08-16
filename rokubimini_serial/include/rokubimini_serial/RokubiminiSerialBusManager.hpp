@@ -131,7 +131,21 @@ public:
    */
   double loadTimeStep() override;
 
+  /**
+   * @fn void createBusManagerRosDiagnostics()
+   *
+   * @brief Create the ROS Diagnostics of the Bus Manager.
+   *
+   */
+
   void createBusManagerRosDiagnostics() override{ /* do nothing */ };
+
+  /**
+   * @fn void publishBusManagerRosDiagnostics()
+   *
+   * @brief Publish the ROS Diagnostics of the Bus Manager.
+   *
+   */
 
   void publishBusManagerRosDiagnostics() override{ /* do nothing */ };
 

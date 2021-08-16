@@ -427,7 +427,15 @@ std::vector<std::string> RokubiminiSerialImpl::getErrorStrings() const
     }
     if (errorFlags_.frame_sync == 1)
     {
-      errors.emplace_back("Sync Errors have occurred in the Serial Communication.");
+      errors.emplace_back("Frame Sync Errors have occurred in the Serial Communication.");
+    }
+    if (errorFlags_.timeout == 1)
+    {
+      errors.emplace_back("Timeout Errors have occurred in the Serial Communication.");
+    }
+    if (errorFlags_.polling_sync == 1)
+    {
+      errors.emplace_back("Polling Sync Errors have occurred in the Serial Communication.");
     }
   }
   else
