@@ -112,7 +112,6 @@ public:
 
   virtual bool getSerialNumber(unsigned int& serialNumber) = 0;
 
-
   /**
    * @fn bool setSerialNumber(unsigned int &serialNumber)
    *
@@ -311,7 +310,7 @@ protected:
    * @brief The serial number of the device.
    *
    */
-  unsigned int serialNumber_ { 0 };
+  unsigned int serialNumber_{ 0 };
 };
 
 using EthercatSlaveBasePtr = std::shared_ptr<EthercatSlaveBase>;
