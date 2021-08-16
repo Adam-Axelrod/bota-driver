@@ -415,7 +415,8 @@ void RokubiminiSerial::createRosDiagnostics()
   unsigned int serial_number;
   implPtr_->getSerialNumber(serial_number);
   connectionStatusUpdater_->setHardwareID(std::to_string(serial_number));
-  connectionStatusUpdater_->add(getName() + ": Device Connection Status", this, &RokubiminiSerial::updateConnectionStatus);
+  connectionStatusUpdater_->add(getName() + ": Device Connection Status", this,
+                                &RokubiminiSerial::updateConnectionStatus);
   // create the timer for the data flags diagnostics
   dataFlagsDiagnosticsTimer_ = std::make_shared<ros::Timer>(
       nh_->createTimer(ros::Duration(0.1), &RokubiminiSerial::publishDataFlagsDiagnostics, this));

@@ -401,7 +401,6 @@ public:
    *
    */
 
-
   void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
 
   bool runsAsync() const

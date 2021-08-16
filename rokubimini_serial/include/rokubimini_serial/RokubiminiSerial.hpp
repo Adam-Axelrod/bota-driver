@@ -431,7 +431,7 @@ public:
   /**
    * @fn void parseCommunicationMsgs()
    *
-   * @brief Parses the incoming communication msgs from the device. 
+   * @brief Parses the incoming communication msgs from the device.
    *
    *
    */
@@ -568,7 +568,6 @@ protected:
    *
    */
   std::thread publishingThread_;
-
 };
 
 }  // namespace serial

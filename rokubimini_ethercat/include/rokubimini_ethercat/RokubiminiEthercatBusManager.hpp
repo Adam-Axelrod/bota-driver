@@ -186,7 +186,7 @@ public:
 
   void createBusManagerRosDiagnostics() override{ /* do nothing */ };
 
-  void publishBusManagerRosDiagnostics() override { /* do nothing */ };
+  void publishBusManagerRosDiagnostics() override{ /* do nothing */ };
 
 protected:
   /**

@@ -578,7 +578,6 @@ protected:
    *
    */
   geometry_msgs::Wrench meanWrenchOffset_;
-
 };
 
 template <>
