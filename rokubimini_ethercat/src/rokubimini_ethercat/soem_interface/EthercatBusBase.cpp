@@ -302,11 +302,6 @@ void EthercatBusBase::shutdown()
     waitForState(EC_STATE_INIT);
   }
 
-  for (auto& slave : slaves_)
-  {
-    slave->shutdown();
-  }
-
   // Close the port.
   if (ecatContext_.port != nullptr)
   {
