@@ -18,11 +18,11 @@
     <param name="rokubiminis/ft_sensor1/ethercat_address" type="int" value="1" />
   </node>
 
-  <test test-name="bota_driver_testing_ft_offsets_ft_sensor0" pkg="bota_driver_testing" type="bota_driver_testing_ft_offsets">
+  <test test-name="bota_driver_testing_ft_offsets_ft_sensor0" pkg="bota_driver_testing" type="bota_driver_testing_ft_offsets_sync">
     <param name="topic_name" value="/bus0/ft_sensor0/ft_sensor_readings/wrench" />
     <param name="test_duration" value="30.0" />
   </test>
-  <test test-name="bota_driver_testing_ft_offsets_ft_sensor1" pkg="bota_driver_testing" type="bota_driver_testing_ft_offsets">
+  <test test-name="bota_driver_testing_ft_offsets_ft_sensor1" pkg="bota_driver_testing" type="bota_driver_testing_ft_offsets_sync">
     <param name="topic_name" value="/bus1/ft_sensor1/ft_sensor_readings/wrench" />
     <param name="test_duration" value="30.0" />
   </test>
