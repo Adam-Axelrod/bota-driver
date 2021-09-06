@@ -162,6 +162,15 @@ For using a `launch` file with `gdb`, you need the following XML element:
 ```xml
   <arg name="launch_prefix_gdb" default="gdb -ex run --args" />
 ```
+
+### ROS Diagnostics
+
+The `bota_driver` uses the ROS diagnostics ([`diagnostics`](http://wiki.ros.org/diagnostics)) for providing feedback related to the current connection and data status of the connected devices. To monitor the diagnostics, the user should run in a separate terminal window the following command, after a ROS master has been started (otherwise `roscore` must run):
+
+```bash
+rosrun rqt_runtime_monitor rqt_runtime_monitor
+```
+
 ### Configuration
 
 In order to run your existing setup, you should modify accordingly the launch file that matches your case (`serial` or `ethercat`  - found in `rokubimini_[serial|ethercat]/launch` directory). In these `launch` files, there are two kinds of parameters; parameters for each rokubimini and parameters for the bus.
@@ -206,7 +215,8 @@ None
 * **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/reading`** (`rokubimini_msgs/Reading`)
 * **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/imu`** ([`sensor_msgs/Imu`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Imu.html))
 * **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/wrench`** ([`geometry_msgs/WrenchStamped`](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/WrenchStamped.html))
-* **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/temperature`** ([`sensor_msgs/Temperautre`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Temperature.html))
+* **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/temperature`** ([`sensor_msgs/Temperature`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Temperature.html))
+* **`/diagnostics`** ([`diagnostic_msgs/DiagnosticArray`](http://docs.ros.org/en/melodic/api/diagnostic_msgs/html/msg/DiagnosticArray.html))
 
 ### Services
 
