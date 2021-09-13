@@ -5,7 +5,7 @@
       <param name="port" type="string" value="/dev/ttyUSB0" />
       <param name="rokubiminis/ft_sensor0/name" type="string" value="ft_sensor0" />
       <param name="rokubiminis/ft_sensor0/product_name" type="string" value="BFT-SEN-11-02-03" />
-      <rosparam ns="rokubiminis/ft_sensor0" command="load" file="$(find bota_driver_testing)/config/rokubimini_sensor_test_default.yaml" />
+      <rosparam ns="rokubiminis/ft_sensor0" command="load" file="$(find rokubimini)/config/rokubimini_sensor.yaml" />
     </node>
     <node name="bus1" pkg="rokubimini_ethercat" type="rokubimini_ethercat_bus_manager_node" output="screen" launch-prefix="ethercat_grant" required="true">
       <param name="num_spinners" type="int" value="1" />
@@ -13,7 +13,7 @@
       <param name="ethercat_bus" type="string" value="enx3c8cf8fb1b86" />
       <param name="rokubiminis/ft_sensor1/name" type="string" value="ft_sensor1" />
       <param name="rokubiminis/ft_sensor1/product_name" type="string" value="BFT-ROKS-ECAT-M8" />
-      <rosparam ns="rokubiminis/ft_sensor1" command="load" file="$(find bota_driver_testing)/config/rokubimini_sensor_test_default.yaml" />
+      <rosparam ns="rokubiminis/ft_sensor1" command="load" file="$(find rokubimini)/config/rokubimini_sensor.yaml" />
       <param name="rokubiminis/ft_sensor1/ethercat_address" type="int" value="1" />
     </node>  
     <test test-name="botaDriverParamTest_time_step_serial" pkg="rostest" type="paramtest" name="time_step_serial">
@@ -214,220 +214,184 @@
       <param name="test_duration" value="1.0" />
       <param name="wait_time" value="1.0" />
   </test>
-    <test test-name="botaDriverParamTest_1_1" pkg="rostest" type="paramtest" name="cm1_1">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/1_1" />
-      <param name="param_value_expected" value="-0.0120389" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_1_2" pkg="rostest" type="paramtest" name="cm1_2">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/1_2" />
-      <param name="param_value_expected" value="0.0206676" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_1_3" pkg="rostest" type="paramtest" name="cm1_3">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/1_3" />
-      <param name="param_value_expected" value="0.0011164" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_1_4" pkg="rostest" type="paramtest" name="cm1_4">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/1_4" />
-      <param name="param_value_expected" value="0.0010681" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_1_5" pkg="rostest" type="paramtest" name="cm1_5">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/1_5" />
-      <param name="param_value_expected" value="0.0006295" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_1_6" pkg="rostest" type="paramtest" name="cm1_6">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/1_6" />
-      <param name="param_value_expected" value="0.0002029" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_2_1" pkg="rostest" type="paramtest" name="cm2_1">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/2_1" />
-      <param name="param_value_expected" value="-0.0109678" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_2_2" pkg="rostest" type="paramtest" name="cm2_2">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/2_2" />
-      <param name="param_value_expected" value="-0.0207696" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_2_3" pkg="rostest" type="paramtest" name="cm2_3">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/2_3" />
-      <param name="param_value_expected" value="-0.0004745" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_2_4" pkg="rostest" type="paramtest" name="cm2_4">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/2_4" />
-      <param name="param_value_expected" value="-0.0010578" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_2_5" pkg="rostest" type="paramtest" name="cm2_5">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/2_5" />
-      <param name="param_value_expected" value="0.0005841" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_2_6" pkg="rostest" type="paramtest" name="cm2_6">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/2_6" />
-      <param name="param_value_expected" value="0.0001810" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_3_1" pkg="rostest" type="paramtest" name="cm3_1">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/3_1" />
-      <param name="param_value_expected" value="0.0217535" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_3_2" pkg="rostest" type="paramtest" name="cm3_2">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/3_2" />
-      <param name="param_value_expected" value="-0.0005980" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_3_3" pkg="rostest" type="paramtest" name="cm3_3">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/3_3" />
-      <param name="param_value_expected" value="-0.0002701" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_3_4" pkg="rostest" type="paramtest" name="cm3_4">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/3_4" />
-      <param name="param_value_expected" value="-0.0000395" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_3_5" pkg="rostest" type="paramtest" name="cm3_5">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/3_5" />
-      <param name="param_value_expected" value="-0.0011409" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_3_6" pkg="rostest" type="paramtest" name="cm3_6">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/3_6" />
-      <param name="param_value_expected" value="0.0001944" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_4_1" pkg="rostest" type="paramtest" name="cm4_1">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/4_1" />
-      <param name="param_value_expected" value="0.0155252" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_4_2" pkg="rostest" type="paramtest" name="cm4_2">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/4_2" />
-      <param name="param_value_expected" value="0.0100866" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_4_3" pkg="rostest" type="paramtest" name="cm4_3">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/4_3" />
-      <param name="param_value_expected" value="-0.0148265" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_4_4" pkg="rostest" type="paramtest" name="cm4_4">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/4_4" />
-      <param name="param_value_expected" value="0.0003659" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_4_5" pkg="rostest" type="paramtest" name="cm4_5">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/4_5" />
-      <param name="param_value_expected" value="-0.0005838" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_4_6" pkg="rostest" type="paramtest" name="cm4_6">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/4_6" />
-      <param name="param_value_expected" value="0.0000055" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_5_1" pkg="rostest" type="paramtest" name="cm5_1">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/5_1" />
-      <param name="param_value_expected" value="-0.0169726" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_5_2" pkg="rostest" type="paramtest" name="cm5_2">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/5_2" />
-      <param name="param_value_expected" value="0.0114251" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_5_3" pkg="rostest" type="paramtest" name="cm5_3">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/5_3" />
-      <param name="param_value_expected" value="-0.0146247" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_5_4" pkg="rostest" type="paramtest" name="cm5_4">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/5_4" />
-      <param name="param_value_expected" value="0.0004339" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_5_5" pkg="rostest" type="paramtest" name="cm5_5">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/5_5" />
-      <param name="param_value_expected" value="0.0006094" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_5_6" pkg="rostest" type="paramtest" name="cm5_6">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/5_6" />
-      <param name="param_value_expected" value="0.0000011" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_6_1" pkg="rostest" type="paramtest" name="cm6_1">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/6_1" />
-      <param name="param_value_expected" value="-0.0001013" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_6_2" pkg="rostest" type="paramtest" name="cm6_2">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/6_2" />
-      <param name="param_value_expected" value="-0.0197085" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_6_3" pkg="rostest" type="paramtest" name="cm6_3">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/6_3" />
-      <param name="param_value_expected" value="-0.0146952" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_6_4" pkg="rostest" type="paramtest" name="cm6_4">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/6_4" />
-      <param name="param_value_expected" value="-0.0007251" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_6_5" pkg="rostest" type="paramtest" name="cm6_5">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/6_5" />
-      <param name="param_value_expected" value="-0.0000145" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
-    <test test-name="botaDriverParamTest_6_6" pkg="rostest" type="paramtest" name="cm6_6">
-      <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/6_6" />
-      <param name="param_value_expected" value="-0.0000077" />
-      <param name="test_duration" value="1.0" />
-      <param name="wait_time" value="1.0" />
-  </test>
+  <test test-name="botaDriverParamTest_1_1" pkg="rostest" type="paramtest" name="cm1_1">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/1_1" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_1_2" pkg="rostest" type="paramtest" name="cm1_2">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/1_2" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_1_3" pkg="rostest" type="paramtest" name="cm1_3">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/1_3" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_1_4" pkg="rostest" type="paramtest" name="cm1_4">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/1_4" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_1_5" pkg="rostest" type="paramtest" name="cm1_5">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/1_5" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_1_6" pkg="rostest" type="paramtest" name="cm1_6">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/1_6" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_2_1" pkg="rostest" type="paramtest" name="cm2_1">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/2_1" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_2_2" pkg="rostest" type="paramtest" name="cm2_2">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/2_2" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_2_3" pkg="rostest" type="paramtest" name="cm2_3">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/2_3" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_2_4" pkg="rostest" type="paramtest" name="cm2_4">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/2_4" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_2_5" pkg="rostest" type="paramtest" name="cm2_5">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/2_5" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_2_6" pkg="rostest" type="paramtest" name="cm2_6">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/2_6" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_3_1" pkg="rostest" type="paramtest" name="cm3_1">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/3_1" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_3_2" pkg="rostest" type="paramtest" name="cm3_2">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/3_2" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_3_3" pkg="rostest" type="paramtest" name="cm3_3">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/3_3" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_3_4" pkg="rostest" type="paramtest" name="cm3_4">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/3_4" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_3_5" pkg="rostest" type="paramtest" name="cm3_5">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/3_5" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_3_6" pkg="rostest" type="paramtest" name="cm3_6">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/3_6" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_4_1" pkg="rostest" type="paramtest" name="cm4_1">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/4_1" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_4_2" pkg="rostest" type="paramtest" name="cm4_2">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/4_2" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_4_3" pkg="rostest" type="paramtest" name="cm4_3">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/4_3" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_4_4" pkg="rostest" type="paramtest" name="cm4_4">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/4_4" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_4_5" pkg="rostest" type="paramtest" name="cm4_5">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/4_5" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_4_6" pkg="rostest" type="paramtest" name="cm4_6">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/4_6" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_5_1" pkg="rostest" type="paramtest" name="cm5_1">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/5_1" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_5_2" pkg="rostest" type="paramtest" name="cm5_2">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/5_2" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_5_3" pkg="rostest" type="paramtest" name="cm5_3">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/5_3" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_5_4" pkg="rostest" type="paramtest" name="cm5_4">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/5_4" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_5_5" pkg="rostest" type="paramtest" name="cm5_5">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/5_5" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_5_6" pkg="rostest" type="paramtest" name="cm5_6">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/5_6" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_6_1" pkg="rostest" type="paramtest" name="cm6_1">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/6_1" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_6_2" pkg="rostest" type="paramtest" name="cm6_2">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/6_2" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_6_3" pkg="rostest" type="paramtest" name="cm6_3">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/6_3" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_6_4" pkg="rostest" type="paramtest" name="cm6_4">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/6_4" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_6_5" pkg="rostest" type="paramtest" name="cm6_5">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/6_5" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
+  <test test-name="botaDriverParamTest_6_6" pkg="rostest" type="paramtest" name="cm6_6">
+    <param name="param_name_target" value="/bus0/rokubiminis/ft_sensor0/sensor_calibration/calibration_matrix/6_6" />
+    <param name="test_duration" value="1.0" />
+    <param name="wait_time" value="1.0" />
+</test>
   </launch>
