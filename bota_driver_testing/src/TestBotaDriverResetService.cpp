@@ -137,9 +137,9 @@ TEST_F(BotaDriverTestResetService, CustomWrench)
     }
   }
   ASSERT_GT(msgCount_, 0U);
-  EXPECT_NEAR(meanWrenchOffset_.force.x, fx_, 3.0);
-  EXPECT_NEAR(meanWrenchOffset_.force.y, fy_, 3.0);
-  EXPECT_NEAR(meanWrenchOffset_.force.z, fz_, 3.0);
+  EXPECT_NEAR(meanWrenchOffset_.force.x, fx_, 5.0);
+  EXPECT_NEAR(meanWrenchOffset_.force.y, fy_, 5.0);
+  EXPECT_NEAR(meanWrenchOffset_.force.z, fz_, 5.0);
   EXPECT_NEAR(meanWrenchOffset_.torque.x, tx_, 0.1);
   EXPECT_NEAR(meanWrenchOffset_.torque.y, ty_, 0.1);
   EXPECT_NEAR(meanWrenchOffset_.torque.z, tz_, 0.1);

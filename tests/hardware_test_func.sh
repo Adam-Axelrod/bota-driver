@@ -7,5 +7,5 @@ cd $HOME/.ros && catkin_test_results
 if [ $? -ne 0 ]; then
     RED='\033[0;31m'
     echo -e "${RED}Hardware test failed."
-    exit 0
+    exit 1
 fi
