@@ -37,11 +37,18 @@
       </visual>
       <collision>
         <origin
-          xyz="0 0 0"
+          xyz="0 0 0.011"
           rpy="0 0 0" />
         <geometry>
-          <mesh
-            filename="package://rokubimini_description/meshes/BFT_SENS_SER_M8/mounting.STL" />
+          <cylinder radius="0.035" length="0.028"/>
+        </geometry>
+      </collision>
+      <collision>
+        <origin
+          xyz="0 0.051 0.0115"
+          rpy="1.57 0 0" />
+        <geometry>
+          <cylinder radius="0.0065" length="0.032"/>
         </geometry>
       </collision>
     </link>
@@ -78,11 +85,10 @@
       </visual>
       <collision>
         <origin
-          xyz="0 0 0"
+          xyz="0 0 -0.005"
           rpy="0 0 0" />
         <geometry>
-          <mesh
-            filename="package://rokubimini_description/meshes/BFT_SENS_SER_M8/wrench.STL" />
+          <cylinder radius="0.0315" length="0.01"/>
         </geometry>
       </collision>
     </link>
