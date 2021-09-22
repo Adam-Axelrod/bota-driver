@@ -36,11 +36,18 @@
       </visual>
       <collision>
         <origin
-          xyz="0 0 0"
+          xyz="0 -0.002 0.0075"
           rpy="0 0 0" />
         <geometry>
-          <mesh
-            filename="package://rokubimini_description/meshes/realsense_adapter/Realsense_adapter_mounting.STL" />
+          <box size="0.024 0.02 0.015" />
+        </geometry>
+      </collision>
+      <collision>
+        <origin
+          xyz="0 -0.009 0.022"
+          rpy="0 0 0" />
+        <geometry>
+          <box size="0.065 0.006 0.014" />
         </geometry>
       </collision>
     </link>
