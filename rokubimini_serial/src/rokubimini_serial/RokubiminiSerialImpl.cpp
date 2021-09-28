@@ -198,7 +198,6 @@ bool RokubiminiSerialImpl::connect()
   frameSyncErrorCounter_ = 0;
   timeoutCounter_ = 0;
   errorFlags_ = { 0 };
-  // errorState_ = ErrorState::NO_ERROR;
 
   // Check if the driver is set to run in threaded mode
   if (!runInThreadedMode_)
@@ -955,7 +954,6 @@ bool RokubiminiSerialImpl::setConfigMode()
     frameCrcErrorCounter_ = 0;
     frameSyncErrorCounter_ = 0;
     timeoutCounter_ = 0;
-    // errorState_ = ErrorState::NO_ERROR;
     errorFlags_ = { 0 };
     return true;
   }
@@ -1029,7 +1027,6 @@ bool RokubiminiSerialImpl::setInitMode()
     frameSuccessCounter_ = 0;
     frameCrcErrorCounter_ = 0;
     frameSyncErrorCounter_ = 0;
-    // errorState_ = ErrorState::NO_ERROR;
     errorFlags_ = { 0 };
     return true;
   }

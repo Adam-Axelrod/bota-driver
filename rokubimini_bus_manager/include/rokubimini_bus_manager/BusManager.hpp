@@ -373,13 +373,6 @@ public:
     }
   }
 
-  /**
-   * @fn void createBusManagerRosDiagnostics() const
-   *
-   * @brief Creates ROS Diagnostics for the Bus Manager. It's virtual since it's implementation specific.
-   *
-   */
-  virtual void createBusManagerRosDiagnostics() = 0;
 
   /**
    * @fn void createRokubiminiRosDiagnostics() const
@@ -552,14 +545,6 @@ protected:
    */
 
   std::atomic<bool> isRunning_{ false };
-
-  /**
-   * @var DiagnosticsUpdaterPtr updater_
-   *
-   * @brief The ROS diagnostics updater for the Bus Manager.
-   *
-   */
-  DiagnosticsUpdaterPtr updater_;
 };
 
 }  // namespace rokubimini
