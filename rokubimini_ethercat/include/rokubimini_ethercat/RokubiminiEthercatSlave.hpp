@@ -31,8 +31,8 @@ namespace ethercat
  */
 
 const static std::map<uint8_t, std::string> STATE_TO_STRING = { { EC_STATE_INIT, "Initialization state" },
-                                                                { EC_STATE_PRE_OP, "Pre-operational state" },
-                                                                { EC_STATE_SAFE_OP, "Safe-operational state" },
+                                                                { EC_STATE_PRE_OP, "Pre-Operational state" },
+                                                                { EC_STATE_SAFE_OP, "Safe-Operational state" },
                                                                 { EC_STATE_OPERATIONAL, "Operational state" } };
 class RokubiminiEthercatSlave : public rokubimini::soem_interface::EthercatSlaveBase
 {
@@ -496,13 +496,22 @@ private:
   uint8_t getState();
 
   /**
+   * @fn uint16_t getALStatusCode()
+   *
+   * @brief Returns the AL Status Code of the slave.
+   * @return The AL Status Code.
+   */
+  uint16_t getALStatusCode();
+
+  /**
    * @fn std::string getSlaveStateString()
    *
    * @brief Returns the EtherCAT State of the device in a string.
+   * @param state The state to look up.
    * @return A string containing the EtherCAT State.
    */
 
-  std::string getSlaveStateString();
+  std::string getSlaveStateString(uint8_t state);
 
   using PdoInfos = std::map<PdoTypeEnum, PdoInfo>;
 

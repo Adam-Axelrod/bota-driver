@@ -279,23 +279,36 @@ uint8_t RokubiminiEthercatSlave::getState()
   return bus_->getSlaveState(address_);
 }
 
-std::string RokubiminiEthercatSlave::getSlaveStateString()
+uint16_t RokubiminiEthercatSlave::getALStatusCode()
 {
-  uint8_t state = getState();
+  return bus_->getSlaveALStatusCode(address_);
+}
+
+std::string RokubiminiEthercatSlave::getSlaveStateString(uint8_t state)
+{
   return STATE_TO_STRING.find(state)->second;
 }
 
 void RokubiminiEthercatSlave::updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
 {
-  if (getState() == EC_STATE_INIT)
+  // although SOEM names it state, it's actually status since it has also the error.
+  uint8_t status = getState();
+  std::bitset<8> status_bits(status);
+  // get the error from the 4th bit.
+  bool has_error = status_bits[4];
+  // get the state of the slave, without the errors
+  uint8_t state = status & 0x0F;
+  // get the AL Status Code (indicating if there are any errors)
+  uint16_t al_status_code = getALStatusCode();
+  if (state == EC_STATE_INIT || has_error)
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, "Slave is in " + getSlaveStateString());
+    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, "Slave is in " + getSlaveStateString(state));
   }
-  else if (getState() == EC_STATE_PRE_OP || !bus_->workingCounterIsOk())
+  else if (state == EC_STATE_PRE_OP || !bus_->workingCounterIsOk())
   {
-    if (getState() == EC_STATE_PRE_OP)
+    if (state == EC_STATE_PRE_OP)
     {
-      stat.summary(diagnostic_msgs::DiagnosticStatus::WARN, "Slave is in " + getSlaveStateString());
+      stat.summary(diagnostic_msgs::DiagnosticStatus::WARN, "Slave is in " + getSlaveStateString(state));
     }
     else if (!bus_->workingCounterIsOk())
     {
@@ -303,16 +316,20 @@ void RokubiminiEthercatSlave::updateConnectionStatus(diagnostic_updater::Diagnos
                                                                 std::to_string(bus_->getExpectedWorkingCounter()));
     }
   }
-  else if (getState() == EC_STATE_SAFE_OP || getState() == EC_STATE_OPERATIONAL)
+  else if (state == EC_STATE_SAFE_OP || state == EC_STATE_OPERATIONAL)
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, "Slave is in " + getSlaveStateString());
+    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, "Slave is in " + getSlaveStateString(state));
   }
-  stat.add("EtherCAT Slave State", getSlaveStateString());
+  stat.add("EtherCAT Slave State", getSlaveStateString(state));
   stat.add("Product Name", getProductName());
   stat.add("Serial Number (S/N)", std::to_string(fetchSerialNumber()));
   stat.add("EtherCAT Interface", bus_->getName());
   stat.add("EtherCAT Address", std::to_string(address_));
   stat.add("Runs Async", runsAsync() ? "Yes" : "No");
+  stat.add("Has Error", has_error ? "Yes" : "No");
+  std::stringstream al_status_code_stream;
+  al_status_code_stream << "0x" << std::setfill('0') << std::setw(8) << std::hex << al_status_code;
+  stat.add("Error Code", al_status_code_stream.str());
 }
 
 void RokubiminiEthercatSlave::updateDataFlags()
