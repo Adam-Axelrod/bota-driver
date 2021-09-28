@@ -76,8 +76,8 @@ Changelog for package rokubimini_description
 0.6.0 (2021-06-22)
 ------------------
 
-Forthcoming
------------
+0.6.1 (2021-09-28)
+------------------
 * Fix/simplify collision mesh
 * Contributors: Lefteris Kotsonis, Martin Wermelinger, Mike Karamousadakis
 

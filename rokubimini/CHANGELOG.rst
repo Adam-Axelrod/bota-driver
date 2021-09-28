@@ -87,8 +87,8 @@ Changelog for package rokubimini
 * New launch interface - the topology is in the launch file
 * Contributors: Mike Karam, Mike Karamousadakis
 
-Forthcoming
------------
+0.6.1 (2021-09-28)
+------------------
 * Set imu angular rate.
 * add missing files in install space
 * Contributors: Martin, Mike Karam, Mike Karamousadakis

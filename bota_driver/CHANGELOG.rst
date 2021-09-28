@@ -83,8 +83,8 @@ Changelog for package bota_driver
 * New launch interface - the topology is in the launch file
 * Contributors: Mike Karamousadakis
 
-Forthcoming
------------
+0.6.1 (2021-09-28)
+------------------
 
 0.5.0 (2020-10-20)
 ------------------

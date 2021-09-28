@@ -91,8 +91,8 @@ Changelog for package rokubimini_serial
 * Fix - mean wrench before reset
 * Contributors: Ilias Patsiaouras, Lefteris Kotsonis, Mike Karamousadakis
 
-Forthcoming
------------
+0.6.1 (2021-09-28)
+------------------
 * Throttle error message, set max attempts to open serial port.
 * remove shutting down because of too many timeouts
 * Handle time stamp as uint and not float

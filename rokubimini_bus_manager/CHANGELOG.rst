@@ -71,8 +71,8 @@ Changelog for package rokubimini_bus_manager
 * Feature - Make bus managers bota nodes
 * Contributors: Mike Karamousadakis
 
-Forthcoming
------------
+0.6.1 (2021-09-28)
+------------------
 
 0.5.0 (2020-10-20)
 ------------------
