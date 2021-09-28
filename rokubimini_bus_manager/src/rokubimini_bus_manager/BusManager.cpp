@@ -22,7 +22,6 @@ bool RokubiminiBusManager::init()
   createRokubiminiRosPublishers();
   createRokubiminiRosServices();
   createRokubiminiRosDiagnostics();
-  createBusManagerRosDiagnostics();
   std::vector<std::shared_ptr<Rokubimini>> rokubiminis;
   if (getRokubiminis().empty())
   {
