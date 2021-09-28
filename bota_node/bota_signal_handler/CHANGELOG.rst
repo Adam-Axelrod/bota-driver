@@ -72,5 +72,8 @@ Changelog for package bota_signal_handler
 0.6.0 (2021-06-22)
 ------------------
 
+Forthcoming
+-----------
+
 0.5.0 (2020-10-22)
 ------------------

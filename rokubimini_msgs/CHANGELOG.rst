@@ -72,6 +72,9 @@ Changelog for package rokubimini_msgs
 0.6.0 (2021-06-22)
 ------------------
 
+Forthcoming
+-----------
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/add-temperature-serial'

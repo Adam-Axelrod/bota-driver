@@ -90,6 +90,14 @@ Changelog for package rokubimini_ethercat
 * Fix bugs
 * Contributors: Ilias Patsiaouras, Lefteris Kotsonis, Martin, Mike Karamousadakis
 
+Forthcoming
+-----------
+* Feature/ethercat grant
+* add missing files in install space
+* fix S/N wrongly displayed in ethercat
+* Show serial number in boot
+* Contributors: Ilias Patsiaouras, Lefteris Kotsonis, Martin, Martin Wermelinger, Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/remove-redundant-ethercat-pdos'
