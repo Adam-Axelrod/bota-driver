@@ -373,7 +373,6 @@ public:
     }
   }
 
-
   /**
    * @fn void createRokubiminiRosDiagnostics() const
    *
