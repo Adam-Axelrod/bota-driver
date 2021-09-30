@@ -98,7 +98,7 @@ hardware_test_startup:
     - hwtests
   image: ros:$ROS_DISTRO-ros-base
   before_script:
-    - apt update && apt install -y git build-essential python-catkin-tools dh-make
+    - apt update && apt install -y git build-essential python3-osrf-pycommon python3-catkin-tools dh-make
     - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/bota_driver/
   script:
     - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y && apt-get clean && catkin build bota_driver
@@ -110,7 +110,7 @@ hardware_test_func:
     - hwtests
   image: ros:$ROS_DISTRO-ros-base
   before_script:
-    - apt update && apt install -y git build-essential python-catkin-tools dh-make
+    - apt update && apt install -y git build-essential python3-osrf-pycommon python3-catkin-tools dh-make
     - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/bota_driver/
   script:
     - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y && apt-get clean && catkin build bota_driver
@@ -122,7 +122,7 @@ hardware_test_freq:
     - hwtests
   image: ros:$ROS_DISTRO-ros-base
   before_script:
-    - apt update && apt install -y git build-essential python-catkin-tools dh-make
+    - apt update && apt install -y git build-essential python3-osrf-pycommon python3-catkin-tools dh-make
     - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/bota_driver/
   script:
     - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y && apt-get clean && catkin build bota_driver
