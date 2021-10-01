@@ -5,7 +5,6 @@
  */
 
 #include <gtest/gtest.h>
-#include <gmock/gmock.h>  // Brings in gMock.
 #include <geometry_msgs/WrenchStamped.h>
 #include <geometry_msgs/Wrench.h>
 #include <ros/ros.h>
