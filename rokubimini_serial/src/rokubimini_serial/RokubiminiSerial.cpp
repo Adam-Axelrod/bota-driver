@@ -258,7 +258,7 @@ void RokubiminiSerial::createRosPublishers()
 
 void RokubiminiSerial::publishRosMessages()
 {
-  if (implPtr_->hasFrameSync() && implPtr_->isRunning() && implPtr_->frameTimestampOffsetIsValid())
+  if (implPtr_->hasFrameSync() && implPtr_->isRunning())
   {
     auto reading = getReading();
     rokubimini_msgs::Reading reading_msg;

@@ -58,9 +58,6 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , timeoutCounter_(0)
   , dataReady_{ false }
   , runsAsync_{ false }
-  , frameTimestampOffset_()
-  , frameTimestampSecs_(0)
-  , frameTimestampOffsetIsValid_{ false }
 {
 }
 
@@ -214,11 +211,13 @@ bool RokubiminiSerialImpl::connect(const std::string& port)
   port_ = port;
   return connect();
 }
+
 void RokubiminiSerialImpl::increaseAndCheckTimeoutCounter()
 {
   ++timeoutCounter_;
   ROS_WARN("[%s] Timeout reached and didn't get any valid data from the device.", name_.c_str());
 }
+
 bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
 {
   uint32_t stored_chars;
@@ -268,7 +267,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
       increaseAndCheckTimeoutCounter();
       return false;
     }
-    /* Read the sensor measurements frame assuming that is alligned with the RX buffer */
+    /* Read the sensor measurements frame assuming that is aligned with the RX buffer */
     try
     {
       time_delta = 0.0;
@@ -299,13 +298,12 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
             read_finished = true;
             frameReceivedCounter_++;
           }
-          // // reset the timeout counter
-          // timeoutCounter_ = 0;
         }
         t_previous = t_current;
         clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
         time_delta += diffSec(t_previous, t_current);
       }
+      frameTimestamp_ = ros::Time::now();
       if (time_delta > readTimeout_)
       {
         increaseAndCheckTimeoutCounter();
@@ -448,6 +446,7 @@ bool RokubiminiSerialImpl::openSerialPort(bool keepOpening)
   }
   return true;
 }
+
 bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
 {
   ROS_DEBUG("[%s] Initializing serial-port at: %s", name_.c_str(), port_.c_str());
@@ -596,6 +595,7 @@ bool RokubiminiSerialImpl::parseRegexWaitTimeout(RokubiminiSerialResponseRegex& 
   }
   return false;
 }
+
 bool RokubiminiSerialImpl::readSerialNoWait(const uint32_t& numChars, std::string& str)
 {
   char buffer[numChars];
@@ -627,6 +627,7 @@ bool RokubiminiSerialImpl::readSerialWaitTimeout(const uint32_t& numChars, std::
   // return whether there were any chars to read
   return (read_offset != 0);
 }
+
 bool RokubiminiSerialImpl::parseCommunicationMsgs(const double& timeout)
 {
   RokubiminiSerialResponseRegexProductName product_name_regex;
@@ -830,16 +831,6 @@ void RokubiminiSerialImpl::pollingWorker()
       // Store the final measurement into the primary buffer
       {
         std::lock_guard<std::mutex> lock(readingMutex_);
-        // check if it's the first frame received and set the timestamp offset
-        if (frameTimestampOffset_.sec == 0 && frameTimestampOffset_.nsec == 0)
-        {
-          frameTimestampOffset_ = ros::Time::now();
-          frameTimestampOffsetIsValid_ = true;
-        }
-        else
-        {
-          frameTimestampSecs_ += time_stamp_diff;
-        }
         frame_ = frame;
         dataReady_ = true;
       }
@@ -886,8 +877,7 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
       if (isRunning_)
       {
         dataReady_ = false;
-        const auto& stamp = frameTimestampOffset_ + ros::Duration(frameTimestampSecs_);
-        serialImplReading_.getWrench().header.stamp = stamp;
+        serialImplReading_.getWrench().header.stamp = frameTimestamp_;
         serialImplReading_.getWrench().header.frame_id = name_ + "_wrench";
         serialImplReading_.getWrench().wrench.force.x = frame_.data.forces[0];
         serialImplReading_.getWrench().wrench.force.y = frame_.data.forces[1];
@@ -896,7 +886,7 @@ void RokubiminiSerialImpl::getReading(rokubimini::Reading& reading)
         serialImplReading_.getWrench().wrench.torque.y = frame_.data.forces[4];
         serialImplReading_.getWrench().wrench.torque.z = frame_.data.forces[5];
 
-        serialImplReading_.getTemperature().header.stamp = stamp;
+        serialImplReading_.getTemperature().header.stamp = frameTimestamp_;
         serialImplReading_.getTemperature().header.frame_id = name_ + "_temp";
         serialImplReading_.getTemperature().temperature = frame_.data.temperature;
         serialImplReading_.getTemperature().variance = 0;  // unknown variance
@@ -1106,6 +1096,7 @@ bool RokubiminiSerialImpl::setSensorConfiguration(const configuration::SensorCon
   uint8_t data_format = 0;
   return setCommunicationSetup(sensorConfiguration, data_format, baud_rate);
 }
+
 bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration,
                                                  const uint8_t& dataFormat, const uint8_t& baudRate)
 {
@@ -1143,6 +1134,7 @@ bool RokubiminiSerialImpl::saveConfigParameter()
   lock.unlock();
   return success;
 }
+
 bool RokubiminiSerialImpl::loadConfig()
 {
   if (!isInConfigMode())
@@ -1161,6 +1153,7 @@ bool RokubiminiSerialImpl::loadConfig()
   lock.unlock();
   return success;
 }
+
 bool RokubiminiSerialImpl::printUserConfig()
 {
   if (!isInConfigMode())
@@ -1246,6 +1239,7 @@ bool RokubiminiSerialImpl::parseAcknowledgement(const char& command_code, const 
   }
   return true;
 }
+
 bool RokubiminiSerialImpl::writeSerial(const std::string& str)
 {
   try
@@ -1401,5 +1395,6 @@ bool RokubiminiSerialImpl::firmwareUpdate(const std::string& filePath)
   lock.unlock();
   return true;
 }
+
 }  // namespace serial
 }  // namespace rokubimini
