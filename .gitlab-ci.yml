@@ -1,9 +1,6 @@
 stages:
   - format-check
   - build-test-lint
-#  - hardware-test-startup
-#  - hardware-test-func
-#  - hardware-test-freq
   - deploy-image
   - cleanup
   - release
