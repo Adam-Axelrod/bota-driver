@@ -83,7 +83,7 @@ build_deb_packages:
     - apt update && apt install -y git build-essential python3-catkin-tools dh-make fakeroot python3-bloom python3-vcstool
     - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/bota_driver/
   script:
-    - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y && apt-get clean && catkin build bota_driver
+    - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y && apt-get clean && catkin build bota_driver rokubimini_description
     - cd /root/catkin_ws/src/bota_driver && source ./env.sh && ./create_debs.sh && mkdir -pv /builds/$CI_PROJECT_PATH/build && cp  /root/catkin_ws/packages/* /builds/$CI_PROJECT_PATH/build
   # The files which are to be made available in GitLab
   artifacts:
