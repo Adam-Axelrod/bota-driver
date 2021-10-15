@@ -1,9 +1,9 @@
 stages:
   - format-check
   - build-test-lint
-  - hardware-test-startup
-  - hardware-test-func
-  - hardware-test-freq
+#  - hardware-test-startup
+#  - hardware-test-func
+#  - hardware-test-freq
   - deploy-image
   - cleanup
   - release
@@ -79,6 +79,7 @@ build_deb_packages:
   only:
     - master
     - /^(noetic|melodic|lunar|kinetic|jade)-.*devel$/
+    - fix/ethercat_grant
   stage: release
   image: ros:$ROS_DISTRO-ros-base
   before_script:
