@@ -1,24 +1,19 @@
 cmake_minimum_required(VERSION 3.5.1)
 project(bota_worker)
 
-set(CMAKE_CXX_STANDARD 14)
-
-if(CMAKE_COMPILER_IS_GNUCXX)
-  if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER 7.0)
-    add_definitions(-faligned-new)
-  endif()
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 14)
 endif()
-
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
 
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
-###################################
-## catkin specific configuration ##
-###################################
 
 include_directories(
   include
-  ${catkin_INCLUDE_DIRS}
+  ${Boost_INCLUDE_DIRS}
 )
 
 set(dependencies "rclcpp")
@@ -29,14 +24,13 @@ add_library(${PROJECT_NAME}
   src/WorkerManager.cpp
 )
 
-target_link_libraries(${PROJECT_NAME}
-  ${catkin_LIBRARIES}
+ament_target_dependencies(${PROJECT_NAME}
+  ${dependencies}
 )
-ament_target_dependencies(${PROJECT_NAME} ${dependencies})
 
-ament_export_dependencies("rclcpp")
-ament_export_include_directories(include)
-ament_export_libraries(${PROJECT_NAME} pthread)
+target_link_libraries(${PROJECT_NAME}
+  ${Boost_LIBRARIES}
+)
 
 ##########
 ## Test ##
@@ -65,4 +59,7 @@ install(TARGETS ${PROJECT_NAME}
   RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
 
+ament_export_dependencies(${dependencies})
+ament_export_include_directories(include)
+ament_export_libraries(${PROJECT_NAME} pthread)
 ament_package()

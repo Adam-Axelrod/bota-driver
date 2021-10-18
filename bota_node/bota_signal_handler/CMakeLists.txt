@@ -1,34 +1,21 @@
 cmake_minimum_required(VERSION 3.5.1)
 project(bota_signal_handler)
 
-find_package(catkin REQUIRED)
+set(CMAKE_CXX_STANDARD 14)
 
-###################################
-## catkin specific configuration ##
-###################################
-catkin_package(
-  INCLUDE_DIRS
-    include
-  LIBRARIES
-    ${PROJECT_NAME}
-)
+if(CMAKE_COMPILER_IS_GNUCXX)
+  if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER 7.0)
+    add_definitions(-faligned-new)
+  endif()
+endif()
+
+find_package(ament_cmake REQUIRED)
 
 ###########
 ## Build ##
 ###########
-add_definitions(-std=c++14 -Wall -Werror)
 
-if(CMAKE_COMPILER_IS_GNUCXX) 
-  if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER 7.0) 
-    add_definitions(-faligned-new)
-  endif() 
-endif() 
-
-include_directories(
-  include
-  ${catkin_INCLUDE_DIRS}
-)
-
+include_directories(include)
 
 add_library(
   ${PROJECT_NAME}
@@ -46,35 +33,32 @@ if(cmake_clang_tools_FOUND)
   add_default_clang_tooling()
 endif(cmake_clang_tools_FOUND)
 
-if(CATKIN_ENABLE_TESTING)
-  catkin_add_gtest(test_${PROJECT_NAME}
-    test/EmptyTests.cpp
-    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/test
-  )
-
-  if(TARGET test_${PROJECT_NAME})
-    target_link_libraries( test_${PROJECT_NAME}
-      ${PROJECT_NAME}
-      ${catkin_LIBRARIES}
-      gtest_main
-    )
-    find_package(cmake_code_coverage QUIET)
-    if(cmake_code_coverage_FOUND)
-      add_gtest_coverage()
-    endif(cmake_code_coverage_FOUND)
-  endif()
+if (BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_${PROJECT_NAME}
+   test/EmptyTests.cpp
+   WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/test)
+  ament_target_dependencies(test_${PROJECT_NAME})
+  target_link_libraries(test_${PROJECT_NAME}
+     ${PROJECT_NAME})
+  if(cmake_code_coverage_FOUND)
+    add_gtest_coverage()
+  endif(cmake_code_coverage_FOUND)
 endif()
-
 
 #############
 ## Install ##
 #############
 install(DIRECTORY include/${PROJECT_NAME}/
-  DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
+  DESTINATION include/${PROJECT_NAME}
   PATTERN ".svn" EXCLUDE
 )
 install(TARGETS ${PROJECT_NAME}
-  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
+
+ament_export_include_directories(include)
+ament_export_libraries(${PROJECT_NAME})
+ament_package()
