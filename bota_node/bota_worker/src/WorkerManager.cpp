@@ -5,7 +5,7 @@
  */
 
 #include "bota_worker/WorkerManager.hpp"
-#include <ros/ros.h>
+#include <rclcpp/rclcpp.hpp>
 namespace bota_worker
 {
 WorkerManager::WorkerManager() : workers_(), mutexWorkers_()
@@ -23,7 +23,7 @@ bool WorkerManager::addWorker(const WorkerOptions& options, const bool autostart
   auto inserted_element = workers_.emplace(options.name_, Worker(options));
   if (!inserted_element.second)
   {
-    ROS_ERROR("Failed to create worker [%s]", options.name_.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Bota Worker"), "Failed to create worker [%s]", options.name_.c_str());
     return false;
   }
   if (autostart)
@@ -49,7 +49,7 @@ void WorkerManager::startWorker(const std::string& name, const int priority)
   auto worker = workers_.find(name);
   if (worker == workers_.end())
   {
-    ROS_ERROR("Cannot start worker [%s], worker not found", name.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Bota Worker"), "Cannot start worker [%s], worker not found", name.c_str());
     return;
   }
   worker->second.start(priority);
@@ -70,7 +70,7 @@ void WorkerManager::stopWorker(const std::string& name, const bool wait)
   auto worker = workers_.find(name);
   if (worker == workers_.end())
   {
-    ROS_ERROR("Cannot stop worker [%s], worker not found", name.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Bota Worker"), "Cannot stop worker [%s], worker not found", name.c_str());
     return;
   }
   worker->second.stop(wait);
@@ -97,7 +97,7 @@ void WorkerManager::cancelWorker(const std::string& name, const bool wait)
   auto worker = workers_.find(name);
   if (worker == workers_.end())
   {
-    ROS_ERROR("Cannot stop worker [%s], worker not found", name.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Bota Worker"), "Cannot stop worker [%s], worker not found", name.c_str());
     return;
   }
   worker->second.stop(wait);
@@ -124,7 +124,7 @@ void WorkerManager::setWorkerTimestep(const std::string& name, const double time
   auto worker = workers_.find(name);
   if (worker == workers_.end())
   {
-    ROS_ERROR("Cannot change timestep of worker [%s], worker not found", name.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Bota Worker"), "Cannot change timestep of worker [%s], worker not found", name.c_str());
     return;
   }
   worker->second.setTimestep(timeStep);

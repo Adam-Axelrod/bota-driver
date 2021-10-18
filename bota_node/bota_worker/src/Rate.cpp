@@ -42,7 +42,7 @@
 // bota_worker
 #include "bota_worker/Rate.hpp"
 
-#include <ros/ros.h>
+#include <rclcpp/rclcpp.hpp>
 namespace bota_worker
 {
 Rate::Rate(const std::string& name, const double timeStep) : Rate(RateOptions(name, timeStep))
@@ -120,7 +120,7 @@ void Rate::sleep()
       numErrors_++;
       if (getDuration(lastErrorPrintTime_, sleepStartTime_) > 1.0)
       {
-        ROS_ERROR_STREAM("Rate '" << options_.name_ << "': "
+        RCLCPP_ERROR_STREAM(rclcpp::get_logger("Bota Worker"), "Rate '" << options_.name_ << "': "
                                   << "Processing took too long (" << awakeTime_ << " s > " << options_.timeStep_.load()
                                   << " s). "
                                   << "Number of errors: " << numErrors_ << ".");
@@ -133,7 +133,7 @@ void Rate::sleep()
       numWarnings_++;
       if (getDuration(lastWarningPrintTime_, sleepStartTime_) > 1.0)
       {
-        ROS_WARN_STREAM("Rate '" << options_.name_ << "': "
+        RCLCPP_WARN_STREAM(rclcpp::get_logger("Bota Worker"), "Rate '" << options_.name_ << "': "
                                  << "Processing took too long (" << awakeTime_ << " s > " << options_.timeStep_.load()
                                  << " s). "
                                  << "Number of warnings: " << numWarnings_ << ".");

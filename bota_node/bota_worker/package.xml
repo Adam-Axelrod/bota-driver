@@ -10,8 +10,11 @@
   <url>http://wiki.ros.org/bota_driver</url>
   <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
 
-  <buildtool_depend>catkin</buildtool_depend>
-  <depend>roscpp</depend>
+  <depend>rclcpp</depend>
   <test_depend>gtest</test_depend>
   <test_depend>rosunit</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
 </package>

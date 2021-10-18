@@ -44,7 +44,7 @@
 #include <pthread.h>
 #include <cstring>  // strerror(..)
 #include <ctime>
-#include <ros/ros.h>
+#include <rclcpp/rclcpp.hpp>
 #include "bota_worker/Worker.hpp"
 
 namespace bota_worker
@@ -83,13 +83,13 @@ bool Worker::start(const int priority)
 {
   if (running_)
   {
-    ROS_ERROR("Worker [%s] cannot be started, already/still running.", options_.name_.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Bota Worker"), "Worker [%s] cannot be started, already/still running.", options_.name_.c_str());
     done_ = true;
     return false;
   }
   if (options_.timeStep_ < 0.0)
   {
-    ROS_ERROR("Worker [%s] cannot be started, invalid timestep: %f", options_.name_.c_str(), options_.timeStep_.load());
+    RCLCPP_ERROR(rclcpp::get_logger("Bota Worker"), "Worker [%s] cannot be started, invalid timestep: %f", options_.name_.c_str(), options_.timeStep_.load());
     done_ = true;
     return false;
   }
@@ -114,11 +114,11 @@ bool Worker::start(const int priority)
   {
     if (pthread_setschedparam(thread_.native_handle(), SCHED_FIFO, &sched) != 0)
     {
-      ROS_WARN("Failed to set thread priority for worker [%s]: %s", options_.name_.c_str(), strerror(errno));
+      RCLCPP_WARN(rclcpp::get_logger("Bota Worker"), "Failed to set thread priority for worker [%s]: %s", options_.name_.c_str(), strerror(errno));
     }
   }
 
-  ROS_INFO("Worker [%s] started", options_.name_.c_str());
+  RCLCPP_INFO(rclcpp::get_logger("Bota Worker"), "Worker [%s] started", options_.name_.c_str());
   return true;
 }
 
@@ -135,7 +135,7 @@ void Worker::setTimestep(const double timeStep)
 {
   if (timeStep <= 0.0)
   {
-    ROS_ERROR("Cannot change timestep of Worker [%s] to %f, invalid value.", options_.name_.c_str(), timeStep);
+    RCLCPP_ERROR(rclcpp::get_logger("Bota Worker"), "Cannot change timestep of Worker [%s] to %f, invalid value.", options_.name_.c_str(), timeStep);
     return;
   }
   options_.timeStep_ = timeStep;
@@ -161,7 +161,7 @@ void Worker::run()
     clock_gettime(CLOCK_MONOTONIC, &now);
     if (!options_.callback_(WorkerEvent(options_.timeStep_, now)))
     {
-      ROS_WARN("Worker [%s] callback returned false. Calling failure reaction.", options_.name_.c_str());
+      RCLCPP_WARN(rclcpp::get_logger("Bota Worker"), "Worker [%s] callback returned false. Calling failure reaction.", options_.name_.c_str());
       options_.callbackFailureReaction_();
     }
   }
@@ -175,7 +175,7 @@ void Worker::run()
     {
       if (!options_.callback_(WorkerEvent(options_.timeStep_, rate_.getSleepEndTime())))
       {
-        ROS_WARN("Worker [%s] callback returned false. Calling failure reaction.", options_.name_.c_str());
+        RCLCPP_WARN(rclcpp::get_logger("Bota Worker"), "Worker [%s] callback returned false. Calling failure reaction.", options_.name_.c_str());
         options_.callbackFailureReaction_();
       }
 
@@ -184,7 +184,7 @@ void Worker::run()
     } while (running_);
   }
 
-  ROS_INFO("Worker [%s] terminated.", options_.name_.c_str());
+  RCLCPP_INFO(rclcpp::get_logger("Bota Worker"), "Worker [%s] terminated.", options_.name_.c_str());
   done_ = true;
 }
 
