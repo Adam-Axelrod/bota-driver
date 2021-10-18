@@ -1,11 +1,37 @@
 # Rokubi mini 2.0 - Force-Torque Sensor - README
 
+## This is the development branch for ROS2. This branch is currently under heavy refactoring! Expect profound changes in future. At the moment not all packages are migrated, hence not building under ROS2
+
+#### Migrated
+
+[x] bota_node
+[] rokubimini
+[] rokubimini_bus_manager
+[] rokubimini_description
+[] rokubimini_ethercat
+[] rokubimini_msgs
+[] rokubimini_serial
+[] bota_driver_testing
+[] bota_driver
+
+#### Tested
+
+[] bota_node
+[] rokubimini
+[] rokubimini_bus_manager
+[] rokubimini_description
+[] rokubimini_ethercat
+[] rokubimini_msgs
+[] rokubimini_serial
+[] bota_driver_testing
+[] bota_driver
+
 ## Overview
 
 This software package will provide a driver and a ROS interface for the ethercat and serial version of the rokubi mini force-torque sensor.
 This is at the moment just a skeleton to connect to rokubi mini devices and support the driver development of its firmware.
 
-**Authors(s):** Ilias Patsiaouras, Mike Karamousadakis
+**Authors(s):** Ilias Patsiaouras, Martin Wermelinger, Mike Karamousadakis
 
 ## Building
 
