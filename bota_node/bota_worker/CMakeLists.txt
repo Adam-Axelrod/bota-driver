@@ -41,7 +41,7 @@ if (BUILD_TESTING)
      test/${PROJECT_NAME}_test.cpp
      test/RateTest.cpp)
  ament_target_dependencies(test_${PROJECT_NAME}
-   "rclcpp")
+   ${dependencies})
  target_link_libraries(test_${PROJECT_NAME}
      ${PROJECT_NAME})
 endif()

@@ -1,60 +1,28 @@
 cmake_minimum_required(VERSION 3.5.1)
 project(bota_node)
 
-find_package(catkin REQUIRED
-  COMPONENTS
-    bota_worker
-    roscpp
-    bota_signal_handler
-)
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 14)
+endif()
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
 
-###################################
-## catkin specific configuration ##
-###################################
-catkin_package(
-  INCLUDE_DIRS
-    include
-  LIBRARIES
-    ${PROJECT_NAME}
-    pthread
-  CATKIN_DEPENDS
-    bota_worker
-    roscpp
-    bota_signal_handler
-)
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(bota_worker REQUIRED)
+find_package(bota_signal_handler REQUIRED)
 
-###########
-## Build ##
-###########
-add_definitions(-std=c++14 -Wall -Werror)
+include_directories(include)
 
-if(CMAKE_COMPILER_IS_GNUCXX) 
-  if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER 7.0) 
-    add_definitions(-faligned-new)
-  endif() 
-endif() 
-
-include_directories(
-  include
-  ${catkin_INCLUDE_DIRS}
-)
-
+set(dependencies "rclcpp" "bota_worker" "bota_signal_handler")
 
 add_library(${PROJECT_NAME}
   src/Node.cpp
 )
 
-#############
-## Install ##
-#############
-install(DIRECTORY include/${PROJECT_NAME}/
-  DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
-  PATTERN ".svn" EXCLUDE
-)
-install(TARGETS ${PROJECT_NAME}
-  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+ament_target_dependencies(${PROJECT_NAME}
+  ${dependencies}
 )
 
 ##########
@@ -67,22 +35,33 @@ if(cmake_clang_tools_FOUND)
   add_default_clang_tooling()
 endif(cmake_clang_tools_FOUND)
 
-
-if(CATKIN_ENABLE_TESTING)
-  catkin_add_gtest(test_${PROJECT_NAME}
+if (BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_${PROJECT_NAME}
     test/EmptyTests.cpp
-    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/test
-  )
-
-  if(TARGET test_${PROJECT_NAME})
-    target_link_libraries( test_${PROJECT_NAME}
-      ${PROJECT_NAME}
-      ${catkin_LIBRARIES}
-      gtest_main
-    )
-    find_package(cmake_code_coverage QUIET)
-    if(cmake_code_coverage_FOUND)
-      add_gtest_coverage()
-    endif(cmake_code_coverage_FOUND)
-  endif()
+    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/test)
+  ament_target_dependencies(test_${PROJECT_NAME} ${dependencies})
+  target_link_libraries(test_${PROJECT_NAME}
+     ${PROJECT_NAME})
+  if(cmake_code_coverage_FOUND)
+    add_gtest_coverage()
+  endif(cmake_code_coverage_FOUND)
 endif()
+
+#############
+## Install ##
+#############
+install(DIRECTORY include/${PROJECT_NAME}/
+  DESTINATION include/${PROJECT_NAME}
+  PATTERN ".svn" EXCLUDE
+)
+install(TARGETS ${PROJECT_NAME}
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION lib/${PROJECT_NAME}
+)
+
+ament_export_dependencies(${dependencies})
+ament_export_include_directories(include)
+ament_export_libraries(${PROJECT_NAME} pthread)
+ament_package()

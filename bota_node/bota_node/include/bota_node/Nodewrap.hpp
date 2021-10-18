@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <ros/ros.h>
+#include <rclcpp/rclcpp.hpp>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -22,6 +22,8 @@ template <class NodeImpl>
 class Nodewrap
 {
 public:
+  using rclcpp::executors::MultiThreadedExecutor;
+
   Nodewrap() = delete;
   /*!
    * @param argc
@@ -35,7 +37,9 @@ public:
   Nodewrap(int argc, char** argv, const std::string& nodeName, int numSpinners = -1,
            const bool installSignalHandler = true)
     : nh_(nullptr)
-    , spinner_(nullptr)
+    // , spinner_(nullptr)
+    , executor_(nullptr)
+    , executorThread_(nullptr)
     , impl_(nullptr)
     , signalHandlerInstalled_(installSignalHandler)
     , running_(false)
@@ -44,27 +48,30 @@ public:
   {
     if (signalHandlerInstalled_)
     {
-      ros::init(argc, argv, nodeName, ros::init_options::NoSigintHandler);
+      rclcpp::InitOption init_options();
+      init_options.shutdown_on_sigint = false;
+      rclcpp::init(argc, argv, nodeName, init_options);
     }
     else
     {
-      ros::init(argc, argv, nodeName);
+      rclcpp::init(argc, argv, nodeName);
     }
 
-    nh_ = std::make_shared<ros::NodeHandle>("~");
+    nh_ = std::make_shared<rclcpp::Node>("~");
 
     if (numSpinners == -1)
     {
       if (!nh_->param("num_spinners", numSpinners, 2))
       {
-        ROS_WARN_STREAM("Could not acquire parameter '" << ros::this_node::getNamespace() << "/num_spinners"
+        RCLCPP_WARN_STREAM(nh_->get_logger(), "Could not acquire parameter '" << nh_->get_namespace() << "/num_spinners"
                                                         << "' from server. Parameter still contains '" << numSpinners
                                                         << "'.");
       }
     }
 
-    spinner_.reset(new ros::AsyncSpinner(numSpinners));
+    // spinner_.reset(new ros::AsyncSpinner(numSpinners));
     impl_.reset(new NodeImpl(nh_));
+    executor_.reset(new MultiThreadedExecutor(rclcpp::executor::ExecutorArgs(), numSpinners));
 
     checkSteadyClock();
   }
@@ -97,10 +104,13 @@ public:
       signal_handler::SignalHandler::bindAll(&Nodewrap::signalHandler, this);
     }
 
-    spinner_->start();
+    executor_->add_node(nh_);
+    executorThread_.reset(new std::thread(std::bind(&MultiThreadedExecutor::spin, &executor_)));
+    // executor_->spin();
+    // spinner_->start();
     if (!impl_->init())
     {
-      ROS_ERROR("Failed to init Node %s!", ros::this_node::getName().c_str());
+      RCLCPP_ERROR(nh_->get_logger(), "Failed to init Node %s!", nh_->get_name ().c_str());
       return false;
     }
 
@@ -130,7 +140,8 @@ public:
 
     impl_->preCleanup();
     impl_->stopAllWorkers();
-    spinner_->stop();
+    executorThread_->join();
+    // spinner_->stop();
     impl_->cleanup();
   }
 
@@ -147,7 +158,7 @@ public:
 public:  /// INTERNAL FUNCTIONS
   void signalHandler(const int signum)
   {
-    ROS_DEBUG_STREAM("Signal: " << signum);
+    RCLCPP_DEBUG_STREAM(nh_->get_logger(), "Signal: " << signum);
     stop();
 
     if (signum == SIGSEGV)
@@ -161,11 +172,11 @@ public:  /// INTERNAL FUNCTIONS
   {
     if (std::chrono::steady_clock::period::num != 1 || std::chrono::steady_clock::period::den != 1000000000)
     {
-      ROS_ERROR("std::chrono::steady_clock does not have a nanosecond resolution!");
+      RCLCPP_ERROR(nh_->get_logger(), "std::chrono::steady_clock does not have a nanosecond resolution!");
     }
     if (std::chrono::system_clock::period::num != 1 || std::chrono::system_clock::period::den != 1000000000)
     {
-      ROS_ERROR("std::chrono::system_clock does not have a nanosecond resolution!");
+      RCLCPP_ERROR(nh_->get_logger(), "std::chrono::system_clock does not have a nanosecond resolution!");
     }
   }
 
@@ -175,8 +186,10 @@ public:  /// INTERNAL FUNCTIONS
   }
 
 protected:
-  std::shared_ptr<ros::NodeHandle> nh_;
-  std::unique_ptr<ros::AsyncSpinner> spinner_;
+  std::shared_ptr<rclcpp::Node> nh_;
+  std::unique_ptr<MultiThreadedExecutor> executor_;
+  std::unique_ptr<std::thread> executorThread_;
+  // std::unique_ptr<ros::AsyncSpinner> spinner_;
   std::unique_ptr<NodeImpl> impl_;
 
   bool signalHandlerInstalled_;

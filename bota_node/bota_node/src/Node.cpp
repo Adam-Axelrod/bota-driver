@@ -27,8 +27,7 @@ bool setProcessPriority(int priority)
   params.sched_priority = priority;
   if (sched_setscheduler(getpid(), SCHED_FIFO, &params) != 0)
   {
-    ROS_WARN("Failed to set process priority to %d: %s. Check /etc/security/limits.conf for the rights.", priority,
-             std::strerror(errno));
+    RCLCPP_WARN(rclcpp::get_logger("Bota Node"), "Failed to set process priority to %d: %s. Check /etc/security/limits.conf for the rights.", priority, strerror(errno));
     return false;
   }
   return true;

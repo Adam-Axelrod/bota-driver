@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <ros/ros.h>
+#include <rclcpp/rclcpp.hpp>
 #include <sched.h>
 #include <unistd.h>  // for getpid()
 #include <memory>    // for std::shared_ptr
@@ -21,7 +21,7 @@ bool setProcessPriority(int priority);
 class Node
 {
 public:
-  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
+  using NodeHandlePtr = std::shared_ptr<rclcpp::Node>;
 
   Node() = delete;
   explicit Node(NodeHandlePtr nh);
@@ -108,7 +108,7 @@ public:
   /*
    * accessors
    */
-  inline ros::NodeHandle& getNodeHandle() const
+  inline rclcpp::Node& getNodeHandle() const
   {
     return *nh_;
   }
