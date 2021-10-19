@@ -177,8 +177,8 @@ void RokubiminiEthercat::publishRosMessages()
   reading_msg.statusword = reading.getStatusword().getData();
   reading_msg.imu = reading.getImu();
   reading_msg.wrench = reading.getWrench();
-  reading_msg.externalImu = reading.getExternalImu();
-  reading_msg.isForceTorqueSaturated = reading.isForceTorqueSaturated();
+  reading_msg.external_imu = reading.getExternalImu();
+  reading_msg.is_force_torque_saturated = reading.isForceTorqueSaturated();
   reading_msg.temperature = reading.getTemperature();
 
   // if reset wrench is triggered take the mean of the measurements

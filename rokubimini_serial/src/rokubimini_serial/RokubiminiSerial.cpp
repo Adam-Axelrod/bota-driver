@@ -266,7 +266,7 @@ void RokubiminiSerial::publishRosMessages()
     reading_msg.header.frame_id = reading.getWrench().header.frame_id;
     reading_msg.statusword = reading.getStatusword().getData();
     reading_msg.wrench = reading.getWrench();
-    reading_msg.isForceTorqueSaturated = reading.isForceTorqueSaturated();
+    reading_msg.is_force_torque_saturated = reading.isForceTorqueSaturated();
     reading_msg.temperature = reading.getTemperature();
 
     // if reset wrench is triggered take the mean of the measurements
