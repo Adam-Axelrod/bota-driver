@@ -9,6 +9,7 @@
 #include <rokubimini/calibration/SensorCalibration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
+#include <rclcpp/rclcpp.hpp>
 #include <eigen3/Eigen/Core>
 
 namespace rokubimini
@@ -24,7 +25,7 @@ namespace configuration
 class Configuration
 {
 public:
-  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
+  using NodeHandlePtr = std::shared_ptr<rclcpp::Node>;
   /**
    * @fn Configuration()
    *
@@ -56,7 +57,7 @@ public:
    * @brief Loads the configuration from the parameter server
    *
    * @param key The key to search in the parameter server.
-   * @param nh The ROS NodeHandle to access the parameter server.
+   * @param nh The ROS Node to access the parameter server.
    *
    */
   void load(const std::string& key, const NodeHandlePtr& nh);

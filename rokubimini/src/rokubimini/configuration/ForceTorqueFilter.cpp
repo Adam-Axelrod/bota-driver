@@ -12,49 +12,45 @@ ForceTorqueFilter::ForceTorqueFilter(const uint16_t sincFilterSize, const uint8_
 
 bool ForceTorqueFilter::load(const std::string& key, const NodeHandlePtr& nh)
 {
-  bool success = false;
+  bool success = true;
   std::string local_key;
   local_key = key + "/sinc_filter_size";
-  if (nh->hasParam(local_key))
+  int sinc_filter_size;
+  if (nh->get_parameter(local_key, sinc_filter_size))
   {
-    int sinc_filter_size;
-    nh->getParam(local_key, sinc_filter_size);
     sincFilterSize_ = static_cast<uint16_t>(sinc_filter_size);
-    success = true;
+    success = success && true;
   }
   local_key = key + "/chop_enable";
-  if (nh->hasParam(local_key))
+  bool chop_enable;
+  if (nh->get_parameter(local_key, chop_enable))
   {
-    bool chop_enable;
-    nh->getParam(local_key, chop_enable);
     chopEnable_ = static_cast<uint8_t>(chop_enable);
-    success = true;
+    success = success && true;
   }
   local_key = key + "/fir_disable";
-  if (nh->hasParam(local_key))
+  bool skip_enable;
+  if (nh->get_parameter(local_key, skip_enable))
   {
-    bool skip_enable;
-    nh->getParam(local_key, skip_enable);
     skipEnable_ = static_cast<uint8_t>(skip_enable);
-    success = true;
+    success = success && true;
   }
   local_key = key + "/fast_enable";
-  if (nh->hasParam(local_key))
+  bool fast_enable;
+  if (nh->get_parameter(local_key, fast_enable))
   {
-    bool fast_enable;
-    nh->getParam(local_key, fast_enable);
     fastEnable_ = static_cast<uint8_t>(fast_enable);
-    success = true;
+    success = success && true;
   }
   return success;
 }
 
 void ForceTorqueFilter::print() const
 {
-  ROS_INFO_STREAM("sinc_filter_size_: " << static_cast<unsigned int>(sincFilterSize_));
-  ROS_INFO_STREAM("chopEnable_: " << static_cast<unsigned int>(chopEnable_));
-  ROS_INFO_STREAM("skipEnable_: " << static_cast<unsigned int>(skipEnable_));
-  ROS_INFO_STREAM("fastEnable_: " << static_cast<unsigned int>(fastEnable_));
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("ForceTorqueFilter"), "sinc_filter_size_: " << static_cast<unsigned int>(sincFilterSize_));
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("ForceTorqueFilter"), "chopEnable_: " << static_cast<unsigned int>(chopEnable_));
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("ForceTorqueFilter"), "skipEnable_: " << static_cast<unsigned int>(skipEnable_));
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("ForceTorqueFilter"), "fastEnable_: " << static_cast<unsigned int>(fastEnable_));
 }
 
 }  // namespace configuration

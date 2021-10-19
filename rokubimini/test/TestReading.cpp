@@ -90,7 +90,7 @@ TEST_F(ReadingTest, ForceTorqueSaturatedWorksCorrectly)
 
 TEST_F(ReadingTest, TemperatureWorksCorrectly)
 {
-  auto temperature = sensor_msgs::Temperature();
+  auto temperature = sensor_msgs::msg::Temperature();
   temperature.temperature = 15.46329113;
   reading->setTemperature(temperature);
   auto temp = reading->getTemperature();

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <sensor_msgs/Imu.h>
-#include <geometry_msgs/WrenchStamped.h>
-#include <sensor_msgs/Temperature.h>
+#include <sensor_msgs/msg/imu.hpp>
+#include <geometry_msgs/msg/wrench_stamped.hpp>
+#include <sensor_msgs/msg/temperature.hpp>
 
 #include <rokubimini/Statusword.hpp>
 #include <boost/math/constants/constants.hpp>
@@ -35,9 +35,9 @@ static constexpr double DEG_TO_RAD = boost::math::constants::pi<double>() / 180;
 class Reading
 {
 public:
-  using ImuType = sensor_msgs::Imu;
-  using WrenchType = geometry_msgs::WrenchStamped;
-  using TempType = sensor_msgs::Temperature;
+  using ImuType = sensor_msgs::msg::Imu;
+  using WrenchType = geometry_msgs::msg::WrenchStamped;
+  using TempType = sensor_msgs::msg::Temperature;
 
   /**
    * @fn Reading()

@@ -7,224 +7,188 @@ namespace calibration
 bool SensorCalibration::load(const std::string& key, const NodeHandlePtr& nh)
 {
   // Do something
-  bool success = false;
+  bool success = true;
   std::string calibration_matrix_key = key + "/calibration_matrix";
   std::string local_key;
   local_key = calibration_matrix_key + "/1_1";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(0, 0)))
   {
-    nh->getParam(local_key, calibrationMatrix_(0, 0));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/1_2";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(0, 1)))
   {
-    nh->getParam(local_key, calibrationMatrix_(0, 1));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/1_3";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(0, 2)))
   {
-    nh->getParam(local_key, calibrationMatrix_(0, 2));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/1_4";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(0, 3)))
   {
-    nh->getParam(local_key, calibrationMatrix_(0, 3));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/1_5";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(0, 4)))
   {
-    nh->getParam(local_key, calibrationMatrix_(0, 4));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/1_6";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(0, 5)))
   {
-    nh->getParam(local_key, calibrationMatrix_(0, 5));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/2_1";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(1, 0)))
   {
-    nh->getParam(local_key, calibrationMatrix_(1, 0));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/2_2";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(1, 1)))
   {
-    nh->getParam(local_key, calibrationMatrix_(1, 1));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/2_3";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(1, 2)))
   {
-    nh->getParam(local_key, calibrationMatrix_(1, 2));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/2_4";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(1, 3)))
   {
-    nh->getParam(local_key, calibrationMatrix_(1, 3));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/2_5";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(1, 4)))
   {
-    nh->getParam(local_key, calibrationMatrix_(1, 4));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/2_6";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(1, 5)))
   {
-    nh->getParam(local_key, calibrationMatrix_(1, 5));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/3_1";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(2, 0)))
   {
-    nh->getParam(local_key, calibrationMatrix_(2, 0));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/3_2";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(2, 1)))
   {
-    nh->getParam(local_key, calibrationMatrix_(2, 1));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/3_3";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(2, 2)))
   {
-    nh->getParam(local_key, calibrationMatrix_(2, 2));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/3_4";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(2, 3)))
   {
-    nh->getParam(local_key, calibrationMatrix_(2, 3));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/3_5";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(2, 4)))
   {
-    nh->getParam(local_key, calibrationMatrix_(2, 4));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/3_6";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(2, 5)))
   {
-    nh->getParam(local_key, calibrationMatrix_(2, 5));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/4_1";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(3, 0)))
   {
-    nh->getParam(local_key, calibrationMatrix_(3, 0));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/4_2";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(3, 1)))
   {
-    nh->getParam(local_key, calibrationMatrix_(3, 1));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/4_3";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(3, 2)))
   {
-    nh->getParam(local_key, calibrationMatrix_(3, 2));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/4_4";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(3, 3)))
   {
-    nh->getParam(local_key, calibrationMatrix_(3, 3));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/4_5";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(3, 4)))
   {
-    nh->getParam(local_key, calibrationMatrix_(3, 4));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/4_6";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(3, 5)))
   {
-    nh->getParam(local_key, calibrationMatrix_(3, 5));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/5_1";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(4, 0)))
   {
-    nh->getParam(local_key, calibrationMatrix_(4, 0));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/5_2";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(4, 1)))
   {
-    nh->getParam(local_key, calibrationMatrix_(4, 1));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/5_3";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(4, 2)))
   {
-    nh->getParam(local_key, calibrationMatrix_(4, 2));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/5_4";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(4, 3)))
   {
-    nh->getParam(local_key, calibrationMatrix_(4, 3));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/5_5";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(4, 4)))
   {
-    nh->getParam(local_key, calibrationMatrix_(4, 4));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/5_6";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(4, 5)))
   {
-    nh->getParam(local_key, calibrationMatrix_(4, 5));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/6_1";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(5, 0)))
   {
-    nh->getParam(local_key, calibrationMatrix_(5, 0));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/6_2";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(5, 1)))
   {
-    nh->getParam(local_key, calibrationMatrix_(5, 1));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/6_3";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(5, 2)))
   {
-    nh->getParam(local_key, calibrationMatrix_(5, 2));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/6_4";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(5, 3)))
   {
-    nh->getParam(local_key, calibrationMatrix_(5, 3));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/6_5";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(5, 4)))
   {
-    nh->getParam(local_key, calibrationMatrix_(5, 4));
-    success = true;
+    success = success && true;
   }
   local_key = calibration_matrix_key + "/6_6";
-  if (nh->hasParam(local_key))
+  if (nh->get_parameter(local_key, calibrationMatrix_(5, 5)))
   {
-    nh->getParam(local_key, calibrationMatrix_(5, 5));
-    success = true;
+    success = success && true;
   }
   return success;
 }

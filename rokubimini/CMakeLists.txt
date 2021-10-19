@@ -1,43 +1,26 @@
-cmake_minimum_required(VERSION 3.1.3)
+cmake_minimum_required(VERSION 3.5.1)
 project(rokubimini)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-add_definitions(-std=c++14 -Wall -Werror)
 
-if(CMAKE_COMPILER_IS_GNUCXX) 
-  if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER 7.0) 
-    add_definitions(-faligned-new)
-  endif() 
-endif() 
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 14)
+endif()
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
 
-set(PACKAGE_DEPENDENCIES
-    roscpp
-    sensor_msgs
-    geometry_msgs
-)
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+
 find_package(Eigen3 REQUIRED)
 
-find_package(catkin REQUIRED
-  COMPONENTS
-    ${PACKAGE_DEPENDENCIES} 
-)
-
-catkin_package(
-  INCLUDE_DIRS
-    include
-  LIBRARIES
-    ${PROJECT_NAME}
-  CATKIN_DEPENDS
-    ${PACKAGE_DEPENDENCIES}
-  DEPENDS
-    EIGEN3
-)
-
 include_directories(
-  SYSTEM
   include
-  ${catkin_INCLUDE_DIRS}
   ${EIGEN3_INCLUDE_DIR}
 )
+
+set(dependencies "rclcpp" "sensor_msgs" "geometry_msgs")
 
 add_library(
   ${PROJECT_NAME}
@@ -52,59 +35,52 @@ add_library(
   src/${PROJECT_NAME}/calibration/ForceTorqueCalibration.cpp
 )
 
-add_dependencies(
-  ${PROJECT_NAME}
-  ${catkin_EXPORTED_TARGETS}
+ament_target_dependencies(${PROJECT_NAME}
+  ${dependencies}
 )
 
-target_link_libraries(
-  ${PROJECT_NAME}
-  ${catkin_LIBRARIES}
-)
 
 install(TARGETS ${PROJECT_NAME}
-  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
 
 install(DIRECTORY include/${PROJECT_NAME}/
-  DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
+  DESTINATION include/${PROJECT_NAME}
 )
 
 install(DIRECTORY config
-  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+  DESTINATION share/${PROJECT_NAME}
 )
 
-if(CATKIN_ENABLE_TESTING)
-include_directories(
-    include
-    ${catkin_INCLUDE_DIRS}
-    )
-    catkin_add_gtest(
-        test_${PROJECT_NAME}
-        test/main.cpp
-        test/TestConfiguration.cpp
-        test/TestReading.cpp
-        test/TestStateEnum.cpp
-        test/TestStatusWord.cpp
-        test/TestRokubimini.cpp
-        )
-        endif()
-        
-        if(TARGET test_${PROJECT_NAME})
-        target_link_libraries(
-            test_${PROJECT_NAME}
-            ${PROJECT_NAME}
-            )
-            endif()
+if (BUILD_TESTING)
+ find_package(ament_cmake_gtest REQUIRED)
+ ament_add_gtest(test_${PROJECT_NAME}
+         test/main.cpp
+         test/TestConfiguration.cpp
+         test/TestReading.cpp
+         test/TestStateEnum.cpp
+         test/TestStatusWord.cpp
+         test/TestRokubimini.cpp)
+ ament_target_dependencies(test_${PROJECT_NAME}
+   ${dependencies})
+ target_link_libraries(test_${PROJECT_NAME}
+     ${PROJECT_NAME})
+endif()
 
 find_package(cmake_clang_tools QUIET)
 if(cmake_clang_tools_FOUND)
 add_clang_tooling(
-    TARGET ${PROJECT_NAME} test_${PROJECT_NAME}
+    TARGET ${PROJECT_NAME}
     SOURCE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/test
     CT_HEADER_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
     CF_FIX
     )
 endif(cmake_clang_tools_FOUND)
+
+
+ament_export_dependencies(${dependencies})
+ament_export_include_directories(include)
+ament_export_libraries(${PROJECT_NAME})
+ament_package()

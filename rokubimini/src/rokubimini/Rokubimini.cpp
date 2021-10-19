@@ -9,13 +9,9 @@ void Rokubimini::load()
 {
   std::string prefix = "rokubiminis/" + name_;
   std::string product_name_string = prefix + "/product_name";
-  if (nh_->hasParam(product_name_string))
+  if (!nh_->get_parameter(product_name_string, productName_))
   {
-    nh_->getParam(product_name_string, productName_);
-  }
-  else
-  {
-    ROS_ERROR("Could not find product name in Parameter Server: %s", product_name_string.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "Could not find product name in Parameter Server: %s", product_name_string.c_str());
   }
 
   configuration_.load(prefix, nh_);
@@ -135,7 +131,7 @@ void Rokubimini::deviceDisconnectedCb()
   // Set statusword and reading accordingly.
   //  statusword_.resetData();
   Reading reading;
-  const auto& stamp = ros::Time::now();
+  const auto& stamp = nh_->now();
   {
     std::lock_guard<std::recursive_mutex> lock(readingMutex_);
     reading_.getWrench().header.stamp = stamp;
@@ -199,7 +195,7 @@ void Rokubimini::setStatusword(Statusword& statusword)
   // Check if statusword contains new data.
   if (statusword_.isEmpty() || statusword.getData() != statusword_.getData())
   {
-    ROS_DEBUG_STREAM("Received new statusword (" << statusword << ").");
+    RCLCPP_DEBUG_STREAM(nh_->get_logger(), "Received new statusword (" << statusword << ").");
     std::vector<std::string> infos;
     std::vector<std::string> warnings;
     std::vector<std::string> errors;
@@ -207,19 +203,19 @@ void Rokubimini::setStatusword(Statusword& statusword)
     statusword.getMessagesDiff(statusword_, infos, warnings, errors, fatals);
     for (const std::string& info : infos)
     {
-      ROS_INFO_STREAM("[" << name_.c_str() << "] " << info);
+      RCLCPP_INFO_STREAM(nh_->get_logger(), "[" << name_.c_str() << "] " << info);
     }
     for (const std::string& warning : warnings)
     {
-      ROS_WARN_STREAM("[" << name_.c_str() << "] " << warning);
+      RCLCPP_WARN_STREAM(nh_->get_logger(), "[" << name_.c_str() << "] " << warning);
     }
     for (const std::string& error : errors)
     {
-      ROS_ERROR_STREAM("[" << name_.c_str() << "] " << error);
+      RCLCPP_ERROR_STREAM(nh_->get_logger(), "[" << name_.c_str() << "] " << error);
     }
     for (const std::string& fatal : fatals)
     {
-      ROS_ERROR_STREAM("[" << name_.c_str() << "] " << fatal);
+      RCLCPP_ERROR_STREAM(nh_->get_logger(), "[" << name_.c_str() << "] " << fatal);
     }
   }
 

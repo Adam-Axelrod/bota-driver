@@ -1,7 +1,7 @@
 #pragma once
 
 #include <eigen3/Eigen/Core>
-#include <ros/ros.h>
+#include <rclcpp/rclcpp.hpp>
 
 namespace rokubimini
 {
@@ -16,7 +16,7 @@ namespace calibration
 class SensorCalibration
 {
 public:
-  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
+  using NodeHandlePtr = std::shared_ptr<rclcpp::Node>;
   /**
    * @fn SensorCalibration()
    *
@@ -33,7 +33,7 @@ public:
    * @brief Loads the calibrations from the parameter server
    *
    * @param key The key to search in the parameter server.
-   * @param nh The ROS NodeHandle to access the parameter server.
+   * @param nh The ROS Node to access the parameter server.
    * @return True if the calibrations were loaded successfully.
    */
   bool load(const std::string& key, const NodeHandlePtr& nh);

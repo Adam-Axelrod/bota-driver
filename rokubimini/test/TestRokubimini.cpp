@@ -6,8 +6,6 @@
 
 #include <gtest/gtest.h>
 
-#include <ros/package.h>
-
 #include <rokubimini/Rokubimini.hpp>
 
 namespace rokubimini

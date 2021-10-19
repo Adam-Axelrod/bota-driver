@@ -1,8 +1,7 @@
 #pragma once
 
 #include <cstdint>
-#include <ros/console.h>
-#include <ros/node_handle.h>
+#include <rclcpp/rclcpp.hpp>
 
 namespace rokubimini
 {
@@ -17,7 +16,7 @@ namespace configuration
 class SensorConfiguration
 {
 public:
-  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
+  using NodeHandlePtr = std::shared_ptr<rclcpp::Node>;
   /**
    * @fn SensorConfiguration()
    *
@@ -53,7 +52,7 @@ public:
    * @brief Loads the sensor configuration from the parameter server
    *
    * @param key The key to search in the parameter server.
-   * @param nh The ROS NodeHandle to access the parameter server.
+   * @param nh The ROS Node to access the parameter server.
    * @return True if the sensor configuration was loaded successfully.
    */
   bool load(const std::string& key, const NodeHandlePtr& nh);

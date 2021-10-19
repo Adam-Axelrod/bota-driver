@@ -15,11 +15,10 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     std::string key_string;
     key_string = rokubiminiName + "/set_reading_to_nan_on_disconnect";
-    if (nh->hasParam(key_string))
+    bool set_reading_to_nan_on_disconnect;
+    if (nh->get_parameter(key_string, set_reading_to_nan_on_disconnect))
     {
-      ROS_DEBUG_STREAM(key_string << " found in Parameter Server");
-      bool set_reading_to_nan_on_disconnect;
-      nh->getParam(key_string, set_reading_to_nan_on_disconnect);
+      RCLCPP_DEBUG_STREAM(nh->get_logger(), key_string << " found in Parameter Server");
       setSetReadingToNanOnDisconnect(set_reading_to_nan_on_disconnect);
       hasSetReadingToNanOnDisconnect_ = true;
     }
@@ -28,11 +27,10 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
       hasSetReadingToNanOnDisconnect_ = false;
     }
     key_string = rokubiminiName + "/imu_acceleration_range";
-    if (nh->hasParam(key_string))
+    int imu_acceleration_range;
+    if (nh->get_parameter(key_string, imu_acceleration_range))
     {
-      ROS_DEBUG_STREAM(key_string << " found in Parameter Server");
-      int imu_acceleration_range;
-      nh->getParam(key_string, imu_acceleration_range);
+      RCLCPP_DEBUG_STREAM(nh->get_logger(), key_string << " found in Parameter Server");
       setImuAccelerationRange(static_cast<unsigned int>(imu_acceleration_range));
       hasImuAccelerationRange_ = true;
     }
@@ -41,11 +39,10 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
       hasImuAccelerationRange_ = false;
     }
     key_string = rokubiminiName + "/imu_angular_rate_range";
-    if (nh->hasParam(key_string))
+    int imu_angular_rate_range;
+    if (nh->get_parameter(key_string, imu_angular_rate_range))
     {
-      ROS_DEBUG_STREAM(key_string << " found in Parameter Server");
-      int imu_angular_rate_range;
-      nh->getParam(key_string, imu_angular_rate_range);
+      RCLCPP_DEBUG_STREAM(nh->get_logger(), key_string << " found in Parameter Server");
       setImuAngularRateRange(static_cast<unsigned int>(imu_angular_rate_range));
       hasImuAngularRateRange_ = true;
     }
@@ -57,7 +54,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     ForceTorqueFilter filter;
     if (filter.load(key_string, nh))
     {
-      ROS_DEBUG_STREAM(key_string << " found in Parameter Server");
+      RCLCPP_DEBUG_STREAM(nh->get_logger(), key_string << " found in Parameter Server");
       setForceTorqueFilter(filter);
       hasForceTorqueFilter_ = true;
     }
@@ -66,11 +63,10 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
       hasForceTorqueFilter_ = false;
     }
     key_string = rokubiminiName + "/imu_acceleration_filter";
-    if (nh->hasParam(key_string))
+    int imu_acceleration_filter;
+    if (nh->get_parameter(key_string, imu_acceleration_filter))
     {
-      ROS_DEBUG_STREAM(key_string << " found in Parameter Server");
-      int imu_acceleration_filter;
-      nh->getParam(key_string, imu_acceleration_filter);
+      RCLCPP_DEBUG_STREAM(nh->get_logger(), key_string << " found in Parameter Server");
       setImuAccelerationFilter(static_cast<unsigned int>(imu_acceleration_filter));
       hasImuAccelerationFilter_ = true;
     }
@@ -80,11 +76,10 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     }
 
     key_string = rokubiminiName + "/imu_angular_rate_filter";
-    if (nh->hasParam(key_string))
+    int imu_angular_rate_filter;
+    if (nh->get_parameter(key_string, imu_angular_rate_filter))
     {
-      ROS_DEBUG_STREAM(key_string << " found in Parameter Server");
-      int imu_angular_rate_filter;
-      nh->getParam(key_string, imu_angular_rate_filter);
+      RCLCPP_DEBUG_STREAM(nh->get_logger(), key_string << " found in Parameter Server");
       setImuAngularRateFilter(static_cast<unsigned int>(imu_angular_rate_filter));
       hasImuAngularRateFilter_ = true;
     }
@@ -95,45 +90,39 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
 
     key_string = rokubiminiName + "/force_torque_offset";
     Eigen::Matrix<double, 6, 1> offset;
-    bool success = false;
+    bool success = true;
     std::string force_torque_key;
 
     force_torque_key = key_string + "/Fx";
-    if (nh->hasParam(force_torque_key))
+    if (nh->get_parameter(force_torque_key, offset(0, 0)))
     {
-      ROS_DEBUG_STREAM(key_string << " found in Parameter Server");
-      nh->getParam(force_torque_key, offset(0, 0));
-      success = true;
+      RCLCPP_DEBUG_STREAM(nh->get_logger(), key_string << " found in Parameter Server");
+      success = success && true;
     }
     force_torque_key = key_string + "/Fy";
-    if (nh->hasParam(force_torque_key))
+    if (nh->get_parameter(force_torque_key, offset(1, 0)))
     {
-      nh->getParam(force_torque_key, offset(1, 0));
-      success = true;
+      success = success && true;
     }
     force_torque_key = key_string + "/Fz";
-    if (nh->hasParam(force_torque_key))
+    if (nh->get_parameter(force_torque_key, offset(2, 0)))
     {
-      nh->getParam(force_torque_key, offset(2, 0));
-      success = true;
+      success = success && true;
     }
     force_torque_key = key_string + "/Tx";
-    if (nh->hasParam(force_torque_key))
+    if (nh->get_parameter(force_torque_key, offset(3, 0)))
     {
-      nh->getParam(force_torque_key, offset(3, 0));
-      success = true;
+      success = success && true;
     }
     force_torque_key = key_string + "/Ty";
-    if (nh->hasParam(force_torque_key))
+    if (nh->get_parameter(force_torque_key, offset(4, 0)))
     {
-      nh->getParam(force_torque_key, offset(4, 0));
-      success = true;
+      success = success && true;
     }
     force_torque_key = key_string + "/Tz";
-    if (nh->hasParam(force_torque_key))
+    if (nh->get_parameter(force_torque_key, offset(5, 0)))
     {
-      nh->getParam(force_torque_key, offset(5, 0));
-      success = true;
+      success = success && true;
     }
     if (success)
     {
@@ -149,7 +138,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     SensorConfiguration configuration;
     if (configuration.load(key_string, nh))
     {
-      ROS_DEBUG_STREAM(key_string << " found in Parameter Server");
+      RCLCPP_DEBUG_STREAM(nh->get_logger(), key_string << " found in Parameter Server");
       setSensorConfiguration(configuration);
       hasSensorConfiguration_ = true;
     }
@@ -159,11 +148,10 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     }
 
     key_string = rokubiminiName + "/use_custom_calibration";
-    if (nh->hasParam(key_string))
+    bool use_custom_calibration;
+    if (nh->get_parameter(key_string, use_custom_calibration))
     {
-      ROS_DEBUG_STREAM(key_string << " found in Parameter Server");
-      bool use_custom_calibration;
-      nh->getParam(key_string, use_custom_calibration);
+      RCLCPP_DEBUG_STREAM(nh->get_logger(), key_string << " found in Parameter Server");
       setUseCustomCalibration(use_custom_calibration);
       hasUseCustomCalibration_ = true;
     }
@@ -175,7 +163,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     calibration::SensorCalibration calibration;
     if (calibration.load(key_string, nh))
     {
-      ROS_DEBUG_STREAM(key_string << " found in Parameter Server");
+      RCLCPP_DEBUG_STREAM(nh->get_logger(), key_string << " found in Parameter Server");
       setSensorCalibration(calibration);
       hasSensorCalibration_ = true;
     }
@@ -184,11 +172,10 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
       hasSensorCalibration_ = false;
     }
     key_string = rokubiminiName + "/save_configuration";
-    if (nh->hasParam(key_string))
+    bool save_configuration;
+    if (nh->get_parameter(key_string, save_configuration))
     {
-      ROS_DEBUG_STREAM(key_string << " found in Parameter Server");
-      bool save_configuration;
-      nh->getParam(key_string, save_configuration);
+      RCLCPP_DEBUG_STREAM(nh->get_logger(), key_string << " found in Parameter Server");
       setSaveConfiguration(save_configuration);
       hasSaveConfiguration_ = true;
     }
@@ -201,14 +188,14 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
 
 void Configuration::printConfiguration() const
 {
-  ROS_INFO_STREAM("setReadingToNanOnDisconnect_: " << setReadingToNanOnDisconnect_);
-  ROS_INFO_STREAM("useCustomCalibration_: " << useCustomCalibration_);
-  ROS_INFO_STREAM("saveConfiguration_: " << saveConfiguration_);
-  ROS_INFO_STREAM("imuAccelerationRange_: " << imuAccelerationRange_);
-  ROS_INFO_STREAM("imuAngularRateRange_: " << imuAngularRateRange_);
-  ROS_INFO_STREAM("imuAccelerationFilter_: " << imuAccelerationFilter_);
-  ROS_INFO_STREAM("imuAngularRateFilter_: " << imuAngularRateFilter_);
-  ROS_INFO_STREAM("forceTorqueOffset_:\n" << forceTorqueOffset_);
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("Configuration"), "setReadingToNanOnDisconnect_: " << setReadingToNanOnDisconnect_);
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("Configuration"), "useCustomCalibration_: " << useCustomCalibration_);
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("Configuration"), "saveConfiguration_: " << saveConfiguration_);
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("Configuration"), "imuAccelerationRange_: " << imuAccelerationRange_);
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("Configuration"), "imuAngularRateRange_: " << imuAngularRateRange_);
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("Configuration"), "imuAccelerationFilter_: " << imuAccelerationFilter_);
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("Configuration"), "imuAngularRateFilter_: " << imuAngularRateFilter_);
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("Configuration"), "forceTorqueOffset_:\n" << forceTorqueOffset_);
   forceTorqueFilter_.print();
   sensorConfiguration_.print();
 }

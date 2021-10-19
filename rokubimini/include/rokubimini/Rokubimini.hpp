@@ -12,7 +12,7 @@
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
 #include <utility>
 
-#include <ros/node_handle.h>
+#include <rclcpp/rclcpp.hpp>
 
 namespace rokubimini
 {
@@ -25,7 +25,7 @@ namespace rokubimini
 class Rokubimini
 {
 public:
-  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
+  using NodeHandlePtr = std::shared_ptr<rclcpp::Node>;
   using ReadingCb = std::function<void(const std::string&, const Reading&)>;
   using ErrorCb = std::function<void(const std::string&)>;
   using ErrorRecoveredCb = std::function<void(const std::string&)>;

@@ -5,14 +5,14 @@
  */
 
 #include <gtest/gtest.h>
-#include <ros/ros.h>
+#include <rclcpp/rclcpp.hpp>
 
 using ::testing::InitGoogleTest;
 
 /* RUN TESTS */
 int main(int argc, char** argv)
 {
-  ros::init(argc, argv, "rokubimini_test");
+  rclcpp::init(argc, argv);
   InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();
 }

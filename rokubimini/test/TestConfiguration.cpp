@@ -4,7 +4,7 @@
  * @brief       Tests Configuration
  */
 
-#include <ros/ros.h>
+#include <rclcpp/rclcpp.hpp>
 #include <gtest/gtest.h>
 
 #include <rokubimini/configuration/Configuration.hpp>
