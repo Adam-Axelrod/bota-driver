@@ -6,6 +6,7 @@
 #include <bota_node/bota_node.hpp>
 #include <rokubimini/Rokubimini.hpp>
 #include <utility>
+#include <rclcpp/rclcpp.hpp>
 
 namespace rokubimini
 {
@@ -22,7 +23,7 @@ namespace rokubimini
 class RokubiminiBusManager : public bota_node::Node
 {
 public:
-  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
+  using NodeHandlePtr = std::shared_ptr<rclcpp::Node>;
   /**
    * @fn RokubiminiBusManager()
    *

@@ -22,8 +22,6 @@ template <class NodeImpl>
 class Nodewrap
 {
 public:
-  using rclcpp::executors::MultiThreadedExecutor;
-
   Nodewrap() = delete;
   /*!
    * @param argc
@@ -48,20 +46,20 @@ public:
   {
     if (signalHandlerInstalled_)
     {
-      rclcpp::InitOption init_options();
-      init_options.shutdown_on_sigint = false;
-      rclcpp::init(argc, argv, nodeName, init_options);
+      rclcpp::InitOptions options{};
+      options.shutdown_on_sigint = false;
+      rclcpp::init(argc, argv, options);
     }
     else
     {
-      rclcpp::init(argc, argv, nodeName);
+      rclcpp::init(argc, argv);
     }
 
     nh_ = std::make_shared<rclcpp::Node>("~");
 
     if (numSpinners == -1)
     {
-      if (!nh_->param("num_spinners", numSpinners, 2))
+      if (!nh_->get_parameter_or("num_spinners", numSpinners, 2))
       {
         RCLCPP_WARN_STREAM(nh_->get_logger(), "Could not acquire parameter '" << nh_->get_namespace() << "/num_spinners"
                                                         << "' from server. Parameter still contains '" << numSpinners
@@ -71,7 +69,7 @@ public:
 
     // spinner_.reset(new ros::AsyncSpinner(numSpinners));
     impl_.reset(new NodeImpl(nh_));
-    executor_.reset(new MultiThreadedExecutor(rclcpp::executor::ExecutorArgs(), numSpinners));
+    executor_.reset(new rclcpp::executors::MultiThreadedExecutor(rclcpp::ExecutorOptions(), numSpinners));
 
     checkSteadyClock();
   }
@@ -105,12 +103,12 @@ public:
     }
 
     executor_->add_node(nh_);
-    executorThread_.reset(new std::thread(std::bind(&MultiThreadedExecutor::spin, &executor_)));
+    executorThread_.reset(new std::thread(std::bind(&rclcpp::executors::MultiThreadedExecutor::spin, &executor_)));
     // executor_->spin();
     // spinner_->start();
     if (!impl_->init())
     {
-      RCLCPP_ERROR(nh_->get_logger(), "Failed to init Node %s!", nh_->get_name ().c_str());
+      RCLCPP_ERROR(nh_->get_logger(), "Failed to init Node %s!", nh_->get_name());
       return false;
     }
 
@@ -172,11 +170,11 @@ public:  /// INTERNAL FUNCTIONS
   {
     if (std::chrono::steady_clock::period::num != 1 || std::chrono::steady_clock::period::den != 1000000000)
     {
-      RCLCPP_ERROR(nh_->get_logger(), "std::chrono::steady_clock does not have a nanosecond resolution!");
+      RCLCPP_ERROR(rclcpp::get_logger("Bota Node"), "std::chrono::steady_clock does not have a nanosecond resolution!");
     }
     if (std::chrono::system_clock::period::num != 1 || std::chrono::system_clock::period::den != 1000000000)
     {
-      RCLCPP_ERROR(nh_->get_logger(), "std::chrono::system_clock does not have a nanosecond resolution!");
+      RCLCPP_ERROR(rclcpp::get_logger("Bota Node"), "std::chrono::system_clock does not have a nanosecond resolution!");
     }
   }
 
@@ -187,7 +185,7 @@ public:  /// INTERNAL FUNCTIONS
 
 protected:
   std::shared_ptr<rclcpp::Node> nh_;
-  std::unique_ptr<MultiThreadedExecutor> executor_;
+  std::unique_ptr<rclcpp::executors::MultiThreadedExecutor> executor_;
   std::unique_ptr<std::thread> executorThread_;
   // std::unique_ptr<ros::AsyncSpinner> spinner_;
   std::unique_ptr<NodeImpl> impl_;
