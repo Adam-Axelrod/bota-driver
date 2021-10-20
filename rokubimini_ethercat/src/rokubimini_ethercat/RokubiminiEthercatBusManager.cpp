@@ -43,8 +43,9 @@ bool RokubiminiEthercatBusManager::createRokubimini(const std::string& rokubimin
 
 bool RokubiminiEthercatBusManager::loadBusParameters()
 {
+  nh_->declare_parameter<std::string>("ethercat_bus", "eth0");
   std::string ethercat_bus_string = name_ + "/ethercat_bus";
-  if (!nh_->get_parameter(ethercat_bus_string, ethercatBusName_))
+  if (!nh_->get_parameter("ethercat_bus", ethercatBusName_))
   {
     RCLCPP_ERROR(nh_->get_logger(), "[%s] Could not find ethercat bus in Parameter Server: %s", name_.c_str(), ethercat_bus_string.c_str());
     return false;

@@ -104,6 +104,7 @@ bool RokubiminiBusManager::load()
     RCLCPP_ERROR(nh_->get_logger(), "[%s] Could not load bus parameters", name_.c_str());
     return false;
   }
+  RCLCPP_ERROR_STREAM(nh_->get_logger(), "Create rokubis from parameter server");
   if (!createRokubiminisFromParamServer())
   {
     RCLCPP_ERROR(nh_->get_logger(), "[%s] Could not create rokubiminis from parameter server", name_.c_str());

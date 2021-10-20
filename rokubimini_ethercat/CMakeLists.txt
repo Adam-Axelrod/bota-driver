@@ -53,7 +53,7 @@ DESTINATION include/${PROJECT_NAME}
 )
 
 install(DIRECTORY launch
-  DESTINATION share
+  DESTINATION share/${PROJECT_NAME}/
 )
 
 ament_export_dependencies(${dependencies})

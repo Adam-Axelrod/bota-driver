@@ -46,16 +46,21 @@ public:
   {
     if (signalHandlerInstalled_)
     {
+      RCLCPP_INFO_STREAM(rclcpp::get_logger("Before Init"), "rclcpp::init Use custom signal handler");
       rclcpp::InitOptions options{};
       options.shutdown_on_sigint = false;
+      std::cout << "rclcpp::init Use custom signal handler.\n";
       rclcpp::init(argc, argv, options);
     }
     else
     {
+      RCLCPP_INFO_STREAM(rclcpp::get_logger("Before Init"), "rclcpp::init");
+      std::cout << "rclcpp::init.\n";
       rclcpp::init(argc, argv);
     }
 
-    nh_ = std::make_shared<rclcpp::Node>("~");
+    nh_ = std::make_shared<rclcpp::Node>("bota_node");
+    RCLCPP_INFO_STREAM(nh_->get_logger(), "Node handle created");
 
     if (numSpinners == -1)
     {
@@ -72,6 +77,7 @@ public:
     executor_.reset(new rclcpp::executors::MultiThreadedExecutor(rclcpp::ExecutorOptions(), numSpinners));
 
     checkSteadyClock();
+    RCLCPP_INFO_STREAM(nh_->get_logger(), "Finished init");
   }
 
   // not necessary to call ros::shutdown in the destructor, this is done as soon as the last nodeHandle
