@@ -38,11 +38,11 @@ bool EthercatBusBase::busIsAvailable(const std::string& name)
 
 void EthercatBusBase::printAvailableBusses()
 {
-  ROS_INFO_STREAM("Available adapters:");
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "Available adapters:");
   ec_adaptert* adapter = ec_find_adapters();
   while (adapter != nullptr)
   {
-    ROS_INFO_STREAM("- Name: '" << adapter->name << "', description: '" << adapter->desc << "'");
+    RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "- Name: '" << adapter->name << "', description: '" << adapter->desc << "'");
     adapter = adapter->next;
   }
 }
@@ -64,7 +64,7 @@ bool EthercatBusBase::addSlave(const EthercatSlaveBasePtr& slave)
   {
     if (slave->getAddress() == existing_slave->getAddress())
     {
-      ROS_ERROR_STREAM("[" << getName() << "] "
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                            << "Slave '" << existing_slave->getName() << "' and slave '" << slave->getName()
                            << "' have identical addresses (" << slave->getAddress() << ").");
       return false;
@@ -87,14 +87,14 @@ bool EthercatBusBase::startup(const bool sizeCheck)
    */
   if (!busIsAvailable())
   {
-    ROS_ERROR_STREAM("[" << getName() << "] "
+    RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                          << "Bus is not available.");
     printAvailableBusses();
     return false;
   }
   if (ecx_init(&ecatContext_, name_.c_str()) <= 0)
   {
-    ROS_ERROR_STREAM("[" << getName() << "] "
+    RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                          << "No socket connection. Execute as root.");
     return false;
   }
@@ -111,13 +111,13 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     else if (retry == ecatConfigMaxRetries_)
     {
       // Too many failed attempts.
-      ROS_ERROR_STREAM("[" << getName() << "] "
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                            << "No slaves have been found.");
       return false;
     }
     // Sleep and retry.
     std::this_thread::sleep_for(std::chrono::duration<double>(ecatConfigRetrySleep_));
-    ROS_INFO_STREAM("[" << getName() << "] "
+    RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                         << "No slaves have been found, retrying " << retry + 1 << "/" << ecatConfigMaxRetries_
                         << " ...");
   }
@@ -129,13 +129,13 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     auto address = static_cast<int>(slave->getAddress());
     if (address == 0)
     {
-      ROS_ERROR_STREAM("[" << getName() << "] "
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                            << "Slave '" << slave->getName() << "': Invalid address " << address << ".");
       slave_addresses_are_ok = false;
     }
     if (address > getNumberOfSlaves())
     {
-      ROS_ERROR_STREAM("[" << getName() << "] "
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                            << "Slave '" << slave->getName() << "': Invalid address " << address << ", "
                            << "only " << getNumberOfSlaves() << " slave(s) found.");
       slave_addresses_are_ok = false;
@@ -152,7 +152,7 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     auto product_name = slave->getProductName();
     if (!isCorrectDeviceName(slave->getAddress(), product_name))
     {
-      ROS_ERROR_STREAM("[" << getName() << "] "
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                            << "Slave '" << slave->getName() << "': Invalid product name '" << product_name
                            << "' given, didn't match the actual product name of the device: '"
                            << getDeviceName(slave->getAddress()) << "'");
@@ -167,7 +167,7 @@ bool EthercatBusBase::startup(const bool sizeCheck)
   {
     if (!slave->startup())
     {
-      ROS_ERROR_STREAM("[" << getName() << "] "
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                            << "Slave '" << slave->getName() << "' was not initialized successfully.");
       return false;
     }
@@ -175,17 +175,17 @@ bool EthercatBusBase::startup(const bool sizeCheck)
   // wait for the slaves to reach PREOP state
   waitForState(EC_STATE_PRE_OP);
   // Print how many slaves have been detected.
-  ROS_INFO_STREAM("[" << getName() << "] "
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                       << "The following " << getNumberOfSlaves() << " slaves have been found and configured:");
   unsigned int serial_number;
   for (auto& slave : slaves_)
   {
-    ROS_INFO_STREAM("[" << getName() << "] "
+    RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                         << "Address: " << slave->getAddress());
-    ROS_INFO_STREAM("[" << getName() << "] "
+    RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                         << "Name: '" << slave->getProductName() << "'");
     slave->getSerialNumber(serial_number);
-    ROS_INFO_STREAM("[" << getName() << "] "
+    RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                         << "S/N: " << serial_number);
   }
   // Set up the communication IO mapping.
@@ -202,7 +202,7 @@ bool EthercatBusBase::startup(const bool sizeCheck)
       const EthercatSlaveBase::PdoInfo pdo_info = slave->getCurrentPdoInfo();
       if (pdo_info.rxPdoSize_ != ecatContext_.slavelist[slave->getAddress()].Obytes)
       {
-        ROS_ERROR_STREAM("[" << getName() << "] "
+        RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                              << "RxPDO size mismatch: The slave '" << slave->getName() << "' expects a size of "
                              << pdo_info.rxPdoSize_ << " bytes but the slave found at its address "
                              << slave->getAddress() << " requests "
@@ -211,7 +211,7 @@ bool EthercatBusBase::startup(const bool sizeCheck)
       }
       if (pdo_info.txPdoSize_ != ecatContext_.slavelist[slave->getAddress()].Ibytes)
       {
-        ROS_ERROR_STREAM("[" << getName() << "] "
+        RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                              << "TxPDO size mismatch: The slave '" << slave->getName() << "' expects a size of "
                              << pdo_info.txPdoSize_ << " bytes but the slave found at its address "
                              << slave->getAddress() << " requests "
@@ -239,13 +239,13 @@ void EthercatBusBase::updateRead()
 {
   if (!sentProcessData_)
   {
-    ROS_DEBUG_STREAM("[" << getName() << "] "
+    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                          << "No process data to read.");
     return;
   }
 
   //! Receive the EtherCAT data.
-  updateReadStamp_ = ros::Time::now();
+  // updateReadStamp_ = rclcpp::Clock::now(); // TODO
   {
     std::lock_guard<std::recursive_mutex> guard(contextMutex_);
     wkc_ = ecx_receive_processdata(&ecatContext_, EC_TIMEOUTRET);
@@ -255,9 +255,9 @@ void EthercatBusBase::updateRead()
   //! Check the working counter.
   if (!workingCounterIsOk())
   {
-    ROS_WARN_STREAM_THROTTLE(1.0, "[" << getName() << "] "
-                                      << "Update Read:" << this);
-    ROS_WARN_STREAM_THROTTLE(1.0, "[" << getName() << "] "
+    // rclcpp::Clock clock(); // TODO: throttle these messages
+    RCLCPP_WARN_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] " << "Update Read:" << this);
+    RCLCPP_WARN_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                                       << "Working counter is too low: " << wkc_.load() << " < "
                                       << getExpectedWorkingCounter());
     return;
@@ -274,7 +274,7 @@ void EthercatBusBase::updateWrite()
 {
   if (sentProcessData_)
   {
-    ROS_DEBUG_STREAM("[" << getName() << "] "
+    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                          << "Sending new process data without reading the previous one.");
   }
 
@@ -285,7 +285,7 @@ void EthercatBusBase::updateWrite()
   }
 
   //! Send the EtherCAT data.
-  updateWriteStamp_ = ros::Time::now();
+  // updateWriteStamp_ = rclcpp::Clock::now(); // TODO
   std::lock_guard<std::recursive_mutex> guard(contextMutex_);
   ecx_send_processdata(&ecatContext_);
   sentProcessData_ = true;
@@ -309,7 +309,7 @@ void EthercatBusBase::shutdown()
   // Close the port.
   if (ecatContext_.port != nullptr)
   {
-    ROS_INFO_STREAM("[" << getName() << "] "
+    RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                         << "Closing socket ...");
     ecx_close(&ecatContext_);
     // Sleep to make sure the socket is closed, because ecx_close is non-blocking.
@@ -323,7 +323,7 @@ void EthercatBusBase::setState(const uint16_t state, const uint16_t slave)
   assert(static_cast<int>(slave) <= getNumberOfSlaves());
   ecatContext_.slavelist[slave].state = state;
   ecx_writestate(&ecatContext_, slave);
-  ROS_DEBUG_STREAM("Slave " << slave << ": State " << state << " has been set.");
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT bus"), "Slave " << slave << ": State " << state << " has been set.");
 }
 
 bool EthercatBusBase::waitForState(const uint16_t state, const uint16_t slave, const unsigned int maxRetries,
@@ -335,7 +335,7 @@ bool EthercatBusBase::waitForState(const uint16_t state, const uint16_t slave, c
   {
     if (ecx_statecheck(&ecatContext_, slave, state, static_cast<int>(1e6 * retrySleep)) == state)
     {
-      ROS_DEBUG_STREAM("Slave " << slave << ": State " << state << " has been reached.");
+      RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT bus"), "Slave " << slave << ": State " << state << " has been reached.");
       return true;
     }
     // TODO: Do this for all states?
@@ -343,7 +343,7 @@ bool EthercatBusBase::waitForState(const uint16_t state, const uint16_t slave, c
     wkc_ = ecx_receive_processdata(&ecatContext_, EC_TIMEOUTRET);
   }
 
-  ROS_WARN_STREAM("Slave " << slave << ": State " << state << " has not been reached.");
+  RCLCPP_WARN_STREAM(rclcpp::get_logger("EtherCAT bus"), "Slave " << slave << ": State " << state << " has not been reached.");
   return false;
 }
 
@@ -405,7 +405,7 @@ void EthercatBusBase::printALStatus(const uint16_t slave)
   std::lock_guard<std::recursive_mutex> guard(contextMutex_);
   assert(static_cast<int>(slave) <= getNumberOfSlaves());
 
-  ROS_INFO_STREAM(" slave: " << slave << " alStatusCode: 0x" << std::setfill('0') << std::setw(8) << std::hex
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), " slave: " << slave << " alStatusCode: 0x" << std::setfill('0') << std::setw(8) << std::hex
                              << ecatContext_.slavelist[slave].ALstatuscode << " "
                              << ec_ALstatuscode2string(ecatContext_.slavelist[slave].ALstatuscode));
 }
@@ -418,10 +418,10 @@ bool EthercatBusBase::checkForSdoErrors(const uint16_t slave, const uint16_t ind
     if (ecx_poperror(&ecatContext_, &error))
     {
       std::string error_str = getErrorString(error);
-      ROS_ERROR_STREAM(error_str);
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), error_str);
       if (error.Slave == slave && error.Index == index)
       {
-        ROS_ERROR_STREAM("Error in index " << index << slave << "of slave " << slave
+        RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "Error in index " << index << slave << "of slave " << slave
                                            << ". Error string: " << error_str);
         return true;
       }
@@ -438,13 +438,13 @@ bool EthercatBusBase::workingCounterIsOk() const
 void EthercatBusBase::syncDistributedClock0(const uint16_t slave, const bool activate, const double cycleTime,
                                             const double cycleShift)
 {
-  ROS_INFO_STREAM("Bus '" << name_ << "', slave " << slave << ":  " << (activate ? "Activating" : "Deactivating")
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "Bus '" << name_ << "', slave " << slave << ":  " << (activate ? "Activating" : "Deactivating")
                           << " distributed clock synchronization...");
 
   ecx_dcsync0(&ecatContext_, slave, static_cast<uint8_t>(activate), static_cast<uint32_t>(cycleTime * 1e9),
               static_cast<int32_t>(1e9 * cycleShift));
 
-  ROS_INFO_STREAM("Bus '" << name_ << "', slave " << slave << ":  " << (activate ? "Activated" : "Deactivated")
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "Bus '" << name_ << "', slave " << slave << ":  " << (activate ? "Activated" : "Deactivated")
                           << " distributed clock synchronization.");
 }
 
@@ -481,12 +481,12 @@ bool EthercatBusBase::writeFirmware(const uint16_t slave, const std::string& fil
   ecx_writestate(&ecatContext_, slave);
   if (ecx_statecheck(&ecatContext_, slave, EC_STATE_INIT, EC_TIMEOUTSTATE * 4) != EC_STATE_INIT)
   {
-    ROS_ERROR_STREAM("Could not set slave '" << slave << "' to INIT state.");
+    RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "Could not set slave '" << slave << "' to INIT state.");
     printALStatus(slave);
     isRunning_ = false;
     return false;
   }
-  ROS_DEBUG_STREAM("Set slave '" << slave << "' to INIT state.");
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT bus"), "Set slave '" << slave << "' to INIT state.");
 
   /* read BOOT mailbox data, master -> slave */
   uint32_t data = ecx_readeeprom(&ecatContext_, slave, ECT_SII_BOOTRXMBX, EC_TIMEOUTEEP);
@@ -506,9 +506,9 @@ bool EthercatBusBase::writeFirmware(const uint16_t slave, const std::string& fil
   /* store boot read mailbox size */
   ecatSlavelist_[slave].mbx_rl = (uint16)HI_WORD(data);
 
-  ROS_DEBUG(" SM0 A:%4.4x L:%4d F:%8.8x", ecatSlavelist_[slave].SM[0].StartAddr, ecatSlavelist_[slave].SM[0].SMlength,
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT bus"), " SM0 A:%4.4x L:%4d F:%8.8x", ecatSlavelist_[slave].SM[0].StartAddr, ecatSlavelist_[slave].SM[0].SMlength,
             (int)ecatSlavelist_[slave].SM[0].SMflags);
-  ROS_DEBUG(" SM1 A:%4.4x L:%4d F:%8.8x", ecatSlavelist_[slave].SM[1].StartAddr, ecatSlavelist_[slave].SM[1].SMlength,
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT bus"), " SM1 A:%4.4x L:%4d F:%8.8x", ecatSlavelist_[slave].SM[1].StartAddr, ecatSlavelist_[slave].SM[1].SMlength,
             (int)ecatSlavelist_[slave].SM[1].SMflags);
   /* program SM0 mailbox in for slave */
   ecx_FPWR(&ecatPort_, ecatSlavelist_[slave].configadr, ECT_REG_SM0, sizeof(ec_smt), &ecatSlavelist_[slave].SM[0],
@@ -522,35 +522,35 @@ bool EthercatBusBase::writeFirmware(const uint16_t slave, const std::string& fil
   ecx_writestate(&ecatContext_, slave);
   if (ecx_statecheck(&ecatContext_, slave, EC_STATE_BOOT, EC_TIMEOUTSTATE * 10) != EC_STATE_BOOT)
   {
-    ROS_ERROR_STREAM("Could not set slave '" << slave << "' to BOOT state.");
+    RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "Could not set slave '" << slave << "' to BOOT state.");
     printALStatus(slave);
     isRunning_ = false;
     return false;
   }
-  ROS_DEBUG_STREAM("Set slave '" << slave << "' to BOOT state.");
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT bus"), "Set slave '" << slave << "' to BOOT state.");
 
   // Send file over EtherCAT.
-  ROS_INFO("Flashing firmware ...");
+  RCLCPP_INFO(rclcpp::get_logger("EtherCAT bus"), "Flashing firmware ...");
   // Write over EtherCAT.
-  ROS_INFO("Writing file over ethercat (FOE)");
-  ROS_DEBUG_STREAM("Size of file buffer: " << fileSize);
+  RCLCPP_INFO(rclcpp::get_logger("EtherCAT bus"), "Writing file over ethercat (FOE)");
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT bus"), "Size of file buffer: " << fileSize);
 
   int wkc = writeFile(slave, fileName, password, fileSize, fileBuffer);
-  ROS_INFO_STREAM("Result wkc: " << wkc);
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "Result wkc: " << wkc);
   // Check work counter.
   if (wkc != 1)
   {
-    ROS_ERROR_STREAM("Writing file over EtherCAT failed (wkc = " << wkc << ").");
+    RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "Writing file over EtherCAT failed (wkc = " << wkc << ").");
     isRunning_ = false;
     return false;
   }
 
-  ROS_DEBUG_STREAM("Request init state for slave " << slave);
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT bus"), "Request init state for slave " << slave);
   // Set slave to EC_STATE_INIT state.
   ecatSlavelist_[slave].state = EC_STATE_INIT;
   ecx_writestate(&ecatContext_, slave);
 
-  ROS_INFO("Flashing over EtherCAT was successful");
+  RCLCPP_INFO(rclcpp::get_logger("EtherCAT bus"), "Flashing over EtherCAT was successful");
 
   isRunning_ = false;
   return true;

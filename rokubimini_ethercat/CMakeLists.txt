@@ -1,40 +1,23 @@
-cmake_minimum_required(VERSION 3.0.2)
+cmake_minimum_required(VERSION 3.5.1)
 project(rokubimini_ethercat)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-add_definitions(-std=c++14 -Wall -Werror)
 
-if(CMAKE_COMPILER_IS_GNUCXX) 
-  if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER 7.0) 
-    add_definitions(-faligned-new)
-  endif() 
-endif() 
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+endif()
+#if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+#  add_compile_options(-Wall -Wextra -Wpedantic)
+#endif()
 
-set(PACKAGE_DEPENDENCIES
-  ethercat_grant
-  rokubimini
-  rokubimini_bus_manager
-  rokubimini_msgs
-  soem
-)
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rokubimini REQUIRED)
+find_package(rokubimini_bus_manager REQUIRED)
+find_package(rokubimini_msgs REQUIRED)
+find_package(soem REQUIRED)
 
-find_package(catkin REQUIRED
-  COMPONENTS
-    ${PACKAGE_DEPENDENCIES}
-)
+include_directories(include)
 
-catkin_package(
-  INCLUDE_DIRS
-    include
-  LIBRARIES
-    ${PROJECT_NAME}
-  CATKIN_DEPENDS
-    ${PACKAGE_DEPENDENCIES}
-)
-
-include_directories(
-  include
-  ${catkin_INCLUDE_DIRS}
-)
+set(dependencies rclcpp rokubimini rokubimini_bus_manager rokubimini_msgs soem)
 
 add_library(
   ${PROJECT_NAME}
@@ -45,34 +28,35 @@ add_library(
   src/${PROJECT_NAME}/soem_interface/EthercatSlaveBase.cpp
 )
 
-add_dependencies(
-  ${PROJECT_NAME}
-  ${catkin_EXPORTED_TARGETS}
-)
-
-
-target_link_libraries(
-  ${PROJECT_NAME}
-  ${catkin_LIBRARIES}
+ament_target_dependencies(${PROJECT_NAME}
+  ${dependencies}
 )
 
 add_executable(${PROJECT_NAME}_bus_manager_node src/${PROJECT_NAME}/${PROJECT_NAME}_bus_manager_node.cpp)
-add_dependencies(${PROJECT_NAME}_bus_manager_node ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
+
+ament_target_dependencies(${PROJECT_NAME}_bus_manager_node
+  ${dependencies}
+)
+
 target_link_libraries(${PROJECT_NAME}_bus_manager_node
-   ${PROJECT_NAME}
-   ${catkin_LIBRARIES}
+  ${PROJECT_NAME}
 )
 
 install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_bus_manager_node
-  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION} 
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
 
 install(DIRECTORY include/${PROJECT_NAME}/
-DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
+DESTINATION include/${PROJECT_NAME}
 )
 
 install(DIRECTORY launch
-  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+  DESTINATION share
 )
+
+ament_export_dependencies(${dependencies})
+ament_export_include_directories(include)
+ament_export_libraries(${PROJECT_NAME})
+ament_package()

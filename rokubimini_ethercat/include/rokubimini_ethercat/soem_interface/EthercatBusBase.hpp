@@ -14,8 +14,7 @@
 // soem_interface
 #include <rokubimini_ethercat/soem_interface/EthercatSlaveBase.hpp>
 
-#include <ros/ros.h>
-#include <ros/console.h>
+#include <rclcpp/rclcpp.hpp>
 
 namespace rokubimini
 {
@@ -56,7 +55,7 @@ public:
    * Get the time of the last successful PDO reading.
    * @return Stamp.
    */
-  const ros::Time& getUpdateReadStamp() const
+  const rclcpp::Time& getUpdateReadStamp() const
   {
     return updateReadStamp_;
   }
@@ -65,7 +64,7 @@ public:
    * Get the time of the last successful PDO writing.
    * @return Stamp.
    */
-  const ros::Time& getUpdateWriteStamp() const
+  const rclcpp::Time& getUpdateWriteStamp() const
   {
     return updateWriteStamp_;
   }
@@ -218,7 +217,7 @@ public:
     }
     if (wkc <= 0)
     {
-      ROS_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for writing SDO (ID: 0x"
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "Slave " << slave << ": Working counter too low (" << wkc << ") for writing SDO (ID: 0x"
                                 << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
                                 << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
                                 << ").");
@@ -250,7 +249,7 @@ public:
     }
     if (wkc <= 0)
     {
-      ROS_ERROR_STREAM("Slave " << slave << ": Working counter too low (" << wkc << ") for reading SDO (ID: 0x"
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "Slave " << slave << ": Working counter too low (" << wkc << ") for reading SDO (ID: 0x"
                                 << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
                                 << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
                                 << ").");
@@ -258,7 +257,7 @@ public:
     }
     if (size != sizeof(Value))
     {
-      ROS_ERROR_STREAM("Slave " << slave << ": Size mismatch (expected " << sizeof(Value) << " bytes, read " << size
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "Slave " << slave << ": Size mismatch (expected " << sizeof(Value) << " bytes, read " << size
                                 << " bytes) for reading SDO (ID: 0x" << std::setfill('0') << std::setw(4) << std::hex
                                 << index << ", SID 0x" << std::setfill('0') << std::setw(2) << std::hex
                                 << static_cast<uint16_t>(subindex) << ").");
@@ -378,9 +377,9 @@ protected:
   std::atomic<bool> isRunning_;
 
   //! Time of the last successful PDO reading.
-  ros::Time updateReadStamp_;
+  rclcpp::Time updateReadStamp_;
   //! Time of the last successful PDO writing.
-  ros::Time updateWriteStamp_;
+  rclcpp::Time updateWriteStamp_;
 
   //! Maximal number of retries to configure the EtherCAT bus.
   const unsigned int ecatConfigMaxRetries_{ 5 };

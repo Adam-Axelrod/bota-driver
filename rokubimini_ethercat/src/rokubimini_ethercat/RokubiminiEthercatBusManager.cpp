@@ -7,9 +7,9 @@ namespace ethercat
 double RokubiminiEthercatBusManager::loadTimeStep()
 {
   double time_step;
-  if (!nh_->getParam("time_step", time_step))
+  if (!nh_->get_parameter("time_step", time_step))
   {
-    ROS_INFO("[%s] Could not find the 'time_step' parameter in Parameter Server. Setting it to minimum sampling rate.",
+    RCLCPP_INFO(nh_->get_logger(), "[%s] Could not find the 'time_step' parameter in Parameter Server. Setting it to minimum sampling rate.",
              name_.c_str());
 
     int minimumft_sampling_rate = std::numeric_limits<int>::max();
@@ -35,7 +35,7 @@ bool RokubiminiEthercatBusManager::createRokubimini(const std::string& rokubimin
   bus_ = std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>(bus);
   if (!addRokubiminiToBus(rokubimini, bus))
   {
-    ROS_ERROR("[%s] Could not add rokubimini to bus", name_.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "[%s] Could not add rokubimini to bus", name_.c_str());
     return false;
   }
   return true;
@@ -44,13 +44,9 @@ bool RokubiminiEthercatBusManager::createRokubimini(const std::string& rokubimin
 bool RokubiminiEthercatBusManager::loadBusParameters()
 {
   std::string ethercat_bus_string = name_ + "/ethercat_bus";
-  if (nh_->hasParam(ethercat_bus_string))
+  if (!nh_->get_parameter(ethercat_bus_string, ethercatBusName_))
   {
-    nh_->getParam(ethercat_bus_string, ethercatBusName_);
-  }
-  else
-  {
-    ROS_ERROR("[%s] Could not find ethercat bus in Parameter Server: %s", name_.c_str(), ethercat_bus_string.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "[%s] Could not find ethercat bus in Parameter Server: %s", name_.c_str(), ethercat_bus_string.c_str());
     return false;
   }
   return true;
@@ -61,19 +57,18 @@ bool RokubiminiEthercatBusManager::addRokubiminiToBus(const std::shared_ptr<Roku
 {
   std::string ethercat_address_string = name_ + "/rokubiminis/" + rokubimini->getName() + "/ethercat_address";
   uint32_t ethercat_addr;
-  if (nh_->hasParam(ethercat_address_string))
+  int ethercat_address;
+  if (nh_->get_parameter(ethercat_address_string, ethercat_address))
   {
-    int ethercat_address;
-    nh_->getParam(ethercat_address_string, ethercat_address);
     if (ethercat_address <= 0)
     {
-      throw ros::Exception("The EtherCAT address is not a positive number");
+      throw std::invalid_argument("The EtherCAT address is not a positive number");
     }
     ethercat_addr = static_cast<uint32_t>(ethercat_address);
   }
   else
   {
-    ROS_ERROR("Could not find ethercat address in Parameter Server: %s", ethercat_address_string.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "Could not find ethercat address in Parameter Server: %s", ethercat_address_string.c_str());
     return false;
   }
   PdoTypeEnum ethercat_pdo_enum = PdoTypeEnum::A;
@@ -140,7 +135,7 @@ bool RokubiminiEthercatBusManager::startupCommunication()
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
   if (!bus_->startup())
   {
-    ROS_ERROR("Failed to startup bus %s.", ethercatBusName_.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "Failed to startup bus %s.", ethercatBusName_.c_str());
     return false;
   }
   return true;

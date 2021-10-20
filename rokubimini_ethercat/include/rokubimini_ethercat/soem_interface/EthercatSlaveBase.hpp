@@ -5,7 +5,7 @@
 #include <memory>
 #include <mutex>
 
-#include <ros/console.h>
+#include <rclcpp/rclcpp.hpp>
 
 namespace rokubimini
 {
@@ -270,7 +270,7 @@ protected:
    */
   void printWarnNotImplemented()
   {
-    ROS_WARN_STREAM("Functionality is not implemented.");
+    RCLCPP_WARN_STREAM(rclcpp::get_logger("EtherCAT bus"), "Functionality is not implemented.");
   }
 
   // Mutex prohibiting simultaneous access to EtherCAT slave.

@@ -5,13 +5,25 @@
 #### Migrated
 
 [x] bota_node
-[] rokubimini
-[] rokubimini_bus_manager
+
+[x] rokubimini
+
+[x] rokubimini_bus_manager
+
 [] rokubimini_description
+
 [] rokubimini_ethercat
-[] rokubimini_msgs
+
+Soem for ros2: https://github.com/cplasberg/soem/tree/foxy-devel
+remove dependency on ethercat grant until package is migrated to ROS2
+TODO: update timestamp
+
+[x] rokubimini_msgs
+
 [] rokubimini_serial
+
 [] bota_driver_testing
+
 [] bota_driver
 
 #### Tested

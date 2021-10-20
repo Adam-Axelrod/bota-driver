@@ -103,7 +103,8 @@ public:
     }
 
     executor_->add_node(nh_);
-    executorThread_.reset(new std::thread(std::bind(&rclcpp::executors::MultiThreadedExecutor::spin, &executor_)));
+    // std::thread executor_thread(std::bind(&rclcpp::executors::MultiThreadedExecutor::spin, executor_.get()));
+    executorThread_.reset(new std::thread(std::bind(&rclcpp::executors::MultiThreadedExecutor::spin, executor_.get())));
     // executor_->spin();
     // spinner_->start();
     if (!impl_->init())

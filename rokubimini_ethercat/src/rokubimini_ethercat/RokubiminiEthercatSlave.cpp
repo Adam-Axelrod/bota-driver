@@ -95,7 +95,7 @@ bool RokubiminiEthercatSlave::getSerialNumber(unsigned int& serialNumber)
   uint32_t serial_number;
   success &= sendSdoRead(OD_IDENTITY_ID, OD_IDENTITY_SID_SERIAL_NUMBER, false, serial_number);
   serialNumber = static_cast<unsigned int>(serial_number);
-  ROS_DEBUG("[%s] Reading serial number: %u", name_.c_str(), serialNumber);
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] Reading serial number: %u", name_.c_str(), serialNumber);
   return success;
 }
 
@@ -106,18 +106,18 @@ bool RokubiminiEthercatSlave::getForceTorqueSamplingRate(int& samplingRate)
   int16_t sampling_rate;
   success &= sendSdoRead(OD_SAMPLING_RATE_ID, 0x00, false, sampling_rate);
   samplingRate = static_cast<int>(sampling_rate);
-  ROS_DEBUG("[%s] Force/Torque sampling rate: %d Hz", name_.c_str(), samplingRate);
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] Force/Torque sampling rate: %d Hz", name_.c_str(), samplingRate);
   return success;
 }
 
 bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTorqueFilter& filter)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_DEBUG("[%s] Setting force/torque filter", name_.c_str());
-  ROS_DEBUG("[%s] \tchop: %u", name_.c_str(), filter.getChopEnable());
-  ROS_DEBUG("[%s] \tfast: %u", name_.c_str(), filter.getFastEnable());
-  ROS_DEBUG("[%s] \tskip: %u", name_.c_str(), filter.getSkipEnable());
-  ROS_DEBUG("[%s] \tsize: %u", name_.c_str(), filter.getSincFilterSize());
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] Setting force/torque filter", name_.c_str());
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] \tchop: %u", name_.c_str(), filter.getChopEnable());
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] \tfast: %u", name_.c_str(), filter.getFastEnable());
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] \tskip: %u", name_.c_str(), filter.getSkipEnable());
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] \tsize: %u", name_.c_str(), filter.getSincFilterSize());
   bool success = true;
   /* the following order is mandatory as the sinc filter size range is depending on the other values.
    * Thats why has to be the last one to be changed */
@@ -135,7 +135,7 @@ bool RokubiminiEthercatSlave::setForceTorqueFilter(const configuration::ForceTor
 bool RokubiminiEthercatSlave::setAccelerationFilter(const unsigned int filter)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_DEBUG("[%s] Setting acceleration filter: %u", name_.c_str(), filter);
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] Setting acceleration filter: %u", name_.c_str(), filter);
   bool success = true;
   success &= sendSdoWrite(OD_ACCELERATION_FILTER_ID, 0x00, false, static_cast<uint8_t>(filter));
   return success;
@@ -144,7 +144,7 @@ bool RokubiminiEthercatSlave::setAccelerationFilter(const unsigned int filter)
 bool RokubiminiEthercatSlave::setAngularRateFilter(const unsigned int filter)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_DEBUG("[%s] Setting angular rate filter: %u", name_.c_str(), filter);
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] Setting angular rate filter: %u", name_.c_str(), filter);
   bool success = true;
   success &= sendSdoWrite(OD_ANGULAR_RATE_FILTER_ID, 0x00, false, static_cast<uint8_t>(filter));
   return success;
@@ -153,7 +153,7 @@ bool RokubiminiEthercatSlave::setAngularRateFilter(const unsigned int filter)
 bool RokubiminiEthercatSlave::setAccelerationRange(const unsigned int range)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_DEBUG("[%s] Setting acceleration range: %u", name_.c_str(), range);
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] Setting acceleration range: %u", name_.c_str(), range);
   bool success = true;
   success &= sendSdoWrite(OD_ACCELERATION_RANGE_ID, 0x00, false, static_cast<uint8_t>(range));
   return success;
@@ -162,7 +162,7 @@ bool RokubiminiEthercatSlave::setAccelerationRange(const unsigned int range)
 bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_DEBUG("[%s] Setting angular rate range: %u", name_.c_str(), range);
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] Setting angular rate range: %u", name_.c_str(), range);
   bool success = true;
   success &= sendSdoWrite(OD_ANGULAR_RATE_RANGE_ID, 0x00, false, static_cast<uint8_t>(range));
   return success;
@@ -171,7 +171,7 @@ bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range)
 bool RokubiminiEthercatSlave::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_DEBUG_STREAM("[" << name_.c_str() << "] Setting Force/Torque offset: " << forceTorqueOffset << std::endl);
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT slave"), "[" << name_.c_str() << "] Setting Force/Torque offset: " << forceTorqueOffset << std::endl);
   bool success = true;
   success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_1, false,
                           static_cast<float>(forceTorqueOffset(0, 0)));
@@ -191,7 +191,7 @@ bool RokubiminiEthercatSlave::setForceTorqueOffset(const Eigen::Matrix<double, 6
 bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_DEBUG("[%s] Setting sensor configuration", name_.c_str());
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] Setting sensor configuration", name_.c_str());
   bool success = true;
 
   success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_CALIBRATION_MATRIX_ACTIVE, false,
@@ -267,7 +267,7 @@ bool RokubiminiEthercatSlave::setConfigMode()
   std::this_thread::sleep_for(std::chrono::milliseconds(500));
   if (!waitForState(EC_STATE_PRE_OP))
   {
-    ROS_ERROR("[%s] Slave failed to switch to PREOP state", name_.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"), "[%s] Slave failed to switch to PREOP state", name_.c_str());
     return false;
   }
   return true;
@@ -283,7 +283,7 @@ bool RokubiminiEthercatSlave::setRunMode()
 bool RokubiminiEthercatSlave::saveConfigParameter()
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_DEBUG("[%s] Saving configuration parameters", name_.c_str());
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] Saving configuration parameters", name_.c_str());
   bool success = true;
   uint8_t retain_configuration = 0x01;
   success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, retain_configuration);
@@ -291,7 +291,7 @@ bool RokubiminiEthercatSlave::saveConfigParameter()
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
   if (status != 0)
   {
-    ROS_ERROR("[%s] Could not save configuration parameters on device. Status value is: %u", name_.c_str(), status);
+    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"), "[%s] Could not save configuration parameters on device. Status value is: %u", name_.c_str(), status);
     return false;
   }
   return success;
@@ -340,7 +340,7 @@ bool RokubiminiEthercatSlave::configurePdo(const PdoTypeEnum pdoTypeEnum)
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   if (pdoTypeEnum == PdoTypeEnum::NA)
   {
-    ROS_ERROR("[%s] Invalid EtherCAT PDO Type.", name_.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"), "[%s] Invalid EtherCAT PDO Type.", name_.c_str());
     return false;
   }
 
@@ -378,17 +378,17 @@ bool RokubiminiEthercatSlave::readFileToBuffer(const std::string& filePath)
     file.close();
     if (fileSize_ > MAX_FILE_SIZE_FIRMWARE)
     {
-      ROS_ERROR("[%s] File is too big.", name_.c_str());
+      RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"), "[%s] File is too big.", name_.c_str());
       return false;
     }
   }
   else
   {
-    ROS_ERROR_STREAM("[" << getName() << "] "
+    RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT slave"), "[" << getName() << "] "
                          << "Failed to open file " << filePath);
     return false;
   }
-  ROS_DEBUG_STREAM("[" << getName() << "] "
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT slave"), "[" << getName() << "] "
                        << "The firmware was read successfully. Size of file buffer: " << fileSize_);
   return true;
 }
@@ -400,7 +400,7 @@ bool RokubiminiEthercatSlave::firmwareUpdate(const std::string& filePath, const 
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   if (!readFileToBuffer(filePath))
   {
-    ROS_ERROR_STREAM("[" << getName() << "] "
+    RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT slave"), "[" << getName() << "] "
                          << "Could not read file in path " << filePath << ".");
     return false;
   }
@@ -411,7 +411,7 @@ bool RokubiminiEthercatSlave::firmwareUpdate(const std::string& filePath, const 
   }
   if (!success)
   {
-    ROS_ERROR("[%s] Flashing was not successful.", name_.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"), "[%s] Flashing was not successful.", name_.c_str());
   }
   return success;
 }

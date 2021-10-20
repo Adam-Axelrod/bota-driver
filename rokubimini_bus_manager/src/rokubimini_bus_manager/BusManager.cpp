@@ -130,7 +130,7 @@ bool RokubiminiBusManager::createRokubiminisFromParamServer()
     if (key.first.find(std::string(nh_->get_namespace()) + std::string("/rokubiminis")) != std::string::npos && key.first.find("/name") != std::string::npos)
     {
       rokubimini_name = key.second;
-      RCLCPP_DEBUG(nh_->get_logger(), "[%s] Key is: %s and name is: %s", name_.c_str(), key.first, rokubimini_name.c_str());
+      RCLCPP_DEBUG(nh_->get_logger(), "[%s] Key is: %s and name is: %s", name_.c_str(), key.first.c_str(), rokubimini_name.c_str());
       if (!createRokubimini(rokubimini_name))
       {
         RCLCPP_ERROR(nh_->get_logger(), "[%s] Could not create rokubimini", name_.c_str());
