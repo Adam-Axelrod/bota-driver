@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.5.1)
 project(rokubimini_ethercat)
 
-if(NOT CMAKE_CXX_STANDARD)
-  set(CMAKE_CXX_STANDARD 17)
-endif()
+if (NOT CMAKE_CXX_STANDARD)
+    set(CMAKE_CXX_STANDARD 17)
+endif ()
 #if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 #  add_compile_options(-Wall -Wextra -Wpedantic)
 #endif()
@@ -20,41 +20,41 @@ include_directories(include)
 set(dependencies rclcpp rokubimini rokubimini_bus_manager rokubimini_msgs soem)
 
 add_library(
-  ${PROJECT_NAME}
-  src/${PROJECT_NAME}/RokubiminiEthercat.cpp
-  src/${PROJECT_NAME}/RokubiminiEthercatBusManager.cpp
-  src/${PROJECT_NAME}/RokubiminiEthercatSlave.cpp
-  src/${PROJECT_NAME}/soem_interface/EthercatBusBase.cpp
-  src/${PROJECT_NAME}/soem_interface/EthercatSlaveBase.cpp
+        ${PROJECT_NAME}
+        src/${PROJECT_NAME}/RokubiminiEthercat.cpp
+        src/${PROJECT_NAME}/RokubiminiEthercatBusManager.cpp
+        src/${PROJECT_NAME}/RokubiminiEthercatSlave.cpp
+        src/${PROJECT_NAME}/soem_interface/EthercatBusBase.cpp
+        src/${PROJECT_NAME}/soem_interface/EthercatSlaveBase.cpp
 )
 
 ament_target_dependencies(${PROJECT_NAME}
-  ${dependencies}
-)
+        ${dependencies}
+        )
 
 add_executable(${PROJECT_NAME}_bus_manager_node src/${PROJECT_NAME}/${PROJECT_NAME}_bus_manager_node.cpp)
 
 ament_target_dependencies(${PROJECT_NAME}_bus_manager_node
-  ${dependencies}
-)
+        ${dependencies}
+        )
 
 target_link_libraries(${PROJECT_NAME}_bus_manager_node
-  ${PROJECT_NAME}
-)
+        ${PROJECT_NAME}
+        )
 
 install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_bus_manager_node
-  ARCHIVE DESTINATION lib
-  LIBRARY DESTINATION lib
-  RUNTIME DESTINATION lib/${PROJECT_NAME}
-)
+        ARCHIVE DESTINATION lib
+        LIBRARY DESTINATION lib
+        RUNTIME DESTINATION lib/${PROJECT_NAME}
+        )
 
 install(DIRECTORY include/${PROJECT_NAME}/
-DESTINATION include/${PROJECT_NAME}
-)
+        DESTINATION include/${PROJECT_NAME}
+        )
 
 install(DIRECTORY launch
-  DESTINATION share/${PROJECT_NAME}/
-)
+        DESTINATION share/${PROJECT_NAME}/
+        )
 
 ament_export_dependencies(${dependencies})
 ament_export_include_directories(include)

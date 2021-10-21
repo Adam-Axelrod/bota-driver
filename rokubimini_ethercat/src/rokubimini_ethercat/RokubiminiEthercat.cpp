@@ -155,13 +155,17 @@ using RokubiminiImuRos = sensor_msgs::msg::Imu;
 using RokubiminiTemperatureRos = sensor_msgs::msg::Temperature;
 void RokubiminiEthercat::createRosPublishers()
 {
-  readingPublisher_ = nh_->create_publisher<RokubiminiReadingRos>(std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/reading", 10);
+  readingPublisher_ = nh_->create_publisher<RokubiminiReadingRos>(
+      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/reading", 10);
 
-  wrenchPublisher_ = nh_->create_publisher<RokubiminiWrenchRos>(std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/wrench", 10);
+  wrenchPublisher_ = nh_->create_publisher<RokubiminiWrenchRos>(
+      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/wrench", 10);
 
-  imuPublisher_ = nh_->create_publisher<RokubiminiImuRos>(std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/imu", 10);
+  imuPublisher_ = nh_->create_publisher<RokubiminiImuRos>(
+      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/imu", 10);
 
-  temperaturePublisher_ = nh_->create_publisher<RokubiminiTemperatureRos>(std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/temperature", 10);
+  temperaturePublisher_ = nh_->create_publisher<RokubiminiTemperatureRos>(
+      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/temperature", 10);
 }
 
 void RokubiminiEthercat::publishRosMessages()
@@ -208,8 +212,9 @@ void RokubiminiEthercat::signalShutdown()
   kill(getpid(), SIGINT);
 }
 
-bool RokubiminiEthercat::firmwareUpdateCallback(std::shared_ptr<rokubimini_msgs::srv::FirmwareUpdateEthercat::Request> request,
-                                                std::shared_ptr<rokubimini_msgs::srv::FirmwareUpdateEthercat::Response> response)
+bool RokubiminiEthercat::firmwareUpdateCallback(
+    std::shared_ptr<rokubimini_msgs::srv::FirmwareUpdateEthercat::Request> request,
+    std::shared_ptr<rokubimini_msgs::srv::FirmwareUpdateEthercat::Response> response)
 {
   response->result = slavePtr_->firmwareUpdate(request->file_path, request->file_name, request->password);
   if (!slavePtr_->isRunning())
@@ -264,7 +269,7 @@ bool RokubiminiEthercat::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::sr
   new_offset(4, 0) = desired_wrench.torque.y - wrench.torque.y + current_offset(4, 0);
   new_offset(5, 0) = desired_wrench.torque.z - wrench.torque.z + current_offset(5, 0);
   RCLCPP_DEBUG_STREAM(nh_->get_logger(), "[" << getName() << "] "
-                       << "New offset is: " << new_offset);
+                                             << "New offset is: " << new_offset);
   if (!setForceTorqueOffset(new_offset))
   {
     RCLCPP_ERROR(nh_->get_logger(), "Could not write new offset to device");
@@ -284,8 +289,12 @@ bool RokubiminiEthercat::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::sr
 }
 void RokubiminiEthercat::createRosServices()
 {
-  firmwareUpdateService_ = nh_->create_service<rokubimini_msgs::srv::FirmwareUpdateEthercat>(std::string(nh_->get_namespace()) + "/" + getName() + "/firmware_update", std::bind(&RokubiminiEthercat::firmwareUpdateCallback, this, std::placeholders::_1, std::placeholders::_2));
-  resetWrenchService_ = nh_->create_service<rokubimini_msgs::srv::ResetWrench>(std::string(nh_->get_namespace()) + "/" + getName() + "/reset_wrench", std::bind(&RokubiminiEthercat::resetWrenchCallback, this, std::placeholders::_1, std::placeholders::_2));
+  firmwareUpdateService_ = nh_->create_service<rokubimini_msgs::srv::FirmwareUpdateEthercat>(
+      std::string(nh_->get_namespace()) + "/" + getName() + "/firmware_update",
+      std::bind(&RokubiminiEthercat::firmwareUpdateCallback, this, std::placeholders::_1, std::placeholders::_2));
+  resetWrenchService_ = nh_->create_service<rokubimini_msgs::srv::ResetWrench>(
+      std::string(nh_->get_namespace()) + "/" + getName() + "/reset_wrench",
+      std::bind(&RokubiminiEthercat::resetWrenchCallback, this, std::placeholders::_1, std::placeholders::_2));
 }
 bool RokubiminiEthercat::sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString,
                                             const std::string& valueTypeString, std::string& valueString)

@@ -54,10 +54,14 @@ bool ForceTorqueFilter::load(const std::string& key, const NodeHandlePtr& nh)
 
 void ForceTorqueFilter::print() const
 {
-  RCLCPP_INFO_STREAM(rclcpp::get_logger("ForceTorqueFilter"), "sinc_filter_size_: " << static_cast<unsigned int>(sincFilterSize_));
-  RCLCPP_INFO_STREAM(rclcpp::get_logger("ForceTorqueFilter"), "chopEnable_: " << static_cast<unsigned int>(chopEnable_));
-  RCLCPP_INFO_STREAM(rclcpp::get_logger("ForceTorqueFilter"), "skipEnable_: " << static_cast<unsigned int>(skipEnable_));
-  RCLCPP_INFO_STREAM(rclcpp::get_logger("ForceTorqueFilter"), "fastEnable_: " << static_cast<unsigned int>(fastEnable_));
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("ForceTorqueFilter"),
+                     "sinc_filter_size_: " << static_cast<unsigned int>(sincFilterSize_));
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("ForceTorqueFilter"),
+                     "chopEnable_: " << static_cast<unsigned int>(chopEnable_));
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("ForceTorqueFilter"),
+                     "skipEnable_: " << static_cast<unsigned int>(skipEnable_));
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("ForceTorqueFilter"),
+                     "fastEnable_: " << static_cast<unsigned int>(fastEnable_));
 }
 
 }  // namespace configuration

@@ -10,7 +10,8 @@ double RokubiminiEthercatBusManager::loadTimeStep()
   double time_step;
   if (!nh_->get_parameter("time_step", time_step))
   {
-    RCLCPP_INFO(nh_->get_logger(), "Could not find the 'time_step' parameter in Parameter Server. Setting it to minimum sampling rate.");
+    RCLCPP_INFO(nh_->get_logger(),
+                "Could not find the 'time_step' parameter in Parameter Server. Setting it to minimum sampling rate.");
 
     int minimumft_sampling_rate = std::numeric_limits<int>::max();
     /* the following function has to be after setting the filter in order Sampling rate Object to be updated.
@@ -72,7 +73,8 @@ bool RokubiminiEthercatBusManager::addRokubiminiToBus(const std::shared_ptr<Roku
   }
   else
   {
-    RCLCPP_ERROR(nh_->get_logger(), "Could not find ethercat address in Parameter Server: %s", ethercat_address_string.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "Could not find ethercat address in Parameter Server: %s",
+                 ethercat_address_string.c_str());
     return false;
   }
   PdoTypeEnum ethercat_pdo_enum = PdoTypeEnum::A;

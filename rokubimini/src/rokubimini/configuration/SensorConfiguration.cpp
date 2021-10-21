@@ -75,13 +75,19 @@ bool SensorConfiguration::load(const std::string& key, const NodeHandlePtr& nh)
 
 void SensorConfiguration::print() const
 {
-  RCLCPP_INFO_STREAM(rclcpp::get_logger("SensorConfiguration"), "calibrationMatrixActive_: " << static_cast<unsigned int>(calibrationMatrixActive_));
-  RCLCPP_INFO_STREAM(rclcpp::get_logger("SensorConfiguration"), "temperatureCompensationActive_: " << static_cast<unsigned int>(temperatureCompensationActive_));
-  RCLCPP_INFO_STREAM(rclcpp::get_logger("SensorConfiguration"), "imuActive_: " << static_cast<unsigned int>(imuActive_));
   RCLCPP_INFO_STREAM(rclcpp::get_logger("SensorConfiguration"),
+                     "calibrationMatrixActive_: " << static_cast<unsigned int>(calibrationMatrixActive_));
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("SensorConfiguration"),
+                     "temperatureCompensationActive_: " << static_cast<unsigned int>(temperatureCompensationActive_));
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("SensorConfiguration"),
+                     "imuActive_: " << static_cast<unsigned int>(imuActive_));
+  RCLCPP_INFO_STREAM(
+      rclcpp::get_logger("SensorConfiguration"),
       "coordinateSystemConfigurationActive_: " << static_cast<unsigned int>(coordinateSystemConfigurationActive_));
-  RCLCPP_INFO_STREAM(rclcpp::get_logger("SensorConfiguration"), "inertiaCompensationActive_: " << static_cast<unsigned int>(inertiaCompensationActive_));
-  RCLCPP_INFO_STREAM(rclcpp::get_logger("SensorConfiguration"), "orientationEstimationActive_: " << static_cast<unsigned int>(orientationEstimationActive_));
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("SensorConfiguration"),
+                     "inertiaCompensationActive_: " << static_cast<unsigned int>(inertiaCompensationActive_));
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("SensorConfiguration"),
+                     "orientationEstimationActive_: " << static_cast<unsigned int>(orientationEstimationActive_));
 }
 
 }  // namespace configuration

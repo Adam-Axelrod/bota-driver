@@ -191,7 +191,8 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
 
 void Configuration::printConfiguration() const
 {
-  RCLCPP_INFO_STREAM(rclcpp::get_logger("Configuration"), "setReadingToNanOnDisconnect_: " << setReadingToNanOnDisconnect_);
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("Configuration"),
+                     "setReadingToNanOnDisconnect_: " << setReadingToNanOnDisconnect_);
   RCLCPP_INFO_STREAM(rclcpp::get_logger("Configuration"), "useCustomCalibration_: " << useCustomCalibration_);
   RCLCPP_INFO_STREAM(rclcpp::get_logger("Configuration"), "saveConfiguration_: " << saveConfiguration_);
   RCLCPP_INFO_STREAM(rclcpp::get_logger("Configuration"), "imuAccelerationRange_: " << imuAccelerationRange_);

@@ -8,11 +8,11 @@ import yaml
 
 
 def generate_launch_description():
-    param_config=os.path.join(
+    param_config = os.path.join(
         get_package_share_directory('rokubimini'),
         'config',
         'rokubimini_sensor.yaml'
-        )
+    )
 
     print(param_config)
 
@@ -28,7 +28,7 @@ def generate_launch_description():
             output='screen',
             on_exit=launch.actions.Shutdown(),
             parameters=[
-                os.path.join(get_package_share_directory('rokubimini'),'config','rokubimini_sensor.yaml'),
+                os.path.join(get_package_share_directory('rokubimini'), 'config', 'rokubimini_sensor.yaml'),
                 {
                     'num_spinners': 1
                 },
@@ -39,7 +39,7 @@ def generate_launch_description():
                     'ethercat_bus': 'enp0s31f6'
                 },
                 {
-                    'rokubiminis': ['ft_sensor0'] # ['ft_sensor0', 'ft_sensor1']
+                    'rokubiminis': ['ft_sensor0']  # ['ft_sensor0', 'ft_sensor1']
                 },
                 {
                     'rokubiminis/ft_sensor0/name': launch.substitutions.LaunchConfiguration('ft_sensor_a_name')

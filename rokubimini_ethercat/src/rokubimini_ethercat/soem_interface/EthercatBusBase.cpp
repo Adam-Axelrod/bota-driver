@@ -42,7 +42,8 @@ void EthercatBusBase::printAvailableBusses()
   ec_adaptert* adapter = ec_find_adapters();
   while (adapter != nullptr)
   {
-    RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "- Name: '" << adapter->name << "', description: '" << adapter->desc << "'");
+    RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"),
+                       "- Name: '" << adapter->name << "', description: '" << adapter->desc << "'");
     adapter = adapter->next;
   }
 }
@@ -64,9 +65,10 @@ bool EthercatBusBase::addSlave(const EthercatSlaveBasePtr& slave)
   {
     if (slave->getAddress() == existing_slave->getAddress())
     {
-      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                           << "Slave '" << existing_slave->getName() << "' and slave '" << slave->getName()
-                           << "' have identical addresses (" << slave->getAddress() << ").");
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"),
+                          "[" << getName() << "] "
+                              << "Slave '" << existing_slave->getName() << "' and slave '" << slave->getName()
+                              << "' have identical addresses (" << slave->getAddress() << ").");
       return false;
     }
   }
@@ -88,14 +90,14 @@ bool EthercatBusBase::startup(const bool sizeCheck)
   if (!busIsAvailable())
   {
     RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                         << "Bus is not available.");
+                                                                << "Bus is not available.");
     printAvailableBusses();
     return false;
   }
   if (ecx_init(&ecatContext_, name_.c_str()) <= 0)
   {
     RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                         << "No socket connection. Execute as root.");
+                                                                << "No socket connection. Execute as root.");
     return false;
   }
 
@@ -112,14 +114,14 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     {
       // Too many failed attempts.
       RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                           << "No slaves have been found.");
+                                                                  << "No slaves have been found.");
       return false;
     }
     // Sleep and retry.
     std::this_thread::sleep_for(std::chrono::duration<double>(ecatConfigRetrySleep_));
     RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                        << "No slaves have been found, retrying " << retry + 1 << "/" << ecatConfigMaxRetries_
-                        << " ...");
+                                                               << "No slaves have been found, retrying " << retry + 1
+                                                               << "/" << ecatConfigMaxRetries_ << " ...");
   }
 
   // Check if the given slave addresses are valid.
@@ -130,14 +132,16 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     if (address == 0)
     {
       RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                           << "Slave '" << slave->getName() << "': Invalid address " << address << ".");
+                                                                  << "Slave '" << slave->getName()
+                                                                  << "': Invalid address " << address << ".");
       slave_addresses_are_ok = false;
     }
     if (address > getNumberOfSlaves())
     {
-      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                           << "Slave '" << slave->getName() << "': Invalid address " << address << ", "
-                           << "only " << getNumberOfSlaves() << " slave(s) found.");
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"),
+                          "[" << getName() << "] "
+                              << "Slave '" << slave->getName() << "': Invalid address " << address << ", "
+                              << "only " << getNumberOfSlaves() << " slave(s) found.");
       slave_addresses_are_ok = false;
     }
   }
@@ -152,10 +156,11 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     auto product_name = slave->getProductName();
     if (!isCorrectDeviceName(slave->getAddress(), product_name))
     {
-      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                           << "Slave '" << slave->getName() << "': Invalid product name '" << product_name
-                           << "' given, didn't match the actual product name of the device: '"
-                           << getDeviceName(slave->getAddress()) << "'");
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"),
+                          "[" << getName() << "] "
+                              << "Slave '" << slave->getName() << "': Invalid product name '" << product_name
+                              << "' given, didn't match the actual product name of the device: '"
+                              << getDeviceName(slave->getAddress()) << "'");
       slave->setProductName(getDeviceName(slave->getAddress()));
     }
   }
@@ -168,7 +173,8 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     if (!slave->startup())
     {
       RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                           << "Slave '" << slave->getName() << "' was not initialized successfully.");
+                                                                  << "Slave '" << slave->getName()
+                                                                  << "' was not initialized successfully.");
       return false;
     }
   }
@@ -176,17 +182,18 @@ bool EthercatBusBase::startup(const bool sizeCheck)
   waitForState(EC_STATE_PRE_OP);
   // Print how many slaves have been detected.
   RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                      << "The following " << getNumberOfSlaves() << " slaves have been found and configured:");
+                                                             << "The following " << getNumberOfSlaves()
+                                                             << " slaves have been found and configured:");
   unsigned int serial_number;
   for (auto& slave : slaves_)
   {
     RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                        << "Address: " << slave->getAddress());
+                                                               << "Address: " << slave->getAddress());
     RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                        << "Name: '" << slave->getProductName() << "'");
+                                                               << "Name: '" << slave->getProductName() << "'");
     slave->getSerialNumber(serial_number);
     RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                        << "S/N: " << serial_number);
+                                                               << "S/N: " << serial_number);
   }
   // Set up the communication IO mapping.
   // Note: ecx_config_map_group(..) requests the slaves to go to SAFE-OP.
@@ -202,20 +209,22 @@ bool EthercatBusBase::startup(const bool sizeCheck)
       const EthercatSlaveBase::PdoInfo pdo_info = slave->getCurrentPdoInfo();
       if (pdo_info.rxPdoSize_ != ecatContext_.slavelist[slave->getAddress()].Obytes)
       {
-        RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                             << "RxPDO size mismatch: The slave '" << slave->getName() << "' expects a size of "
-                             << pdo_info.rxPdoSize_ << " bytes but the slave found at its address "
-                             << slave->getAddress() << " requests "
-                             << ecatContext_.slavelist[slave->getAddress()].Obytes << " bytes).");
+        RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"),
+                            "[" << getName() << "] "
+                                << "RxPDO size mismatch: The slave '" << slave->getName() << "' expects a size of "
+                                << pdo_info.rxPdoSize_ << " bytes but the slave found at its address "
+                                << slave->getAddress() << " requests "
+                                << ecatContext_.slavelist[slave->getAddress()].Obytes << " bytes).");
         io_map_is_ok = false;
       }
       if (pdo_info.txPdoSize_ != ecatContext_.slavelist[slave->getAddress()].Ibytes)
       {
-        RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                             << "TxPDO size mismatch: The slave '" << slave->getName() << "' expects a size of "
-                             << pdo_info.txPdoSize_ << " bytes but the slave found at its address "
-                             << slave->getAddress() << " requests "
-                             << ecatContext_.slavelist[slave->getAddress()].Ibytes << " bytes).");
+        RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"),
+                            "[" << getName() << "] "
+                                << "TxPDO size mismatch: The slave '" << slave->getName() << "' expects a size of "
+                                << pdo_info.txPdoSize_ << " bytes but the slave found at its address "
+                                << slave->getAddress() << " requests "
+                                << ecatContext_.slavelist[slave->getAddress()].Ibytes << " bytes).");
         io_map_is_ok = false;
       }
     }
@@ -240,7 +249,7 @@ void EthercatBusBase::updateRead()
   if (!sentProcessData_)
   {
     RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                         << "No process data to read.");
+                                                                << "No process data to read.");
     return;
   }
 
@@ -256,10 +265,11 @@ void EthercatBusBase::updateRead()
   if (!workingCounterIsOk())
   {
     // rclcpp::Clock clock(); // TODO: throttle these messages
-    RCLCPP_WARN_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] " << "Update Read:" << this);
     RCLCPP_WARN_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                                      << "Working counter is too low: " << wkc_.load() << " < "
-                                      << getExpectedWorkingCounter());
+                                                               << "Update Read:" << this);
+    RCLCPP_WARN_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
+                                                               << "Working counter is too low: " << wkc_.load() << " < "
+                                                               << getExpectedWorkingCounter());
     return;
   }
 
@@ -274,8 +284,9 @@ void EthercatBusBase::updateWrite()
 {
   if (sentProcessData_)
   {
-    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                         << "Sending new process data without reading the previous one.");
+    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT bus"),
+                        "[" << getName() << "] "
+                            << "Sending new process data without reading the previous one.");
   }
 
   //! Each slave attached to this bus write its data to the buffer.
@@ -310,7 +321,7 @@ void EthercatBusBase::shutdown()
   if (ecatContext_.port != nullptr)
   {
     RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
-                        << "Closing socket ...");
+                                                               << "Closing socket ...");
     ecx_close(&ecatContext_);
     // Sleep to make sure the socket is closed, because ecx_close is non-blocking.
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
@@ -335,7 +346,8 @@ bool EthercatBusBase::waitForState(const uint16_t state, const uint16_t slave, c
   {
     if (ecx_statecheck(&ecatContext_, slave, state, static_cast<int>(1e6 * retrySleep)) == state)
     {
-      RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT bus"), "Slave " << slave << ": State " << state << " has been reached.");
+      RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT bus"),
+                          "Slave " << slave << ": State " << state << " has been reached.");
       return true;
     }
     // TODO: Do this for all states?
@@ -343,7 +355,8 @@ bool EthercatBusBase::waitForState(const uint16_t state, const uint16_t slave, c
     wkc_ = ecx_receive_processdata(&ecatContext_, EC_TIMEOUTRET);
   }
 
-  RCLCPP_WARN_STREAM(rclcpp::get_logger("EtherCAT bus"), "Slave " << slave << ": State " << state << " has not been reached.");
+  RCLCPP_WARN_STREAM(rclcpp::get_logger("EtherCAT bus"),
+                     "Slave " << slave << ": State " << state << " has not been reached.");
   return false;
 }
 
@@ -405,9 +418,10 @@ void EthercatBusBase::printALStatus(const uint16_t slave)
   std::lock_guard<std::recursive_mutex> guard(contextMutex_);
   assert(static_cast<int>(slave) <= getNumberOfSlaves());
 
-  RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), " slave: " << slave << " alStatusCode: 0x" << std::setfill('0') << std::setw(8) << std::hex
-                             << ecatContext_.slavelist[slave].ALstatuscode << " "
-                             << ec_ALstatuscode2string(ecatContext_.slavelist[slave].ALstatuscode));
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"),
+                     " slave: " << slave << " alStatusCode: 0x" << std::setfill('0') << std::setw(8) << std::hex
+                                << ecatContext_.slavelist[slave].ALstatuscode << " "
+                                << ec_ALstatuscode2string(ecatContext_.slavelist[slave].ALstatuscode));
 }
 
 bool EthercatBusBase::checkForSdoErrors(const uint16_t slave, const uint16_t index)
@@ -421,8 +435,9 @@ bool EthercatBusBase::checkForSdoErrors(const uint16_t slave, const uint16_t ind
       RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), error_str);
       if (error.Slave == slave && error.Index == index)
       {
-        RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "Error in index " << index << slave << "of slave " << slave
-                                           << ". Error string: " << error_str);
+        RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "Error in index " << index << slave << "of slave "
+                                                                                  << slave
+                                                                                  << ". Error string: " << error_str);
         return true;
       }
     }
@@ -438,14 +453,16 @@ bool EthercatBusBase::workingCounterIsOk() const
 void EthercatBusBase::syncDistributedClock0(const uint16_t slave, const bool activate, const double cycleTime,
                                             const double cycleShift)
 {
-  RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "Bus '" << name_ << "', slave " << slave << ":  " << (activate ? "Activating" : "Deactivating")
-                          << " distributed clock synchronization...");
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "Bus '" << name_ << "', slave " << slave << ":  "
+                                                                 << (activate ? "Activating" : "Deactivating")
+                                                                 << " distributed clock synchronization...");
 
   ecx_dcsync0(&ecatContext_, slave, static_cast<uint8_t>(activate), static_cast<uint32_t>(cycleTime * 1e9),
               static_cast<int32_t>(1e9 * cycleShift));
 
-  RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "Bus '" << name_ << "', slave " << slave << ":  " << (activate ? "Activated" : "Deactivated")
-                          << " distributed clock synchronization.");
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "Bus '" << name_ << "', slave " << slave << ":  "
+                                                                 << (activate ? "Activated" : "Deactivated")
+                                                                 << " distributed clock synchronization.");
 }
 
 EthercatBusBase::PdoSizeMap EthercatBusBase::getHardwarePdoSizes()
@@ -506,10 +523,10 @@ bool EthercatBusBase::writeFirmware(const uint16_t slave, const std::string& fil
   /* store boot read mailbox size */
   ecatSlavelist_[slave].mbx_rl = (uint16)HI_WORD(data);
 
-  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT bus"), " SM0 A:%4.4x L:%4d F:%8.8x", ecatSlavelist_[slave].SM[0].StartAddr, ecatSlavelist_[slave].SM[0].SMlength,
-            (int)ecatSlavelist_[slave].SM[0].SMflags);
-  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT bus"), " SM1 A:%4.4x L:%4d F:%8.8x", ecatSlavelist_[slave].SM[1].StartAddr, ecatSlavelist_[slave].SM[1].SMlength,
-            (int)ecatSlavelist_[slave].SM[1].SMflags);
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT bus"), " SM0 A:%4.4x L:%4d F:%8.8x", ecatSlavelist_[slave].SM[0].StartAddr,
+               ecatSlavelist_[slave].SM[0].SMlength, (int)ecatSlavelist_[slave].SM[0].SMflags);
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT bus"), " SM1 A:%4.4x L:%4d F:%8.8x", ecatSlavelist_[slave].SM[1].StartAddr,
+               ecatSlavelist_[slave].SM[1].SMlength, (int)ecatSlavelist_[slave].SM[1].SMflags);
   /* program SM0 mailbox in for slave */
   ecx_FPWR(&ecatPort_, ecatSlavelist_[slave].configadr, ECT_REG_SM0, sizeof(ec_smt), &ecatSlavelist_[slave].SM[0],
            EC_TIMEOUTRET);

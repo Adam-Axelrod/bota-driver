@@ -2,24 +2,26 @@
 
 <package format="2">
 
-  <name>rokubimini</name>
-  <version>0.6.0</version>
-  <description>C++ library deriving the abstract communication interface classes in the rokubimini library for EtherCAT.</description>
+    <name>rokubimini</name>
+    <version>0.6.0</version>
+    <description>C++ library deriving the abstract communication interface classes in the rokubimini library for
+        EtherCAT.
+    </description>
 
-  <license>Apache 2.0</license>
-  <url>http://wiki.ros.org/bota_driver</url>
-  <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
+    <license>Apache 2.0</license>
+    <url>http://wiki.ros.org/bota_driver</url>
+    <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
 
-  <buildtool_depend>ament_cmake</buildtool_depend>
+    <buildtool_depend>ament_cmake</buildtool_depend>
 
-  <depend>rclcpp</depend>
-  <depend>sensor_msgs</depend>
-  <depend>geometry_msgs</depend>
-  <depend>eigen</depend>
-  <test_depend>gtest</test_depend>
-  <test_depend>rosunit</test_depend>
+    <depend>rclcpp</depend>
+    <depend>sensor_msgs</depend>
+    <depend>geometry_msgs</depend>
+    <depend>eigen</depend>
+    <test_depend>gtest</test_depend>
+    <test_depend>rosunit</test_depend>
 
-  <export>
-    <build_type>ament_cmake</build_type>
-  </export>
+    <export>
+        <build_type>ament_cmake</build_type>
+    </export>
 </package>

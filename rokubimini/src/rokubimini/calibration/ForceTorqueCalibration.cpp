@@ -92,7 +92,8 @@ Eigen::Matrix3d ForceTorqueCalibration::skewMatrix(Eigen::Vector3d inVec)
 
 Eigen::VectorXd ForceTorqueCalibration::getCalibParams()
 {
-  RCLCPP_INFO(rclcpp::get_logger("ForceTorqueCalibration"), "[rokubimini::ForceTorqueCalibration][getCalibParams] solve LS problem");
+  RCLCPP_INFO(rclcpp::get_logger("ForceTorqueCalibration"),
+              "[rokubimini::ForceTorqueCalibration][getCalibParams] solve LS problem");
   Eigen::VectorXd calib_params = Eigen::VectorXd::Zero(6);
 
   calib_params = measurementMat_.bdcSvd(Eigen::ComputeThinU | Eigen::ComputeThinV).solve(ftReadings_);

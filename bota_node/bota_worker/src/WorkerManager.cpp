@@ -124,7 +124,8 @@ void WorkerManager::setWorkerTimestep(const std::string& name, const double time
   auto worker = workers_.find(name);
   if (worker == workers_.end())
   {
-    RCLCPP_ERROR(rclcpp::get_logger("Bota Worker"), "Cannot change timestep of worker [%s], worker not found", name.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Bota Worker"), "Cannot change timestep of worker [%s], worker not found",
+                 name.c_str());
     return;
   }
   worker->second.setTimestep(timeStep);

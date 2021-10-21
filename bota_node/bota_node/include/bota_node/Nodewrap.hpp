@@ -63,9 +63,10 @@ public:
       nh_->declare_parameter<int>("num_spinners", 2);
       if (!nh_->get_parameter("num_spinners", numSpinners))
       {
-        RCLCPP_WARN_STREAM(nh_->get_logger(), "Could not acquire parameter '" << nh_->get_namespace() << "/num_spinners"
-                                                        << "' from server. Parameter still contains '" << numSpinners
-                                                        << "'.");
+        RCLCPP_WARN_STREAM(nh_->get_logger(), "Could not acquire parameter '"
+                                                  << nh_->get_namespace() << "/num_spinners"
+                                                  << "' from server. Parameter still contains '" << numSpinners
+                                                  << "'.");
       }
     }
 

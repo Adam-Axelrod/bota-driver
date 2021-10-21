@@ -34,10 +34,12 @@ bool RokubiminiBusManager::init()
   options.timeStep_ = loadTimeStep();
   if (options.timeStep_ != 0)
   {
-    RCLCPP_WARN_STREAM(nh_->get_logger(), "Starting Worker at " << 1 / options.timeStep_ << " Hz, based on force/torque sampling rate.");
+    RCLCPP_WARN_STREAM(nh_->get_logger(),
+                       "Starting Worker at " << 1 / options.timeStep_ << " Hz, based on force/torque sampling rate.");
     if (!this->addWorker(options))
     {
-      RCLCPP_ERROR_STREAM(nh_->get_logger(), "[RokubiminiBusManager] Worker " << options.name_ << "could not be added!");
+      RCLCPP_ERROR_STREAM(nh_->get_logger(),
+                          "[RokubiminiBusManager] Worker " << options.name_ << "could not be added!");
       return false;
     }
   }
@@ -119,7 +121,8 @@ bool RokubiminiBusManager::createRokubiminisFromParamServer()
   nh_->declare_parameter<std::vector<std::string>>("rokubiminis", std::vector<std::string>());
   std::vector<std::string> rokubiminis;
   nh_->get_parameter("rokubiminis", rokubiminis);
-  for (const auto& rokubimini_name : rokubiminis) {
+  for (const auto& rokubimini_name : rokubiminis)
+  {
     RCLCPP_INFO_STREAM(nh_->get_logger(), "rokubimini name: " << rokubimini_name);
     if (!createRokubimini(rokubimini_name))
     {
@@ -142,7 +145,8 @@ bool RokubiminiBusManager::createRokubiminisFromParamServer()
   // {
   //   RCLCPP_INFO_STREAM(nh_->get_logger(), "key name: " << key.first);
   //   // append only parameter names with "/bus_name/rokubiminis" and have "/name"
-  //   if (key.first.find(std::string(nh_->get_namespace()) + std::string("/rokubiminis")) != std::string::npos && key.first.find("/name") != std::string::npos)
+  //   if (key.first.find(std::string(nh_->get_namespace()) + std::string("/rokubiminis")) != std::string::npos &&
+  //   key.first.find("/name") != std::string::npos)
   //   {
   //     rokubimini_name = key.second;
   //     RCLCPP_INFO(nh_->get_logger(), "Key is: %s and name is: %s", key.first.c_str(), rokubimini_name.c_str());
@@ -155,23 +159,24 @@ bool RokubiminiBusManager::createRokubiminisFromParamServer()
   //     success = true;
   //   }
   // }
-  
+
   // for (const auto& key : keys)
   // {
   //   // append only parameter names with "/bus_name/rokubiminis" and have "/name"
-  //   if (key.find(std::string(nh_->get_namespace()) + std::string("/rokubiminis")) != std::string::npos && key.find("/name") != std::string::npos)
+  //   if (key.find(std::string(nh_->get_namespace()) + std::string("/rokubiminis")) != std::string::npos &&
+  //   key.find("/name") != std::string::npos)
   //   {
   //     nh_->get_parameter(key, rokubimini_name);
-  //     RCLCPP_DEBUG(nh_->get_logger(), "[%s] Key is: %s and name is: %s", name_.c_str(), key.c_str(), rokubimini_name.c_str());
-  //     if (!createRokubimini(rokubimini_name))
+  //     RCLCPP_DEBUG(nh_->get_logger(), "[%s] Key is: %s and name is: %s", name_.c_str(), key.c_str(),
+  //     rokubimini_name.c_str()); if (!createRokubimini(rokubimini_name))
   //     {
   //       RCLCPP_ERROR(nh_->get_logger(), "[%s] Could not create rokubimini", name_.c_str());
   //       return false;
   //     };
-  //     RCLCPP_DEBUG(nh_->get_logger(), "[%s] Successfully created rokubimini with name: %s", name_.c_str(), rokubimini_name.c_str());
+  //     RCLCPP_DEBUG(nh_->get_logger(), "[%s] Successfully created rokubimini with name: %s", name_.c_str(),
+  //     rokubimini_name.c_str());
   //   }
   // }
-
 
   if (!success)
   {

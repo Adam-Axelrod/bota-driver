@@ -217,10 +217,11 @@ public:
     }
     if (wkc <= 0)
     {
-      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "Slave " << slave << ": Working counter too low (" << wkc << ") for writing SDO (ID: 0x"
-                                << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
-                                << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
-                                << ").");
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"),
+                          "Slave " << slave << ": Working counter too low (" << wkc << ") for writing SDO (ID: 0x"
+                                   << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
+                                   << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
+                                   << ").");
       return false;
     }
     return true;
@@ -249,18 +250,20 @@ public:
     }
     if (wkc <= 0)
     {
-      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "Slave " << slave << ": Working counter too low (" << wkc << ") for reading SDO (ID: 0x"
-                                << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
-                                << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
-                                << ").");
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"),
+                          "Slave " << slave << ": Working counter too low (" << wkc << ") for reading SDO (ID: 0x"
+                                   << std::setfill('0') << std::setw(4) << std::hex << index << ", SID 0x"
+                                   << std::setfill('0') << std::setw(2) << std::hex << static_cast<uint16_t>(subindex)
+                                   << ").");
       return false;
     }
     if (size != sizeof(Value))
     {
-      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"), "Slave " << slave << ": Size mismatch (expected " << sizeof(Value) << " bytes, read " << size
-                                << " bytes) for reading SDO (ID: 0x" << std::setfill('0') << std::setw(4) << std::hex
-                                << index << ", SID 0x" << std::setfill('0') << std::setw(2) << std::hex
-                                << static_cast<uint16_t>(subindex) << ").");
+      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"),
+                          "Slave " << slave << ": Size mismatch (expected " << sizeof(Value) << " bytes, read " << size
+                                   << " bytes) for reading SDO (ID: 0x" << std::setfill('0') << std::setw(4) << std::hex
+                                   << index << ", SID 0x" << std::setfill('0') << std::setw(2) << std::hex
+                                   << static_cast<uint16_t>(subindex) << ").");
       return false;
     }
     return true;

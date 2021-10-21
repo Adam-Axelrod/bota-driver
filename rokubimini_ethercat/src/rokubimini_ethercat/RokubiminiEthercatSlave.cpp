@@ -106,7 +106,8 @@ bool RokubiminiEthercatSlave::getForceTorqueSamplingRate(int& samplingRate)
   int16_t sampling_rate;
   success &= sendSdoRead(OD_SAMPLING_RATE_ID, 0x00, false, sampling_rate);
   samplingRate = static_cast<int>(sampling_rate);
-  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] Force/Torque sampling rate: %d Hz", name_.c_str(), samplingRate);
+  RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] Force/Torque sampling rate: %d Hz", name_.c_str(),
+               samplingRate);
   return success;
 }
 
@@ -171,7 +172,8 @@ bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range)
 bool RokubiminiEthercatSlave::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT slave"), "[" << name_.c_str() << "] Setting Force/Torque offset: " << forceTorqueOffset << std::endl);
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT slave"),
+                      "[" << name_.c_str() << "] Setting Force/Torque offset: " << forceTorqueOffset << std::endl);
   bool success = true;
   success &= sendSdoWrite(OD_SENSOR_FORCE_TORQUE_OFFSET_ID, OD_SENSOR_FORCE_TORQUE_OFFSET_SID_1, false,
                           static_cast<float>(forceTorqueOffset(0, 0)));
@@ -291,7 +293,8 @@ bool RokubiminiEthercatSlave::saveConfigParameter()
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
   if (status != 0)
   {
-    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"), "[%s] Could not save configuration parameters on device. Status value is: %u", name_.c_str(), status);
+    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),
+                 "[%s] Could not save configuration parameters on device. Status value is: %u", name_.c_str(), status);
     return false;
   }
   return success;
@@ -385,11 +388,12 @@ bool RokubiminiEthercatSlave::readFileToBuffer(const std::string& filePath)
   else
   {
     RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT slave"), "[" << getName() << "] "
-                         << "Failed to open file " << filePath);
+                                                                  << "Failed to open file " << filePath);
     return false;
   }
-  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT slave"), "[" << getName() << "] "
-                       << "The firmware was read successfully. Size of file buffer: " << fileSize_);
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT slave"),
+                      "[" << getName() << "] "
+                          << "The firmware was read successfully. Size of file buffer: " << fileSize_);
   return true;
 }
 
@@ -401,7 +405,7 @@ bool RokubiminiEthercatSlave::firmwareUpdate(const std::string& filePath, const 
   if (!readFileToBuffer(filePath))
   {
     RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT slave"), "[" << getName() << "] "
-                         << "Could not read file in path " << filePath << ".");
+                                                                  << "Could not read file in path " << filePath << ".");
     return false;
   }
   success = bus_->writeFirmware(address_, fileName, password, fileSize_, fileBuffer_);

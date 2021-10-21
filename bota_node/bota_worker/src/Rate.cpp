@@ -121,9 +121,10 @@ void Rate::sleep()
       if (getDuration(lastErrorPrintTime_, sleepStartTime_) > 1.0)
       {
         RCLCPP_ERROR_STREAM(rclcpp::get_logger("Bota Worker"), "Rate '" << options_.name_ << "': "
-                                  << "Processing took too long (" << awakeTime_ << " s > " << options_.timeStep_.load()
-                                  << " s). "
-                                  << "Number of errors: " << numErrors_ << ".");
+                                                                        << "Processing took too long (" << awakeTime_
+                                                                        << " s > " << options_.timeStep_.load()
+                                                                        << " s). "
+                                                                        << "Number of errors: " << numErrors_ << ".");
         lastErrorPrintTime_ = sleepStartTime_;
       }
     }
@@ -133,10 +134,11 @@ void Rate::sleep()
       numWarnings_++;
       if (getDuration(lastWarningPrintTime_, sleepStartTime_) > 1.0)
       {
-        RCLCPP_WARN_STREAM(rclcpp::get_logger("Bota Worker"), "Rate '" << options_.name_ << "': "
-                                 << "Processing took too long (" << awakeTime_ << " s > " << options_.timeStep_.load()
-                                 << " s). "
-                                 << "Number of warnings: " << numWarnings_ << ".");
+        RCLCPP_WARN_STREAM(rclcpp::get_logger("Bota Worker"), "Rate '"
+                                                                  << options_.name_ << "': "
+                                                                  << "Processing took too long (" << awakeTime_
+                                                                  << " s > " << options_.timeStep_.load() << " s). "
+                                                                  << "Number of warnings: " << numWarnings_ << ".");
         lastWarningPrintTime_ = sleepStartTime_;
       }
     }
