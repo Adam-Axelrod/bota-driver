@@ -171,7 +171,7 @@ public:
   /**
    * @fn bool loadBusParameters()
    *
-   * @brief Loads ethercat bus parameters from parameter server.
+   * @brief Loads ethercat bus parameters.
    *
    */
   bool loadBusParameters() override;
@@ -179,7 +179,7 @@ public:
   /**
    * @fn double loadTimeStep()
    *
-   * @brief Loads the time_step from the Parameter Server.
+   * @brief Loads the time_step from the Parameters.
    *
    */
   double loadTimeStep() override;

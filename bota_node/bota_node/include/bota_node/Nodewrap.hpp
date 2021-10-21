@@ -46,16 +46,12 @@ public:
   {
     if (signalHandlerInstalled_)
     {
-      RCLCPP_INFO_STREAM(rclcpp::get_logger("Before Init"), "rclcpp::init Use custom signal handler");
       rclcpp::InitOptions options{};
       options.shutdown_on_sigint = false;
-      std::cout << "rclcpp::init Use custom signal handler.\n";
       rclcpp::init(argc, argv, options);
     }
     else
     {
-      RCLCPP_INFO_STREAM(rclcpp::get_logger("Before Init"), "rclcpp::init");
-      std::cout << "rclcpp::init.\n";
       rclcpp::init(argc, argv);
     }
 
@@ -64,7 +60,8 @@ public:
 
     if (numSpinners == -1)
     {
-      if (!nh_->get_parameter_or("num_spinners", numSpinners, 2))
+      nh_->declare_parameter<int>("num_spinners", 2);
+      if (!nh_->get_parameter("num_spinners", numSpinners))
       {
         RCLCPP_WARN_STREAM(nh_->get_logger(), "Could not acquire parameter '" << nh_->get_namespace() << "/num_spinners"
                                                         << "' from server. Parameter still contains '" << numSpinners
@@ -73,11 +70,11 @@ public:
     }
 
     // spinner_.reset(new ros::AsyncSpinner(numSpinners));
+    RCLCPP_INFO_STREAM(nh_->get_logger(), "Number of spinners: " << numSpinners);
     impl_.reset(new NodeImpl(nh_));
     executor_.reset(new rclcpp::executors::MultiThreadedExecutor(rclcpp::ExecutorOptions(), numSpinners));
 
     checkSteadyClock();
-    RCLCPP_INFO_STREAM(nh_->get_logger(), "Finished init");
   }
 
   // not necessary to call ros::shutdown in the destructor, this is done as soon as the last nodeHandle

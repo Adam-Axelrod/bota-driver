@@ -9,9 +9,10 @@ void Rokubimini::load()
 {
   std::string prefix = "rokubiminis/" + name_;
   std::string product_name_string = prefix + "/product_name";
+  nh_->declare_parameter<std::string>(product_name_string, "BFT-xxx-xx-xx-xx");
   if (!nh_->get_parameter(product_name_string, productName_))
   {
-    RCLCPP_ERROR(nh_->get_logger(), "Could not find product name in Parameter Server: %s", product_name_string.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "Could not find product name parameter: %s", product_name_string.c_str());
   }
 
   configuration_.load(prefix, nh_);

@@ -533,7 +533,7 @@ public:
   /**
    * @fn void load(const std::string& busName, NodeHandlePtr nh)
    *
-   * @brief Loads the rokubimini configuration from the parameter server.
+   * @brief Loads the rokubimini configuration from the parameters.
    *
    *
    */

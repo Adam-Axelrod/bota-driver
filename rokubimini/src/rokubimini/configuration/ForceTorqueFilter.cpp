@@ -14,15 +14,20 @@ bool ForceTorqueFilter::load(const std::string& key, const NodeHandlePtr& nh)
 {
   bool success = true;
   std::string local_key;
+  RCLCPP_INFO_STREAM(nh->get_logger(), "parameter key: " << key);
   local_key = key + "/sinc_filter_size";
   int sinc_filter_size;
+  RCLCPP_INFO_STREAM(nh->get_logger(), "local key: " << local_key);
+  nh->declare_parameter<int>(local_key, 256);
   if (nh->get_parameter(local_key, sinc_filter_size))
   {
+    RCLCPP_INFO_STREAM(nh->get_logger(), "sinc filter size: " << sinc_filter_size);
     sincFilterSize_ = static_cast<uint16_t>(sinc_filter_size);
     success = success && true;
   }
   local_key = key + "/chop_enable";
   bool chop_enable;
+  nh->declare_parameter<bool>(local_key, false);
   if (nh->get_parameter(local_key, chop_enable))
   {
     chopEnable_ = static_cast<uint8_t>(chop_enable);
@@ -30,6 +35,7 @@ bool ForceTorqueFilter::load(const std::string& key, const NodeHandlePtr& nh)
   }
   local_key = key + "/fir_disable";
   bool skip_enable;
+  nh->declare_parameter<bool>(local_key, true);
   if (nh->get_parameter(local_key, skip_enable))
   {
     skipEnable_ = static_cast<uint8_t>(skip_enable);
@@ -37,6 +43,7 @@ bool ForceTorqueFilter::load(const std::string& key, const NodeHandlePtr& nh)
   }
   local_key = key + "/fast_enable";
   bool fast_enable;
+  nh->declare_parameter<bool>(local_key, false);
   if (nh->get_parameter(local_key, fast_enable))
   {
     fastEnable_ = static_cast<uint8_t>(fast_enable);

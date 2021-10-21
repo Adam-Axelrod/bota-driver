@@ -30,10 +30,10 @@ public:
 
   /**
    * @fn bool load(const std::string& key, NodeHandlePtr nh)
-   * @brief Loads the calibrations from the parameter server
+   * @brief Loads the calibrations parameters
    *
-   * @param key The key to search in the parameter server.
-   * @param nh The ROS Node to access the parameter server.
+   * @param key The key to search for the parameter.
+   * @param nh The ROS Node to access the parameter.
    * @return True if the calibrations were loaded successfully.
    */
   bool load(const std::string& key, const NodeHandlePtr& nh);

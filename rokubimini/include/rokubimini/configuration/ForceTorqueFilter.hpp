@@ -44,10 +44,10 @@ public:
   /**
    * @fn bool load(const std::string& key, NodeHandlePtr nh)
    *
-   * @brief Loads the force torque filter from the parameter server
+   * @brief Loads the force torque filter from the parameters.
    *
-   * @param key The key to search in the parameter server.
-   * @param nh The ROS Node to access the parameter server.
+   * @param key The key to search for the parameters.
+   * @param nh The ROS Node to access the parameters.
    * @return True if the force torque filter was loaded successfully.
    */
   bool load(const std::string& key, const NodeHandlePtr& nh);

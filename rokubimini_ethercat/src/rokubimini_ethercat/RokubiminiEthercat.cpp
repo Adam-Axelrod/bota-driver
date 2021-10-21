@@ -224,7 +224,7 @@ bool RokubiminiEthercat::firmwareUpdateCallback(std::shared_ptr<rokubimini_msgs:
 bool RokubiminiEthercat::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::srv::ResetWrench::Request> request,
                                              std::shared_ptr<rokubimini_msgs::srv::ResetWrench::Response> response)
 {
-  RCLCPP_INFO(nh_->get_logger(), "[%s] Reseting sensor measurements...", name_.c_str());
+  RCLCPP_INFO(nh_->get_logger(), "Reseting sensor measurements...");
 
   // initialize all variables to zero
   meanWrenchOffset_.force.x = 0;
@@ -243,7 +243,7 @@ bool RokubiminiEthercat::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::sr
   computeMeanWrenchFlag_ = false;
   if (!setConfigMode())
   {
-    RCLCPP_ERROR(nh_->get_logger(), "[%s] Device could not switch to config mode", name_.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "Device could not switch to config mode");
     response->success = false;
     return true;
   }
@@ -267,19 +267,19 @@ bool RokubiminiEthercat::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::sr
                        << "New offset is: " << new_offset);
   if (!setForceTorqueOffset(new_offset))
   {
-    RCLCPP_ERROR(nh_->get_logger(), "[%s] Could not write new offset to device", name_.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "Could not write new offset to device");
     response->success = false;
     return true;
   }
   if (!setRunMode())
   {
-    RCLCPP_ERROR(nh_->get_logger(), "[%s] Device could not switch to run mode", name_.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "Device could not switch to run mode");
     response->success = false;
     return true;
   }
   response->success = true;
   configuration_.setForceTorqueOffset(new_offset);
-  RCLCPP_INFO(nh_->get_logger(), "[%s] Sensor measurements are reset successfully", name_.c_str());
+  RCLCPP_INFO(nh_->get_logger(), "Sensor measurements are reset successfully");
   return true;
 }
 void RokubiminiEthercat::createRosServices()

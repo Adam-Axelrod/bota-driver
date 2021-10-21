@@ -236,7 +236,7 @@ public:
   /**
    * @fn virtual bool createRokubiminisFromParamServer()
    *
-   * @brief Creates rokubiminis from the parameter server.
+   * @brief Creates rokubiminis from the parameters.
    *
    */
   virtual bool createRokubiminisFromParamServer();
@@ -244,7 +244,7 @@ public:
   /**
    * @fn virtual bool loadBusParameters()
    *
-   * @brief Loads bus-specific parameters from parameter server.
+   * @brief Loads bus-specific parameters.
    * It's pure virtual since it's implementation-specific.
    *
    */
@@ -472,7 +472,7 @@ public:
   /**
    * @fn double loadTimeStep()
    *
-   * @brief Loads the time_step from the Parameter Server.
+   * @brief Loads the time_step parameter.
    *
    * It's virtual since it's implementation-specific.
    */

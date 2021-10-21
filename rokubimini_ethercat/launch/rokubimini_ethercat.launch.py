@@ -30,22 +30,25 @@ def generate_launch_description():
             parameters=[
                 os.path.join(get_package_share_directory('rokubimini'),'config','rokubimini_sensor.yaml'),
                 {
-                    'num_spinners': '1'
+                    'num_spinners': 1
                 },
                 {
-                    'time_step': '0.01'
+                    'time_step': 0.01
                 },
                 {
-                    'ethercat_bus': 'enx3c8cf8ea282c'
+                    'ethercat_bus': 'enp0s31f6'
                 },
                 {
-                    'rokubiminis/$(arg ft_sensor_a_name)/name': launch.substitutions.LaunchConfiguration('ft_sensor_a_name')
+                    'rokubiminis': ['ft_sensor0'] # ['ft_sensor0', 'ft_sensor1']
                 },
                 {
-                    'rokubiminis/$(arg ft_sensor_a_name)/product_name': 'BFT-xxx-xx-xx-xx'
+                    'rokubiminis/ft_sensor0/name': launch.substitutions.LaunchConfiguration('ft_sensor_a_name')
                 },
                 {
-                    'rokubiminis/$(arg ft_sensor_a_name)/ethercat_address': '1'
+                    'rokubiminis/ft_sensor0/product_name': 'BFT-123-xx-xx-xx'
+                },
+                {
+                    'rokubiminis/ft_sensor0/ethercat_address': 1
                 }
             ]
         )

@@ -6,11 +6,11 @@ namespace ethercat
 {
 double RokubiminiEthercatBusManager::loadTimeStep()
 {
+  nh_->declare_parameter<double>("time_step", 0.0);
   double time_step;
   if (!nh_->get_parameter("time_step", time_step))
   {
-    RCLCPP_INFO(nh_->get_logger(), "[%s] Could not find the 'time_step' parameter in Parameter Server. Setting it to minimum sampling rate.",
-             name_.c_str());
+    RCLCPP_INFO(nh_->get_logger(), "Could not find the 'time_step' parameter in Parameter Server. Setting it to minimum sampling rate.");
 
     int minimumft_sampling_rate = std::numeric_limits<int>::max();
     /* the following function has to be after setting the filter in order Sampling rate Object to be updated.
@@ -35,7 +35,7 @@ bool RokubiminiEthercatBusManager::createRokubimini(const std::string& rokubimin
   bus_ = std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>(bus);
   if (!addRokubiminiToBus(rokubimini, bus))
   {
-    RCLCPP_ERROR(nh_->get_logger(), "[%s] Could not add rokubimini to bus", name_.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "Could not add rokubimini to bus");
     return false;
   }
   return true;
@@ -44,23 +44,26 @@ bool RokubiminiEthercatBusManager::createRokubimini(const std::string& rokubimin
 bool RokubiminiEthercatBusManager::loadBusParameters()
 {
   nh_->declare_parameter<std::string>("ethercat_bus", "eth0");
-  std::string ethercat_bus_string = name_ + "/ethercat_bus";
   if (!nh_->get_parameter("ethercat_bus", ethercatBusName_))
   {
-    RCLCPP_ERROR(nh_->get_logger(), "[%s] Could not find ethercat bus in Parameter Server: %s", name_.c_str(), ethercat_bus_string.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "Could not find the ethercat bus parameter.");
     return false;
   }
+  RCLCPP_INFO_STREAM(nh_->get_logger(), "Ethercat bus name: " << ethercatBusName_);
   return true;
 }
 
 bool RokubiminiEthercatBusManager::addRokubiminiToBus(const std::shared_ptr<RokubiminiEthercat>& rokubimini,
                                                       rokubimini::soem_interface::EthercatBusBase* bus) const
 {
-  std::string ethercat_address_string = name_ + "/rokubiminis/" + rokubimini->getName() + "/ethercat_address";
+  std::string ethercat_address_string = "rokubiminis/" + rokubimini->getName() + "/ethercat_address";
   uint32_t ethercat_addr;
+  RCLCPP_INFO_STREAM(nh_->get_logger(), "EtherCAT address string " << ethercat_address_string);
+  nh_->declare_parameter<int>(ethercat_address_string, 0);
   int ethercat_address;
   if (nh_->get_parameter(ethercat_address_string, ethercat_address))
   {
+    RCLCPP_INFO_STREAM(nh_->get_logger(), "EtherCAT address " << ethercat_address);
     if (ethercat_address <= 0)
     {
       throw std::invalid_argument("The EtherCAT address is not a positive number");

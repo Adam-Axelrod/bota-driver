@@ -12,7 +12,7 @@
 
 [] rokubimini_description
 
-[] rokubimini_ethercat
+[x] rokubimini_ethercat
 
 Soem for ros2: https://github.com/cplasberg/soem/tree/foxy-devel
 remove dependency on ethercat grant until package is migrated to ROS2
