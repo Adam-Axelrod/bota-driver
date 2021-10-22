@@ -11,10 +11,11 @@ double RokubiminiSerialBusManager::loadTimeStep()
 }
 void RokubiminiSerialBusManager::fetchTimeStep()
 {
-  if (!nh_->getParam("time_step", timeStep_))
+  nh_->declare_parameter<double>("time_step", 0.0);
+  if (!nh_->get_parameter("time_step", timeStep_))
   {
-    ROS_INFO("[%s] Could not find the 'time_step' parameter in Parameter Server. Running asynchronously",
-             name_.c_str());
+    RCLCPP_INFO(nh_->get_logger(),
+                "Could not find the 'time_step' parameter in Parameter Server. Running asynchronously");
     timeStep_ = 0;
   }
 }
@@ -26,7 +27,7 @@ bool RokubiminiSerialBusManager::createRokubimini(const std::string& rokubiminiN
   rokubiminis_.emplace_back(rokubimini);
   if (!addRokubiminiToBus(rokubimini))
   {
-    ROS_ERROR("[%s] Could not add rokubimini to bus", name_.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "Could not add rokubimini to bus");
     return false;
   }
   return true;
@@ -35,13 +36,10 @@ bool RokubiminiSerialBusManager::createRokubimini(const std::string& rokubiminiN
 bool RokubiminiSerialBusManager::loadBusParameters()
 {
   std::string port_string = "port";
-  if (nh_->hasParam(port_string))
+  nh_->declare_parameter<std::string>(port_string, "/dev/ttyUSB0");
+  if (!nh_->get_parameter(port_string, serialPort_))
   {
-    nh_->getParam(port_string, serialPort_);
-  }
-  else
-  {
-    ROS_ERROR("Could not find serial port in Parameter Server: %s", port_string.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "Could not find serial port in Parameter Server: %s", port_string.c_str());
     return false;
   }
   return true;
@@ -63,13 +61,14 @@ bool RokubiminiSerialBusManager::startupCommunication()
     fetchTimeStep();
     if (!rokubimini_serial->setPublishMode(timeStep_))
     {
-      ROS_ERROR("[%s] Failed to set publish mode (sync vs async) to the serial device",
-                rokubimini_serial->getName().c_str());
+      RCLCPP_ERROR(nh_->get_logger(), "[%s] Failed to set publish mode (sync vs async) to the serial device",
+                   rokubimini_serial->getName().c_str());
       return false;
     }
     if (!rokubimini_serial->init())
     {
-      ROS_ERROR("[%s] Failed to initialize the serial device", rokubimini_serial->getName().c_str());
+      RCLCPP_ERROR(nh_->get_logger(), "[%s] Failed to initialize the serial device",
+                   rokubimini_serial->getName().c_str());
       return false;
     }
   }
@@ -83,7 +82,8 @@ void RokubiminiSerialBusManager::setConfigMode()
     auto rokubimini_serial = std::dynamic_pointer_cast<RokubiminiSerial>(rokubimini);
     if (!rokubimini_serial->setConfigMode())
     {
-      ROS_ERROR("[%s] The Serial device could not switch to configuration mode", rokubimini_serial->getName().c_str());
+      RCLCPP_ERROR(nh_->get_logger(), "[%s] The Serial device could not switch to configuration mode",
+                   rokubimini_serial->getName().c_str());
     }
   }
 }
@@ -94,7 +94,8 @@ void RokubiminiSerialBusManager::setRunMode()
     auto rokubimini_serial = std::dynamic_pointer_cast<RokubiminiSerial>(rokubimini);
     if (!rokubimini_serial->setRunMode())
     {
-      ROS_ERROR("[%s] The Serial device could not switch to run mode", rokubimini_serial->getName().c_str());
+      RCLCPP_ERROR(nh_->get_logger(), "[%s] The Serial device could not switch to run mode",
+                   rokubimini_serial->getName().c_str());
     }
   }
 }

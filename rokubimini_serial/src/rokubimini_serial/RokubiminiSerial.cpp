@@ -1,5 +1,4 @@
 #include <rokubimini_serial/RokubiminiSerial.hpp>
-#include <rokubimini_msgs/Reading.h>
 #include <csignal>
 #include <thread>
 
@@ -13,15 +12,16 @@ void RokubiminiSerial::postSetupConfiguration()
   ** Print configurations of the sensor
   */
   // configuration_.printConfiguration();
-  ROS_DEBUG_STREAM("[" << name_.c_str() << "] Calibration Matrix of the sensor: "
-                       << configuration_.getSensorCalibration().getCalibrationMatrix() << std::endl);
+  RCLCPP_DEBUG_STREAM(nh_->get_logger(), "Calibration Matrix of the sensor: "
+                                             << configuration_.getSensorCalibration().getCalibrationMatrix()
+                                             << std::endl);
 
   if (implPtr_->runsAsync())
   {
     // start publishing thread
     if (!publishingThread_.joinable())
     {
-      ROS_INFO("[%s] Launching publishing thread.", name_.c_str());
+      RCLCPP_INFO(nh_->get_logger(), "Launching publishing thread.");
       publishingThread_ = std::thread{ &RokubiminiSerial::update, this };
     }
   }
@@ -37,12 +37,13 @@ void RokubiminiSerial::parseCommunicationMsgs()
 {
   if (!implPtr_->parseCommunicationMsgs())
   {
-    ROS_ERROR("[%s] Failed to parse communication messages", name_.c_str());
+    RCLCPP_ERROR(nh_->get_logger(), "Failed to parse communication messages");
   }
   if (productName_ != implPtr_->getProductName())
   {
-    ROS_ERROR("[%s] Invalid product name '%s' given, didn't match the actual product name of the device: '%s'",
-              name_.c_str(), productName_.c_str(), implPtr_->getProductName().c_str());
+    RCLCPP_ERROR(nh_->get_logger(),
+                 "Invalid product name '%s' given, didn't match the actual product name of the device: '%s'",
+                 productName_.c_str(), implPtr_->getProductName().c_str());
   }
 }
 
@@ -122,7 +123,7 @@ void RokubiminiSerial::updateProcessReading()
 
   // const fsm::StateEnum activeState = statusword_.getStateEnum();
   // if (activeState == fsm::StateEnum::NA) {
-  //   ROS_WARN_STREAM("The FSM state is not available.");
+  //   RCLCPP_WARN_STREAM(nh_->get_logger(), "The FSM state is not available.");
   //   return;
   // }
   // stateMachine_.updateActiveState(activeState);
@@ -241,19 +242,19 @@ bool RokubiminiSerial::setInitMode()
   return implPtr_->setInitMode();
 }
 
-using RokubiminiReadingRos = rokubimini_msgs::Reading;
-using RokubiminiWrenchRos = geometry_msgs::WrenchStamped;
-using RokubiminiTemperatureRos = sensor_msgs::Temperature;
+using RokubiminiReadingRos = rokubimini_msgs::msg::Reading;
+using RokubiminiWrenchRos = geometry_msgs::msg::WrenchStamped;
+using RokubiminiTemperatureRos = sensor_msgs::msg::Temperature;
 void RokubiminiSerial::createRosPublishers()
 {
-  readingPublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiReadingRos>(
-      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/reading", 10, false));
+  readingPublisher_ = nh_->create_publisher<RokubiminiReadingRos>(
+      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/reading", 1);
 
-  wrenchPublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiWrenchRos>(
-      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/wrench", 10, false));
+  wrenchPublisher_ = nh_->create_publisher<RokubiminiWrenchRos>(
+      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/wrench", 1);
 
-  temperaturePublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiTemperatureRos>(
-      nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/temperature", 10, false));
+  temperaturePublisher_ = nh_->create_publisher<RokubiminiTemperatureRos>(
+      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/temperature", 1);
 }
 
 void RokubiminiSerial::publishRosMessages()
@@ -261,7 +262,7 @@ void RokubiminiSerial::publishRosMessages()
   if (implPtr_->hasFrameSync() && implPtr_->isRunning())
   {
     auto reading = getReading();
-    rokubimini_msgs::Reading reading_msg;
+    rokubimini_msgs::msg::Reading reading_msg;
     reading_msg.header.stamp = reading.getWrench().header.stamp;
     reading_msg.header.frame_id = reading.getWrench().header.frame_id;
     reading_msg.statusword = reading.getStatusword().getData();
@@ -299,7 +300,7 @@ void RokubiminiSerial::publishRosMessages()
   // check if there is no synced frame over 100 times
   if (noFrameSyncCounter_ > 100)
   {
-    ROS_ERROR_THROTTLE(3, "[%s] Driver failed to synchronize with the device", name_.c_str());
+    RCLCPP_ERROR_THROTTLE(nh_->get_logger(), *nh_->get_clock(), 3, "Driver failed to synchronize with the device");
   }
 }
 
@@ -310,10 +311,11 @@ void RokubiminiSerial::signalShutdown()
   kill(getpid(), SIGINT);
 }
 
-bool RokubiminiSerial::firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateSerial::Request& request,
-                                              rokubimini_msgs::FirmwareUpdateSerial::Response& response)
+bool RokubiminiSerial::firmwareUpdateCallback(
+    std::shared_ptr<rokubimini_msgs::srv::FirmwareUpdateSerial::Request> request,
+    std::shared_ptr<rokubimini_msgs::srv::FirmwareUpdateSerial::Response> response)
 {
-  response.result = implPtr_->firmwareUpdate(request.file_path);
+  response->result = implPtr_->firmwareUpdate(request->file_path);
   if (!implPtr_->isRunning())
   {
     // time to shut down the ROS node.
@@ -323,10 +325,10 @@ bool RokubiminiSerial::firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateSer
   return true;
 }
 
-bool RokubiminiSerial::resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request,
-                                           rokubimini_msgs::ResetWrench::Response& response)
+bool RokubiminiSerial::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::srv::ResetWrench::Request> request,
+                                           std::shared_ptr<rokubimini_msgs::srv::ResetWrench::Response> response)
 {
-  ROS_INFO("[%s] Reseting sensor measurements...", name_.c_str());
+  RCLCPP_INFO(nh_->get_logger(), "Reseting sensor measurements...");
 
   // initialize all variables to zero
   meanWrenchOffset_.force.x = 0;
@@ -346,18 +348,18 @@ bool RokubiminiSerial::resetWrenchCallback(rokubimini_msgs::ResetWrench::Request
 
   if (!setConfigMode())
   {
-    ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
-    response.success = false;
+    RCLCPP_ERROR(nh_->get_logger(), "Device could not switch to config mode");
+    response->success = false;
     return true;
   }
-  geometry_msgs::Wrench wrench;
+  geometry_msgs::msg::Wrench wrench;
   // lock to get the meanWrenchOffset value
   {
     std::lock_guard<std::recursive_mutex> lock(meanWrenchOffsetMutex_);
     wrench = meanWrenchOffset_;
   }
 
-  geometry_msgs::Wrench desired_wrench = request.desired_wrench;
+  geometry_msgs::msg::Wrench desired_wrench = request->desired_wrench;
   auto current_offset = configuration_.getForceTorqueOffset();
   Eigen::Matrix<double, 6, 1> new_offset;
   // new offset = current offset + desired offset - current wrench measurements
@@ -367,31 +369,33 @@ bool RokubiminiSerial::resetWrenchCallback(rokubimini_msgs::ResetWrench::Request
   new_offset(3, 0) = desired_wrench.torque.x - wrench.torque.x + current_offset(3, 0);
   new_offset(4, 0) = desired_wrench.torque.y - wrench.torque.y + current_offset(4, 0);
   new_offset(5, 0) = desired_wrench.torque.z - wrench.torque.z + current_offset(5, 0);
-  ROS_DEBUG_STREAM("[" << getName() << "] "
-                       << "New offset is: " << new_offset);
+  RCLCPP_DEBUG_STREAM(nh_->get_logger(), "[" << getName() << "] "
+                                             << "New offset is: " << new_offset);
   if (!setForceTorqueOffset(new_offset))
   {
-    ROS_ERROR("[%s] Could not write new offset to device", name_.c_str());
-    response.success = false;
+    RCLCPP_ERROR(nh_->get_logger(), "Could not write new offset to device");
+    response->success = false;
     return true;
   }
   if (!setRunMode())
   {
-    ROS_ERROR("[%s] Device could not switch to run mode", name_.c_str());
-    response.success = false;
+    RCLCPP_ERROR(nh_->get_logger(), "Device could not switch to run mode");
+    response->success = false;
     return true;
   }
-  response.success = true;
+  response->success = true;
   configuration_.setForceTorqueOffset(new_offset);
-  ROS_INFO("[%s] Sensor measurements are reset successfully", name_.c_str());
+  RCLCPP_INFO(nh_->get_logger(), "Sensor measurements are reset successfully");
   return true;
 }
 void RokubiminiSerial::createRosServices()
 {
-  firmwareUpdateService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/firmware_update",
-                                                 &RokubiminiSerial::firmwareUpdateCallback, this);
-  resetWrenchService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
-                                              &RokubiminiSerial::resetWrenchCallback, this);
+  firmwareUpdateService_ = nh_->create_service<rokubimini_msgs::srv::FirmwareUpdateSerial>(
+      std::string(nh_->get_namespace()) + "/" + getName() + "/firmware_update",
+      std::bind(&RokubiminiSerial::firmwareUpdateCallback, this, std::placeholders::_1, std::placeholders::_2));
+  resetWrenchService_ = nh_->create_service<rokubimini_msgs::srv::ResetWrench>(
+      std::string(nh_->get_namespace()) + "/" + getName() + "/reset_wrench",
+      std::bind(&RokubiminiSerial::resetWrenchCallback, this, std::placeholders::_1, std::placeholders::_2));
 }
 
 }  // namespace serial

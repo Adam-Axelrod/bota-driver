@@ -8,14 +8,6 @@ import yaml
 
 
 def generate_launch_description():
-    param_config = os.path.join(
-        get_package_share_directory('rokubimini'),
-        'config',
-        'rokubimini_sensor.yaml'
-    )
-
-    print(param_config)
-
     ld = launch.LaunchDescription([
         launch.actions.DeclareLaunchArgument(
             name='ft_sensor_a_name',

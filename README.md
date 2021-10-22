@@ -10,19 +10,17 @@
 
 [x] rokubimini_bus_manager
 
-[] rokubimini_description
+[x] rokubimini_description
 
 [x] rokubimini_ethercat
 
 Soem for ros2: https://github.com/cplasberg/soem/tree/foxy-devel
 remove dependency on ethercat grant until package is migrated to ROS2
 Migrate launch file: https://github.com/aws-robotics/ros2-launch-file-migrator
-TODO: Parameters are not set properly yet.
-TODO: update timestamp
 
 [x] rokubimini_msgs
 
-[] rokubimini_serial
+[x] rokubimini_serial
 
 [] bota_driver_testing
 

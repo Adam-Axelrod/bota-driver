@@ -19,5 +19,4 @@
   <depend>rosgraph_msgs</depend>
   <depend>geometry_msgs</depend>
   <test_depend>gtest</test_depend>
-  <test_depend>rosunit</test_depend>
 </package>

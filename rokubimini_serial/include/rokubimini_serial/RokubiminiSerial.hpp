@@ -3,9 +3,10 @@
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_serial/RokubiminiSerialImpl.hpp>
 #include <utility>
-#include <rokubimini_msgs/FirmwareUpdateSerial.h>
-#include <rokubimini_msgs/ResetWrench.h>
-#include <geometry_msgs/Wrench.h>
+#include <rclcpp/rclcpp.hpp>
+#include <rokubimini_msgs/srv/firmware_update_serial.hpp>
+#include <rokubimini_msgs/srv/reset_wrench.hpp>
+#include <rokubimini_msgs/msg/reading.hpp>
 #include <thread>
 
 namespace rokubimini
@@ -354,8 +355,8 @@ public:
   void signalShutdown();
 
   /**
-   * @fn firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateSerial::Request& request,
-                              rokubimini_msgs::FirmwareUpdateSerial::Response& response);
+   * @fn firmwareUpdateCallback(std::shared_ptr<rokubimini_msgs::srv::FirmwareUpdateSerial::Request> request,
+                              std::shared_ptr<rokubimini_msgs::srv::FirmwareUpdateSerial::Response> response);
    *
    * @brief The callback for the firmware update ROS service.
    * @param request The request of the ROS service.
@@ -363,12 +364,12 @@ public:
    * @return True always.
    *
    */
-  bool firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateSerial::Request& request,
-                              rokubimini_msgs::FirmwareUpdateSerial::Response& response);
+  bool firmwareUpdateCallback(std::shared_ptr<rokubimini_msgs::srv::FirmwareUpdateSerial::Request> request,
+                              std::shared_ptr<rokubimini_msgs::srv::FirmwareUpdateSerial::Response> response);
 
   /**
-   * @fn resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request, rokubimini_msgs::ResetWrench::Response&
-   * response)
+   * @fn resetWrenchCallback(std::shared_ptr<rokubimini_msgs::srv::ResetWrench::Request> request,
+                           std::shared_ptr<rokubimini_msgs::srv::ResetWrench::Response> response)
    *
    * @brief The callback for the reset wrench ROS service.
    * @param request The request of the ROS service.
@@ -376,8 +377,8 @@ public:
    * @return True always.
    *
    */
-  bool resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request,
-                           rokubimini_msgs::ResetWrench::Response& response);
+  bool resetWrenchCallback(std::shared_ptr<rokubimini_msgs::srv::ResetWrench::Request> request,
+                           std::shared_ptr<rokubimini_msgs::srv::ResetWrench::Response> response);
   /**
    * @fn void createRosServices()
    *
@@ -416,15 +417,13 @@ protected:
 
   RokubiminiSerialImplPtr implPtr_{ nullptr };
 
-  using RosPublisherPtr = std::shared_ptr<ros::Publisher>;
   /**
    * @var RosPublisherPtr readingPublisher_
    *
    * @brief The rokubimini_msgs::Reading publisher.
    *
    */
-
-  RosPublisherPtr readingPublisher_;
+  rclcpp::Publisher<rokubimini_msgs::msg::Reading>::SharedPtr readingPublisher_;
 
   /**
    * @var RosPublisherPtr wrenchPublisher_
@@ -432,7 +431,7 @@ protected:
    * @brief The sensor_msgs::Wrench publisher.
    *
    */
-  RosPublisherPtr wrenchPublisher_;
+  rclcpp::Publisher<geometry_msgs::msg::WrenchStamped>::SharedPtr wrenchPublisher_;
 
   /**
    * @var RosPublisherPtr temperaturePublisher_
@@ -440,7 +439,7 @@ protected:
    * @brief The sensor_msgs::Temperature publisher.
    *
    */
-  RosPublisherPtr temperaturePublisher_;
+  rclcpp::Publisher<sensor_msgs::msg::Temperature>::SharedPtr temperaturePublisher_;
 
   /**
    * @var ros::ServiceServer firmwareUpdateService_
@@ -448,7 +447,7 @@ protected:
    * @brief The service for firmware updates.
    *
    */
-  ros::ServiceServer firmwareUpdateService_;
+  rclcpp::Service<rokubimini_msgs::srv::FirmwareUpdateSerial>::SharedPtr firmwareUpdateService_;
 
   /**
    * @var ros::ServiceServer resetWrenchService_
@@ -456,7 +455,7 @@ protected:
    * @brief The service for resetting the sensor wrench measurements.
    *
    */
-  ros::ServiceServer resetWrenchService_;
+  rclcpp::Service<rokubimini_msgs::srv::ResetWrench>::SharedPtr resetWrenchService_;
 
   /**
    * @var uint64_t noFrameSyncCounter_
@@ -507,7 +506,7 @@ protected:
    * @brief The computed mean wrench offset. Used for the "reset service" callback.
    *
    */
-  geometry_msgs::Wrench meanWrenchOffset_;
+  geometry_msgs::msg::Wrench meanWrenchOffset_;
 
   /**
    * @var std::thread publishingThread_

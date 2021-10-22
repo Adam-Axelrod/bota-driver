@@ -1,6 +1,6 @@
 
 #include <rokubimini_serial/RokubiminiSerialCommunication.hpp>
-#include <ros/ros.h>
+#include <rclcpp/rclcpp.hpp>
 
 namespace rokubimini
 {
@@ -20,7 +20,7 @@ bool RokubiminiSerialCommandCommSetup::formatCommand(std::string& formattedStrin
 
   if (bytes_count < 0)
   {
-    ROS_ERROR("Failed to format communication setup command");
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "Failed to format communication setup command");
     return false;
   }
   formattedString.clear();
@@ -41,7 +41,7 @@ bool RokubiminiSerialCommandFilter::formatCommand(std::string& formattedString)
 
   if (bytes_count < 0)
   {
-    ROS_ERROR("Failed to format filters command");
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "Failed to format filters command");
     return false;
   }
   formattedString.clear();
@@ -63,7 +63,7 @@ bool RokubiminiSerialCommandOffset::formatCommand(std::string& formattedString)
 
   if (bytes_count < 0)
   {
-    ROS_ERROR("Failed to format offset command");
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "Failed to format offset command");
     return false;
   }
   formattedString.clear();
@@ -93,7 +93,7 @@ bool RokubiminiSerialCommandSensorCalibrationRow::formatCommand(std::string& for
 
   if (bytes_count < 0)
   {
-    ROS_ERROR("Failed to format offset command");
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "Failed to format offset command");
     return false;
   }
   formattedString.clear();
@@ -159,19 +159,20 @@ bool RokubiminiSerialResponseRegexCommSetup::matchInString(const std::string& st
   {
     return false;
   }
-  ROS_DEBUG("Match size is: %zu", matches.size());
+  RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "Match size is: %zu", matches.size());
   for (unsigned i = 0; i < matches.size(); ++i)
   {
-    ROS_DEBUG_STREAM("match " << i << ": " << matches[i]);
-    ROS_DEBUG_STREAM(" (with a length of " << matches[i].length() << ")");
+    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"), "match " << i << ": " << matches[i]);
+    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"),
+                        " (with a length of " << matches[i].length() << ")");
   }
   std::string s = matches[0];
   char temp_comp, calibration, data_format, baud_rate;
-  ROS_DEBUG_STREAM("String is: " << s << " and format is: " << format_);
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"), "String is: " << s << " and format is: " << format_);
   int bytes_count = sscanf(s.c_str(), format_.c_str(), &temp_comp, &calibration, &data_format, &baud_rate);
   if (bytes_count < 4)
   {
-    ROS_ERROR("Failed to format communication setup fields");
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "Failed to format communication setup fields");
     return false;
   }
   // use character arithmetic for extracting integer from ASCII codes.
@@ -179,8 +180,9 @@ bool RokubiminiSerialResponseRegexCommSetup::matchInString(const std::string& st
   calibration_ = calibration - '0';
   dataFormat_ = data_format - '0';
   baudRate_ = baud_rate - '0';
-  ROS_DEBUG("Baud rate is: %u, data format is: %u, temp comp: %u, calibration: %u", getBaudRate(), getDataFormat(),
-            getTempComp(), getCalibration());
+  RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"),
+               "Baud rate is: %u, data format is: %u, temp comp: %u, calibration: %u", getBaudRate(), getDataFormat(),
+               getTempComp(), getCalibration());
   return success;
 }
 
@@ -193,25 +195,28 @@ bool RokubiminiSerialResponseRegexAck::matchInString(const std::string& str)
   {
     return false;
   }
-  ROS_DEBUG("Match size is: %zu", matches.size());
+  RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "Match size is: %zu", matches.size());
   for (unsigned i = 0; i < matches.size(); ++i)
   {
-    ROS_DEBUG_STREAM("match " << i << ": " << matches[i]);
-    ROS_DEBUG_STREAM(" (with a length of " << matches[i].length() << ")");
+    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"), "match " << i << ": " << matches[i]);
+    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"),
+                        " (with a length of " << matches[i].length() << ")");
   }
   std::string s = matches[0];
   char first_number, return_code;
-  ROS_DEBUG_STREAM("String is: " << s << " and format is: " << format_.c_str());
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"),
+                      "String is: " << s << " and format is: " << format_.c_str());
   int bytes_count = sscanf(s.c_str(), format_.c_str(), &first_number, &command_, &return_code);
   if (bytes_count < 3)
   {
-    ROS_ERROR("Failed to format ACK fields");
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "Failed to format ACK fields");
     return false;
   }
   // use character arithmetic for extracting integer from ASCII codes.
   firstNumber_ = first_number - '0';
   returnCode_ = return_code - '0';
-  ROS_DEBUG("First number is: %u, command is: %c, return code: %u", getFirstNumber(), getCommand(), getReturnCode());
+  RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "First number is: %u, command is: %c, return code: %u",
+               getFirstNumber(), getCommand(), getReturnCode());
   return success;
 }
 
@@ -224,23 +229,24 @@ bool RokubiminiSerialResponseRegexProductName::matchInString(const std::string& 
   {
     return false;
   }
-  ROS_DEBUG("Match size is: %zu", matches.size());
+  RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "Match size is: %zu", matches.size());
   for (unsigned i = 0; i < matches.size(); ++i)
   {
-    ROS_DEBUG_STREAM("match " << i << ": " << matches[i]);
-    ROS_DEBUG_STREAM(" (with a length of " << matches[i].length() << ")");
+    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"), "match " << i << ": " << matches[i]);
+    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"),
+                        " (with a length of " << matches[i].length() << ")");
   }
   std::string s = matches[0];
   char product_name[20];
-  ROS_DEBUG_STREAM("String is: " << s << " and format is: " << format_);
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"), "String is: " << s << " and format is: " << format_);
   int ret = sscanf(s.c_str(), format_.c_str(), &product_name);
   if (ret < 1)
   {
-    ROS_ERROR("Failed to format product name");
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "Failed to format product name");
     return false;
   }
   productName_.assign(product_name);
-  ROS_DEBUG("Product name is: %s", getProductName().c_str());
+  RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "Product name is: %s", getProductName().c_str());
   return success;
 }
 
@@ -253,21 +259,22 @@ bool RokubiminiSerialResponseRegexSerialNumber::matchInString(const std::string&
   {
     return false;
   }
-  ROS_DEBUG("Match size is: %zu", matches.size());
+  RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "Match size is: %zu", matches.size());
   for (unsigned i = 0; i < matches.size(); ++i)
   {
-    ROS_DEBUG_STREAM("match " << i << ": " << matches[i]);
-    ROS_DEBUG_STREAM(" (with a length of " << matches[i].length() << ")");
+    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"), "match " << i << ": " << matches[i]);
+    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"),
+                        " (with a length of " << matches[i].length() << ")");
   }
   std::string s = matches[0];
-  ROS_DEBUG_STREAM("String is: " << s << " and format is: " << format_);
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"), "String is: " << s << " and format is: " << format_);
   int ret = sscanf(s.c_str(), format_.c_str(), &serialNumber_);
   if (ret < 1)
   {
-    ROS_ERROR("Failed to format serial number");
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "Failed to format serial number");
     return false;
   }
-  ROS_DEBUG("Serial number is: %u", getSerialNumber());
+  RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "Serial number is: %u", getSerialNumber());
   return success;
 }
 }  // namespace serial

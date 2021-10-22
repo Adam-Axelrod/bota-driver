@@ -379,6 +379,8 @@ protected:
   //! Internal flag to indicate if the instance is running.
   std::atomic<bool> isRunning_;
 
+  //! Clock.
+  rclcpp::Clock clock_;
   //! Time of the last successful PDO reading.
   rclcpp::Time updateReadStamp_;
   //! Time of the last successful PDO writing.

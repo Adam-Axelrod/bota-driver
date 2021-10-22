@@ -1297,12 +1297,20 @@ private:
   std::atomic<bool> runsAsync_;
 
   /**
-   * @var ros::Time updateFrameStamp_
+   * @var rclcpp::Time updateFrameStamp_
    *
    * @brief The time stamp of the last frame reading.
    *
    */
-  ros::Time frameTimestamp_;
+  rclcpp::Time frameTimestamp_;
+
+  /**
+   * @var rclcpp::Clock clock
+   *
+   * @brief The ros clock.
+   *
+   */
+  rclcpp::Clock clock_;
 };
 
 using RokubiminiSerialImplPtr = std::shared_ptr<RokubiminiSerialImpl>;

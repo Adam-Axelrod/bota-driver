@@ -1,5 +1,4 @@
 #include <rokubimini_ethercat/RokubiminiEthercat.hpp>
-#include <rokubimini_msgs/msg/reading.hpp>
 #include <csignal>
 #include <thread>
 
@@ -156,16 +155,16 @@ using RokubiminiTemperatureRos = sensor_msgs::msg::Temperature;
 void RokubiminiEthercat::createRosPublishers()
 {
   readingPublisher_ = nh_->create_publisher<RokubiminiReadingRos>(
-      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/reading", 10);
+      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/reading", 1);
 
   wrenchPublisher_ = nh_->create_publisher<RokubiminiWrenchRos>(
-      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/wrench", 10);
+      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/wrench", 1);
 
   imuPublisher_ = nh_->create_publisher<RokubiminiImuRos>(
-      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/imu", 10);
+      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/imu", 1);
 
   temperaturePublisher_ = nh_->create_publisher<RokubiminiTemperatureRos>(
-      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/temperature", 10);
+      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/temperature", 1);
 }
 
 void RokubiminiEthercat::publishRosMessages()

@@ -3,6 +3,7 @@
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercatSlave.hpp>
 #include <utility>
+#include <rclcpp/rclcpp.hpp>
 #include <rokubimini_msgs/srv/firmware_update_ethercat.hpp>
 #include <rokubimini_msgs/srv/reset_wrench.hpp>
 #include <rokubimini_msgs/msg/reading.hpp>
@@ -337,8 +338,8 @@ public:
                               std::shared_ptr<rokubimini_msgs::srv::FirmwareUpdateEthercat::Response> response);
 
   /**
-   * @fn resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request, rokubimini_msgs::ResetWrench::Response&
-   * response)
+   * @fn resetWrenchCallback(std::shared_ptr<rokubimini_msgs::srv::ResetWrench::Request> request,
+                           std::shared_ptr<rokubimini_msgs::srv::ResetWrench::Response> response)
    *
    * @brief The callback for the reset wrench ROS service.
    * @param request The request of the ROS service.
@@ -441,17 +442,13 @@ protected:
 
   RokubiminiEthercatSlavePtr slavePtr_{ nullptr };
 
-  // using RosPublisherPtr = rclcpp::Publisher::SharedPtr;
-
   /**
    * @var RosPublisherPtr readingPublisher_
    *
    * @brief The rokubimini_msgs::Reading publisher.
    *
    */
-
   rclcpp::Publisher<rokubimini_msgs::msg::Reading>::SharedPtr readingPublisher_;
-  // RosPublisherPtr readingPublisher_;
 
   /**
    * @var RosPublisherPtr wrenchPublisher_

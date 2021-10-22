@@ -14,7 +14,6 @@
 
     <depend>rclcpp</depend>
     <test_depend>gtest</test_depend>
-    <test_depend>rosunit</test_depend>
 
     <export>
         <build_type>ament_cmake</build_type>
