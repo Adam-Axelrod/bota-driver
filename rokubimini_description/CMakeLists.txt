@@ -1,32 +1,27 @@
-cmake_minimum_required(VERSION 3.0.2)
+cmake_minimum_required(VERSION 3.5.1)
 project(rokubimini_description)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-set(PACKAGE_DEPENDENCIES
-  sensor_msgs
-  std_msgs
-  xacro
-  
-)
 
-find_package(catkin REQUIRED
-  COMPONENTS
-    ${PACKAGE_DEPENDENCIES}
-)
+if (NOT CMAKE_CXX_STANDARD)
+	set(CMAKE_CXX_STANDARD 14)
+endif ()
+if (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+	add_compile_options(-Wall -Wextra -Wpedantic)
+endif ()
 
-catkin_package(
-  CATKIN_DEPENDS
-  ${PACKAGE_DEPENDENCIES}
-)
+find_package(ament_cmake REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(xacro REQUIRED)
 
-include_directories(
-  ${catkin_INCLUDE_DIRS}
-)
+set(dependencies sensor_msgsm std_msgs xacro)
 
 install(DIRECTORY meshes/
-		DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/meshes
+		DESTINATION share/${PROJECT_NAME}/meshes
 		)
 
 install(DIRECTORY urdf/
-		DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/urdf
+		DESTINATION share/${PROJECT_NAME}/urdf
 		)
 
+ament_export_dependencies(${dependencies})
+ament_package()
