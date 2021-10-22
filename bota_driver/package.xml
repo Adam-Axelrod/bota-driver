@@ -6,13 +6,10 @@
   <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
   <license>Apache 2.0</license>
   <url>http://wiki.ros.org/bota_driver</url>
-  <buildtool_depend>catkin</buildtool_depend>
+  <buildtool_depend>ament_cmake</buildtool_depend>
   <exec_depend>rokubimini</exec_depend>
   <exec_depend>rokubimini_bus_manager</exec_depend>
   <exec_depend>rokubimini_ethercat</exec_depend>
   <exec_depend>rokubimini_serial</exec_depend>
   <exec_depend>rokubimini_msgs</exec_depend>
- <export>
-   <metapackage />
- </export>
 </package>

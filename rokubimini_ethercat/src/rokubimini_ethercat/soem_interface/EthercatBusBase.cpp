@@ -254,7 +254,7 @@ void EthercatBusBase::updateRead()
   }
 
   //! Receive the EtherCAT data.
-   updateReadStamp_ = clock_.now();
+  updateReadStamp_ = clock_.now();
   {
     std::lock_guard<std::recursive_mutex> guard(contextMutex_);
     wkc_ = ecx_receive_processdata(&ecatContext_, EC_TIMEOUTRET);
@@ -264,11 +264,13 @@ void EthercatBusBase::updateRead()
   //! Check the working counter.
   if (!workingCounterIsOk())
   {
-    RCLCPP_WARN_STREAM_THROTTLE(rclcpp::get_logger("EtherCAT bus"), clock_, 1.0, "[" << getName() << "] "
-                                                               << "Update Read:" << this);
-    RCLCPP_WARN_STREAM_THROTTLE(rclcpp::get_logger("EtherCAT bus"), clock_, 1.0, "[" << getName() << "] "
-                                                               << "Working counter is too low: " << wkc_.load() << " < "
-                                                               << getExpectedWorkingCounter());
+    RCLCPP_WARN_STREAM_THROTTLE(rclcpp::get_logger("EtherCAT bus"), clock_, 1.0,
+                                "[" << getName() << "] "
+                                    << "Update Read:" << this);
+    RCLCPP_WARN_STREAM_THROTTLE(rclcpp::get_logger("EtherCAT bus"), clock_, 1.0,
+                                "[" << getName() << "] "
+                                    << "Working counter is too low: " << wkc_.load() << " < "
+                                    << getExpectedWorkingCounter());
     return;
   }
 
