@@ -248,13 +248,13 @@ using RokubiminiTemperatureRos = sensor_msgs::msg::Temperature;
 void RokubiminiSerial::createRosPublishers()
 {
   readingPublisher_ = nh_->create_publisher<RokubiminiReadingRos>(
-      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/reading", 1);
+      std::string(nh_->get_name()) + "/" + getName() + "/ft_sensor_readings/reading", 1);
 
   wrenchPublisher_ = nh_->create_publisher<RokubiminiWrenchRos>(
-      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/wrench", 1);
+      std::string(nh_->get_name()) + "/" + getName() + "/ft_sensor_readings/wrench", 1);
 
   temperaturePublisher_ = nh_->create_publisher<RokubiminiTemperatureRos>(
-      std::string(nh_->get_namespace()) + "/" + getName() + "/ft_sensor_readings/temperature", 1);
+      std::string(nh_->get_name()) + "/" + getName() + "/ft_sensor_readings/temperature", 1);
 }
 
 void RokubiminiSerial::publishRosMessages()
@@ -391,10 +391,10 @@ bool RokubiminiSerial::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::srv:
 void RokubiminiSerial::createRosServices()
 {
   firmwareUpdateService_ = nh_->create_service<rokubimini_msgs::srv::FirmwareUpdateSerial>(
-      std::string(nh_->get_namespace()) + "/" + getName() + "/firmware_update",
+      std::string(nh_->get_name()) + "/" + getName() + "/firmware_update",
       std::bind(&RokubiminiSerial::firmwareUpdateCallback, this, std::placeholders::_1, std::placeholders::_2));
   resetWrenchService_ = nh_->create_service<rokubimini_msgs::srv::ResetWrench>(
-      std::string(nh_->get_namespace()) + "/" + getName() + "/reset_wrench",
+      std::string(nh_->get_name()) + "/" + getName() + "/reset_wrench",
       std::bind(&RokubiminiSerial::resetWrenchCallback, this, std::placeholders::_1, std::placeholders::_2));
 }
 

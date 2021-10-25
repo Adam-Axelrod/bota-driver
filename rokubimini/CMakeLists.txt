@@ -12,12 +12,14 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(Boost REQUIRED)
 
 find_package(Eigen3 REQUIRED)
 
 include_directories(
         include
         ${EIGEN3_INCLUDE_DIR}
+        ${Boost_INCLUDE_DIRS}
 )
 
 set(dependencies "rclcpp" "sensor_msgs" "geometry_msgs")
@@ -39,6 +41,10 @@ ament_target_dependencies(${PROJECT_NAME}
         ${dependencies}
         )
 
+target_link_libraries(${PROJECT_NAME}
+        ${EIGEN3_LIBRARIES}
+        ${Boost_LIBRARIES}
+        )
 
 install(TARGETS ${PROJECT_NAME}
         ARCHIVE DESTINATION lib

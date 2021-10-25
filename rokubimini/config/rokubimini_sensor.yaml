@@ -7,7 +7,7 @@
     imu_acceleration_filter: 1
     imu_angular_rate_filter: 3
 
-    force_torque_filter/sinc_filter_size: 123
+    force_torque_filter/sinc_filter_size: 512
     force_torque_filter/chop_enable: false
     force_torque_filter/fir_disable: true
     force_torque_filter/fast_enable: false
