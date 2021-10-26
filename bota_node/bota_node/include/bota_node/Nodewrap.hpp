@@ -71,7 +71,6 @@ public:
     }
 
     // spinner_.reset(new ros::AsyncSpinner(numSpinners));
-    RCLCPP_INFO_STREAM(nh_->get_logger(), "Number of spinners: " << numSpinners);
     impl_.reset(new NodeImpl(nh_));
     executor_.reset(new rclcpp::executors::MultiThreadedExecutor(rclcpp::ExecutorOptions(), numSpinners));
 
@@ -108,6 +107,7 @@ public:
 
     executor_->add_node(nh_);
     // std::thread executor_thread(std::bind(&rclcpp::executors::MultiThreadedExecutor::spin, executor_.get()));
+//    RCLCPP_ERROR(nh_->get_logger(), "Failed to init Node %s!", nh_->get_name());
     executorThread_.reset(new std::thread(std::bind(&rclcpp::executors::MultiThreadedExecutor::spin, executor_.get())));
     // executor_->spin();
     // spinner_->start();

@@ -14,14 +14,12 @@ bool ForceTorqueFilter::load(const std::string& key, const NodeHandlePtr& nh)
 {
   bool success = true;
   std::string local_key;
-  RCLCPP_INFO_STREAM(nh->get_logger(), "parameter key: " << key);
   local_key = key + "/sinc_filter_size";
   int sinc_filter_size;
   RCLCPP_INFO_STREAM(nh->get_logger(), "local key: " << local_key);
   nh->declare_parameter<int>(local_key, 256);
   if (nh->get_parameter(local_key, sinc_filter_size))
   {
-    RCLCPP_INFO_STREAM(nh->get_logger(), "sinc filter size: " << sinc_filter_size);
     sincFilterSize_ = static_cast<uint16_t>(sinc_filter_size);
     success = success && true;
   }

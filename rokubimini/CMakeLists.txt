@@ -12,7 +12,7 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
-find_package(Boost REQUIRED)
+find_package(Boost REQUIRED COMPONENTS system)
 
 find_package(Eigen3 REQUIRED)
 
@@ -87,6 +87,6 @@ endif (cmake_clang_tools_FOUND)
 
 
 ament_export_dependencies(${dependencies})
-ament_export_include_directories(include)
+ament_export_include_directories(include ${Boost_INCLUDE_DIRS})
 ament_export_libraries(${PROJECT_NAME})
 ament_package()

@@ -50,7 +50,6 @@ bool RokubiminiEthercatBusManager::loadBusParameters()
     RCLCPP_ERROR(nh_->get_logger(), "Could not find the ethercat bus parameter.");
     return false;
   }
-  RCLCPP_INFO_STREAM(nh_->get_logger(), "Ethercat bus name: " << ethercatBusName_);
   return true;
 }
 
@@ -59,12 +58,10 @@ bool RokubiminiEthercatBusManager::addRokubiminiToBus(const std::shared_ptr<Roku
 {
   std::string ethercat_address_string = "rokubiminis/" + rokubimini->getName() + "/ethercat_address";
   uint32_t ethercat_addr;
-  RCLCPP_INFO_STREAM(nh_->get_logger(), "EtherCAT address string " << ethercat_address_string);
   nh_->declare_parameter<int>(ethercat_address_string, 0);
   int ethercat_address;
   if (nh_->get_parameter(ethercat_address_string, ethercat_address))
   {
-    RCLCPP_INFO_STREAM(nh_->get_logger(), "EtherCAT address " << ethercat_address);
     if (ethercat_address <= 0)
     {
       throw std::invalid_argument("The EtherCAT address is not a positive number");

@@ -24,7 +24,7 @@ Migrate launch file: https://github.com/aws-robotics/ros2-launch-file-migrator
 
 [] bota_driver_testing
 
-[] bota_driver
+[x] bota_driver
 
 #### Tested
 

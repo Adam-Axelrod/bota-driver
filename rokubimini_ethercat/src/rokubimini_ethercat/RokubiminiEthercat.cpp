@@ -199,6 +199,9 @@ void RokubiminiEthercat::publishRosMessages()
         ((reading.getWrench().wrench.torque.z - meanWrenchOffset_.torque.z) / wrenchMessageCount_);
   }
   readingPublisher_->publish(reading_msg);
+//  RCLCPP_INFO(nh_->get_logger(), "[RokubiminiEthercat::publishRosMessages]");
+//  RCLCPP_INFO_STREAM(nh_->get_logger(), "[RokubiminiEthercat::publishRosMessages] " << reading.getWrench().wrench.force.z);
+//  RCLCPP_INFO_STREAM(nh_->get_logger(), "Test" << reading_msg.wrench);
   wrenchPublisher_->publish(reading.getWrench());
   imuPublisher_->publish(reading.getImu());
   temperaturePublisher_->publish(reading.getTemperature());

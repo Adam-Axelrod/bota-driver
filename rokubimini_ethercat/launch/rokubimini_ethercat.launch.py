@@ -22,7 +22,7 @@ def generate_launch_description():
             parameters=[
                 os.path.join(get_package_share_directory('rokubimini'), 'config', 'rokubimini_sensor.yaml'),
                 {
-                    'num_spinners': 1
+                    'num_spinners': 2
                 },
                 {
                     'time_step': 0.01

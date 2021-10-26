@@ -64,7 +64,6 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     key_string = "imu_acceleration_filter";
     int imu_acceleration_filter;
     nh->declare_parameter<int>(key_string, 0);
-    RCLCPP_INFO_STREAM(nh->get_logger(), "key string imu: " << key_string);
     if (nh->get_parameter(key_string, imu_acceleration_filter))
     {
       setImuAccelerationFilter(static_cast<unsigned int>(imu_acceleration_filter));
