@@ -53,7 +53,7 @@ def generate_test_description():
             'time_step': 0.01
           },
           {
-            'ethercat_bus': 'enp0s31f6'
+            'ethercat_bus': 'enx3c8cf8fb1b86'
           },
           {
             'rokubiminis': ['ft_sensor0']  # ['ft_sensor0', 'ft_sensor1']
@@ -67,6 +67,21 @@ def generate_test_description():
           {
             'rokubiminis/ft_sensor0/ethercat_address': 1
           }
+        ]
+      ),
+      launch_ros.actions.Node(
+        package='bota_driver_testing',
+        executable='bota_driver_testing_boot_async',
+        name='bota_driver_testing_boot_async',
+        output='screen',
+        on_exit=launch.actions.Shutdown(),
+        parameters=[
+          {
+            'node': 'bota_driver_testing_boot_async'
+          },
+          {
+            'test_duration': 10
+          },
         ]
       ),
         # launch_ros.actions.Node(
@@ -97,16 +112,9 @@ def generate_test_description():
     ])
     return ld
 
-# This is our test fixture. Each method is a test case.
-# These run alongside the processes specified in generate_test_description()
-# class TestBootProcess(unittest.TestCase):
-
-  # def test_read_stdout(self, proc_output):
-  #   """Check if 'asdf' was found in the stdout."""
-  #   # 'proc_output' is an object added automatically by the launch_testing framework.
-  #   # It captures the outputs of the processes launched in generate_test_description()
-  #   # Refer to the documentation for further details.
-  #   proc_output.assertWaitFor('asdf', timeout=10, stream='stdout')
+class TestBotaDriverBoot(unittest.TestCase):
+  def test_gtest_run_complete(self, proc_info):
+    proc_info.assertWaitForShutdown("bota_driver_testing_boot_async", timeout=100.0)
 
 @launch_testing.post_shutdown_test()
 class TestProcessOutput(unittest.TestCase):

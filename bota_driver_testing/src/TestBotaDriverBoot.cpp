@@ -1,29 +1,27 @@
 /**
- * @authors     Mike Karamousadakis
+ * @authors     Martin Wermelinger, Mike Karamousadakis
  * @affiliation BOTA SYS A.G.
  * @brief       Tests Command
  */
 
 #include <gtest/gtest.h>
 
-#include <rosgraph_msgs/Log.h>
-#include <geometry_msgs/WrenchStamped.h>
-#include <geometry_msgs/Wrench.h>
-#include <ros/ros.h>
-#include <ros/connection_manager.h>
+#include <rcl_interfaces/msg/log.hpp>
+#include <rclcpp/rclcpp.hpp>
 
 namespace bota_driver_testing
 {
 class BotaDriverTestBoot : public ::testing::Test
 {
 protected:
-  ros::Subscriber sub_;
-  ros::NodeHandle nh_{ "~" };
+  rclcpp::Node::SharedPtr nh_;
+  rclcpp::Subscription<rcl_interfaces::msg::Log>::SharedPtr sub_;
   std::string nodeName_;
-  float testDuration_;
+  int testDuration_;
 
   BotaDriverTestBoot()
   {
+    nh_ = std::make_shared<rclcpp::Node>("bota_driver_test_boot");
   }
 
   ~BotaDriverTestBoot() override
@@ -47,10 +45,10 @@ protected:
   }
 
 public:
-  void rosoutCallback(const rosgraph_msgs::Log::ConstPtr& msg)
+  void rosoutCallback(const rcl_interfaces::msg::Log::SharedPtr msg)
   {
     // Check that the message has not type ERROR || FATAL and the sender node is not rokubimini.
-    ASSERT_NE((msg->level == rosgraph_msgs::Log::ERROR || msg->level == rosgraph_msgs::Log::FATAL) &&
+    ASSERT_NE((msg->level == rcl_interfaces::msg::Log::ERROR || msg->level == rcl_interfaces::msg::Log::FATAL) &&
                   msg->name == nodeName_,
               true);
   }
@@ -59,14 +57,18 @@ public:
 TEST_F(BotaDriverTestBoot, NoErrorsInBoot)
 {
   SCOPED_TRACE("NoErrorsInBoot");
-  ASSERT_EQ(nh_.getParam("node", nodeName_), true);
-  sub_ = nh_.subscribe("/rosout", 1000, &BotaDriverTestBoot::rosoutCallback, (BotaDriverTestBoot*)this);
-  EXPECT_EQ(sub_.getNumPublishers(), 1U);
-  ASSERT_EQ(nh_.getParam("test_duration", testDuration_), true);
-  ros::Time time_after_boot = ros::Time::now() + ros::Duration(testDuration_);
-  while (ros::ok() && ros::Time::now() < time_after_boot)
+  nh_->declare_parameter<std::string>("node");
+  ASSERT_EQ(nh_->get_parameter<std::string>(std::string("node"), nodeName_), true);
+  sub_ = nh_->create_subscription<rcl_interfaces::msg::Log>(
+      "/rosout", 1, std::bind(&BotaDriverTestBoot::rosoutCallback, this, std::placeholders::_1));
+  //  sub_ = nh_.subscribe("/rosout", 1000, &BotaDriverTestBoot::rosoutCallback, (BotaDriverTestBoot*)this);
+  //  EXPECT_EQ(sub_.getNumPublishers(), 1U);
+  nh_->declare_parameter<int>("test_duration");
+  ASSERT_EQ(nh_->get_parameter<int>("test_duration", testDuration_), true);
+  rclcpp::Time time_after_boot = nh_->get_clock()->now() + rclcpp::Duration(testDuration_, 0);
+  while (rclcpp::ok() && nh_->get_clock()->now() < time_after_boot)
   {
-    ros::spinOnce();
+    rclcpp::spin_some(nh_);
     if (HasFatalFailure())
     {
       FAIL() << "There were errors in the boot process.\nReceived message from rokubimini node with type ERROR or "
@@ -75,44 +77,5 @@ TEST_F(BotaDriverTestBoot, NoErrorsInBoot)
     }
   }
 }
-
-// bool MESSAGE_RECEIVED_ONCE = false;
-// void wrenchCallback(const geometry_msgs::WrenchStamped::ConstPtr& msg)
-// {
-//   // Every frame should have the following data:
-//   // frame.data.forces[0] = 11.1;
-//   // frame.data.forces[1] = 22.2;
-//   // frame.data.forces[2] = 33.3;
-//   // frame.data.forces[3] = 44.4;
-//   // frame.data.forces[4] = 55.5;
-//   // frame.data.forces[5] = 66.6;
-//   MESSAGE_RECEIVED_ONCE = true;
-//   ASSERT_FLOAT_EQ(msg->wrench.force.x, 11.1);
-//   ASSERT_FLOAT_EQ(msg->wrench.force.y, 22.2);
-//   ASSERT_FLOAT_EQ(msg->wrench.force.z, 33.3);
-//   ASSERT_FLOAT_EQ(msg->wrench.torque.x, 44.4);
-//   ASSERT_FLOAT_EQ(msg->wrench.torque.y, 55.5);
-//   ASSERT_FLOAT_EQ(msg->wrench.torque.z, 66.6);
-// }
-
-// TEST_F(BotaDeviceDriverTest, CorrectSensorValuesInBoot)
-// {
-//   SCOPED_TRACE("CorrectSensorValuesInBoot");
-//   sub_ = nh_.subscribe("/rokubimini/ft_sensor0/ft_sensor_readings/wrench", 1000,
-//   &bota_device_driver::wrenchCallback);
-//   //   30 seconds delay
-//   ros::Time time_after_boot = ros::Time::now() + ros::Duration(30);
-//   while (ros::ok() && ros::Time::now() < time_after_boot)
-//   {
-//     ros::spinOnce();
-//     if (HasFatalFailure())
-//     {
-//       FAIL() << "There were errors in the frame data.\nReceived invalid data from rokubimini node publisher.";
-//       return;
-//     }
-//   }
-//   ASSERT_EQ(MESSAGE_RECEIVED_ONCE, true);
-//   ros::shutdown();
-// }
 
 }  // namespace bota_driver_testing

@@ -12,6 +12,6 @@ using ::testing::InitGoogleTest;
 int main(int argc, char** argv)
 {
   InitGoogleTest(&argc, argv);
-  ros::init(argc, argv, "bota_driver_testing");
+  rclcpp::init(argc, argv);
   return RUN_ALL_TESTS();
 }
