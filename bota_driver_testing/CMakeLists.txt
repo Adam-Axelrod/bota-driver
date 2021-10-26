@@ -8,7 +8,7 @@ if (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif ()
 
-option(BUILD_HW_TESTS "Build the hardware tests" ON)
+option(BUILD_HW_TESTS "Build the hardware tests" OFF)
 
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_gtest REQUIRED)
@@ -28,8 +28,8 @@ install(DIRECTORY config launch
   DESTINATION share/${PROJECT_NAME}
 )
 
-#if(BUILD_TESTING)
-#  if(BUILD_HW_TESTS)
+if(BUILD_TESTING)
+  if(BUILD_HW_TESTS)
 #    include_directories(${catkin_INCLUDE_DIRS})
     find_package(ament_lint_auto REQUIRED)
     ament_lint_auto_find_test_dependencies()
@@ -108,8 +108,13 @@ install(DIRECTORY config launch
 #    add_rostest(launch/${PROJECT_NAME}_hz_128_async.test)
 #    add_rostest(launch/${PROJECT_NAME}_hz_64_sync.test)
 #    add_rostest(launch/${PROJECT_NAME}_hz_64_async.test)
-#  endif()
-#endif()
+
+    install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
+
+    install(TARGETS ${PROJECT_NAME}_boot_async DESTINATION lib/${PROJECT_NAME})
+
+  endif()
+endif()
 #if(TARGET ${PROJECT_NAME}_boot_sync)
 #  target_link_libraries(
 #    ${PROJECT_NAME}_boot_sync
@@ -170,10 +175,6 @@ install(DIRECTORY config launch
 #    ${CMAKE_CURRENT_SOURCE_DIR}/src
 #    CF_FIX)
 #endif(cmake_clang_tools_FOUND)
-
-install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
-
-install(TARGETS ${PROJECT_NAME}_boot_async DESTINATION lib/${PROJECT_NAME})
 
 ament_export_dependencies(${dependencies})
 ament_package()
