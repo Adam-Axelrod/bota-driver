@@ -20,7 +20,6 @@ Please report bugs and request features using the [Issue Tracker](https://gitlab
 
 This is only an overview. For more detailed documentation, please check the packages individually.
 
-
 ### bota_node
 
 ROS node wrapper with some convenience functions using *bota_worker*.
