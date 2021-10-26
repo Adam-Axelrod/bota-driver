@@ -18,6 +18,7 @@
   <depend>rosgraph_msgs</depend>
   <depend>geometry_msgs</depend>
   <test_depend>gtest</test_depend>
+  <test_depend>ros_testing</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

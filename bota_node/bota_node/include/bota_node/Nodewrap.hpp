@@ -104,7 +104,6 @@ public:
     }
 
     executor_->add_node(nh_);
-    RCLCPP_INFO(nh_->get_logger(), "Start spinning");
     executorThread_.reset(new std::thread(std::bind(&rclcpp::executors::MultiThreadedExecutor::spin, executor_.get())));
     if (!impl_->init())
     {
@@ -141,7 +140,6 @@ public:
     // Stop executor thread
     executor_->cancel();
     executorThread_->join();
-    RCLCPP_INFO(nh_->get_logger(), "Stop spinning finished");
     impl_->cleanup();
   }
 

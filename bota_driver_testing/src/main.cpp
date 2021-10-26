@@ -5,7 +5,7 @@
  */
 
 #include <gtest/gtest.h>
-#include <ros/ros.h>
+#include <rclcpp/rclcpp.hpp>
 
 using ::testing::InitGoogleTest;
 

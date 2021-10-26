@@ -8,7 +8,7 @@ if (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif ()
 
-option(BUILD_HW_TESTS "Build the hardware tests" OFF)
+option(BUILD_HW_TESTS "Build the hardware tests" ON)
 
 find_package(ament_cmake REQUIRED)
 find_package(bota_node REQUIRED)
@@ -26,21 +26,31 @@ install(DIRECTORY config launch
   DESTINATION share/${PROJECT_NAME}
 )
 
-if(CATKIN_ENABLE_TESTING)
+#if(BUILD_TESTING)
 #  if(BUILD_HW_TESTS)
 #    include_directories(${catkin_INCLUDE_DIRS})
+    find_package(ament_lint_auto REQUIRED)
+    ament_lint_auto_find_test_dependencies()
+
+#    add_ros_test(
+##      ${PROJECT_NAME}_boot_sync
+#      launch/${PROJECT_NAME}_boot_sync.test.py
+##      src/main.cpp
+##      src/TestBotaDriverBoot.cpp
+#      TIMEOUT "30"
+#    )
 #    add_rostest_gtest(
 #        ${PROJECT_NAME}_boot_sync
 #        launch/${PROJECT_NAME}_boot_sync.test
 #        src/main.cpp
 #        src/TestBotaDriverBoot.cpp
 #    )
-#    add_rostest_gtest(
+    add_ros_test(
 #        ${PROJECT_NAME}_boot_async
-#        launch/${PROJECT_NAME}_boot_async.test
+        launch/${PROJECT_NAME}_boot_async.test.py
 #        src/main.cpp
 #        src/TestBotaDriverBoot.cpp
-#    )
+    )
 #    add_rostest_gtest(
 #        ${PROJECT_NAME}_reset_service_sync
 #        launch/${PROJECT_NAME}_reset_service_sync.test
@@ -65,7 +75,7 @@ if(CATKIN_ENABLE_TESTING)
 #        src/main.cpp
 #        src/TestBotaDriverFTOffsets.cpp
 #    )
-#    add_rostest_gtest(
+#    add_ros_test(
 #        ${PROJECT_NAME}_zero_measurements_sync
 #        launch/${PROJECT_NAME}_zero_measurements_sync.test
 #        src/main.cpp
@@ -88,7 +98,7 @@ if(CATKIN_ENABLE_TESTING)
 #    add_rostest(launch/${PROJECT_NAME}_hz_64_sync.test)
 #    add_rostest(launch/${PROJECT_NAME}_hz_64_async.test)
 #  endif()
-endif()
+#endif()
 #if(TARGET ${PROJECT_NAME}_boot_sync)
 #  target_link_libraries(
 #    ${PROJECT_NAME}_boot_sync
@@ -126,6 +136,8 @@ endif()
 #  )
 #endif()
 #if(TARGET ${PROJECT_NAME}_zero_measurements_sync)
+#  ament_target_dependencies(${PROJECT_NAME}_zero_measurements_sync
+#          ${dependencies})
 #  target_link_libraries(
 #    ${PROJECT_NAME}_zero_measurements_sync
 #    ${catkin_LIBRARIES}
