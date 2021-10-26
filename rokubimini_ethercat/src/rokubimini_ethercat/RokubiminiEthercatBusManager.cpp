@@ -6,9 +6,9 @@ namespace ethercat
 {
 double RokubiminiEthercatBusManager::loadTimeStep()
 {
-  nh_->declare_parameter<double>("time_step", 0.0);
+  nh_->declare_parameter<double>("time_step", -1.0);
   double time_step;
-  if (!nh_->get_parameter("time_step", time_step))
+  if (!nh_->get_parameter("time_step", time_step) || time_step <= 0.0)
   {
     RCLCPP_INFO(nh_->get_logger(),
                 "Could not find the 'time_step' parameter in Parameter Server. Setting it to minimum sampling rate.");

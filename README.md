@@ -16,7 +16,7 @@
 
 Soem for ros2: https://github.com/cplasberg/soem/tree/foxy-devel
 remove dependency on ethercat grant until package is migrated to ROS2
-Migrate launch file: https://github.com/aws-robotics/ros2-launch-file-migrator
+Migrate launch files: https://github.com/aws-robotics/ros2-launch-file-migrator
 
 [x] rokubimini_msgs
 
@@ -29,13 +29,21 @@ Migrate launch file: https://github.com/aws-robotics/ros2-launch-file-migrator
 #### Tested
 
 [] bota_node
+
 [] rokubimini
+
 [] rokubimini_bus_manager
+
 [] rokubimini_description
+
 [] rokubimini_ethercat
+
 [] rokubimini_msgs
+
 [] rokubimini_serial
+
 [] bota_driver_testing
+
 [] bota_driver
 
 ## Overview

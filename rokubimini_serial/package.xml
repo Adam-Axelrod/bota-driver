@@ -15,6 +15,7 @@
     <depend>rokubimini</depend>
     <depend>rokubimini_bus_manager</depend>
     <depend>rokubimini_msgs</depend>
+    <depend>boost</depend>
     <exec_depend>avrdude</exec_depend>
 
     <export>
