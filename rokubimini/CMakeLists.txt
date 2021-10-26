@@ -86,7 +86,7 @@ if (cmake_clang_tools_FOUND)
 endif (cmake_clang_tools_FOUND)
 
 
-ament_export_dependencies(${dependencies})
+ament_export_dependencies(${dependencies} Boost)
 ament_export_include_directories(include ${Boost_INCLUDE_DIRS})
 ament_export_libraries(${PROJECT_NAME})
 ament_package()

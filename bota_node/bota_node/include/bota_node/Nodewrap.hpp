@@ -35,7 +35,6 @@ public:
   Nodewrap(int argc, char** argv, const std::string& nodeName, int numSpinners = -1,
            const bool installSignalHandler = true)
     : nh_(nullptr)
-    // , spinner_(nullptr)
     , executor_(nullptr)
     , executorThread_(nullptr)
     , impl_(nullptr)
@@ -70,7 +69,6 @@ public:
       }
     }
 
-    // spinner_.reset(new ros::AsyncSpinner(numSpinners));
     impl_.reset(new NodeImpl(nh_));
     executor_.reset(new rclcpp::executors::MultiThreadedExecutor(rclcpp::ExecutorOptions(), numSpinners));
 
@@ -106,9 +104,8 @@ public:
     }
 
     executor_->add_node(nh_);
+    RCLCPP_INFO(nh_->get_logger(), "Start spinning");
     executorThread_.reset(new std::thread(std::bind(&rclcpp::executors::MultiThreadedExecutor::spin, executor_.get())));
-    // executor_->spin();
-    // spinner_->start();
     if (!impl_->init())
     {
       RCLCPP_ERROR(nh_->get_logger(), "Failed to init Node %s!", nh_->get_name());
@@ -141,8 +138,10 @@ public:
 
     impl_->preCleanup();
     impl_->stopAllWorkers();
+    // Stop executor thread
+    executor_->cancel();
     executorThread_->join();
-    // spinner_->stop();
+    RCLCPP_INFO(nh_->get_logger(), "Stop spinning finished");
     impl_->cleanup();
   }
 
@@ -190,7 +189,6 @@ protected:
   std::shared_ptr<rclcpp::Node> nh_;
   std::unique_ptr<rclcpp::executors::MultiThreadedExecutor> executor_;
   std::unique_ptr<std::thread> executorThread_;
-  // std::unique_ptr<ros::AsyncSpinner> spinner_;
   std::unique_ptr<NodeImpl> impl_;
 
   bool signalHandlerInstalled_;
