@@ -40,7 +40,7 @@
    before_script:
      - apk add --update bash coreutils tar py-pip
      - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
-     - git clone --quiet --depth 1 https://github.com/cplasberg/soem.git -b foxy-devel
+     - git clone --quiet --depth 1 https://gitlab.com/botasys/soem.git -b foxy-devel
      - git clone --quiet --depth 1 https://github.com/ros/xacro.git -b ros2
    script:
      - >

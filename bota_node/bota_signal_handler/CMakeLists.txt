@@ -40,9 +40,9 @@ if (BUILD_TESTING)
     ament_target_dependencies(test_${PROJECT_NAME})
     target_link_libraries(test_${PROJECT_NAME}
             ${PROJECT_NAME})
-    if (cmake_code_coverage_FOUND)
-        add_gtest_coverage()
-    endif (cmake_code_coverage_FOUND)
+#    if (cmake_code_coverage_FOUND)
+#        add_gtest_coverage()
+#    endif (cmake_code_coverage_FOUND)
 endif ()
 
 #############
