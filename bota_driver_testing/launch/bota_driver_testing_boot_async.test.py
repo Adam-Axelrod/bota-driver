@@ -29,6 +29,9 @@ def generate_test_description():
                     'num_spinners': '2'
                 },
                 {
+                    'rokubiminis': ['ft_sensor0']  # ['ft_sensor0', 'ft_sensor1']
+                },
+                {
                     'port': '/dev/ttyUSB0'
                 },
                 {
@@ -78,7 +81,7 @@ def generate_test_description():
                     'node': 'bota_driver_testing_boot_async'
                 },
                 {
-                    'test_duration': 10
+                    'test_duration': 20
                 },
             ]
         ),

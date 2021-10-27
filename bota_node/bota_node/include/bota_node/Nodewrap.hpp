@@ -55,7 +55,6 @@ public:
     }
 
     nh_ = std::make_shared<rclcpp::Node>("bota_node");
-    RCLCPP_INFO_STREAM(nh_->get_logger(), "Node handle created");
 
     if (numSpinners == -1)
     {

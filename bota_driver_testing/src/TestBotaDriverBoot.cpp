@@ -47,6 +47,7 @@ protected:
 public:
   void rosoutCallback(const rcl_interfaces::msg::Log::SharedPtr msg)
   {
+//    RCLCPP_INFO(nh_->get_logger(), "rosoutCallback");
     // Check that the message has not type ERROR || FATAL and the sender node is not rokubimini.
     ASSERT_NE((msg->level == rcl_interfaces::msg::Log::ERROR || msg->level == rcl_interfaces::msg::Log::FATAL) &&
                   msg->name == nodeName_,

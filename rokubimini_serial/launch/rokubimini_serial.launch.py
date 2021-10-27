@@ -34,11 +34,11 @@ def generate_launch_description():
                     'rokubiminis': ['ft_sensor0']  # ['ft_sensor0', 'ft_sensor1']
                 },
                 {
-                    'rokubiminis/$(arg ft_sensor_a_name)/name': launch.substitutions.LaunchConfiguration(
+                    'rokubiminis/ft_sensor0/name': launch.substitutions.LaunchConfiguration(
                         'ft_sensor_a_name')
                 },
                 {
-                    'rokubiminis/$(arg ft_sensor_a_name)/product_name': 'BFF-xxx-xx-xx-xx'
+                    'rokubiminis/ft_sensor0/product_name': 'BFT-MEDS-SER-M8'
                 }
             ]
         )
