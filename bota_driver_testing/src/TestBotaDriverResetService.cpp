@@ -16,6 +16,7 @@ class BotaDriverTestResetService : public ::testing::Test
 protected:
   rclcpp::Node::SharedPtr nh_;
   rclcpp::Subscription<geometry_msgs::msg::WrenchStamped>::SharedPtr sub_;
+  rclcpp::Client<rokubimini_msgs::srv::ResetWrench>::SharedPtr client_;
   std::uint32_t msgCount_;
   geometry_msgs::msg::Wrench meanWrenchOffset_;
   std::string topicName_;
@@ -108,47 +109,53 @@ TEST_F(BotaDriverTestResetService, CustomWrench)
     }
   }
 
-//  /*
-//   * Step 2
-//   * Call successfully the ros service (reset_wrench).
-//   *
-//   */
-//  ASSERT_TRUE(ros::service::waitForService(serviceName_));
-//  rokubimini_msgs::ResetWrench::Request req;
-//  rokubimini_msgs::ResetWrench::Response res;
-//  req.desired_wrench = geometry_msgs::Wrench();
-//  req.desired_wrench.force.x = fx_;
-//  req.desired_wrench.force.y = fy_;
-//  req.desired_wrench.force.z = fz_;
-//  req.desired_wrench.torque.x = tx_;
-//  req.desired_wrench.torque.y = ty_;
-//  req.desired_wrench.torque.z = tz_;
-//  ASSERT_TRUE(ros::service::call(serviceName_, req, res));
-//  EXPECT_EQ(res.success, true);
-//
-//  /*
-//   * Step 3
-//   * Gather measurements to form the new mean offset of wrench.
-//   *
-//   */
-//  sub_ = nh_.subscribe(topicName_, 1000, &BotaDriverTestResetService::resetWrenchCallback,
-//                       (BotaDriverTestResetService*)this);
-//  time_offset = ros::Time::now() + ros::Duration(test_duration - starting_offset);
-//  while (ros::ok() && ros::Time::now() < time_offset)
-//  {
-//    ros::spinOnce();
-//    if (HasFatalFailure())
-//    {
-//      FAIL() << "Fatal errors occurred.\n";
-//      return;
-//    }
-//  }
-//  ASSERT_GT(msgCount_, 0U);
-//  EXPECT_NEAR(meanWrenchOffset_.force.x, fx_, 5.0);
-//  EXPECT_NEAR(meanWrenchOffset_.force.y, fy_, 5.0);
-//  EXPECT_NEAR(meanWrenchOffset_.force.z, fz_, 5.0);
-//  EXPECT_NEAR(meanWrenchOffset_.torque.x, tx_, 0.1);
-//  EXPECT_NEAR(meanWrenchOffset_.torque.y, ty_, 0.1);
-//  EXPECT_NEAR(meanWrenchOffset_.torque.z, tz_, 0.1);
+  //  /*
+  //   * Step 2
+  //   * Call successfully the ros service (reset_wrench).
+  //   *
+  //   */
+  //  client_ = nh_->create_client<rokubimini_msgs::srv::ResetWrench>(serviceName_);
+  //  auto request = std::make_shared<rokubimini_msgs::srv::ResetWrench::Request>();
+  //
+  //  ASSERT_TRUE(client_->wait_for_service(1));
+  //
+  //  //  ASSERT_TRUE(ros::service::waitForService(serviceName_));
+  //  request->desired_wrench = geometry_msgs::msg::Wrench();
+  //  request->desired_wrench.force.x = fx_;
+  //  request->desired_wrench.force.y = fy_;
+  //  request->desired_wrench.force.z = fz_;
+  //  request->desired_wrench.torque.x = tx_;
+  //  request->desired_wrench.torque.y = ty_;
+  //  request->desired_wrench.torque.z = tz_;
+  //
+  //  auto result = client_->async_send_request(request);
+  //  // Wait for the result.
+  //  ASSERT_TRUE(rclcpp::spin_until_future_complete(nh_, result) == rclcpp::FutureReturnCode::SUCCESS);
+  //  EXPECT_EQ(result->success, true);
+
+  //  /*
+  //   * Step 3
+  //   * Gather measurements to form the new mean offset of wrench.
+  //   *
+  //   */
+  //  sub_ = nh_.subscribe(topicName_, 1000, &BotaDriverTestResetService::resetWrenchCallback,
+  //                       (BotaDriverTestResetService*)this);
+  //  time_offset = ros::Time::now() + ros::Duration(test_duration - starting_offset);
+  //  while (ros::ok() && ros::Time::now() < time_offset)
+  //  {
+  //    ros::spinOnce();
+  //    if (HasFatalFailure())
+  //    {
+  //      FAIL() << "Fatal errors occurred.\n";
+  //      return;
+  //    }
+  //  }
+  //  ASSERT_GT(msgCount_, 0U);
+  //  EXPECT_NEAR(meanWrenchOffset_.force.x, fx_, 5.0);
+  //  EXPECT_NEAR(meanWrenchOffset_.force.y, fy_, 5.0);
+  //  EXPECT_NEAR(meanWrenchOffset_.force.z, fz_, 5.0);
+  //  EXPECT_NEAR(meanWrenchOffset_.torque.x, tx_, 0.1);
+  //  EXPECT_NEAR(meanWrenchOffset_.torque.y, ty_, 0.1);
+  //  EXPECT_NEAR(meanWrenchOffset_.torque.z, tz_, 0.1);
 }
 }  // namespace bota_driver_testing
