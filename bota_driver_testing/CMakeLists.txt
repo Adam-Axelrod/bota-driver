@@ -51,13 +51,23 @@ if(BUILD_TESTING)
         launch/${PROJECT_NAME}_boot_async.test.py
     )
     add_ros_test(
-            launch/${PROJECT_NAME}_boot_sync.test.py
+        launch/${PROJECT_NAME}_boot_sync.test.py
+    )
+    add_ros_test(
+        launch/${PROJECT_NAME}_reset_service_async.test.py
     )
 
     ament_add_gtest_executable(${PROJECT_NAME}_boot
             src/main.cpp
             src/TestBotaDriverBoot.cpp)
     ament_target_dependencies(${PROJECT_NAME}_boot
+            ${dependencies}
+            )
+
+    ament_add_gtest_executable(${PROJECT_NAME}_reset_service
+            src/main.cpp
+            src/TestBotaDriverResetService.cpp)
+    ament_target_dependencies(${PROJECT_NAME}_reset_service
             ${dependencies}
             )
 #    target_link_libraries(${PROJECT_NAME}_boot_async moveit_kdl_kinematics_plugin)
@@ -112,6 +122,7 @@ if(BUILD_TESTING)
     install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
 
     install(TARGETS ${PROJECT_NAME}_boot DESTINATION lib/${PROJECT_NAME})
+    install(TARGETS ${PROJECT_NAME}_reset_service DESTINATION lib/${PROJECT_NAME})
 
   endif()
 endif()

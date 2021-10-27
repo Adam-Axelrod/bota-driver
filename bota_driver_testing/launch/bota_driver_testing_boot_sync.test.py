@@ -41,7 +41,7 @@ def generate_test_description():
                     'rokubiminis/ft_sensor0/name': 'ft_sensor0'
                 },
                 {
-                    'rokubiminis/ft_sensor0/product_name': 'BFT-SEN-11-02-03' # 'BFT-SEN-11-02-03'
+                    'rokubiminis/ft_sensor0/product_name': 'BFT-SENS-SER-M8'
                 }
             ]
         ),
