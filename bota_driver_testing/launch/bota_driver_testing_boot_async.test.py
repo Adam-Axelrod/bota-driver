@@ -25,8 +25,9 @@ def generate_test_description():
             output='screen',
             on_exit=launch.actions.Shutdown(),
             parameters=[
+                os.path.join(get_package_share_directory('rokubimini'), 'config', 'rokubimini_sensor.yaml'),
                 {
-                    'num_spinners': '2'
+                    'num_spinners': 2
                 },
                 {
                     'rokubiminis': ['ft_sensor0']  # ['ft_sensor0', 'ft_sensor1']
@@ -38,7 +39,7 @@ def generate_test_description():
                     'rokubiminis/ft_sensor0/name': 'ft_sensor0'
                 },
                 {
-                    'rokubiminis/ft_sensor0/product_name': 'BFT-SEN-11-02-03'
+                    'rokubiminis/ft_sensor0/product_name': 'BFT-SEN-11-02-03' #'BFT-SEN-11-02-03'
                 }
             ]
         ),
@@ -72,7 +73,7 @@ def generate_test_description():
         ),
         launch_ros.actions.Node(
             package='bota_driver_testing',
-            executable='bota_driver_testing_boot_async',
+            executable='bota_driver_testing_boot',
             name='bota_driver_testing_boot_async',
             output='screen',
             on_exit=launch.actions.Shutdown(),
@@ -92,7 +93,7 @@ def generate_test_description():
 
 class TestBotaDriverBoot(unittest.TestCase):
     def test_gtest_run_complete(self, proc_info):
-        proc_info.assertWaitForShutdown("bota_driver_testing_boot_async", timeout=100.0)
+        proc_info.assertWaitForShutdown("bota_driver_testing_boot", timeout=100.0)
 
 
 @launch_testing.post_shutdown_test()
