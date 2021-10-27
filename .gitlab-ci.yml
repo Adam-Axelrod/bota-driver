@@ -1,6 +1,7 @@
  stages:
    - format-check
    - build-test-lint
+   - hardware-test-startup
    - cleanup
 
  variables:
@@ -52,6 +53,18 @@
          DOCKER_COMMIT="$DOCKER_TEST_IMAGE"
      - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
      - docker push $DOCKER_TEST_IMAGE
+
+ hardware_test_startup:
+   stage: hardware-test-startup
+   tags:
+     - hwtests
+   image: ros:$ROS_DISTRO-ros-base
+   before_script:
+     - apt update && apt install -y git build-essential python3-colcon-common-extensions dh-make
+     - mkdir -p /root/ros2_ws/src && cp -r . /root/ros2_ws/src/bota_driver/
+   script:
+     - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/ros2_ws/ && rosdep install --from-path src --ignore-src -y && apt-get clean && colcon build --packages-up-to bota_driver
+     - cd /root/catkin_ws/src/bota_driver && tests/hardware_test_startup.sh
 
  delete_test_image:
    # taken from https://docs.gitlab.com/ee/user/packages/container_registry/#delete-images-using-gitlab-cicd
