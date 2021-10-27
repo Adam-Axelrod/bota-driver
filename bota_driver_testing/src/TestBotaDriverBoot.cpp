@@ -16,7 +16,7 @@ class BotaDriverTestBoot : public ::testing::Test
 protected:
   rclcpp::Node::SharedPtr nh_;
   rclcpp::Subscription<rcl_interfaces::msg::Log>::SharedPtr sub_;
-  std::string nodeName_;
+  std::vector<std::string> nodeNames_;
   int testDuration_;
 
   BotaDriverTestBoot()
@@ -47,21 +47,26 @@ protected:
 public:
   void rosoutCallback(const rcl_interfaces::msg::Log::SharedPtr msg)
   {
-//    RCLCPP_INFO(nh_->get_logger(), "rosoutCallback");
+    //    RCLCPP_INFO(nh_->get_logger(), "rosoutCallback");
     // Check that the message has not type ERROR || FATAL and the sender node is not rokubimini.
-    ASSERT_NE((msg->level == rcl_interfaces::msg::Log::ERROR || msg->level == rcl_interfaces::msg::Log::FATAL) &&
-                  msg->name == nodeName_,
-              true);
+    for (const auto node : nodeNames_)
+    {
+      if (msg->name == node)
+      {
+        ASSERT_EQ((msg->level == rcl_interfaces::msg::Log::ERROR || msg->level == rcl_interfaces::msg::Log::FATAL),
+                  false);
+      }
+    }
   }
 };
 
 TEST_F(BotaDriverTestBoot, NoErrorsInBoot)
 {
   SCOPED_TRACE("NoErrorsInBoot");
-  nh_->declare_parameter<std::string>("node");
-  ASSERT_EQ(nh_->get_parameter<std::string>(std::string("node"), nodeName_), true);
+  nh_->declare_parameter<std::vector<std::string>>("nodes");
+  ASSERT_EQ(nh_->get_parameter<std::vector<std::string>>(std::string("nodes"), nodeNames_), true);
   sub_ = nh_->create_subscription<rcl_interfaces::msg::Log>(
-      "/rosout", 1, std::bind(&BotaDriverTestBoot::rosoutCallback, this, std::placeholders::_1));
+      "/rosout", 5, std::bind(&BotaDriverTestBoot::rosoutCallback, this, std::placeholders::_1));
   //  sub_ = nh_.subscribe("/rosout", 1000, &BotaDriverTestBoot::rosoutCallback, (BotaDriverTestBoot*)this);
   //  EXPECT_EQ(sub_.getNumPublishers(), 1U);
   nh_->declare_parameter<int>("test_duration");

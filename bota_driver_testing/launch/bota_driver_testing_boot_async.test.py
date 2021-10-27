@@ -78,7 +78,7 @@ def generate_test_description():
             on_exit=launch.actions.Shutdown(),
             parameters=[
                 {
-                    'node': 'bota_driver_testing_boot_async'
+                    'nodes': ['bus0', 'bus1']
                 },
                 {
                     'test_duration': 20
