@@ -70,7 +70,7 @@
      - cd /root/ros2_ws/src/bota_driver && tests/hardware_test_startup.sh
 
  hardware_test_func:
-   stage: hardware_test_func
+   stage: hardware-test-func
    tags:
      - hwtests
    image: ros:$ROS_DISTRO-ros-base
