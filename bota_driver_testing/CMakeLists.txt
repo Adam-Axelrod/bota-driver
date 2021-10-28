@@ -159,7 +159,6 @@ if(cmake_clang_tools_FOUND)
   add_clang_tooling(
     TARGET
     ${PROJECT_NAME}
-    test_${PROJECT_NAME}
     SOURCE_DIRS
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     CF_FIX)
