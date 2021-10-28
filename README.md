@@ -51,7 +51,7 @@ Helpful script to migrate your launch files to ROS2
 
 [x] rokubimini_serial
 
-[] bota_driver_testing
+[x] bota_driver_testing
 - boot and func test are migrated
 - frequency test still need to be migrated
 
