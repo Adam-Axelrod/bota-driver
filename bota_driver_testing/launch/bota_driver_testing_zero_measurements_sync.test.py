@@ -18,6 +18,7 @@ def generate_test_description():
             name='ft_sensor_a_name',
             default_value='ft_sensor0'
         ),
+        # Run sensors
         launch_ros.actions.Node(
             package='rokubimini_serial',
             executable='rokubimini_serial_bus_manager_node',
@@ -77,18 +78,34 @@ def generate_test_description():
                 }
             ]
         ),
+        # Run test cases
         launch_ros.actions.Node(
             package='bota_driver_testing',
             executable='bota_driver_testing_zero_measurements',
-            name='bota_driver_testing_zero_measurements_sync',
+            name='bota_driver_testing_zero_measurements_sync_bus0',
             output='screen',
             on_exit=launch.actions.Shutdown(),
             parameters=[
                 {
-                    'startup_duration': 15
+                    'topic_name': '/bus0/ft_sensor0/ft_sensor_readings/wrench'
                 },
                 {
-                    'callback_duration': 20
+                    'test_duration': 30
+                },
+            ]
+        ),
+        launch_ros.actions.Node(
+            package='bota_driver_testing',
+            executable='bota_driver_testing_zero_measurements',
+            name='bota_driver_testing_zero_measurements_sync_bus1',
+            output='screen',
+            on_exit=launch.actions.Shutdown(),
+            parameters=[
+                {
+                    'topic_name': '/bus1/ft_sensor0/ft_sensor_readings/wrench'
+                },
+                {
+                    'test_duration': 30
                 },
             ]
         ),

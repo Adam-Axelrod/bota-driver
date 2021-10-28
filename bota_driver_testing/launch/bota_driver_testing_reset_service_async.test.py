@@ -74,15 +74,144 @@ def generate_test_description():
         launch_ros.actions.Node(
             package='bota_driver_testing',
             executable='bota_driver_testing_reset_service',
-            name='bota_driver_testing_reset_service_async',
+            name='bota_driver_testing_reset_service_async_bus0',
             output='screen',
             on_exit=launch.actions.Shutdown(),
             parameters=[
                 {
-                    'startup_duration': 15
+                    'topic_name': '/bus0/ft_sensor0/ft_sensor_readings/wrench'
                 },
                 {
-                    'callback_duration': 20
+                    'topic_name': '/bus0/ft_sensor0/reset_wrench'
+                },
+                {
+                    'fx': 0.0
+                },
+                {
+                    'fy': 0.0
+                },
+                {
+                    'fz': 0.0
+                },
+                {
+                    'tx': 0.0
+                },
+                {
+                    'ty': 0.0
+                },
+                {
+                    'tz': 0.0
+                },
+                {
+                    'test_duration': 30
+                },
+            ]
+        ),
+        launch_ros.actions.Node(
+            package='bota_driver_testing',
+            executable='bota_driver_testing_reset_service',
+            name='bota_driver_testing_reset_service_async_bus0_1',
+            output='screen',
+            on_exit=launch.actions.Shutdown(),
+            parameters=[
+                {
+                    'topic_name': '/bus0/ft_sensor0/ft_sensor_readings/wrench'
+                },
+                {
+                    'topic_name': '/bus0/ft_sensor0/reset_wrench'
+                },
+                {
+                    'fx': 10000.0
+                },
+                {
+                    'fy': -10000.0
+                },
+                {
+                    'fz': 20000.0
+                },
+                {
+                    'tx': -20000.0
+                },
+                {
+                    'ty': 30000.0
+                },
+                {
+                    'tz': -30000.0
+                },
+                {
+                    'test_duration': 30
+                },
+            ]
+        ),
+        launch_ros.actions.Node(
+            package='bota_driver_testing',
+            executable='bota_driver_testing_reset_service',
+            name='bota_driver_testing_reset_service_async_bus1',
+            output='screen',
+            on_exit=launch.actions.Shutdown(),
+            parameters=[
+                {
+                    'topic_name': '/bus1/ft_sensor0/ft_sensor_readings/wrench'
+                },
+                {
+                    'topic_name': '/bus1/ft_sensor0/reset_wrench'
+                },
+                {
+                    'fx': 0.0
+                },
+                {
+                    'fy': 0.0
+                },
+                {
+                    'fz': 0.0
+                },
+                {
+                    'tx': 0.0
+                },
+                {
+                    'ty': 0.0
+                },
+                {
+                    'tz': 0.0
+                },
+                {
+                    'test_duration': 30
+                },
+            ]
+        ),
+        launch_ros.actions.Node(
+            package='bota_driver_testing',
+            executable='bota_driver_testing_reset_service',
+            name='bota_driver_testing_reset_service_async_bus1_1',
+            output='screen',
+            on_exit=launch.actions.Shutdown(),
+            parameters=[
+                {
+                    'topic_name': '/bus1/ft_sensor0/ft_sensor_readings/wrench'
+                },
+                {
+                    'topic_name': '/bus1/ft_sensor0/reset_wrench'
+                },
+                {
+                    'fx': 10000.0
+                },
+                {
+                    'fy': -10000.0
+                },
+                {
+                    'fz': 20000.0
+                },
+                {
+                    'tx': -20000.0
+                },
+                {
+                    'ty': 30000.0
+                },
+                {
+                    'tz': -30000.0
+                },
+                {
+                    'test_duration': 30
                 },
             ]
         ),

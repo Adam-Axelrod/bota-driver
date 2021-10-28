@@ -74,15 +74,30 @@ def generate_test_description():
         launch_ros.actions.Node(
             package='bota_driver_testing',
             executable='bota_driver_testing_zero_measurement',
-            name='bota_driver_testing_zero_measurement_async',
+            name='bota_driver_testing_zero_measurement_async_bus0',
             output='screen',
             on_exit=launch.actions.Shutdown(),
             parameters=[
                 {
-                    'startup_duration': 15
+                    'topic_name': '/bus0/ft_sensor0/ft_sensor_readings/wrench'
                 },
                 {
-                    'callback_duration': 20
+                    'test_duration': 30
+                },
+            ]
+        ),
+        launch_ros.actions.Node(
+            package='bota_driver_testing',
+            executable='bota_driver_testing_zero_measurement',
+            name='bota_driver_testing_zero_measurement_async_bus1',
+            output='screen',
+            on_exit=launch.actions.Shutdown(),
+            parameters=[
+                {
+                    'topic_name': '/bus1/ft_sensor0/ft_sensor_readings/wrench'
+                },
+                {
+                    'test_duration': 30
                 },
             ]
         ),

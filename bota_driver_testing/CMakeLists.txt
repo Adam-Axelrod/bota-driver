@@ -65,6 +65,12 @@ if(BUILD_TESTING)
     add_ros_test(
         launch/${PROJECT_NAME}_zero_measurements_sync.test.py
     )
+    add_ros_test(
+        launch/${PROJECT_NAME}_ft_offsets_async.test.py
+    )
+    add_ros_test(
+        launch/${PROJECT_NAME}_ft_offsets_sync.test.py
+    )
 
     ament_add_gtest_executable(${PROJECT_NAME}_boot
             src/main.cpp
@@ -84,6 +90,13 @@ if(BUILD_TESTING)
             src/main.cpp
             src/TestBotaDriverZeroMeasurements.cpp)
     ament_target_dependencies(${PROJECT_NAME}_zero_measurement
+            ${dependencies}
+            )
+
+    ament_add_gtest_executable(${PROJECT_NAME}_ft_offsets
+            src/main.cpp
+            src/TestBotaDriverFTOffsets.cpp)
+    ament_target_dependencies(${PROJECT_NAME}_ft_offsets
             ${dependencies}
             )
 #    target_link_libraries(${PROJECT_NAME}_boot_async moveit_kdl_kinematics_plugin)
@@ -140,6 +153,7 @@ if(BUILD_TESTING)
     install(TARGETS ${PROJECT_NAME}_boot DESTINATION lib/${PROJECT_NAME})
     install(TARGETS ${PROJECT_NAME}_reset_service DESTINATION lib/${PROJECT_NAME})
     install(TARGETS ${PROJECT_NAME}_zero_measurement DESTINATION lib/${PROJECT_NAME})
+    install(TARGETS ${PROJECT_NAME}_ft_offsets DESTINATION lib/${PROJECT_NAME})
 
   endif()
 endif()
