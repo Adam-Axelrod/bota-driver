@@ -79,10 +79,10 @@ def generate_test_description():
             on_exit=launch.actions.Shutdown(),
             parameters=[
                 {
-                    'nodes': ['bus0', 'bus1']
+                    'startup_duration': 15
                 },
                 {
-                    'test_duration': 20
+                    'callback_duration': 20
                 },
             ]
         ),

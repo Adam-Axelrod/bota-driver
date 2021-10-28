@@ -1,10 +1,19 @@
 #!/bin/bash
 export ROS_HOSTNAME="localhost"
-cd $HOME/catkin_ws && catkin build bota_driver_testing --no-deps -j1 -v --cmake-args -DBUILD_HW_TESTS=ON --catkin-make-args tests
-source $HOME/catkin_ws/devel/setup.bash
-rostest bota_driver_testing bota_driver_testing_reset_service_async.test && rostest bota_driver_testing bota_driver_testing_reset_service_sync.test && rostest bota_driver_testing bota_driver_testing_zero_measurements_async.test && rostest bota_driver_testing bota_driver_testing_zero_measurements_sync.test && rostest bota_driver_testing bota_driver_testing_ft_offsets_async.test && rostest bota_driver_testing bota_driver_testing_ft_offsets_sync.test 
-cd $HOME/.ros && catkin_test_results
-if [ $? -ne 0 ]; then
+cd $HOME/ros2_ws && colcon build --packages-select bota_driver_testing --ament-cmake-args -DBUILD_HW_TESTS=ON --parallel-worker 1
+source $HOME/ros2_ws/install/setup.bash
+launch_test src/bota_driver/bota_driver_testing/launch/bota_driver_testing_reset_service_async.test.py --junit-xml output.xml
+NUMFAILURES=$(xmllint --xpath 'string(/testsuites/@failures)' output.xml)
+NUMERRORS=$(xmllint --xpath 'string(/testsuites/@errors)' output.xml)
+if [ $NUMFAILURES -ne 0 ] || [ $NUMERRORS -ne 0 ]; then
+    RED='\033[0;31m'
+    echo -e "${RED}Hardware test failed."
+    exit 1
+fi
+launch_test src/bota_driver/bota_driver_testing/launch/bota_driver_testing_reset_service_sync.test.py --junit-xml output.xml
+NUMFAILURES=$(xmllint --xpath 'string(/testsuites/@failures)' output.xml)
+NUMERRORS=$(xmllint --xpath 'string(/testsuites/@errors)' output.xml)
+if [ $NUMFAILURES -ne 0 ] || [ $NUMERRORS -ne 0 ]; then
     RED='\033[0;31m'
     echo -e "${RED}Hardware test failed."
     exit 1

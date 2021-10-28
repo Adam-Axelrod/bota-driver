@@ -67,8 +67,6 @@ TEST_F(BotaDriverTestBoot, NoErrorsInBoot)
   ASSERT_EQ(nh_->get_parameter<std::vector<std::string>>(std::string("nodes"), nodeNames_), true);
   sub_ = nh_->create_subscription<rcl_interfaces::msg::Log>(
       "/rosout", 5, std::bind(&BotaDriverTestBoot::rosoutCallback, this, std::placeholders::_1));
-  //  sub_ = nh_.subscribe("/rosout", 1000, &BotaDriverTestBoot::rosoutCallback, (BotaDriverTestBoot*)this);
-  //  EXPECT_EQ(sub_.getNumPublishers(), 1U);
   nh_->declare_parameter<int>("test_duration");
   ASSERT_EQ(nh_->get_parameter<int>("test_duration", testDuration_), true);
   rclcpp::Time time_after_boot = nh_->get_clock()->now() + rclcpp::Duration(testDuration_, 0);

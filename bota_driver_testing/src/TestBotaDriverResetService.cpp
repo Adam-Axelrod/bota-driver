@@ -5,12 +5,15 @@
  */
 
 #include <gtest/gtest.h>
+#include <chrono>
 #include <geometry_msgs/msg/wrench_stamped.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <rokubimini_msgs/srv/reset_wrench.hpp>
 
 namespace bota_driver_testing
 {
+using namespace std::chrono_literals;
+
 class BotaDriverTestResetService : public ::testing::Test
 {
 protected:
@@ -71,8 +74,9 @@ TEST_F(BotaDriverTestResetService, CustomWrench)
   SCOPED_TRACE("TestResetServiceCustomWrench");
   rclcpp::Time time_offset;
   // add a small time offset for the serial to start
-  int starting_offset = 18;
-  int test_duration;
+  int startup_duration;
+  // callback duration
+  int callback_duration;
   nh_->declare_parameter<std::string>("topic_name");
   nh_->declare_parameter<std::string>("service_name");
   nh_->declare_parameter<double>("fx");
@@ -81,7 +85,8 @@ TEST_F(BotaDriverTestResetService, CustomWrench)
   nh_->declare_parameter<double>("tx");
   nh_->declare_parameter<double>("ty");
   nh_->declare_parameter<double>("tz");
-  nh_->declare_parameter<int>("test_duration");
+  nh_->declare_parameter<int>("startup_duration");
+  nh_->declare_parameter<int>("callback_duration");
   ASSERT_EQ(nh_->get_parameter<std::string>("topic_name", topicName_), true);
   ASSERT_EQ(nh_->get_parameter<std::string>("service_name", serviceName_), true);
   ASSERT_EQ(nh_->get_parameter<double>("fx", fx_), true);
@@ -90,15 +95,15 @@ TEST_F(BotaDriverTestResetService, CustomWrench)
   ASSERT_EQ(nh_->get_parameter<double>("tx", tx_), true);
   ASSERT_EQ(nh_->get_parameter<double>("ty", ty_), true);
   ASSERT_EQ(nh_->get_parameter<double>("tz", tz_), true);
-  ASSERT_EQ(nh_->get_parameter<int>("test_duration", test_duration), true);
-  ASSERT_GE(test_duration, starting_offset + 10.0);
+  ASSERT_EQ(nh_->get_parameter<int>("callback_duration", callback_duration), true);
+  ASSERT_EQ(nh_->get_parameter<int>("startup_duration", startup_duration), true);
 
   /*
    * Step 1
    * Create the previous offset of wrench.
    *
    */
-  time_offset = nh_->get_clock()->now() + rclcpp::Duration(starting_offset, 0);
+  time_offset = nh_->get_clock()->now() + rclcpp::Duration(startup_duration, 0);
   while (rclcpp::ok() && nh_->get_clock()->now() < time_offset)
   {
     rclcpp::spin_some(nh_);
@@ -109,53 +114,54 @@ TEST_F(BotaDriverTestResetService, CustomWrench)
     }
   }
 
-  //  /*
-  //   * Step 2
-  //   * Call successfully the ros service (reset_wrench).
-  //   *
-  //   */
-  //  client_ = nh_->create_client<rokubimini_msgs::srv::ResetWrench>(serviceName_);
-  //  auto request = std::make_shared<rokubimini_msgs::srv::ResetWrench::Request>();
-  //
-  //  ASSERT_TRUE(client_->wait_for_service(1));
-  //
-  //  //  ASSERT_TRUE(ros::service::waitForService(serviceName_));
-  //  request->desired_wrench = geometry_msgs::msg::Wrench();
-  //  request->desired_wrench.force.x = fx_;
-  //  request->desired_wrench.force.y = fy_;
-  //  request->desired_wrench.force.z = fz_;
-  //  request->desired_wrench.torque.x = tx_;
-  //  request->desired_wrench.torque.y = ty_;
-  //  request->desired_wrench.torque.z = tz_;
-  //
-  //  auto result = client_->async_send_request(request);
-  //  // Wait for the result.
-  //  ASSERT_TRUE(rclcpp::spin_until_future_complete(nh_, result) == rclcpp::FutureReturnCode::SUCCESS);
-  //  EXPECT_EQ(result->success, true);
+  /*
+   * Step 2
+   * Call successfully the ros service (reset_wrench).
+   *
+   */
+  client_ = nh_->create_client<rokubimini_msgs::srv::ResetWrench>(serviceName_);
+  auto request = std::make_shared<rokubimini_msgs::srv::ResetWrench::Request>();
 
-  //  /*
-  //   * Step 3
-  //   * Gather measurements to form the new mean offset of wrench.
-  //   *
-  //   */
-  //  sub_ = nh_.subscribe(topicName_, 1000, &BotaDriverTestResetService::resetWrenchCallback,
-  //                       (BotaDriverTestResetService*)this);
-  //  time_offset = ros::Time::now() + ros::Duration(test_duration - starting_offset);
-  //  while (ros::ok() && ros::Time::now() < time_offset)
-  //  {
-  //    ros::spinOnce();
-  //    if (HasFatalFailure())
-  //    {
-  //      FAIL() << "Fatal errors occurred.\n";
-  //      return;
-  //    }
-  //  }
-  //  ASSERT_GT(msgCount_, 0U);
-  //  EXPECT_NEAR(meanWrenchOffset_.force.x, fx_, 5.0);
-  //  EXPECT_NEAR(meanWrenchOffset_.force.y, fy_, 5.0);
-  //  EXPECT_NEAR(meanWrenchOffset_.force.z, fz_, 5.0);
-  //  EXPECT_NEAR(meanWrenchOffset_.torque.x, tx_, 0.1);
-  //  EXPECT_NEAR(meanWrenchOffset_.torque.y, ty_, 0.1);
-  //  EXPECT_NEAR(meanWrenchOffset_.torque.z, tz_, 0.1);
+  ASSERT_TRUE(client_->wait_for_service(1s));
+
+  //  ASSERT_TRUE(ros::service::waitForService(serviceName_));
+  request->desired_wrench = geometry_msgs::msg::Wrench();
+  request->desired_wrench.force.x = fx_;
+  request->desired_wrench.force.y = fy_;
+  request->desired_wrench.force.z = fz_;
+  request->desired_wrench.torque.x = tx_;
+  request->desired_wrench.torque.y = ty_;
+  request->desired_wrench.torque.z = tz_;
+
+  auto result = client_->async_send_request(request);
+  // Wait for the result.
+  ASSERT_TRUE(rclcpp::spin_until_future_complete(nh_, result) == rclcpp::FutureReturnCode::SUCCESS);
+  EXPECT_EQ(result.get()->success, true);
+
+  /*
+   * Step 3
+   * Gather measurements to form the new mean offset of wrench.
+   *
+   */
+  sub_ = nh_->create_subscription<geometry_msgs::msg::WrenchStamped>(
+      topicName_, 10, std::bind(&BotaDriverTestResetService::resetWrenchCallback, this, std::placeholders::_1));
+  time_offset = nh_->get_clock()->now() + rclcpp::Duration(callback_duration, 0);
+  while (rclcpp::ok() && nh_->get_clock()->now() < time_offset)
+  {
+    rclcpp::spin_some(nh_);
+    if (HasFatalFailure())
+    {
+      FAIL() << "Fatal errors occurred.\n";
+      return;
+    }
+  }
+
+  ASSERT_GT(msgCount_, 0U);
+  EXPECT_NEAR(meanWrenchOffset_.force.x, fx_, 5.0);
+  EXPECT_NEAR(meanWrenchOffset_.force.y, fy_, 5.0);
+  EXPECT_NEAR(meanWrenchOffset_.force.z, fz_, 5.0);
+  EXPECT_NEAR(meanWrenchOffset_.torque.x, tx_, 0.1);
+  EXPECT_NEAR(meanWrenchOffset_.torque.y, ty_, 0.1);
+  EXPECT_NEAR(meanWrenchOffset_.torque.z, tz_, 0.1);
 }
 }  // namespace bota_driver_testing

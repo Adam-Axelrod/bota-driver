@@ -2,6 +2,7 @@
    - format-check
    - build-test-lint
    - hardware-test-startup
+   - hardware-test-func
    - cleanup
 
  variables:
@@ -67,6 +68,20 @@
    script:
      - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/ros2_ws/ && rosdep install --from-path src --ignore-src -y && apt-get clean && colcon build --packages-up-to bota_driver
      - cd /root/ros2_ws/src/bota_driver && tests/hardware_test_startup.sh
+
+ hardware_test_func:
+   stage: hardware_test_func
+   tags:
+     - hwtests
+   image: ros:$ROS_DISTRO-ros-base
+   before_script:
+     - apt update && apt install -y git build-essential python3-colcon-common-extensions dh-make
+     - git clone --quiet --depth 1 https://gitlab.com/botasys/soem.git -b foxy-devel
+     - git clone --quiet --depth 1 https://github.com/ros/xacro.git -b ros2
+     - mkdir -p /root/ros2_ws/src && cp -r . /root/ros2_ws/src/bota_driver/
+   script:
+     - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/ros2_ws/ && rosdep install --from-path src --ignore-src -y && apt-get clean && colcon build --packages-up-to bota_driver
+     - cd /root/ros2_ws/src/bota_driver && tests/hardware_test_func.sh
 
  delete_test_image:
    # taken from https://docs.gitlab.com/ee/user/packages/container_registry/#delete-images-using-gitlab-cicd
