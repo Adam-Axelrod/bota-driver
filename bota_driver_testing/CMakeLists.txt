@@ -59,6 +59,12 @@ if(BUILD_TESTING)
     add_ros_test(
         launch/${PROJECT_NAME}_reset_service_sync.test.py
     )
+    add_ros_test(
+        launch/${PROJECT_NAME}_zero_measurements_async.test.py
+    )
+    add_ros_test(
+        launch/${PROJECT_NAME}_zero_measurements_sync.test.py
+    )
 
     ament_add_gtest_executable(${PROJECT_NAME}_boot
             src/main.cpp
