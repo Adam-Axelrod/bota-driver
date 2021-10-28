@@ -30,46 +30,32 @@ install(DIRECTORY config launch
 
 if(BUILD_TESTING)
   if(BUILD_HW_TESTS)
-#    include_directories(${catkin_INCLUDE_DIRS})
     find_package(ament_lint_auto REQUIRED)
     ament_lint_auto_find_test_dependencies()
 
-#    add_ros_test(
-##      ${PROJECT_NAME}_boot_sync
-#      launch/${PROJECT_NAME}_boot_sync.test.py
-##      src/main.cpp
-##      src/TestBotaDriverBoot.cpp
-#      TIMEOUT "30"
-#    )
-#    add_rostest_gtest(
-#        ${PROJECT_NAME}_boot_sync
-#        launch/${PROJECT_NAME}_boot_sync.test
-#        src/main.cpp
-#        src/TestBotaDriverBoot.cpp
-#    )
     add_ros_test(
-        launch/${PROJECT_NAME}_boot_async.test.py
+        launch/reset_service_zero_ethercat.test.py
     )
     add_ros_test(
-        launch/${PROJECT_NAME}_boot_sync.test.py
+        launch/reset_service_zero_serial.test.py
     )
     add_ros_test(
-        launch/${PROJECT_NAME}_reset_service_async.test.py
+        launch/reset_service_ethercat.test.py
     )
     add_ros_test(
-        launch/${PROJECT_NAME}_reset_service_sync.test.py
+        launch/reset_service_serial.test.py
     )
     add_ros_test(
-        launch/${PROJECT_NAME}_zero_measurements_async.test.py
+        launch/zero_measurements_ethercat.test.py
     )
     add_ros_test(
-        launch/${PROJECT_NAME}_zero_measurements_sync.test.py
+        launch/zero_measurements_serial.test.py
     )
     add_ros_test(
-        launch/${PROJECT_NAME}_ft_offsets_async.test.py
+        launch/ft_offsets_ethercat.test.py
     )
     add_ros_test(
-        launch/${PROJECT_NAME}_ft_offsets_sync.test.py
+        launch/ft_offsets_serial.test.py
     )
 
     ament_add_gtest_executable(${PROJECT_NAME}_boot
@@ -99,54 +85,6 @@ if(BUILD_TESTING)
     ament_target_dependencies(${PROJECT_NAME}_ft_offsets
             ${dependencies}
             )
-#    target_link_libraries(${PROJECT_NAME}_boot_async moveit_kdl_kinematics_plugin)
-
-#    add_rostest_gtest(
-#        ${PROJECT_NAME}_reset_service_sync
-#        launch/${PROJECT_NAME}_reset_service_sync.test
-#        src/main.cpp
-#        src/TestBotaDriverResetService.cpp
-#    )
-#    add_rostest_gtest(
-#        ${PROJECT_NAME}_reset_service_async
-#        launch/${PROJECT_NAME}_reset_service_async.test
-#        src/main.cpp
-#        src/TestBotaDriverResetService.cpp
-#    )
-#    add_rostest_gtest(
-#        ${PROJECT_NAME}_ft_offsets_sync
-#        launch/${PROJECT_NAME}_ft_offsets_sync.test
-#        src/main.cpp
-#        src/TestBotaDriverFTOffsets.cpp
-#    )
-#    add_rostest_gtest(
-#        ${PROJECT_NAME}_ft_offsets_async
-#        launch/${PROJECT_NAME}_ft_offsets_async.test
-#        src/main.cpp
-#        src/TestBotaDriverFTOffsets.cpp
-#    )
-#    add_ros_test(
-#        ${PROJECT_NAME}_zero_measurements_sync
-#        launch/${PROJECT_NAME}_zero_measurements_sync.test
-#        src/main.cpp
-#        src/TestBotaDriverZeroMeasurements.cpp
-#    )
-#    add_rostest_gtest(
-#        ${PROJECT_NAME}_zero_measurements_async
-#        launch/${PROJECT_NAME}_zero_measurements_async.test
-#        src/main.cpp
-#        src/TestBotaDriverZeroMeasurements.cpp
-#    )
-#    add_rostest(launch/${PROJECT_NAME}_param_sync.test)
-#    add_rostest(launch/${PROJECT_NAME}_param_async.test)
-#    add_rostest(launch/${PROJECT_NAME}_hz_512_sync.test)
-#    add_rostest(launch/${PROJECT_NAME}_hz_512_async.test)
-#    add_rostest(launch/${PROJECT_NAME}_hz_256_sync.test)
-#    add_rostest(launch/${PROJECT_NAME}_hz_256_async.test)
-#    add_rostest(launch/${PROJECT_NAME}_hz_128_sync.test)
-#    add_rostest(launch/${PROJECT_NAME}_hz_128_async.test)
-#    add_rostest(launch/${PROJECT_NAME}_hz_64_sync.test)
-#    add_rostest(launch/${PROJECT_NAME}_hz_64_async.test)
 
     install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
 
@@ -157,66 +95,6 @@ if(BUILD_TESTING)
 
   endif()
 endif()
-#if(TARGET ${PROJECT_NAME}_boot_sync)
-#  target_link_libraries(
-#    ${PROJECT_NAME}_boot_sync
-#    ${catkin_LIBRARIES}
-#  )
-#endif()
-#if(TARGET ${PROJECT_NAME}_boot_async)
-#  target_link_libraries(
-#    ${PROJECT_NAME}_boot_async
-#    ${catkin_LIBRARIES}
-#  )
-#endif()
-#if(TARGET ${PROJECT_NAME}_reset_service_sync)
-#  target_link_libraries(
-#    ${PROJECT_NAME}_reset_service_sync
-#    ${catkin_LIBRARIES}
-#  )
-#endif()
-#if(TARGET ${PROJECT_NAME}_reset_service_async)
-#  target_link_libraries(
-#    ${PROJECT_NAME}_reset_service_async
-#    ${catkin_LIBRARIES}
-#  )
-#endif()
-#if(TARGET ${PROJECT_NAME}_ft_offsets_sync)
-#  target_link_libraries(
-#    ${PROJECT_NAME}_ft_offsets_sync
-#    ${catkin_LIBRARIES}
-#  )
-#endif()
-#if(TARGET ${PROJECT_NAME}_ft_offsets_async)
-#  target_link_libraries(
-#    ${PROJECT_NAME}_ft_offsets_async
-#    ${catkin_LIBRARIES}
-#  )
-#endif()
-#if(TARGET ${PROJECT_NAME}_zero_measurements_sync)
-#  ament_target_dependencies(${PROJECT_NAME}_zero_measurements_sync
-#          ${dependencies})
-#  target_link_libraries(
-#    ${PROJECT_NAME}_zero_measurements_sync
-#    ${catkin_LIBRARIES}
-#  )
-#endif()
-#if(TARGET ${PROJECT_NAME}_zero_measurements_async)
-#  target_link_libraries(
-#    ${PROJECT_NAME}_zero_measurements_async
-#    ${catkin_LIBRARIES}
-#  )
-#endif()
-#find_package(cmake_clang_tools QUIET)
-#if(cmake_clang_tools_FOUND)
-#  add_clang_tooling(
-#    TARGET
-#    ${PROJECT_NAME}
-#    test_${PROJECT_NAME}
-#    SOURCE_DIRS
-#    ${CMAKE_CURRENT_SOURCE_DIR}/src
-#    CF_FIX)
-#endif(cmake_clang_tools_FOUND)
 
 ament_export_dependencies(${dependencies})
 ament_package()
