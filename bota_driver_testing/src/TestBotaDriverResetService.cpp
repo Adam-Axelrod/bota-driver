@@ -28,6 +28,7 @@ protected:
 
   BotaDriverTestResetService() : msgCount_(0)
   {
+    nh_ = std::make_shared<rclcpp::Node>("bota_driver_test_reset_service");
     meanWrenchOffset_.force.x = 0.0;
     meanWrenchOffset_.force.y = 0.0;
     meanWrenchOffset_.force.z = 0.0;

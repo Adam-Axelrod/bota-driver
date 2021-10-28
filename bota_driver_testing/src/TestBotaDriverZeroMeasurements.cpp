@@ -1,13 +1,13 @@
 /**
- * @authors     Mike Karamousadakis
+ * @authors     Martin Wermelinger, Mike Karamousadakis
  * @affiliation BOTA SYS A.G.
  * @brief       Tests Command
  */
 
 #include <gtest/gtest.h>
-#include <geometry_msgs/WrenchStamped.h>
-#include <geometry_msgs/Wrench.h>
-#include <ros/ros.h>
+#include <geometry_msgs/msg/wrench_stamped.hpp>
+#include <geometry_msgs/msg/wrench.hpp>
+#include <rclcpp/rclcpp.hpp>
 
 #define ASSERT_DOUBLE_NOT_NEAR(val1, val2, abs_error)                                                                  \
   ASSERT_PRED_FORMAT3(!::testing::internal::DoubleNearPredFormat, val1, val2, abs_error)
@@ -17,15 +17,16 @@ namespace bota_driver_testing
 class BotaDriverTestZeroMeasurements : public ::testing::Test
 {
 protected:
-  ros::Subscriber sub_;
-  ros::NodeHandle nh_{ "~" };
+  rclcpp::Node::SharedPtr nh_;
+  rclcpp::Subscription<geometry_msgs::msg::WrenchStamped>::SharedPtr sub_;
   std::uint32_t msgCount_;
-  geometry_msgs::Wrench meanWrenchOffset_;
+  geometry_msgs::msg::Wrench meanWrenchOffset_;
   std::string topicName_;
-  float testDuration_;
+  int testDuration_;
 
   BotaDriverTestZeroMeasurements() : msgCount_(0)
   {
+    nh_ = std::make_shared<rclcpp::Node>("bota_driver_test_zero_measurement");
     meanWrenchOffset_.force.x = 0;
     meanWrenchOffset_.force.y = 0;
     meanWrenchOffset_.force.z = 0;
@@ -55,7 +56,7 @@ protected:
   }
 
 public:
-  void meanwrenchCallback(const geometry_msgs::WrenchStamped::ConstPtr& msg)
+  void meanwrenchCallback(const geometry_msgs::msg::WrenchStamped::SharedPtr msg)
   {
     msgCount_++;
     meanWrenchOffset_.force.x += ((msg->wrench.force.x - meanWrenchOffset_.force.x) / msgCount_);
@@ -70,15 +71,19 @@ public:
 TEST_F(BotaDriverTestZeroMeasurements, ZeroMeasurements)
 {
   SCOPED_TRACE("ZeroMeasurements");
-  ros::Time time_offset;
-  ASSERT_EQ(nh_.getParam("topic_name", topicName_), true);
-  sub_ = nh_.subscribe(topicName_, 1000, &BotaDriverTestZeroMeasurements::meanwrenchCallback,
-                       (BotaDriverTestZeroMeasurements*)this);
-  ASSERT_EQ(nh_.getParam("test_duration", testDuration_), true);
-  time_offset = ros::Time::now() + ros::Duration(testDuration_);
-  while (ros::ok() && ros::Time::now() < time_offset)
+  rclcpp::Time time_offset;
+  nh_->declare_parameter<std::string>("topic_name");
+  ASSERT_EQ(nh_->get_parameter<std::string>("topic_name", topicName_), true);
+
+  sub_ = nh_->create_subscription<geometry_msgs::msg::WrenchStamped>(
+      topicName_, 10, std::bind(&BotaDriverTestZeroMeasurements::meanwrenchCallback, this, std::placeholders::_1));
+
+  nh_->declare_parameter<int>("test_duration");
+  ASSERT_EQ(nh_->get_parameter<int>("test_duration", testDuration_), true);
+  time_offset = nh_->get_clock()->now() + rclcpp::Duration(testDuration_, 0);
+  while (rclcpp::ok() && nh_->get_clock()->now() < time_offset)
   {
-    ros::spinOnce();
+    rclcpp::spin_some(nh_);
     if (HasFatalFailure())
     {
       FAIL() << "Fatal errors occurred.\n";

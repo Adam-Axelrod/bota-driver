@@ -73,6 +73,13 @@ if(BUILD_TESTING)
     ament_target_dependencies(${PROJECT_NAME}_reset_service
             ${dependencies}
             )
+
+    ament_add_gtest_executable(${PROJECT_NAME}_zero_measurement
+            src/main.cpp
+            src/TestBotaDriverZeroMeasurements.cpp)
+    ament_target_dependencies(${PROJECT_NAME}_zero_measurement
+            ${dependencies}
+            )
 #    target_link_libraries(${PROJECT_NAME}_boot_async moveit_kdl_kinematics_plugin)
 
 #    add_rostest_gtest(
@@ -126,6 +133,7 @@ if(BUILD_TESTING)
 
     install(TARGETS ${PROJECT_NAME}_boot DESTINATION lib/${PROJECT_NAME})
     install(TARGETS ${PROJECT_NAME}_reset_service DESTINATION lib/${PROJECT_NAME})
+    install(TARGETS ${PROJECT_NAME}_zero_measurement DESTINATION lib/${PROJECT_NAME})
 
   endif()
 endif()
