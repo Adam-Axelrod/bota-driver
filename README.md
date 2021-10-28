@@ -1,8 +1,21 @@
 # Rokubi mini 2.0 - Force-Torque Sensor - README
 
-## This is the development branch for ROS2. This branch is currently under heavy refactoring! Expect profound changes in future. At the moment not all packages are migrated, hence not building under ROS2
+## This is the development branch for ROS2. This branch is still under development! Expect profound changes in the code.
 
-#### Migrated
+### Notes
+
+The dependencies for ethercat grant is removed until it is migrated to ROS2. For now run the EtherCAT device driver as `root`.
+
+### Dependencies for ROS2
+
+- [soem for ROS2](https://github.com/cplasberg/soem/tree/foxy-devel)
+
+Helpful script to migrate your launch files to ROS2
+
+- [launch_file_migrator](https://github.com/aws-robotics/ros2-launch-file-migrator)
+
+
+### Migrated
 
 [x] bota_node
 
@@ -14,37 +27,35 @@
 
 [x] rokubimini_ethercat
 
-Soem for ros2: https://github.com/cplasberg/soem/tree/foxy-devel
-remove dependency on ethercat grant until package is migrated to ROS2
-Migrate launch files: https://github.com/aws-robotics/ros2-launch-file-migrator
+[x] rokubimini_msgs
+
+[x] rokubimini_serial
+
+[x] bota_driver_testing
+
+[x] bota_driver
+
+#### Tested
+
+[x] bota_node
+
+[x] rokubimini
+
+[x] rokubimini_bus_manager
+
+[x] rokubimini_description
+
+[x] rokubimini_ethercat
 
 [x] rokubimini_msgs
 
 [x] rokubimini_serial
 
 [] bota_driver_testing
+- boot and func test are migrated
+- frequency test still need to be migrated
 
 [x] bota_driver
-
-#### Tested
-
-[] bota_node
-
-[] rokubimini
-
-[] rokubimini_bus_manager
-
-[] rokubimini_description
-
-[] rokubimini_ethercat
-
-[] rokubimini_msgs
-
-[] rokubimini_serial
-
-[] bota_driver_testing
-
-[] bota_driver
 
 ## Overview
 

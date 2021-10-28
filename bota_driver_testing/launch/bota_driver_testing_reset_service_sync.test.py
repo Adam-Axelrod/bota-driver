@@ -88,7 +88,7 @@ def generate_test_description():
                     'topic_name': '/bus0/ft_sensor0/ft_sensor_readings/wrench'
                 },
                 {
-                    'topic_name': '/bus0/ft_sensor0/reset_wrench'
+                    'service_name': '/bus0/ft_sensor0/reset_wrench'
                 },
                 {
                     'fx': 0.0
@@ -124,7 +124,7 @@ def generate_test_description():
                     'topic_name': '/bus0/ft_sensor0/ft_sensor_readings/wrench'
                 },
                 {
-                    'topic_name': '/bus0/ft_sensor0/reset_wrench'
+                    'service_name': '/bus0/ft_sensor0/reset_wrench'
                 },
                 {
                     'fx': 10000.0
@@ -160,7 +160,7 @@ def generate_test_description():
                     'topic_name': '/bus1/ft_sensor0/ft_sensor_readings/wrench'
                 },
                 {
-                    'topic_name': '/bus1/ft_sensor0/reset_wrench'
+                    'service_name': '/bus1/ft_sensor0/reset_wrench'
                 },
                 {
                     'fx': 0.0
@@ -196,7 +196,7 @@ def generate_test_description():
                     'topic_name': '/bus1/ft_sensor0/ft_sensor_readings/wrench'
                 },
                 {
-                    'topic_name': '/bus1/ft_sensor0/reset_wrench'
+                    'service_name': '/bus1/ft_sensor0/reset_wrench'
                 },
                 {
                     'fx': 10000.0
