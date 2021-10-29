@@ -144,8 +144,12 @@ TEST_F(BotaDriverTestResetService, CustomWrench)
    * Gather measurements to form the new mean offset of wrench.
    *
    */
+  // Sleep to allow the sensor to send msgs of the reset wrench.
+  rclcpp::Rate sleepRate(2.0);
+  sleepRate.sleep();
+
   sub_ = nh_->create_subscription<geometry_msgs::msg::WrenchStamped>(
-      topicName_, 10, std::bind(&BotaDriverTestResetService::resetWrenchCallback, this, std::placeholders::_1));
+      topicName_, 1, std::bind(&BotaDriverTestResetService::resetWrenchCallback, this, std::placeholders::_1));
   time_offset = nh_->get_clock()->now() + rclcpp::Duration(callback_duration, 0);
   while (rclcpp::ok() && nh_->get_clock()->now() < time_offset)
   {
