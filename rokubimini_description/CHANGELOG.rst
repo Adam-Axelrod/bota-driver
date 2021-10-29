@@ -76,6 +76,11 @@ Changelog for package rokubimini_description
 0.6.0 (2021-06-22)
 ------------------
 
+0.6.1 (2021-09-28)
+------------------
+* Fix/simplify collision mesh
+* Contributors: Lefteris Kotsonis, Martin Wermelinger, Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/remove-message-logger-dependency'

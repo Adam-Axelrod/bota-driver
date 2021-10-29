@@ -3,7 +3,7 @@
 <package format="2">
 
     <name>rokubimini_bus_manager</name>
-    <version>0.6.0</version>
+    <version>0.6.1</version>
     <description>C++ library deriving the abstract communication interface classes in the rokubimini library for
         EtherCAT.
     </description>
