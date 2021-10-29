@@ -3,7 +3,7 @@
     <param name="num_spinners" type="int" value="1" />
     <param name="port" type="string" value="/dev/ttyUSB0" />
     <param name="rokubiminis/ft_sensor0/name" type="string" value="ft_sensor0" />
-    <param name="rokubiminis/ft_sensor0/product_name" type="string" value="BFT-SEN-11-02-03" />
+    <param name="rokubiminis/ft_sensor0/product_name" type="string" value="BFT-SENS-SER-M8" />
     <rosparam ns="rokubiminis/ft_sensor0" command="load" file="$(find rokubimini)/config/rokubimini_sensor.yaml" />
   </node>
   <node name="bus1" pkg="rokubimini_ethercat" type="rokubimini_ethercat_bus_manager_node" output="screen" required="true">
