@@ -103,7 +103,7 @@ include_directories(
 find_package(cmake_clang_tools QUIET)
 if(cmake_clang_tools_FOUND)
 add_clang_tooling(
-    TARGET ${PROJECT_NAME} test_${PROJECT_NAME}
+    TARGET ${PROJECT_NAME}
     SOURCE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/test
     CT_HEADER_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
     CF_FIX

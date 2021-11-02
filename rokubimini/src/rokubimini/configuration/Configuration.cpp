@@ -46,7 +46,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
       ROS_DEBUG_STREAM(key_string << " found in Parameter Server");
       int imu_angular_rate_range;
       nh->getParam(key_string, imu_angular_rate_range);
-      setImuAccelerationRange(static_cast<unsigned int>(imu_angular_rate_range));
+      setImuAngularRateRange(static_cast<unsigned int>(imu_angular_rate_range));
       hasImuAngularRateRange_ = true;
     }
     else

@@ -9,7 +9,9 @@
 #include <geometry_msgs/WrenchStamped.h>
 #include <geometry_msgs/Wrench.h>
 #include <ros/ros.h>
+#include <Eigen/Dense>
 
+using namespace Eigen;
 namespace bota_driver_testing
 {
 class BotaDriverTestFTOffsets : public ::testing::Test
@@ -21,15 +23,15 @@ protected:
   geometry_msgs::Wrench meanWrenchOffset_;
   std::string topicName_;
   float testDuration_;
+  VectorXd fxSamples_;
+  VectorXd fySamples_;
+  VectorXd fzSamples_;
+  VectorXd txSamples_;
+  VectorXd tySamples_;
+  VectorXd tzSamples_;
 
   BotaDriverTestFTOffsets() : msgCount_(0)
   {
-    meanWrenchOffset_.force.x = 0;
-    meanWrenchOffset_.force.y = 0;
-    meanWrenchOffset_.force.z = 0;
-    meanWrenchOffset_.torque.x = 0;
-    meanWrenchOffset_.torque.y = 0;
-    meanWrenchOffset_.torque.z = 0;
   }
 
   ~BotaDriverTestFTOffsets() override
@@ -55,13 +57,21 @@ protected:
 public:
   void meanwrenchCallback(const geometry_msgs::WrenchStamped::ConstPtr& msg)
   {
+    std::uint32_t lpos = msgCount_;
     msgCount_++;
-    meanWrenchOffset_.force.x += ((msg->wrench.force.x - meanWrenchOffset_.force.x) / msgCount_);
-    meanWrenchOffset_.force.y += ((msg->wrench.force.y - meanWrenchOffset_.force.y) / msgCount_);
-    meanWrenchOffset_.force.z += ((msg->wrench.force.z - meanWrenchOffset_.force.z) / msgCount_);
-    meanWrenchOffset_.torque.x += ((msg->wrench.torque.x - meanWrenchOffset_.torque.x) / msgCount_);
-    meanWrenchOffset_.torque.y += ((msg->wrench.torque.y - meanWrenchOffset_.torque.y) / msgCount_);
-    meanWrenchOffset_.torque.z += ((msg->wrench.torque.z - meanWrenchOffset_.torque.z) / msgCount_);
+    fxSamples_.conservativeResize(msgCount_);
+    fySamples_.conservativeResize(msgCount_);
+    fzSamples_.conservativeResize(msgCount_);
+    txSamples_.conservativeResize(msgCount_);
+    tySamples_.conservativeResize(msgCount_);
+    tzSamples_.conservativeResize(msgCount_);
+
+    fxSamples_(lpos) = msg->wrench.force.x;
+    fySamples_(lpos) = msg->wrench.force.y;
+    fzSamples_(lpos) = msg->wrench.force.z;
+    txSamples_(lpos) = msg->wrench.torque.x;
+    tySamples_(lpos) = msg->wrench.torque.y;
+    tzSamples_(lpos) = msg->wrench.torque.z;
   }
 };
 
@@ -83,6 +93,12 @@ TEST_F(BotaDriverTestFTOffsets, SetFTOffsets)
     }
   }
   EXPECT_GT(msgCount_, 0U);
+  meanWrenchOffset_.force.x = fxSamples_.mean();
+  meanWrenchOffset_.force.y = fySamples_.mean();
+  meanWrenchOffset_.force.z = fzSamples_.mean();
+  meanWrenchOffset_.torque.x = txSamples_.mean();
+  meanWrenchOffset_.torque.y = tySamples_.mean();
+  meanWrenchOffset_.torque.z = tzSamples_.mean();
   ASSERT_NEAR(meanWrenchOffset_.force.x, 10000.0, 1000);
   ASSERT_NEAR(meanWrenchOffset_.force.y, -10000.0, 1000);
   ASSERT_NEAR(meanWrenchOffset_.force.z, 20000.0, 1000);

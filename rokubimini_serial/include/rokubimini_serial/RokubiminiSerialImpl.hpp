@@ -595,17 +595,6 @@ public:
   }
 
   /**
-   * @fn bool FrameTimestampOffsetIsValid()
-   *
-   * @brief Returns whether the frame timestamp offset has been set.
-   * @return True if there is.
-   */
-  bool frameTimestampOffsetIsValid()
-  {
-    return frameTimestampOffsetIsValid_;
-  }
-
-  /**
    * @fn std::string getErrorStrings() const
    *
    * @brief Retrieves detailed error indication.
@@ -1374,6 +1363,7 @@ private:
    *
    */
   bool dataReady_;
+
   /**
    * @var std::atomic<bool> runsAsync_
    *
@@ -1381,29 +1371,6 @@ private:
    *
    */
   std::atomic<bool> runsAsync_;
-  /**
-   * @var ros::Time frameTimestampOffset_
-   *
-   * @brief The time offset used for bringing time stamps of measurements in current running time.
-   *
-   */
-  ros::Time frameTimestampOffset_;
-
-  /**
-   * @var double frameTimestampSecs__
-   *
-   * @brief The time stamp of the frame in seconds.
-   *
-   */
-  double frameTimestampSecs_;
-
-  /**
-   * @var std::atomic<bool> frameTimestampOffsetIsValid_
-   *
-   * @brief A flag to indicate if the frame timestamp offset has been set.
-   *
-   */
-  std::atomic<bool> frameTimestampOffsetIsValid_;
 
   /**
    * @var DataStatus frameDataStatus_
@@ -1422,6 +1389,7 @@ private:
    */
 
   std::atomic<DataStatus> currentDataFlagsDiagnostics_;
+  ros::Time frameTimestamp_;
 };
 
 using RokubiminiSerialImplPtr = std::shared_ptr<RokubiminiSerialImpl>;
