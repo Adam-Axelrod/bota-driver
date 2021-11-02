@@ -12,6 +12,7 @@ set(PACKAGE_DEPENDENCIES
   rosgraph_msgs
   geometry_msgs
   rokubimini_msgs
+  sensor_msgs
 )
 
 find_package(catkin REQUIRED COMPONENTS
@@ -83,19 +84,20 @@ if(CATKIN_ENABLE_TESTING)
         src/TestBotaDriverFTOffsets.cpp
     )
     add_rostest_gtest(
-        ${PROJECT_NAME}_zero_measurements_sync
-        launch/${PROJECT_NAME}_zero_measurements_sync.test
+        ${PROJECT_NAME}_signal_quality
+        launch/${PROJECT_NAME}_signal_quality_50_hz.test
+        launch/${PROJECT_NAME}_signal_quality_1000_hz.test
         src/main.cpp
-        src/TestBotaDriverZeroMeasurements.cpp
+        src/TestBotaDriverSignalQuality.cpp
     )
     add_rostest_gtest(
-        ${PROJECT_NAME}_zero_measurements_async
-        launch/${PROJECT_NAME}_zero_measurements_async.test
+        ${PROJECT_NAME}_signal_quality_imu
+        launch/${PROJECT_NAME}_signal_quality_imu.test
         src/main.cpp
-        src/TestBotaDriverZeroMeasurements.cpp
+        src/TestBotaDriverSignalQualityImu.cpp
     )
-    add_rostest(launch/${PROJECT_NAME}_param_sync.test)
-    add_rostest(launch/${PROJECT_NAME}_param_async.test)
+    add_rostest(launch/${PROJECT_NAME}_param_serial.test)
+    add_rostest(launch/${PROJECT_NAME}_param_ethercat.test)
     add_rostest(launch/${PROJECT_NAME}_hz_512_sync.test)
     add_rostest(launch/${PROJECT_NAME}_hz_512_async.test)
     add_rostest(launch/${PROJECT_NAME}_hz_256_sync.test)
@@ -142,24 +144,15 @@ if(TARGET ${PROJECT_NAME}_ft_offsets_async)
     ${catkin_LIBRARIES}
   )
 endif()
-if(TARGET ${PROJECT_NAME}_zero_measurements_sync)
+if(TARGET ${PROJECT_NAME}_signal_quality)
   target_link_libraries(
-    ${PROJECT_NAME}_zero_measurements_sync
+    ${PROJECT_NAME}_signal_quality
     ${catkin_LIBRARIES}
   )
 endif()
-if(TARGET ${PROJECT_NAME}_zero_measurements_async)
+if(TARGET ${PROJECT_NAME}_signal_quality_imu)
   target_link_libraries(
-    ${PROJECT_NAME}_zero_measurements_async
+    ${PROJECT_NAME}_signal_quality_imu
     ${catkin_LIBRARIES}
   )
 endif()
-find_package(cmake_clang_tools QUIET)
-if(cmake_clang_tools_FOUND)
-  add_clang_tooling(
-    TARGET
-    ${PROJECT_NAME}
-    SOURCE_DIRS
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-    CF_FIX)
-endif(cmake_clang_tools_FOUND)
