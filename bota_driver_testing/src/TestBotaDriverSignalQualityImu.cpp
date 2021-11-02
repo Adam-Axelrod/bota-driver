@@ -57,6 +57,8 @@ protected:
 public:
   void imuCallback(const sensor_msgs::msg::Imu::SharedPtr msg)
   {
+    if (msg->header.stamp.sec <= 0)
+      return;
     std::uint32_t lpos = msgCount_;
     msgCount_++;
     linAccXSamples_.conservativeResize(msgCount_);

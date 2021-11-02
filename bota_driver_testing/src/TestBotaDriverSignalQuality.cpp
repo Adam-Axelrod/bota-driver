@@ -61,6 +61,8 @@ protected:
 public:
   void wrenchCallback(const geometry_msgs::msg::WrenchStamped::SharedPtr msg)
   {
+    if (msg->header.stamp.sec <= 0)
+      return;
     std::uint32_t lpos = msgCount_;
     msgCount_++;
     fxSamples_.conservativeResize(msgCount_);
@@ -87,7 +89,7 @@ TEST_F(BotaDriverSignalQuality, SignalQuality)
   ASSERT_EQ(nh_->get_parameter<std::string>("topic_name", topicName_), true);
 
   sub_ = nh_->create_subscription<geometry_msgs::msg::WrenchStamped>(
-      topicName_, 10, std::bind(&BotaDriverSignalQuality::wrenchCallback, this, std::placeholders::_1));
+      topicName_, 1, std::bind(&BotaDriverSignalQuality::wrenchCallback, this, std::placeholders::_1));
 
   nh_->declare_parameter<int>("test_duration");
   ASSERT_EQ(nh_->get_parameter<int>("test_duration", testDuration_), true);

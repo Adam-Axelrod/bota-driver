@@ -79,7 +79,7 @@ def generate_test_description():
 
 class TestBotaDriverResetService(unittest.TestCase):
     def test_gtest_run_complete(self, proc_info):
-        proc_info.assertWaitForShutdown("bota_driver_testing_zero_measurement", timeout=100.0)
+        proc_info.assertWaitForShutdown("bota_driver_testing_signal_quality", timeout=100.0)
 
 @launch_testing.post_shutdown_test()
 class TestProcessOutput(unittest.TestCase):
