@@ -90,7 +90,7 @@ cd ros2_workspace/ && rosdep update && rosdep install --from-path src --ignore-s
 
 To build the bota_driver from source, clone the latest version from this repository into your ros2 workspace and compile the package using:
 
-1. The `colcon` package:
+The `colcon` command line tool:
 
 	```bash
 	cd ros2_workspace/src
@@ -156,7 +156,13 @@ To run the sensor you can use the following command:
 ros2 launch rokubimini_serial rokubimini_serial.launch
 ```
 
-#### EtherCAT (Not supported for galactic at the moment)
+##### EtherCAT
+To run an EtherCAT sensor the following command to run the device driver has to be combined with escalated privileges (e.g. `su root` or `sudo su`, if you don't have set a `root` password).
+```bash
+ros2 launch rokubimini_ethercat rokubimini_ethercat.launch
+```
+
+##### EtherCAT with ethercat_grant (Not supported for galactic at the moment)
 The EtherCAT device driver is using SOEM which requires access to certain network capabilities as it is using raw sockets, and as such any executable linking
 against SOEM needs to be run with certain privileges.
 Typically, you would run any SOEM executables with `sudo` or as `root`.
@@ -172,12 +178,6 @@ and add the following `launch prefix` to the `node` tag of the `rokubimini_ether
 launch-prefix="ethercat_grant
 ```
 **Note:** This launch prefix is already added to the default launch file and you can run the driver of an EtherCAT device with:
-```bash
-ros2 launch rokubimini_ethercat rokubimini_ethercat.launch
-```
-
-##### (Alternative:) EtherCAT without launch prefix
-Instead of using the `ethercat_grant` launch prefix, the above command to run the EtherCAT device driver can also be combined with escalated privileges (e.g. `su root` or `sudo su`, if you don't have set a `root` password).
 ```bash
 ros2 launch rokubimini_ethercat rokubimini_ethercat.launch
 ```
