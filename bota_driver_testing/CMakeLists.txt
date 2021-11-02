@@ -20,9 +20,12 @@ find_package(rokubimini_ethercat REQUIRED)
 find_package(rokubimini_bus_manager REQUIRED)
 find_package(rcl_interfaces REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
 find_package(rokubimini_msgs REQUIRED)
 
-set(dependencies bota_node rokubimini rokubimini_serial rokubimini_ethercat rokubimini_bus_manager rcl_interfaces rokubimini_msgs)
+find_package(Eigen3 REQUIRED)
+
+set(dependencies bota_node rokubimini rokubimini_serial rokubimini_ethercat rokubimini_bus_manager rcl_interfaces geometry_msgs sensor_msgs rokubimini_msgs)
 
 install(DIRECTORY config launch
   DESTINATION share/${PROJECT_NAME}
@@ -46,10 +49,19 @@ if(BUILD_TESTING)
         launch/reset_service_serial.test.py
     )
     add_ros_test(
-        launch/zero_measurements_ethercat.test.py
+        launch/signal_quality_50_hz_ethercat.test.py
     )
     add_ros_test(
-        launch/zero_measurements_serial.test.py
+        launch/signal_quality_50_hz_serial.test.py
+    )
+    add_ros_test(
+        launch/signal_quality_1000_hz_ethercat.test.py
+    )
+    add_ros_test(
+        launch/signal_quality_1000_hz_serial.test.py
+    )
+    add_ros_test(
+        launch/signal_quality_imu.test.py
     )
     add_ros_test(
         launch/ft_offsets_ethercat.test.py
@@ -72,10 +84,17 @@ if(BUILD_TESTING)
             ${dependencies}
             )
 
-    ament_add_gtest_executable(${PROJECT_NAME}_zero_measurement
+    ament_add_gtest_executable(${PROJECT_NAME}_signal_quality
             src/main.cpp
-            src/TestBotaDriverZeroMeasurements.cpp)
-    ament_target_dependencies(${PROJECT_NAME}_zero_measurement
+            src/TestBotaDriverSignalQuality.cpp)
+    ament_target_dependencies(${PROJECT_NAME}_signal_quality
+            ${dependencies}
+            )
+
+    ament_add_gtest_executable(${PROJECT_NAME}_signal_quality_imu
+            src/main.cpp
+            src/TestBotaDriverSignalQualityImu.cpp)
+    ament_target_dependencies(${PROJECT_NAME}_signal_quality_imu
             ${dependencies}
             )
 
@@ -90,7 +109,8 @@ if(BUILD_TESTING)
 
     install(TARGETS ${PROJECT_NAME}_boot DESTINATION lib/${PROJECT_NAME})
     install(TARGETS ${PROJECT_NAME}_reset_service DESTINATION lib/${PROJECT_NAME})
-    install(TARGETS ${PROJECT_NAME}_zero_measurement DESTINATION lib/${PROJECT_NAME})
+    install(TARGETS ${PROJECT_NAME}_signal_quality DESTINATION lib/${PROJECT_NAME})
+    install(TARGETS ${PROJECT_NAME}_signal_quality_imu DESTINATION lib/${PROJECT_NAME})
     install(TARGETS ${PROJECT_NAME}_ft_offsets DESTINATION lib/${PROJECT_NAME})
 
   endif()

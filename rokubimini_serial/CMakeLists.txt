@@ -15,8 +15,11 @@ find_package(rokubimini_bus_manager REQUIRED)
 find_package(rokubimini_msgs REQUIRED)
 find_package(Boost REQUIRED COMPONENTS thread)
 
+find_package(Eigen3 REQUIRED)
+
 include_directories(
         include
+        ${EIGEN3_INCLUDE_DIR}
         ${Boost_INCLUDE_DIRS}
 )
 
@@ -35,6 +38,7 @@ ament_target_dependencies(${PROJECT_NAME}
         )
 
 target_link_libraries(${PROJECT_NAME}
+        ${EIGEN3_LIBRARIES}
         ${Boost_LIBRARIES}
         )
 

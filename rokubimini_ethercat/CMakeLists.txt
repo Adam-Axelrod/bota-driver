@@ -15,7 +15,12 @@ find_package(rokubimini_bus_manager REQUIRED)
 find_package(rokubimini_msgs REQUIRED)
 find_package(soem REQUIRED)
 
-include_directories(include)
+find_package(Eigen3 REQUIRED)
+
+include_directories(
+        include
+        ${EIGEN3_INCLUDE_DIR}
+)
 
 set(dependencies rclcpp rokubimini rokubimini_bus_manager rokubimini_msgs soem)
 
@@ -30,6 +35,10 @@ add_library(
 
 ament_target_dependencies(${PROJECT_NAME}
         ${dependencies}
+        )
+
+target_link_libraries(${PROJECT_NAME}
+        ${EIGEN3_LIBRARIES}
         )
 
 add_executable(${PROJECT_NAME}_bus_manager_node src/${PROJECT_NAME}/${PROJECT_NAME}_bus_manager_node.cpp)

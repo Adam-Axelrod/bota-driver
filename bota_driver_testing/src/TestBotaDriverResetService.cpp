@@ -9,7 +9,9 @@
 #include <geometry_msgs/msg/wrench_stamped.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <rokubimini_msgs/srv/reset_wrench.hpp>
+#include <eigen3/Eigen/Dense>
 
+using namespace Eigen;
 namespace bota_driver_testing
 {
 using namespace std::chrono_literals;
@@ -24,6 +26,12 @@ protected:
   geometry_msgs::msg::Wrench meanWrenchOffset_;
   std::string topicName_;
   std::string serviceName_;
+  VectorXd fxSamples_;
+  VectorXd fySamples_;
+  VectorXd fzSamples_;
+  VectorXd txSamples_;
+  VectorXd tySamples_;
+  VectorXd tzSamples_;
   double fx_, fy_, fz_, tx_, ty_, tz_;
 
   BotaDriverTestResetService() : msgCount_(0)
@@ -60,13 +68,21 @@ protected:
 public:
   void resetWrenchCallback(const geometry_msgs::msg::WrenchStamped::SharedPtr msg)
   {
+    std::uint32_t lpos = msgCount_;
     msgCount_++;
-    meanWrenchOffset_.force.x += ((msg->wrench.force.x - meanWrenchOffset_.force.x) / msgCount_);
-    meanWrenchOffset_.force.y += ((msg->wrench.force.y - meanWrenchOffset_.force.y) / msgCount_);
-    meanWrenchOffset_.force.z += ((msg->wrench.force.z - meanWrenchOffset_.force.z) / msgCount_);
-    meanWrenchOffset_.torque.x += ((msg->wrench.torque.x - meanWrenchOffset_.torque.x) / msgCount_);
-    meanWrenchOffset_.torque.y += ((msg->wrench.torque.y - meanWrenchOffset_.torque.y) / msgCount_);
-    meanWrenchOffset_.torque.z += ((msg->wrench.torque.z - meanWrenchOffset_.torque.z) / msgCount_);
+    fxSamples_.conservativeResize(msgCount_);
+    fySamples_.conservativeResize(msgCount_);
+    fzSamples_.conservativeResize(msgCount_);
+    txSamples_.conservativeResize(msgCount_);
+    tySamples_.conservativeResize(msgCount_);
+    tzSamples_.conservativeResize(msgCount_);
+
+    fxSamples_(lpos) = msg->wrench.force.x;
+    fySamples_(lpos) = msg->wrench.force.y;
+    fzSamples_(lpos) = msg->wrench.force.z;
+    txSamples_(lpos) = msg->wrench.torque.x;
+    tySamples_(lpos) = msg->wrench.torque.y;
+    tzSamples_(lpos) = msg->wrench.torque.z;
   }
 };
 
@@ -161,6 +177,12 @@ TEST_F(BotaDriverTestResetService, CustomWrench)
     }
   }
 
+  meanWrenchOffset_.force.x = fxSamples_.mean();
+  meanWrenchOffset_.force.y = fySamples_.mean();
+  meanWrenchOffset_.force.z = fzSamples_.mean();
+  meanWrenchOffset_.torque.x = txSamples_.mean();
+  meanWrenchOffset_.torque.y = tySamples_.mean();
+  meanWrenchOffset_.torque.z = tzSamples_.mean();
   ASSERT_GT(msgCount_, 0U);
   EXPECT_NEAR(meanWrenchOffset_.force.x, fx_, 5.0);
   EXPECT_NEAR(meanWrenchOffset_.force.y, fy_, 5.0);

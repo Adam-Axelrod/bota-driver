@@ -17,6 +17,7 @@
   <depend>rokubimini_msgs</depend>
   <depend>rcl_interfaces</depend>
   <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
   <test_depend>gtest</test_depend>
   <test_depend>ros_testing</test_depend>
   <test_depend>ament_lint_auto</test_depend>

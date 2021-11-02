@@ -274,19 +274,17 @@ void RokubiminiSerial::publishRosMessages()
     if (computeMeanWrenchFlag_)
     {
       std::lock_guard<std::recursive_mutex> lock(meanWrenchOffsetMutex_);
+      std::uint32_t lpos = wrenchMessageCount_;
       wrenchMessageCount_++;
-      meanWrenchOffset_.force.x +=
-          ((reading.getWrench().wrench.force.x - meanWrenchOffset_.force.x) / wrenchMessageCount_);
-      meanWrenchOffset_.force.y +=
-          ((reading.getWrench().wrench.force.y - meanWrenchOffset_.force.y) / wrenchMessageCount_);
-      meanWrenchOffset_.force.z +=
-          ((reading.getWrench().wrench.force.z - meanWrenchOffset_.force.z) / wrenchMessageCount_);
-      meanWrenchOffset_.torque.x +=
-          ((reading.getWrench().wrench.torque.x - meanWrenchOffset_.torque.x) / wrenchMessageCount_);
-      meanWrenchOffset_.torque.y +=
-          ((reading.getWrench().wrench.torque.y - meanWrenchOffset_.torque.y) / wrenchMessageCount_);
-      meanWrenchOffset_.torque.z +=
-          ((reading.getWrench().wrench.torque.z - meanWrenchOffset_.torque.z) / wrenchMessageCount_);
+      // increase the rows of the dynamic array
+      resetServiceWrenchSamples_.conservativeResize(6, wrenchMessageCount_);
+      // assign new values to the array
+      resetServiceWrenchSamples_(0, lpos) = reading.getWrench().wrench.force.x;
+      resetServiceWrenchSamples_(1, lpos) = reading.getWrench().wrench.force.y;
+      resetServiceWrenchSamples_(2, lpos) = reading.getWrench().wrench.force.z;
+      resetServiceWrenchSamples_(3, lpos) = reading.getWrench().wrench.torque.x;
+      resetServiceWrenchSamples_(4, lpos) = reading.getWrench().wrench.torque.y;
+      resetServiceWrenchSamples_(5, lpos) = reading.getWrench().wrench.torque.z;
     }
     readingPublisher_->publish(reading_msg);
     wrenchPublisher_->publish(reading.getWrench());
@@ -331,12 +329,6 @@ bool RokubiminiSerial::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::srv:
   RCLCPP_INFO(nh_->get_logger(), "Reseting sensor measurements...");
 
   // initialize all variables to zero
-  meanWrenchOffset_.force.x = 0;
-  meanWrenchOffset_.force.y = 0;
-  meanWrenchOffset_.force.z = 0;
-  meanWrenchOffset_.torque.x = 0;
-  meanWrenchOffset_.torque.y = 0;
-  meanWrenchOffset_.torque.z = 0;
   wrenchMessageCount_ = 0;
   // enable the computation of the mean wrench
   computeMeanWrenchFlag_ = true;
@@ -353,10 +345,17 @@ bool RokubiminiSerial::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::srv:
     return true;
   }
   geometry_msgs::msg::Wrench wrench;
-  // lock to get the meanWrenchOffset value
+  Eigen::Matrix<double, 6, 1> mean_wrench;
+  // lock to get the mean wrench offset value
   {
     std::lock_guard<std::recursive_mutex> lock(meanWrenchOffsetMutex_);
-    wrench = meanWrenchOffset_;
+    mean_wrench = resetServiceWrenchSamples_.rowwise().mean();
+    wrench.force.x = mean_wrench(0, 0);
+    wrench.force.y = mean_wrench(1, 0);
+    wrench.force.z = mean_wrench(2, 0);
+    wrench.torque.x = mean_wrench(3, 0);
+    wrench.torque.y = mean_wrench(4, 0);
+    wrench.torque.z = mean_wrench(5, 0);
   }
 
   geometry_msgs::msg::Wrench desired_wrench = request->desired_wrench;

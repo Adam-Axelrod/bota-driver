@@ -38,8 +38,8 @@ if [ $NUMFAILURES -ne 0 ] || [ $NUMERRORS -ne 0 ]; then
     exit 1
 fi
 
-# Zero measurement
-launch_test src/bota_driver/bota_driver_testing/launch/zero_measurements_serial.test.py --junit-xml output.xml
+# Signal quality
+launch_test src/bota_driver/bota_driver_testing/launch/signal_quality_50_hz_serial.test.py --junit-xml output.xml
 NUMFAILURES=$(xmllint --xpath 'string(/testsuites/@failures)' output.xml)
 NUMERRORS=$(xmllint --xpath 'string(/testsuites/@errors)' output.xml)
 if [ $NUMFAILURES -ne 0 ] || [ $NUMERRORS -ne 0 ]; then
@@ -47,7 +47,33 @@ if [ $NUMFAILURES -ne 0 ] || [ $NUMERRORS -ne 0 ]; then
     echo -e "${RED}Hardware test failed."
     exit 1
 fi
-launch_test src/bota_driver/bota_driver_testing/launch/zero_measurements_ethercat.test.py --junit-xml output.xml
+launch_test src/bota_driver/bota_driver_testing/launch/signal_quality_1000_hz_serial.test.py --junit-xml output.xml
+NUMFAILURES=$(xmllint --xpath 'string(/testsuites/@failures)' output.xml)
+NUMERRORS=$(xmllint --xpath 'string(/testsuites/@errors)' output.xml)
+if [ $NUMFAILURES -ne 0 ] || [ $NUMERRORS -ne 0 ]; then
+    RED='\033[0;31m'
+    echo -e "${RED}Hardware test failed."
+    exit 1
+fi
+launch_test src/bota_driver/bota_driver_testing/launch/signal_quality_50_hz_ethercat.test.py --junit-xml output.xml
+NUMFAILURES=$(xmllint --xpath 'string(/testsuites/@failures)' output.xml)
+NUMERRORS=$(xmllint --xpath 'string(/testsuites/@errors)' output.xml)
+if [ $NUMFAILURES -ne 0 ] || [ $NUMERRORS -ne 0 ]; then
+    RED='\033[0;31m'
+    echo -e "${RED}Hardware test failed."
+    exit 1
+fi
+launch_test src/bota_driver/bota_driver_testing/launch/signal_quality_1000_hz_ethercat.test.py --junit-xml output.xml
+NUMFAILURES=$(xmllint --xpath 'string(/testsuites/@failures)' output.xml)
+NUMERRORS=$(xmllint --xpath 'string(/testsuites/@errors)' output.xml)
+if [ $NUMFAILURES -ne 0 ] || [ $NUMERRORS -ne 0 ]; then
+    RED='\033[0;31m'
+    echo -e "${RED}Hardware test failed."
+    exit 1
+fi
+
+# signal quality IMU
+launch_test src/bota_driver/bota_driver_testing/launch/signal_quality_imu.test.py --junit-xml output.xml
 NUMFAILURES=$(xmllint --xpath 'string(/testsuites/@failures)' output.xml)
 NUMERRORS=$(xmllint --xpath 'string(/testsuites/@errors)' output.xml)
 if [ $NUMFAILURES -ne 0 ] || [ $NUMERRORS -ne 0 ]; then

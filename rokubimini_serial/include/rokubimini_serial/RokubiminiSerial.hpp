@@ -8,6 +8,7 @@
 #include <rokubimini_msgs/srv/reset_wrench.hpp>
 #include <rokubimini_msgs/msg/reading.hpp>
 #include <thread>
+#include <eigen3/Eigen/Dense>
 
 namespace rokubimini
 {
@@ -501,12 +502,12 @@ protected:
   const static uint32_t TOTAL_NUMBER_OF_WRENCH_MESSAGES = 200;
 
   /**
-   * @var geometry_msgs::Wrench meanWrenchOffset_
+   * @var eigen::Matrix<double, 6, Dynamic> resetServiceWrenchSamples_
    *
-   * @brief The computed mean wrench offset. Used for the "reset service" callback.
+   * @brief The wrench samples used by the "reset service" callback for calculating the mean wrench offset.
    *
    */
-  geometry_msgs::msg::Wrench meanWrenchOffset_;
+  Eigen::Matrix<double, 6, Eigen::Dynamic> resetServiceWrenchSamples_;
 
   /**
    * @var std::thread publishingThread_
