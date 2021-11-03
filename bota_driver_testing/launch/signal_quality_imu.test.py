@@ -54,7 +54,7 @@ def generate_test_description():
             on_exit=launch.actions.Shutdown(),
             parameters=[
                 {
-                    'topic_name': '/bus0/ft_sensor0/ft_sensor_readings/wrench'
+                    'topic_name': '/bus0/ft_sensor0/ft_sensor_readings/imu'
                 },
                 {
                     'test_duration': 30
