@@ -365,6 +365,30 @@ public:
   void publishRosMessages() override;
 
   /**
+   * @fn void createRosDiagnostics()
+   *
+   * @brief Adds ROS diagnostics related to the operation of rokubimini.
+   *
+   */
+  void createRosDiagnostics() override;
+
+  /**
+   * @fn void publishRosDiagnostics()
+   *
+   * @brief Publish ROS diagnostics related to the operation of rokubimini.
+   *
+   */
+  void publishRosDiagnostics() override;
+
+  /**
+   * @fn void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   *
+   * @brief Shows the Device Status of the rokubimini.
+   *
+   */
+  void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
+
+  /**
    * @fn template <typename Value>
   bool sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, Value &value)
    *
@@ -377,6 +401,27 @@ public:
    * @return True if the SDO read was sent successfully.
    *
   */
+  void setRunsAsync(bool runsAsync);
+
+  /**
+   * @fn void publishConnectionStatusDiagnostics()
+   *
+   * @brief Publishes the Connection Status Diagnostics to the "/diagnostics" topic.
+   *
+   *
+   */
+
+  void publishConnectionStatusDiagnostics();
+
+  /**
+   * @fn void publishDataFlagsDiagnostics(const ros::TimerEvent& event)
+   *
+   * @brief Publishes the Data Flags Diagnostics to the "/diagnostics" topic.
+   *
+   *
+   */
+
+  void publishDataFlagsDiagnostics(const ros::TimerEvent& event);
 
   template <typename Value>
   bool sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, Value& value);

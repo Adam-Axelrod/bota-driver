@@ -184,6 +184,15 @@ public:
    */
   double loadTimeStep() override;
 
+  /**
+   * @fn void publishBusManagerRosDiagnostics()
+   *
+   * @brief Publish the ROS Diagnostics of the Bus Manager.
+   *
+   */
+
+  void publishBusManagerRosDiagnostics() override{ /* do nothing */ };
+
 protected:
   /**
    *@var std::recursive_mutex busMutex_

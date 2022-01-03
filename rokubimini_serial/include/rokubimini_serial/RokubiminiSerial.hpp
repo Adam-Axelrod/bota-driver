@@ -346,6 +346,30 @@ public:
   void createRosPublishers() override;
 
   /**
+   * @fn void createRosDiagnostics()
+   *
+   * @brief Adds ROS diagnostics related to the operation of rokubimini.
+   *
+   */
+  void createRosDiagnostics() override;
+
+  /**
+   * @fn void publishRosDiagnostics()
+   *
+   * @brief Publish ROS diagnostics related to the operation of rokubimini.
+   *
+   */
+  void publishRosDiagnostics() override;
+
+  /**
+   * @fn void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   *
+   * @brief Updates the Connection Status of the device and adds it to the diagnostics status.
+   *
+   */
+  void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
+
+  /**
    * @fn void signalShutdown()
    *
    * @brief Signals shutdown for the ROS node. It's used if a firmware update was successful.
@@ -404,7 +428,35 @@ public:
    */
   void update();
 
+  /**
+   * @fn void parseCommunicationMsgs()
+   *
+   * @brief Parses the incoming communication msgs from the device.
+   *
+   *
+   */
+
   void parseCommunicationMsgs();
+
+  /**
+   * @fn void publishDataFlagsDiagnostics(const ros::TimerEvent& event)
+   *
+   * @brief Publishes the Data Flags Diagnostics to the "/diagnostics" topic.
+   *
+   *
+   */
+
+  void publishDataFlagsDiagnostics(const ros::TimerEvent& event);
+
+  /**
+   * @fn void publishConnectionStatusDiagnostics()
+   *
+   * @brief Publishes the Connection Status Diagnostics to the "/diagnostics" topic.
+   *
+   *
+   */
+
+  void publishConnectionStatusDiagnostics();
 
 protected:
   /**

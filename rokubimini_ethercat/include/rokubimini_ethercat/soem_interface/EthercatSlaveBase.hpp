@@ -113,6 +113,23 @@ public:
   virtual bool getSerialNumber(unsigned int& serialNumber) = 0;
 
   /**
+   * @fn bool setSerialNumber(unsigned int &serialNumber)
+   *
+   * @brief Accessor for device serial number.
+   *
+   * @param serialNumber The serial number to set.
+   * @return True if the serial number could be
+   * successfully saved.
+   *
+   */
+
+  inline bool setSerialNumber(unsigned int& serialNumber)
+  {
+    serialNumber_ = serialNumber;
+    return true;
+  }
+
+  /**
    * @fn void setProductName(const std::string& productName)
    *
    * @brief Sets the product name of the device.
@@ -286,6 +303,14 @@ protected:
    *
    */
   std::string productName_{ "" };
+
+  /**
+   * @var unsigned int serialNumber_
+   *
+   * @brief The serial number of the device.
+   *
+   */
+  unsigned int serialNumber_{ 0 };
 };
 
 using EthercatSlaveBasePtr = std::shared_ptr<EthercatSlaveBase>;

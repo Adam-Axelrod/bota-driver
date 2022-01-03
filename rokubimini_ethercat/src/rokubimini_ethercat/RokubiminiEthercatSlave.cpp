@@ -21,6 +21,7 @@ RokubiminiEthercatSlave::RokubiminiEthercatSlave(const std::string& name,
   , pdoTypeEnum_(pdoTypeEnum)
   , currentPdoTypeEnum_(PdoTypeEnum::NA)
   , isRunning_{ true }
+  , runsAsync_{ false }
 {
   PdoInfo pdo_info;
 
@@ -273,6 +274,132 @@ bool RokubiminiEthercatSlave::setConfigMode()
   return true;
 }
 
+uint8_t RokubiminiEthercatSlave::getState()
+{
+  return bus_->getSlaveState(address_);
+}
+
+uint16_t RokubiminiEthercatSlave::getALStatusCode()
+{
+  return bus_->getSlaveALStatusCode(address_);
+}
+
+std::string RokubiminiEthercatSlave::getSlaveStateString(uint8_t state)
+{
+  return STATE_TO_STRING.find(state)->second;
+}
+
+void RokubiminiEthercatSlave::updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+{
+  // although SOEM names it state, it's actually status since it has also the error.
+  uint8_t status = getState();
+  std::bitset<8> status_bits(status);
+  // get the error from the 4th bit.
+  bool has_error = status_bits[4];
+  // get the state of the slave, without the errors
+  uint8_t state = status & 0x0F;
+  // get the AL Status Code (indicating if there are any errors)
+  uint16_t al_status_code = getALStatusCode();
+  if (state == EC_STATE_INIT || has_error)
+  {
+    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, "Slave is in " + getSlaveStateString(state));
+  }
+  else if (state == EC_STATE_PRE_OP || !bus_->workingCounterIsOk())
+  {
+    if (state == EC_STATE_PRE_OP)
+    {
+      stat.summary(diagnostic_msgs::DiagnosticStatus::WARN, "Slave is in " + getSlaveStateString(state));
+    }
+    else if (!bus_->workingCounterIsOk())
+    {
+      stat.summary(diagnostic_msgs::DiagnosticStatus::WARN, "Working counter is too low, expected working counter is " +
+                                                                std::to_string(bus_->getExpectedWorkingCounter()));
+    }
+  }
+  else if (state == EC_STATE_SAFE_OP || state == EC_STATE_OPERATIONAL)
+  {
+    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, "Slave is in " + getSlaveStateString(state));
+  }
+  stat.add("EtherCAT Slave State", getSlaveStateString(state));
+  stat.add("Product Name", getProductName());
+  stat.add("Serial Number (S/N)", std::to_string(fetchSerialNumber()));
+  stat.add("EtherCAT Interface", bus_->getName());
+  stat.add("EtherCAT Address", std::to_string(address_));
+  stat.add("Runs Async", runsAsync() ? "Yes" : "No");
+  stat.add("Has Error", has_error ? "Yes" : "No");
+  std::stringstream al_status_code_stream;
+  al_status_code_stream << "0x" << std::setfill('0') << std::setw(8) << std::hex << al_status_code;
+  stat.add("Error Code", al_status_code_stream.str());
+}
+
+void RokubiminiEthercatSlave::updateDataFlags()
+{
+  Reading reading;
+  getReading(reading);
+  Statusword status_word = reading.getStatusword();
+  std::lock_guard<std::recursive_mutex> lock(dataFlagsMutex_);
+  status_word.setData(status_word.getData() | currentDataFlagsDiagnostics_.getData());
+  currentDataFlagsDiagnostics_ = status_word;
+}
+
+void RokubiminiEthercatSlave::resetDataFlags()
+{
+  std::lock_guard<std::recursive_mutex> lock(dataFlagsMutex_);
+  currentDataFlagsDiagnostics_ = Statusword();
+}
+
+void RokubiminiEthercatSlave::createDataFlagsDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat)
+{
+  std::lock_guard<std::recursive_mutex> lock(dataFlagsMutex_);
+  Statusword status_word = currentDataFlagsDiagnostics_;
+  std::bitset<32> bits(status_word.getData());
+  if (status_word.hasErrorAdcSaturated() || status_word.hasErrorAccSaturated() || status_word.hasErrorGyroSaturated() ||
+      status_word.hasErrorAdcOutOfSync() || status_word.hasErrorSensingRangeExceeded() ||
+      status_word.hasFatalSupplyVoltage())
+  {
+    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, "Errors in Data Flags");
+  }
+  else if (status_word.hasWarningOvertemperature())
+  {
+    stat.summary(diagnostic_msgs::DiagnosticStatus::WARN, "Errors in Data Flags");
+  }
+  else
+  {
+    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, "No errors in Data Flags");
+  }
+  stat.add("ADC Saturated", bits[0] ? "Yes" : "No");
+  stat.add("ACC Saturated", bits[1] ? "Yes" : "No");
+  stat.add("Gyroscope Saturated", bits[2] ? "Yes" : "No");
+  stat.add("ADC is out of sync", bits[3] ? "Yes" : "No");
+  stat.add("Sensing Range Exceeded", bits[4] ? "Yes" : "No");
+  stat.add("High temperature in Rokubimini Sensor", bits[5] ? "Yes" : "No");
+  stat.add("Supply voltage exceeds limits", bits[6] ? "Yes" : "No");
+  stat.add("Reserved 1", bits[7] ? "Yes" : "No");
+  stat.add("Reserved 2", bits[8] ? "Yes" : "No");
+  stat.add("Reserved 3", bits[9] ? "Yes" : "No");
+  stat.add("Reserved 4", bits[10] ? "Yes" : "No");
+  stat.add("Reserved 5", bits[11] ? "Yes" : "No");
+  stat.add("Reserved 6", bits[12] ? "Yes" : "No");
+  stat.add("Reserved 7", bits[13] ? "Yes" : "No");
+  stat.add("Reserved 8", bits[14] ? "Yes" : "No");
+  stat.add("Reserved 9", bits[15] ? "Yes" : "No");
+  stat.add("Reserved 10", bits[16] ? "Yes" : "No");
+  stat.add("Reserved 11", bits[17] ? "Yes" : "No");
+  stat.add("Reserved 12", bits[18] ? "Yes" : "No");
+  stat.add("Reserved 13", bits[19] ? "Yes" : "No");
+  stat.add("Reserved 14", bits[20] ? "Yes" : "No");
+  stat.add("Reserved 15", bits[21] ? "Yes" : "No");
+  stat.add("Reserved 16", bits[22] ? "Yes" : "No");
+  stat.add("Reserved 17", bits[23] ? "Yes" : "No");
+  stat.add("Reserved 18", bits[24] ? "Yes" : "No");
+  stat.add("Reserved 19", bits[25] ? "Yes" : "No");
+  stat.add("Reserved 20", bits[26] ? "Yes" : "No");
+  stat.add("Reserved 21", bits[27] ? "Yes" : "No");
+  stat.add("Reserved 22", bits[28] ? "Yes" : "No");
+  stat.add("Reserved 23", bits[29] ? "Yes" : "No");
+  stat.add("Reserved 24", bits[30] ? "Yes" : "No");
+  stat.add("Reserved 25", bits[31] ? "Yes" : "No");
+}
 bool RokubiminiEthercatSlave::setRunMode()
 {
   setState(EC_STATE_SAFE_OP);
@@ -314,6 +441,8 @@ void RokubiminiEthercatSlave::updateWrite()
 
 void RokubiminiEthercatSlave::shutdown()
 {
+  setState(EC_STATE_INIT);
+  waitForState(EC_STATE_INIT);
 }
 
 void RokubiminiEthercatSlave::setState(const uint16_t state)
