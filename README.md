@@ -27,6 +27,7 @@ Before building, you need to make sure that all the binary dependencies are inst
 
 ```bash
 cd catkin_workspace/ && rosdep update && rosdep install --from-path src --ignore-src -y -r
+sudo apt install libxmlrpcpp-dev librosconsole-dev
 ```
 
 #### Building
@@ -128,7 +129,7 @@ This is impractical for any ROS system, and as such there exists a tool called
 
 If you followed the installation instruction above `ethercat_grant` is already installed. Alternatively, you can install it with
 ```bash
-sudo apt install ros-<DISTRO>-ethercat-grant
+sudo apt install ros-<DISTRO>-ethercat-grant libxmlrpcpp-dev librosconsole-dev
 ```
 and add the following `launch prefix` to the `node` tag of the `rokubimini_ethercat_bus_manager_node` in your launchfile
 ```xml
