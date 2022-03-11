@@ -545,13 +545,13 @@ protected:
   mutable std::recursive_mutex meanWrenchOffsetMutex_;
 
   /**
-   * @var const static uint32_t totalNumberOfWrenchMessages_ = 200;
+   * @var const static uint32_t totalNumberOfWrenchMessages_ = 100;
    *
    * @brief The total number of wrench messages to receive for computing the mean wrench offset. Used for the "reset
    * service" callback.
    *
    */
-  const static uint32_t TOTAL_NUMBER_OF_WRENCH_MESSAGES = 200;
+  const static uint32_t TOTAL_NUMBER_OF_WRENCH_MESSAGES = 100;
 
   /**
    * @var eigen::Matrix<double, 6, Dynamic> resetServiceWrenchSamples_

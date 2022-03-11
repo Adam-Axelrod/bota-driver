@@ -80,8 +80,6 @@ bool RokubiminiSerialImpl::init()
         return false;
       }
     }
-    // Sleep for 2.0 seconds for the sensor to boot and start sending data.
-    std::this_thread::sleep_for(std::chrono::seconds(2));
   }
   else
   {
@@ -531,9 +529,13 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
       }
       ROS_DEBUG("[%s] Successful initialization of second communication with baud rate %u", name_.c_str(),
                 baudRate_.value);
+      RokubiminiSerialResponseRegexBoot reg;
+      if (!parseRegexWaitTimeout(reg, 2))
+      {
+        ROS_ERROR("[%s] Failed to parse successfully the boot response", name_.c_str());
+        return false;
+      }
     }
-    // Sleep for 2.0 seconds for the sensor to boot and start sending data.
-    std::this_thread::sleep_for(std::chrono::seconds(2));
     ROS_DEBUG("[%s] Setting max baud rate to device", name_.c_str());
     // set the maximum baud rate
     uint8_t max_baud_rate = MAX_BAUD_RATE_OPTION;
@@ -581,6 +583,12 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
   if (!success)
   {
     ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_.value);
+    return false;
+  }
+  RokubiminiSerialResponseRegexBoot reg;
+  if (!parseRegexWaitTimeout(reg, 2))
+  {
+    ROS_ERROR("[%s] Failed to parse successfully the boot response.", name_.c_str());
     return false;
   }
   // Finally if the whole process succeeded, change the connection state to CONNECTED.
@@ -764,7 +772,7 @@ void RokubiminiSerialImpl::pollingWorker()
   }
 
   // Wait for connection to be established before starting to poll
-  usleep(100000);
+  usleep(10000);
   if (!isConnected())
   {
     while (!isConnected() && isRunning_)
@@ -921,6 +929,7 @@ bool RokubiminiSerialImpl::setConfigMode()
     ROS_ERROR("[%s] Could not format the config command", name_.c_str());
     return false;
   }
+
   success &= sendCommand(str);
   if (!success)
   {
@@ -931,8 +940,6 @@ bool RokubiminiSerialImpl::setConfigMode()
   {
     modeState_ = ModeState::CONFIG_MODE;
     lock.unlock();
-    // required delay for the sensor to load all the defaults
-    std::this_thread::sleep_for(std::chrono::microseconds(1500000));
     if (runInThreadedMode_ && pollingThread_.joinable())
     {
       pollingThread_.join();
@@ -1006,7 +1013,6 @@ bool RokubiminiSerialImpl::setInitMode()
     modeState_ = ModeState::CONFIG_MODE;
     lock.unlock();
 
-    std::this_thread::sleep_for(std::chrono::microseconds(500000));
     if (runInThreadedMode_ && pollingThread_.joinable())
     {
       pollingThread_.join();
