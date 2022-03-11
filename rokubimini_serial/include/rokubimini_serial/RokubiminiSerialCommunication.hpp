@@ -265,5 +265,14 @@ private:
   const std::string format_ = "S/N: %u\r";
   uint32_t serialNumber_;
 };
+
+class RokubiminiSerialResponseRegexBoot : public RokubiminiSerialResponseRegex
+{
+public:
+  bool matchInString(const std::string& str) override;
+
+private:
+  const std::regex stringRegex_ = std::regex("App Init");
+};
 }  // namespace serial
 }  // namespace rokubimini

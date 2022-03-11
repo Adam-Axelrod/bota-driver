@@ -714,11 +714,11 @@ private:
    *
    * @brief Parses the acknowledgement from the serial device.
    * @param command_code The command code to parse the ACK for.
-   * @param timeout The timeout in seconds to wait before parsing the acknowledgement. By default this is set to 1
+   * @param timeout The timeout in seconds to wait before parsing the acknowledgement. By default this is set to 2
    * seconds.
    * @return True if the acknowledgement was received successfully.
    */
-  bool parseAcknowledgement(const char& command_code, const double& timeout = 1.0);
+  bool parseAcknowledgement(const char& command_code, const double& timeout = 2.0);
 
   /**
    * @fn bool clearReadBuffer()
