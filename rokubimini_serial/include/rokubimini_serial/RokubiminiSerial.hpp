@@ -319,7 +319,7 @@ public:
    */
   bool saveConfigParameter() override;
 
-    /**
+  /**
    * @fn bool saveCalibParameter()
    *
    * @brief Saves the current calibration to the device.
@@ -327,7 +327,7 @@ public:
    * @return True if the calibration was
    * successfully saved in the device.
    *
-  */
+   */
   bool saveCalibParameter() override;
 
   /**
@@ -339,7 +339,7 @@ public:
    * @return True if the ADC range was
    * successfully set.
    *
-  */
+   */
   bool setAdcRange(const unsigned int range) override;
 
   /**
@@ -350,7 +350,7 @@ public:
    * @return True if the calibration was
    * successfully done in the device.
    *
-  */
+   */
   bool dacOffsetCalibration() override;
 
   /**
@@ -361,7 +361,7 @@ public:
    * @return True if the calibration was
    * successfully done in the device.
    *
-  */
+   */
   bool internalOffsetCalibration() override;
 
   /**
@@ -372,7 +372,7 @@ public:
    * @return True if the calibration was
    * successfully done in the device.
    *
-  */
+   */
   bool internalGainCalibration() override;
 
   /**
@@ -383,7 +383,7 @@ public:
    * @return True if the calibration was
    * successfully done in the device.
    *
-  */
+   */
 
   bool systemOffsetCalibration() override;
 

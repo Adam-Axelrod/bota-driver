@@ -174,7 +174,8 @@ bool RokubiminiEthercatSlave::setAdcRange(const unsigned int range)
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   ROS_DEBUG("[%s] Setting ADC range: %u", name_.c_str(), range);
   bool success = true;
-  success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_ADC_RANGE, false, static_cast<uint8_t>(range));
+  success &=
+      sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_ADC_RANGE, false, static_cast<uint8_t>(range));
   return success;
 }
 
@@ -451,7 +452,8 @@ bool RokubiminiEthercatSlave::saveCalibParameter()
   sendSdoRead(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_PASSPHRASE, false, passPhrase);
   if (passPhrase != 0)
   {
-    ROS_ERROR("[%s] Could not save calibration parameters on device. Passphrase did not resetted, %u", name_.c_str(), passPhrase);
+    ROS_ERROR("[%s] Could not save calibration parameters on device. Passphrase did not resetted, %u", name_.c_str(),
+              passPhrase);
     return false;
   }
   return success;

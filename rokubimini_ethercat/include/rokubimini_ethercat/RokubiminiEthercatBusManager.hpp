@@ -76,8 +76,8 @@ public:
   void setBusSafeOperational();
 
   /**
-    *@brief      Sets bus to init state
-    */
+   *@brief      Sets bus to init state
+   */
   void setBusInit();
 
   /**

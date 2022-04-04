@@ -363,7 +363,7 @@ public:
    * @return True if the Calibration was
    * successfully saved in the device.
    *
-  */
+   */
   bool saveCalibParameter();
 
   /**
@@ -375,7 +375,7 @@ public:
    * @return True if the ADC range was
    * successfully set.
    *
-  */
+   */
   bool setAdcRange(const unsigned int range);
 
   /**
@@ -386,7 +386,7 @@ public:
    * @return True if the calibration was
    * successfully done in the device.
    *
-  */
+   */
   bool dacOffsetCalibration();
 
   /**
@@ -397,7 +397,7 @@ public:
    * @return True if the calibration was
    * successfully done in the device.
    *
-  */
+   */
   bool internalOffsetCalibration();
 
   /**
@@ -408,7 +408,7 @@ public:
    * @return True if the calibration was
    * successfully done in the device.
    *
-  */
+   */
   bool internalGainCalibration();
 
   /**
@@ -419,7 +419,7 @@ public:
    * @return True if the calibration was
    * successfully done in the device.
    *
-  */
+   */
 
   bool systemOffsetCalibration();
 

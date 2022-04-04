@@ -248,7 +248,7 @@ public:
    * @brief Sets the \a adcRange variable.
    * @param adcRange The value to set.
    *
-  */
+   */
   void setAdcRange(const uint8_t adcRange);
 
   /**
@@ -257,7 +257,7 @@ public:
    * @brief Gets the \a adcRange variable.
    * @return The value of \a adcRange to get.
    *
-  */
+   */
   uint8_t getAdcRange() const;
 
   /**
@@ -379,7 +379,7 @@ public:
    *
    * @return True If the variable has been set by the user.
    *
-  */
+   */
 
   bool hasAdcRange() const;
 
@@ -584,7 +584,7 @@ protected:
    *
    * @brief The adcRange variable.
    *
-  */
+   */
   unsigned int adcRange_;
 
   /**
@@ -592,7 +592,7 @@ protected:
    *
    * @brief Flag indicating if \a adcRange_ is set.
    *
-  */
+   */
   bool hasAdcRange_;
 
   /**

@@ -202,9 +202,9 @@ public:
    * @brief Starts up a Rokubimini device after setting calibrations
    *
    *
-  */
+   */
   bool setCalibrations();
-  
+
   /**
    * @fn virtual void startupWithCommunication()
    *
@@ -430,7 +430,7 @@ public:
    * @return True if the ADC range was
    * successfully set.
    *
-  */
+   */
   virtual bool setAdcRange(const unsigned int range) = 0;
 
   /**
@@ -492,7 +492,7 @@ public:
    */
   virtual bool saveConfigParameter() = 0;
 
-    /**
+  /**
    * @fn virtual bool saveCalibParameter()
    *
    * @brief Saves the current calibration to the device. It's virtual since it's implementation-specific.
@@ -500,7 +500,7 @@ public:
    * @return True if the calibration was
    * successfully saved in the device.
    *
-  */
+   */
   virtual bool saveCalibParameter() = 0;
 
   /**
@@ -511,7 +511,7 @@ public:
    * @return True if the calibration was
    * successfully done in the device.
    *
-  */
+   */
   virtual bool dacOffsetCalibration() = 0;
 
   /**
@@ -522,7 +522,7 @@ public:
    * @return True if the calibration was
    * successfully done in the device.
    *
-  */
+   */
   virtual bool internalOffsetCalibration() = 0;
 
   /**
@@ -533,7 +533,7 @@ public:
    * @return True if the calibration was
    * successfully done in the device.
    *
-  */
+   */
   virtual bool internalGainCalibration() = 0;
 
   /**
@@ -544,7 +544,7 @@ public:
    * @return True if the calibration was
    * successfully done in the device.
    *
-  */
+   */
 
   virtual bool systemOffsetCalibration() = 0;
 

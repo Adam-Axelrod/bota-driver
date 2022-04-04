@@ -70,6 +70,7 @@ void Rokubimini::startupWithCommunication()
 
 bool Rokubimini::setCalibrations()
 {
+  preSetupConfiguration();
   if (configuration_.hasForceTorqueFilter())
   {
     setForceTorqueFilter(configuration_.getForceTorqueFilter());
@@ -83,7 +84,7 @@ bool Rokubimini::setCalibrations()
     ROS_ERROR_STREAM("Failed to save configuration parameters for device " << getName());
     return false;
   }
-  
+
   if (!dacOffsetCalibration())
   {
     ROS_ERROR_STREAM("Failed to perform DAC offset calibration for device " << getName());
@@ -110,7 +111,6 @@ bool Rokubimini::setCalibrations()
     return false;
   }
   postSetupConfiguration();
-  //doStartupWithCommunication();
   return true;
 }
 
