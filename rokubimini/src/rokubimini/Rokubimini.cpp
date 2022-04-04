@@ -3,18 +3,27 @@
 
 // rokubimini
 #include <rokubimini/Rokubimini.hpp>
-
 namespace rokubimini
 {
-bool Rokubimini::loadRokubiminiSetup(const setup::Rokubimini* setup)
+void Rokubimini::load()
 {
-  name_ = setup->name_;
-  configuration_ = setup->configuration_;
-  return true;
+  std::string prefix = "rokubiminis/" + name_;
+  std::string product_name_string = prefix + "/product_name";
+  if (nh_->hasParam(product_name_string))
+  {
+    nh_->getParam(product_name_string, productName_);
+  }
+  else
+  {
+    ROS_ERROR("Could not find product name in Parameter Server: %s", product_name_string.c_str());
+  }
+
+  configuration_.load(prefix, nh_);
 }
 
 void Rokubimini::startupWithCommunication()
 {
+  preSetupConfiguration();
   if (configuration_.hasForceTorqueFilter())
   {
     setForceTorqueFilter(configuration_.getForceTorqueFilter());
@@ -56,7 +65,7 @@ void Rokubimini::startupWithCommunication()
       saveConfigParameter();
     }
   }
-  doStartupWithCommunication();
+  postSetupConfiguration();
 }
 
 bool Rokubimini::setCalibrations()
@@ -100,7 +109,8 @@ bool Rokubimini::setCalibrations()
     ROS_ERROR_STREAM("Failed to save calibration parameters for device " << getName());
     return false;
   }
-  doStartupWithCommunication();
+  postSetupConfiguration();
+  //doStartupWithCommunication();
   return true;
 }
 

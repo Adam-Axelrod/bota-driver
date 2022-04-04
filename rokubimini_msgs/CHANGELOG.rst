@@ -62,6 +62,19 @@ Changelog for package rokubimini_msgs
 0.5.8 (2020-11-13)
 ------------------
 
+0.5.9 (2021-02-06)
+------------------
+* add url to wiki
+* Feature - add reset services
+* Feature - add firmware update
+* Contributors: Mike Karamousadakis
+
+0.6.0 (2021-06-22)
+------------------
+
+0.6.1 (2021-09-28)
+------------------
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/add-temperature-serial'

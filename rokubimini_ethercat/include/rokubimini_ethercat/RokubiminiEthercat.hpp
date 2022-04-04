@@ -2,9 +2,10 @@
 
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_ethercat/RokubiminiEthercatSlave.hpp>
+#include <utility>
 #include <rokubimini_msgs/FirmwareUpdateEthercat.h>
 #include <rokubimini_msgs/ResetWrench.h>
-
+#include <Eigen/Dense>
 namespace rokubimini
 {
 namespace ethercat
@@ -33,19 +34,35 @@ public:
    */
 
   RokubiminiEthercat() = default;
+
+  /**
+   * @fn RokubiminiEthercat(const std::string name, NodeHandlePtr nh)
+   *
+   * @brief Constructor with initialization list for the name and nh
+   *
+   */
+  RokubiminiEthercat(const std::string& name, NodeHandlePtr nh) : Rokubimini(name, std::move(nh)){ /* do nothing */ };
+  // RokubiminiEthercat() = default;
   ~RokubiminiEthercat() override = default;
 
   /**
-   * @fn void startupWithCommunication()
+   * @fn virtual void preSetupConfiguration()
    *
-   * @brief Starts up a Rokubimini Ethercat device after communication has been established.
+   * @brief Pre-setup configuration hook.
    *
-   * This method starts up a Rokubimini Ethercat device after the
-   * EthercatBusManager has established communication with the device.
+   *
+   */
+  void preSetupConfiguration() override;
+
+  /**
+   * @fn void postSetupConfiguration()
+   *
+   * @brief Post-setup configuration hook.
+   *
    *
    */
 
-  void doStartupWithCommunication() override;
+  void postSetupConfiguration() override;
 
   /**
    * @fn void updateProcessReading()
@@ -414,6 +431,31 @@ public:
   */
 
   bool systemOffsetCalibration() override;
+
+  /**
+   * @fn void createRosDiagnostics()
+   *
+   * @brief Adds ROS diagnostics related to the operation of rokubimini.
+   *
+   */
+  void createRosDiagnostics() override;
+
+  /**
+   * @fn void publishRosDiagnostics()
+   *
+   * @brief Publish ROS diagnostics related to the operation of rokubimini.
+   *
+   */
+  void publishRosDiagnostics() override;
+
+  /**
+   * @fn void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   *
+   * @brief Shows the Device Status of the rokubimini.
+   *
+   */
+  void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
+
   /**
    * @fn template <typename Value>
   bool sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, Value &value)
@@ -427,6 +469,27 @@ public:
    * @return True if the SDO read was sent successfully.
    *
   */
+  void setRunsAsync(bool runsAsync);
+
+  /**
+   * @fn void publishConnectionStatusDiagnostics()
+   *
+   * @brief Publishes the Connection Status Diagnostics to the "/diagnostics" topic.
+   *
+   *
+   */
+
+  void publishConnectionStatusDiagnostics();
+
+  /**
+   * @fn void publishDataFlagsDiagnostics(const ros::TimerEvent& event)
+   *
+   * @brief Publishes the Data Flags Diagnostics to the "/diagnostics" topic.
+   *
+   *
+   */
+
+  void publishDataFlagsDiagnostics(const ros::TimerEvent& event);
 
   template <typename Value>
   bool sendSdoRead(const uint16_t index, const uint8_t subindex, const bool completeAccess, Value& value);
@@ -540,6 +603,49 @@ protected:
    *
    */
   ros::ServiceServer resetWrenchService_;
+
+  /**
+   * @var std::atomic<bool> computeMeanWrenchFlag_
+   *
+   * @brief The flag for enabling the computation of the mean of the wrench measurements. Used withing the "reset
+   * service" callback.
+   *
+   */
+  std::atomic<bool> computeMeanWrenchFlag_{ false };
+
+  /**
+   * @var std::atomic<uint32_t> wrenchMessageCount_
+   *
+   * @brief The counter that is used for the computation of the mean of the wrench measurements. Used for the "reset
+   * service" callback.
+   *
+   */
+  std::atomic<uint32_t> wrenchMessageCount_{ 0 };
+
+  /**
+   * @var mutable std::recursive_mutex meanWrenchOffsetMutex_
+   *
+   * @brief The mutex for accessing the mean of the wrench measurements. Used for the "reset service" callback.
+   *
+   */
+  mutable std::recursive_mutex meanWrenchOffsetMutex_;
+
+  /**
+   * @var const static uint32_t totalNumberOfWrenchMessages_ = 200;
+   *
+   * @brief The total number of wrench messages to receive for computing the mean wrench offset. Used for the "reset
+   * service" callback.
+   *
+   */
+  const static uint32_t TOTAL_NUMBER_OF_WRENCH_MESSAGES = 200;
+
+  /**
+   * @var eigen::Matrix<double, 6, Dynamic> resetServiceWrenchSamples_
+   *
+   * @brief The wrench samples used by the "reset service" callback for calculating the mean wrench offset.
+   *
+   */
+  Eigen::Matrix<double, 6, Eigen::Dynamic> resetServiceWrenchSamples_;
 };
 
 template <>

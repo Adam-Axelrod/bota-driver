@@ -1,5 +1,6 @@
 #pragma once
 
+#include <diagnostic_updater/diagnostic_updater.h>
 // soem_interface
 #include <rokubimini_ethercat/soem_interface/EthercatBusBase.hpp>
 #include <rokubimini_ethercat/soem_interface/EthercatSlaveBase.hpp>
@@ -28,7 +29,12 @@ namespace ethercat
  * (RokubiminiEthercat) in order to communicate with the EtherCAT Device.
  *
  */
-class RokubiminiEthercatSlave : public soem_interface::EthercatSlaveBase
+
+const static std::map<uint8_t, std::string> STATE_TO_STRING = { { EC_STATE_INIT, "Initialization state" },
+                                                                { EC_STATE_PRE_OP, "Pre-Operational state" },
+                                                                { EC_STATE_SAFE_OP, "Safe-Operational state" },
+                                                                { EC_STATE_OPERATIONAL, "Operational state" } };
+class RokubiminiEthercatSlave : public rokubimini::soem_interface::EthercatSlaveBase
 {
 public:
   /**
@@ -42,8 +48,8 @@ public:
   RokubiminiEthercatSlave() = delete;
 
   /**
-   * @fn RokubiminiEthercatSlave(const std::string &name, soem_interface::EthercatBusBase *bus, const uint32_t
-   * address,const PdoTypeEnum pdoTypeEnum)
+   * @fn RokubiminiEthercatSlave(const std::string &name, rokubimini::soem_interface::EthercatBusBase *bus, const
+   * uint32_t address,const PdoTypeEnum pdoTypeEnum)
    *
    * @brief Custom constructor for the RokubiminiEthercatSlave class.
    *
@@ -54,8 +60,8 @@ public:
    *
    */
 
-  RokubiminiEthercatSlave(const std::string& name, soem_interface::EthercatBusBase* bus, const uint32_t address,
-                          const PdoTypeEnum pdoTypeEnum);
+  RokubiminiEthercatSlave(const std::string& name, rokubimini::soem_interface::EthercatBusBase* bus,
+                          const uint32_t address, const PdoTypeEnum pdoTypeEnum);
 
   ~RokubiminiEthercatSlave() override = default;
 
@@ -70,6 +76,15 @@ public:
    */
 
   bool startup() override;
+
+  /**
+   * @fn void preSetupConfiguration()
+   *
+   * @brief Pre-setup configuration hook.
+   *
+   *
+   */
+  void preSetupConfiguration();
 
   /**
    * @fn void updateRead()
@@ -165,8 +180,6 @@ public:
     return currentPdoTypeEnum_;
   }
 
-  // Methods for all the SDOs
-
   /**
    * @fn bool getSerialNumber(unsigned int &serialNumber)
    *
@@ -178,7 +191,21 @@ public:
    *
    */
 
-  bool getSerialNumber(unsigned int& serialNumber);
+  bool getSerialNumber(unsigned int& serialNumber) override;
+
+  /**
+   * @fn unsigned int fetchSerialNumber()
+   *
+   * @brief Accessor for device serial number.
+   *
+   * @return The fetched serial number.
+   *
+   */
+
+  inline unsigned int fetchSerialNumber() const
+  {
+    return serialNumber_;
+  }
 
   /**
    * @fn bool getForceTorqueSamplingRate(int &samplingRate)
@@ -429,6 +456,68 @@ public:
     return isRunning_;
   }
 
+  /**
+   * @fn void createDataFlagsDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   *
+   * @brief Creates the Data Flags Diagnostics status
+   * @param stat The status to be filled with the new diagnostics
+   *
+   */
+
+  void createDataFlagsDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat);
+
+  /**
+   * @fn void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   *
+   * @brief Fills the Device Connection Status (ROS diagnostics).
+   * @param stat The status to be filled with the new diagnostics.
+   *
+   */
+
+  void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
+
+  /**
+   * @fn bool runsAsync()
+   *
+   * @brief Returns if the driver runs asynchronously.
+   * @return True if there is.
+   */
+
+  bool runsAsync() const
+  {
+    return runsAsync_;
+  }
+
+  /**
+   * @fn void setRunsAsync(bool runsAsync)
+   *
+   * @brief Sets the runsAsync_ variable.
+   * @param runsAsync The variable to set.
+   */
+
+  void setRunsAsync(bool runsAsync)
+  {
+    runsAsync_ = runsAsync;
+  }
+
+  /**
+   * @fn void resetDataFlags()
+   *
+   * @brief Resets the Data Flags variable `currentDataFlagsDiagnostics_`.
+   *
+   */
+
+  void resetDataFlags();
+
+  /**
+   * @fn void updateDataFlags()
+   *
+   * @brief Updates the Data Flags variable `currentDataFlagsDiagnostics_`.
+   *
+   */
+
+  void updateDataFlags();
+
 private:
   /**
    * @fn bool configurePdo(const PdoTypeEnum pdoTypeEnum)
@@ -464,6 +553,33 @@ private:
    */
 
   bool readFileToBuffer(const std::string& filePath);
+
+  /**
+   * @fn uint8_t getState()
+   *
+   * @brief Returns the EtherCAT State of the device.
+   * @return The EtherCAT State.
+   */
+
+  uint8_t getState();
+
+  /**
+   * @fn uint16_t getALStatusCode()
+   *
+   * @brief Returns the AL Status Code of the slave.
+   * @return The AL Status Code.
+   */
+  uint16_t getALStatusCode();
+
+  /**
+   * @fn std::string getSlaveStateString()
+   *
+   * @brief Returns the EtherCAT State of the device in a string.
+   * @param state The state to look up.
+   * @return A string containing the EtherCAT State.
+   */
+
+  std::string getSlaveStateString(uint8_t state);
 
   using PdoInfos = std::map<PdoTypeEnum, PdoInfo>;
 
@@ -536,6 +652,32 @@ private:
    *
    */
   std::atomic<bool> isRunning_;
+
+  /**
+   * @var std::atomic<bool> isRunning_
+   *
+   * @brief Internal flag to indicate if the instance is running asynchronously or not.
+   *
+   */
+  std::atomic<bool> runsAsync_;
+
+  /**
+   * @var Statusword currentDataFlagsDiagnostics_
+   *
+   * @brief The current Data Flags Diagnostics (Data Status) which is updated when a new frame is published and is
+   * published by the DataFlagsDiagnosticsPublisher.
+   *
+   */
+  Statusword currentDataFlagsDiagnostics_;
+
+  /**
+   * @var mutable std::recursive_mutex dataFlagsMutex_
+   *
+   * @brief Mutex prohibiting simultaneous access to the Data Flags structure.
+   *
+   */
+
+  mutable std::recursive_mutex dataFlagsMutex_;
 };
 
 using RokubiminiEthercatSlavePtr = std::shared_ptr<RokubiminiEthercatSlave>;

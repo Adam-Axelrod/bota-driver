@@ -1,7 +1,7 @@
 #pragma once
 
 #include <eigen3/Eigen/Core>
-#include <yaml-cpp/yaml.h>
+#include <ros/ros.h>
 
 namespace rokubimini
 {
@@ -16,6 +16,7 @@ namespace calibration
 class SensorCalibration
 {
 public:
+  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
   /**
    * @fn SensorCalibration()
    *
@@ -28,12 +29,14 @@ public:
   ~SensorCalibration() = default;
 
   /**
-   * @fn void fromFile(const YAML::Node &yamlNode)
-   * @brief Loads the calibrations from the yaml node given.
+   * @fn bool load(const std::string& key, NodeHandlePtr nh)
+   * @brief Loads the calibrations from the parameter server
    *
-   * @param yamlNode The yaml node to load the calibrations from.
+   * @param key The key to search in the parameter server.
+   * @param nh The ROS NodeHandle to access the parameter server.
+   * @return True if the calibrations were loaded successfully.
    */
-  void fromFile(const YAML::Node& yamlNode);
+  bool load(const std::string& key, const NodeHandlePtr& nh);
 
   /**
    * @fn const uint32_t getPassPhrase() const

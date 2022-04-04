@@ -13,11 +13,12 @@
 
 // soem_interface
 #include <rokubimini_ethercat/soem_interface/EthercatSlaveBase.hpp>
-#include <rokubimini_ethercat/soem_interface/common/ThreadSleep.hpp>
 
 #include <ros/ros.h>
 #include <ros/console.h>
 
+namespace rokubimini
+{
 namespace soem_interface
 {
 /**
@@ -94,11 +95,26 @@ public:
   int getNumberOfSlaves() const;
 
   /*!
-   * Add an ANYdrive EtherCAT slave.
-   * @slave ANYdrive EtherCAT slave.
+   * Add an EtherCAT slave.
+   * @slave EtherCAT slave.
    * @return True if successful.
    */
   bool addSlave(const EthercatSlaveBasePtr& slave);
+
+  /*!
+   * Return the state of a slave.
+   * @slave EtherCAT slave.
+   * @return The EtherCAT state of the slave.
+   */
+  uint8_t getSlaveState(uint16_t slave);
+
+  /**
+   * @brief  Returns the AL Status Code of a slave
+   *
+   * @param[in]  slave  Address of the slave.
+   * @return The AL Status code of the slave.
+   */
+  uint16_t getSlaveALStatusCode(uint16_t slave);
 
   /*!
    * Startup the bus communication.
@@ -280,6 +296,24 @@ public:
   bool workingCounterIsOk() const;
 
   /*!
+   * Return the device name of the provided slave.
+   * @return The device name.
+   */
+  std::string getDeviceName(const uint16_t& slave) const
+  {
+    return std::string(ecatContext_.slavelist[slave].name);
+  }
+
+  /*!
+   * Check whether the provided device name matches that of the provided slave.
+   * @return True if the provided device name matches the name of the given slave.
+   */
+  bool isCorrectDeviceName(const uint16_t& slave, const std::string& deviceName) const
+  {
+    return getDeviceName(slave) == deviceName;
+  }
+
+  /*!
    * Read a TxPDO from the buffer.
    * @param slave Address of the slave.
    * @param txPdo Return argument, TxPDO container.
@@ -434,3 +468,4 @@ protected:
 using EthercatBusBasePtr = std::shared_ptr<EthercatBusBase>;
 
 }  // namespace soem_interface
+}  // namespace rokubimini

@@ -1,5 +1,7 @@
 #include <rokubimini_ethercat/soem_interface/EthercatBusBase.hpp>
-
+#include <thread>
+namespace rokubimini
+{
 namespace soem_interface
 {
 EthercatBusBase::EthercatBusBase(const std::string& name) : name_(name), wkc_(0), isRunning_{ true }
@@ -114,20 +116,10 @@ bool EthercatBusBase::startup(const bool sizeCheck)
       return false;
     }
     // Sleep and retry.
-    soem_interface::threadSleep(ecatConfigRetrySleep_);
+    std::this_thread::sleep_for(std::chrono::duration<double>(ecatConfigRetrySleep_));
     ROS_INFO_STREAM("[" << getName() << "] "
                         << "No slaves have been found, retrying " << retry + 1 << "/" << ecatConfigMaxRetries_
                         << " ...");
-  }
-
-  // Print the slaves which have been detected.
-  ROS_INFO_STREAM("[" << getName() << "] "
-                      << "The following " << getNumberOfSlaves() << " slaves have been found and configured:");
-  for (int slave = 1; slave <= getNumberOfSlaves(); slave++)
-  {
-    ROS_INFO_STREAM("[" << getName() << "] "
-                        << "Address: " << slave << " - Name: '" << std::string(ecatContext_.slavelist[slave].name)
-                        << "'");
   }
 
   // Check if the given slave addresses are valid.
@@ -154,6 +146,19 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     return false;
   }
 
+  // Check if the given slave names are valid.
+  for (const auto& slave : slaves_)
+  {
+    auto product_name = slave->getProductName();
+    if (!isCorrectDeviceName(slave->getAddress(), product_name))
+    {
+      ROS_ERROR_STREAM("[" << getName() << "] "
+                           << "Slave '" << slave->getName() << "': Invalid product name '" << product_name
+                           << "' given, didn't match the actual product name of the device: '"
+                           << getDeviceName(slave->getAddress()) << "'");
+      slave->setProductName(getDeviceName(slave->getAddress()));
+    }
+  }
   // Disable symmetrical transfers.
   ecatContext_.grouplist[0].blockLRW = 1;
 
@@ -167,7 +172,23 @@ bool EthercatBusBase::startup(const bool sizeCheck)
       return false;
     }
   }
-
+  // wait for the slaves to reach PREOP state
+  waitForState(EC_STATE_PRE_OP);
+  // Print how many slaves have been detected.
+  ROS_INFO_STREAM("[" << getName() << "] "
+                      << "The following " << getNumberOfSlaves() << " slaves have been found and configured:");
+  unsigned int serial_number;
+  for (auto& slave : slaves_)
+  {
+    ROS_INFO_STREAM("[" << getName() << "] "
+                        << "Address: " << slave->getAddress());
+    ROS_INFO_STREAM("[" << getName() << "] "
+                        << "Name: '" << slave->getProductName() << "'");
+    slave->getSerialNumber(serial_number);
+    ROS_INFO_STREAM("[" << getName() << "] "
+                        << "S/N: " << serial_number);
+    slave->setSerialNumber(serial_number);
+  }
   // Set up the communication IO mapping.
   // Note: ecx_config_map_group(..) requests the slaves to go to SAFE-OP.
   ecx_config_map_group(&ecatContext_, &ioMap_, 0);
@@ -281,11 +302,6 @@ void EthercatBusBase::shutdown()
     waitForState(EC_STATE_INIT);
   }
 
-  for (auto& slave : slaves_)
-  {
-    slave->shutdown();
-  }
-
   // Close the port.
   if (ecatContext_.port != nullptr)
   {
@@ -293,7 +309,7 @@ void EthercatBusBase::shutdown()
                         << "Closing socket ...");
     ecx_close(&ecatContext_);
     // Sleep to make sure the socket is closed, because ecx_close is non-blocking.
-    soem_interface::threadSleep(0.5);
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
   }
 }
 
@@ -440,6 +456,21 @@ EthercatBusBase::PdoSizeMap EthercatBusBase::getHardwarePdoSizes()
   return pdo_map;
 }
 
+uint8_t EthercatBusBase::getSlaveState(uint16_t slave)
+{
+  std::lock_guard<std::recursive_mutex> guard(contextMutex_);
+  assert(static_cast<int>(slave) <= getNumberOfSlaves());
+  ecx_readstate(&ecatContext_);
+  return ecatSlavelist_[slave].state;
+}
+
+uint16_t EthercatBusBase::getSlaveALStatusCode(uint16_t slave)
+{
+  std::lock_guard<std::recursive_mutex> guard(contextMutex_);
+  assert(static_cast<int>(slave) <= getNumberOfSlaves());
+  return ecatContext_.slavelist[slave].ALstatuscode;
+}
+
 EthercatBusBase::PdoSizePair EthercatBusBase::getHardwarePdoSizes(const uint16_t slave)
 {
   return std::make_pair(ecatContext_.slavelist[slave].Obytes, ecatContext_.slavelist[slave].Ibytes);
@@ -536,3 +567,4 @@ bool EthercatBusBase::writeFirmware(const uint16_t slave, const std::string& fil
   return true;
 }
 }  // namespace soem_interface
+}  // namespace rokubimini

@@ -2,8 +2,12 @@
 
 #include <rokubimini/Rokubimini.hpp>
 #include <rokubimini_serial/RokubiminiSerialImpl.hpp>
+#include <utility>
 #include <rokubimini_msgs/FirmwareUpdateSerial.h>
 #include <rokubimini_msgs/ResetWrench.h>
+#include <geometry_msgs/Wrench.h>
+#include <thread>
+#include <Eigen/Dense>
 namespace rokubimini
 {
 namespace serial
@@ -31,18 +35,44 @@ public:
    * The default constructor of the RokubiminiSerial class.
    */
   RokubiminiSerial() = default;
+
+  /**
+   * @fn RokubiminiSerial(const std::string name, NodeHandlePtr nh)
+   *
+   * @brief Constructor with initialization list for the name and nh
+   *
+   */
+  RokubiminiSerial(const std::string& name, NodeHandlePtr nh) : Rokubimini(name, std::move(nh)){ /* do nothing */ };
   ~RokubiminiSerial() override = default;
 
   /**
-   * @fn void doStartupWithCommunication()
+   * @fn virtual void preSetupConfiguration()
    *
-   * @brief Starts up a Rokubimini Serial device after communication has been established.
-   *
-   * This method starts up a Rokubimini Serial device after the
-   * SerialBusManager has established communication with the device.
+   * @brief Post-setup configuration hook.
    *
    */
-  void doStartupWithCommunication() override;
+  void preSetupConfiguration() override;
+
+  /**
+   * @fn void postSetupConfiguration()
+   *
+   * @brief Post-setup configuration hook.
+   *
+   */
+
+  void postSetupConfiguration() override;
+
+  /**
+   * @fn bool setPublishMode(double timeStep)
+   *
+   * @brief Sets the publishing mode (synchronous or async) of the serial device.
+   *
+   * @param timeStep The time step to set for synchronous publishing, provided it's not 0. If it's 0, this means
+   * asynchronous publishing.
+   * @return True if the operation was successful.
+   *
+   */
+  bool setPublishMode(double timeStep);
 
   /**
    * @fn bool init();
@@ -105,35 +135,6 @@ public:
   void setImplPointer(const RokubiminiSerialImplPtr& implPtr)
   {
     implPtr_ = implPtr;
-  }
-
-  /**
-   * @fn void setState(const uint16_t state)
-   *
-   * @brief Sets the state of the device in the bus (unused).
-   *
-   *
-   * @param state Desired state.
-   *
-   */
-  void setState(const uint16_t state)
-  {
-    implPtr_->setState(state);
-  }
-
-  /**
-   * @fn bool waitForState(const uint16_t state)
-   *
-   * @brief Wait for a state to be reached (unused).
-   *
-   *
-   * @param state Desired state.
-   * @return True if the state has been reached within the timeout.
-   */
-
-  bool waitForState(const uint16_t state)
-  {
-    return implPtr_->waitForState(state);
   }
 
   /**
@@ -413,6 +414,30 @@ public:
   void createRosPublishers() override;
 
   /**
+   * @fn void createRosDiagnostics()
+   *
+   * @brief Adds ROS diagnostics related to the operation of rokubimini.
+   *
+   */
+  void createRosDiagnostics() override;
+
+  /**
+   * @fn void publishRosDiagnostics()
+   *
+   * @brief Publish ROS diagnostics related to the operation of rokubimini.
+   *
+   */
+  void publishRosDiagnostics() override;
+
+  /**
+   * @fn void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   *
+   * @brief Updates the Connection Status of the device and adds it to the diagnostics status.
+   *
+   */
+  void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
+
+  /**
    * @fn void signalShutdown()
    *
    * @brief Signals shutdown for the ROS node. It's used if a firmware update was successful.
@@ -456,11 +481,50 @@ public:
   /**
    * @fn void publishRosMessages()
    *
-   * @brief Publishes ROS messages with data from the rokubimini device.
-   *
+   * @brief Publishes ROS messages with data from the
+   * rokubimini device.
    *
    */
   void publishRosMessages() override;
+
+  /**
+   * @fn void update()
+   *
+   * @brief Updates the internal Reading with new measurements and publishes them to ROS.
+   *
+   *
+   */
+  void update();
+
+  /**
+   * @fn void parseCommunicationMsgs()
+   *
+   * @brief Parses the incoming communication msgs from the device.
+   *
+   *
+   */
+
+  void parseCommunicationMsgs();
+
+  /**
+   * @fn void publishDataFlagsDiagnostics(const ros::TimerEvent& event)
+   *
+   * @brief Publishes the Data Flags Diagnostics to the "/diagnostics" topic.
+   *
+   *
+   */
+
+  void publishDataFlagsDiagnostics(const ros::TimerEvent& event);
+
+  /**
+   * @fn void publishConnectionStatusDiagnostics()
+   *
+   * @brief Publishes the Connection Status Diagnostics to the "/diagnostics" topic.
+   *
+   *
+   */
+
+  void publishConnectionStatusDiagnostics();
 
 protected:
   /**
@@ -513,6 +577,65 @@ protected:
    *
    */
   ros::ServiceServer resetWrenchService_;
+
+  /**
+   * @var uint64_t noFrameSyncCounter_
+   *
+   * @brief The counter for measuring failed frame synchronizations.
+   *
+   */
+  uint64_t noFrameSyncCounter_{ 0 };
+
+  /**
+   * @var std::atomic<bool> computeMeanWrenchFlag_
+   *
+   * @brief The flag for enabling the computation of the mean of the wrench measurements. Used withing the "reset
+   * service" callback.
+   *
+   */
+  std::atomic<bool> computeMeanWrenchFlag_{ false };
+
+  /**
+   * @var std::atomic<uint32_t> wrenchMessageCount_
+   *
+   * @brief The counter that is used for the computation of the mean of the wrench measurements. Used for the "reset
+   * service" callback.
+   *
+   */
+  std::atomic<uint32_t> wrenchMessageCount_{ 0 };
+
+  /**
+   * @var mutable std::recursive_mutex meanWrenchOffsetMutex_
+   *
+   * @brief The mutex for accessing the mean of the wrench measurements. Used for the "reset service" callback.
+   *
+   */
+  mutable std::recursive_mutex meanWrenchOffsetMutex_;
+
+  /**
+   * @var const static uint32_t totalNumberOfWrenchMessages_ = 100;
+   *
+   * @brief The total number of wrench messages to receive for computing the mean wrench offset. Used for the "reset
+   * service" callback.
+   *
+   */
+  const static uint32_t TOTAL_NUMBER_OF_WRENCH_MESSAGES = 100;
+
+  /**
+   * @var eigen::Matrix<double, 6, Dynamic> resetServiceWrenchSamples_
+   *
+   * @brief The wrench samples used by the "reset service" callback for calculating the mean wrench offset.
+   *
+   */
+  Eigen::Matrix<double, 6, Eigen::Dynamic> resetServiceWrenchSamples_;
+
+  /**
+   * @var std::thread publishingThread_
+   *
+   * @brief The thread that publishes the sensor messages to ROS.
+   *
+   */
+  std::thread publishingThread_;
 };
 
 }  // namespace serial

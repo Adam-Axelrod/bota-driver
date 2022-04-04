@@ -7,6 +7,8 @@
 
 #include <ros/console.h>
 
+namespace rokubimini
+{
 namespace soem_interface
 {
 class EthercatBusBase;
@@ -85,6 +87,59 @@ public:
     return address_;
   }
 
+  /**
+   * @fn std::string getProductName() const
+   *
+   * @brief Gets the product name of the device.
+   * @return The product name.
+   *
+   */
+  std::string getProductName() const
+  {
+    return productName_;
+  }
+
+  /**
+   * @fn virtual bool getSerialNumber(unsigned int& serialNumber) = 0;
+   *
+   * @brief Accessor for device serial number. It's abstract because it's implementation specific.
+   *
+   * @param serialNumber The serial number to get.
+   * @return True if the serial number could be
+   * successfully fetched.
+   *
+   */
+
+  virtual bool getSerialNumber(unsigned int& serialNumber) = 0;
+
+  /**
+   * @fn bool setSerialNumber(unsigned int &serialNumber)
+   *
+   * @brief Accessor for device serial number.
+   *
+   * @param serialNumber The serial number to set.
+   * @return True if the serial number could be
+   * successfully saved.
+   *
+   */
+
+  inline bool setSerialNumber(unsigned int& serialNumber)
+  {
+    serialNumber_ = serialNumber;
+    return true;
+  }
+
+  /**
+   * @fn void setProductName(const std::string& productName)
+   *
+   * @brief Sets the product name of the device.
+   * @param productName The product name to set.
+   *
+   */
+  void setProductName(const std::string& productName)
+  {
+    productName_ = productName;
+  }
   /*!
    * Send a writing SDO.
    * @param index          Index of the SDO.
@@ -241,8 +296,24 @@ protected:
   EthercatBusBase* bus_;
   // The bus address
   const uint32_t address_{ 0 };
+  /**
+   * @var std::string productName_
+   *
+   * @brief The product name of the slave.
+   *
+   */
+  std::string productName_{ "" };
+
+  /**
+   * @var unsigned int serialNumber_
+   *
+   * @brief The serial number of the device.
+   *
+   */
+  unsigned int serialNumber_{ 0 };
 };
 
 using EthercatSlaveBasePtr = std::shared_ptr<EthercatSlaveBase>;
 
 }  // namespace soem_interface
+}  // namespace rokubimini

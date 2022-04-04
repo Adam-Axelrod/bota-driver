@@ -13,7 +13,7 @@ set(PACKAGE_DEPENDENCIES
     roscpp
     sensor_msgs
     geometry_msgs
-    roslib
+    diagnostic_updater
 )
 find_package(Eigen3 REQUIRED)
 
@@ -27,7 +27,6 @@ catkin_package(
     include
   LIBRARIES
     ${PROJECT_NAME}
-    yaml-cpp
   CATKIN_DEPENDS
     ${PACKAGE_DEPENDENCIES}
   DEPENDS
@@ -48,8 +47,6 @@ add_library(
   src/${PROJECT_NAME}/configuration/ForceTorqueFilter.cpp
   src/${PROJECT_NAME}/configuration/SensorConfiguration.cpp
   src/${PROJECT_NAME}/fsm/StateEnum.cpp
-  src/${PROJECT_NAME}/setup/Rokubimini.cpp
-  src/${PROJECT_NAME}/setup/Setup.cpp
   src/${PROJECT_NAME}/Reading.cpp
   src/${PROJECT_NAME}/Rokubimini.cpp
   src/${PROJECT_NAME}/Statusword.cpp
@@ -64,7 +61,6 @@ add_dependencies(
 target_link_libraries(
   ${PROJECT_NAME}
   ${catkin_LIBRARIES}
-  yaml-cpp
 )
 
 install(TARGETS ${PROJECT_NAME}
@@ -77,6 +73,10 @@ install(DIRECTORY include/${PROJECT_NAME}/
   DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
 )
 
+install(DIRECTORY config
+  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+)
+
 if(CATKIN_ENABLE_TESTING)
 include_directories(
     include
@@ -87,7 +87,6 @@ include_directories(
         test/main.cpp
         test/TestConfiguration.cpp
         test/TestReading.cpp
-        test/TestRokubiminiSetup.cpp
         test/TestStateEnum.cpp
         test/TestStatusWord.cpp
         test/TestRokubimini.cpp
@@ -104,7 +103,7 @@ include_directories(
 find_package(cmake_clang_tools QUIET)
 if(cmake_clang_tools_FOUND)
 add_clang_tooling(
-    TARGET ${PROJECT_NAME} test_${PROJECT_NAME}
+    TARGET ${PROJECT_NAME}
     SOURCE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/test
     CT_HEADER_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
     CF_FIX

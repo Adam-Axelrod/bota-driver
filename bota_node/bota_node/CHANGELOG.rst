@@ -63,5 +63,18 @@ Changelog for package bota_node
 * add condition for adding -faligned-new flag in GCC
 * Contributors: Mike Karamousadakis
 
+0.5.9 (2021-02-06)
+------------------
+* add url to wiki
+* fix catkin_lint warning: variable CMAKE_CXX_FLAGS is modified
+* Contributors: Mike Karamousadakis
+
+0.6.0 (2021-06-22)
+------------------
+
+0.6.1 (2021-09-28)
+------------------
+
+
 0.5.0 (2020-10-22)
 ------------------

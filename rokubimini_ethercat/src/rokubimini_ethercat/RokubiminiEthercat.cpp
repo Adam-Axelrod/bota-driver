@@ -2,13 +2,19 @@
 #include <rokubimini_msgs/Reading.h>
 #include <csignal>
 #include <thread>
+#include <diagnostic_updater/DiagnosticStatusWrapper.h>
+#include <diagnostic_msgs/DiagnosticArray.h>
 
 namespace rokubimini
 {
 namespace ethercat
 {
-void RokubiminiEthercat::doStartupWithCommunication()
+void RokubiminiEthercat::postSetupConfiguration()
 {
+}
+void RokubiminiEthercat::preSetupConfiguration()
+{
+  slavePtr_->preSetupConfiguration();
 }
 
 void RokubiminiEthercat::updateProcessReading()
@@ -63,6 +69,8 @@ void RokubiminiEthercat::updateProcessReading()
 void RokubiminiEthercat::shutdownWithCommunication()
 {
   slavePtr_->shutdown();
+  // publish the last diagnostics before shutdown
+  connectionStatusUpdater_->force_update();
 }
 
 bool RokubiminiEthercat::deviceIsMissing() const
@@ -162,8 +170,14 @@ void RokubiminiEthercat::createRosPublishers()
 
   temperaturePublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiTemperatureRos>(
       nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/temperature", 10, false));
+  dataFlagsDiagnosticsPublisher_ =
+      std::make_shared<ros::Publisher>(nh_->advertise<diagnostic_msgs::DiagnosticArray>("/diagnostics", 10, false));
 }
 
+void RokubiminiEthercat::setRunsAsync(bool runsAsync)
+{
+  slavePtr_->setRunsAsync(runsAsync);
+}
 void RokubiminiEthercat::publishRosMessages()
 {
   auto reading = getReading();
@@ -177,10 +191,28 @@ void RokubiminiEthercat::publishRosMessages()
   reading_msg.isForceTorqueSaturated = reading.isForceTorqueSaturated();
   reading_msg.temperature = reading.getTemperature();
 
+  // if reset wrench is triggered take the mean of the measurements
+  if (computeMeanWrenchFlag_)
+  {
+    std::lock_guard<std::recursive_mutex> lock(meanWrenchOffsetMutex_);
+    std::uint32_t lpos = wrenchMessageCount_;
+    wrenchMessageCount_++;
+    // increase the rows of the dynamic array
+    resetServiceWrenchSamples_.conservativeResize(6, wrenchMessageCount_);
+    // assign new values to the array
+    resetServiceWrenchSamples_(0, lpos) = reading.getWrench().wrench.force.x;
+    resetServiceWrenchSamples_(1, lpos) = reading.getWrench().wrench.force.y;
+    resetServiceWrenchSamples_(2, lpos) = reading.getWrench().wrench.force.z;
+    resetServiceWrenchSamples_(3, lpos) = reading.getWrench().wrench.torque.x;
+    resetServiceWrenchSamples_(4, lpos) = reading.getWrench().wrench.torque.y;
+    resetServiceWrenchSamples_(5, lpos) = reading.getWrench().wrench.torque.z;
+  }
   readingPublisher_->publish(reading_msg);
   wrenchPublisher_->publish(reading.getWrench());
   imuPublisher_->publish(reading.getImu());
   temperaturePublisher_->publish(reading.getTemperature());
+  // update the data flags to be used by diagnostics
+  slavePtr_->updateDataFlags();
 }
 
 void RokubiminiEthercat::signalShutdown()
@@ -188,6 +220,54 @@ void RokubiminiEthercat::signalShutdown()
   // wait a small amount of time so that the callback can return the result to the user.
   std::this_thread::sleep_for(std::chrono::microseconds(500));
   kill(getpid(), SIGINT);
+}
+
+void RokubiminiEthercat::updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+{
+  slavePtr_->updateConnectionStatus(stat);
+}
+
+void RokubiminiEthercat::createRosDiagnostics()
+{
+  connectionStatusUpdater_ = std::make_shared<diagnostic_updater::Updater>();
+  unsigned int serial_number;
+  getSerialNumber(serial_number);
+  connectionStatusUpdater_->setHardwareID(std::to_string(serial_number));
+  connectionStatusUpdater_->add(getName() + ": Status", this, &RokubiminiEthercat::updateConnectionStatus);
+  // create the timer for the data flags diagnostics
+  dataFlagsDiagnosticsTimer_ = std::make_shared<ros::Timer>(
+      nh_->createTimer(ros::Duration(0.1), &RokubiminiEthercat::publishDataFlagsDiagnostics, this));
+}
+
+void RokubiminiEthercat::publishRosDiagnostics()
+{
+  publishConnectionStatusDiagnostics();
+}
+
+void RokubiminiEthercat::publishConnectionStatusDiagnostics()
+{
+  connectionStatusUpdater_->update();
+}
+
+void RokubiminiEthercat::publishDataFlagsDiagnostics(const ros::TimerEvent& event)
+{
+  // publish the Data Status Diagnostics
+  diagnostic_updater::DiagnosticStatusWrapper stat;
+  slavePtr_->createDataFlagsDiagnostics(stat);
+  // reset the data flags
+  slavePtr_->resetDataFlags();
+  // set the namespace of the diagnostics status
+  stat.name = nh_->getNamespace().substr(1) + ": " + getName() + ": Data Flags";
+  // set the hardware ID
+  unsigned int serial_number;
+  getSerialNumber(serial_number);
+  stat.hardware_id = std::to_string(serial_number);
+  // create the diagnostics array and fill it with the Diagnostics Status message
+  diagnostic_msgs::DiagnosticArray diagnostics_array;
+  diagnostics_array.status.emplace_back(stat);
+  // fill the Header
+  diagnostics_array.header.stamp = ros::Time::now();
+  dataFlagsDiagnosticsPublisher_->publish(diagnostics_array);
 }
 
 bool RokubiminiEthercat::firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateEthercat::Request& request,
@@ -207,14 +287,35 @@ bool RokubiminiEthercat::resetWrenchCallback(rokubimini_msgs::ResetWrench::Reque
                                              rokubimini_msgs::ResetWrench::Response& response)
 {
   ROS_INFO("[%s] Reseting sensor measurements...", name_.c_str());
+
+  // initialize all variables to zero
+  wrenchMessageCount_ = 0;
+  // enable the computation of the mean wrench
+  computeMeanWrenchFlag_ = true;
+  // wait for computing the mean of wrench measurements
+  while (wrenchMessageCount_ != TOTAL_NUMBER_OF_WRENCH_MESSAGES)
+    ;
+  // disable the computation of the mean wrench
+  computeMeanWrenchFlag_ = false;
   if (!setConfigMode())
   {
     ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
     response.success = false;
     return true;
   }
-
-  auto wrench = getReading().getWrench().wrench;
+  geometry_msgs::Wrench wrench;
+  Eigen::Matrix<double, 6, 1> mean_wrench;
+  // lock to get the mean wrench offset value
+  {
+    std::lock_guard<std::recursive_mutex> lock(meanWrenchOffsetMutex_);
+    mean_wrench = resetServiceWrenchSamples_.rowwise().mean();
+    wrench.force.x = mean_wrench(0, 0);
+    wrench.force.y = mean_wrench(1, 0);
+    wrench.force.z = mean_wrench(2, 0);
+    wrench.torque.x = mean_wrench(3, 0);
+    wrench.torque.y = mean_wrench(4, 0);
+    wrench.torque.z = mean_wrench(5, 0);
+  }
   geometry_msgs::Wrench desired_wrench = request.desired_wrench;
   auto current_offset = configuration_.getForceTorqueOffset();
   Eigen::Matrix<double, 6, 1> new_offset;

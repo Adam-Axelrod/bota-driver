@@ -7,14 +7,10 @@
 // rokubimini
 #include <rokubimini_ethercat/soem_interface/EthercatBusBase.hpp>
 
-#include <rokubimini/setup/Rokubimini.hpp>
-#include <rokubimini/setup/Setup.hpp>
-
-#include <rokubimini_ethercat/setup/RokubiminiEthercat.hpp>
-
 #include <rokubimini_ethercat/RokubiminiEthercat.hpp>
 
 #include <rokubimini_bus_manager/BusManager.hpp>
+#include <utility>
 namespace rokubimini
 {
 namespace ethercat
@@ -24,175 +20,121 @@ using namespace soem_interface;
 /**
  * @class RokubiminiEthercatBusManager
  *
- * @brief Inherits from RokubiminiBusManager. It's used for managing the Ethercat buses.
- *
+ * @brief Inherits from RokubiminiBusManager. It's used for managing an Ethercat bus.
  *
  */
 
 class RokubiminiEthercatBusManager : public RokubiminiBusManager
 {
 public:
-  using BusMap = std::unordered_map<std::string, std::unique_ptr<soem_interface::EthercatBusBase>>;
+  /**
+   * @fn RokubiminiEthercatBusManager()
+   *
+   * @brief Default constructor of RokubiminiEthercatBusManager.
+   *
+   */
+  RokubiminiEthercatBusManager() = delete;
 
-  RokubiminiEthercatBusManager() = default;
+  /**
+   * @fn RokubiminiEthercatBusManager(const std::string& busName, NodeHandlePtr nh)
+   *
+   * @brief Constructor with initialization list for the name and NodeHandle
+   *
+   */
+  explicit RokubiminiEthercatBusManager(const std::string& busName, NodeHandlePtr nh)
+    : RokubiminiBusManager(busName, std::move(nh)){ /* do nothing */ };
+
+  /**
+   * @fn RokubiminiSerialBusManager(const NodeHandlePtr& nh)
+   *
+   * @brief Constructor with initialization list for the NodeHandle
+   *
+   */
+  explicit RokubiminiEthercatBusManager(const NodeHandlePtr& nh)
+    : RokubiminiBusManager(nh){
+      /* do nothing */
+    };
   ~RokubiminiEthercatBusManager() override = default;
 
   /**
-   *@brief      Adds an ethercat bus to the manager. The manager takes
-   *            ownership of the bus pointer
-   *
-   *@param      bus   Raw bus ptr
-   *
-   *@return     True if bus has been added successfully
-   */
-  bool addEthercatBus(soem_interface::EthercatBusBase* bus);
-
-  /**
-   *@brief      Adds an ethercat bus to the manager. The manager takes
-   *            ownership of the bus pointer
-   *
-   *@param      bus   Unique bus ptr
-   *
-   *@return     True if bus has been added successfully
-   */
-  bool addEthercatBus(std::unique_ptr<soem_interface::EthercatBusBase> bus);
-
-  /**
-   *@brief      Starts up all busses and puts them in operational mode
+   *@brief      Starts up the bus and puts them in operational mode
    *
    *@return     True if successful
    */
-  bool startupAllBuses();
+  bool startupBus();
 
   /**
-   *@brief      Starts up all busses
+   *@brief      Starts up  the bus
    *
    *@return     True if successful
    */
   bool startupCommunication() override;
 
   /**
-   *@brief      Sets all busses to safe operational state
+   *@brief      Sets bus to safe operational state
    */
-  void setBussesSafeOperational();
-
-    /**
-*@brief      Sets all busses to init state
-*/
-  void setBussesInit();
+  void setBusSafeOperational();
 
   /**
-   *@brief      Sets all busses to pre operational state
-   */
-  void setBussesPreOperational();
+    *@brief      Sets bus to init state
+    */
+  void setBusInit();
 
   /**
-   *@brief      Sets all busses to operational state
+   *@brief      Sets bus to pre operational state
    */
-  void setBussesOperational();
+  void setBusPreOperational();
+
+  /**
+   *@brief      Sets bus to operational state
+   */
+  void setBusOperational();
 
   /**
    *@brief      Waits for the slave to reach a state
    *
    *@param[in]  state       Ethercat state
    *@param[in]  slave       Slave address, 0 = all slaves
-   *@param[in]  busName     The name of the bus
    *@param[in]  maxRetries  The maximum retries
    *@param[in]  retrySleep  The retry sleep
    */
-  void waitForState(const uint16_t state, const uint16_t slave = 0, const std::string& busName = "",
-                    const unsigned int maxRetries = 40, const double retrySleep = 0.001);
+  void waitForState(const uint16_t state, const uint16_t slave = 0, const unsigned int maxRetries = 40,
+                    const double retrySleep = 0.001);
 
   /**
-   *@brief      Calls update read on all busses
+   *@brief      Calls update read on the bus
    */
-  void readAllBuses() override;
+  void readBus() override;
 
   /**
-   *@brief      Calls update write on all busses
+   *@brief      Calls update write on the bus
    */
-  void writeToAllBuses() override;
+  void writeToBus() override;
 
   /**
-   *@brief      Calls shutdown on all busses
+   *@brief      Calls shutdown on the bus
    */
-  void shutdownAllBuses() override;
-
-  /**
-   *@brief      Returns a non owning bus pointer. The manager still manages all
-   *            the buses
-   *
-   *@param[in]  name  The bus name
-   *
-   *@return     A shared_ptr to the bus.
-   */
-  soem_interface::EthercatBusBase* getBusByName(const std::string& name) const
-  {
-    return buses_.at(name).get();
-  }
-
-  /**
-   *@brief      Returns an owning bus pointer. The manager is now not managing
-   *            this bus anymore
-   *
-   *@param[in]  name  The bus name
-   *
-   *@return     A unique_ptr to the bus.
-   */
-  std::unique_ptr<EthercatBusBase> extractBusByName(const std::string& name);
-
-  /**
-   *@brief      Extracts all buses from the manager. The manager is now not
-   *            managing any buses anymore
-   *
-   *@return     Bus map
-   */
-  BusMap extractBuses();
-
-  /**
-   *@fn virtual bool loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>> & rokubiminis)
-   *
-   *@brief Loads the Rokubimini Setups.
-   *
-   *This method is used for loading the Rokubimini Ethercat Setups
-   *assigned to the RokubiminiEthercatBusManager and then attaching
-   *them to the existing bus. It's given as input the vector with
-   *pointers to every rokubimini, from which the Ethercat
-   *implementation grubs the RokubiminiEthercat instances and attaches
-   *them to the bus. This is done by calling \a addRokubiminiToBus.
-   *
-   *
-   *@param rokubiminis The vector holding all the pointers to the existing Rokubiminis.
-   *
-   *@todo Find a better way to implement this:
-   *Right now we loop through every Rokubimini instance and check
-   *if it matches with the RokubiminiSetup instance which the
-   *BusManager has in its attachedRokubiminiSetups_. After the
-   *match has been done, the Rokubimini instance is passed to
-   *addRokubiminiToBus().
-   */
-  bool loadSetup(std::vector<std::shared_ptr<rokubimini::Rokubimini>>& rokubiminis) override;
+  void shutdownBus() override;
 
   using RokubiminiBusManager::addRokubiminiToBus;
 
   /**
-* @fn bool addRokubiminiToBus(
-  RokubiminiEthercat *rokubimini,
-  soem_interface::EthercatBusBase *bus,
-  const std::shared_ptr<setup::RokubiminiEthercat> rokubiminiEthercatSetup) const
-*
-* @brief Adds a Rokubimini to Bus.
-*
-* This method is used for adding a Rokubimini Ethercat instance to
-* the Ethercat Bus. This method also adds the EthercatSlave pointer
-* to the Rokubimini Ethercat implementation.
-*
-* @param rokubimini The RokubiminiEthercat instance.
-* @param bus The bus to which the RokubiminiEthercat will be attached.
-* @param rokubiminiEthercatSetup The Rokubimini Ethercat Setup instance.
+  * @fn bool addRokubiminiToBus(
+    RokubiminiEthercat *rokubimini,
+    rokubimini::soem_interface::EthercatBusBase *bus,
+    const std::shared_ptr<setup::RokubiminiEthercat> rokubiminiEthercatSetup) const
+  *
+  * @brief Adds a Rokubimini to Bus.
+  *
+  * This method is used for adding a Rokubimini Ethercat instance to
+  * the Ethercat Bus. This method also adds the EthercatSlave pointer
+  * to the Rokubimini Ethercat implementation.
+  *
+  * @param rokubimini The RokubiminiEthercat instance.
+  * @param bus The bus to which the RokubiminiEthercat will be attached.
 */
-  bool addRokubiminiToBus(RokubiminiEthercat* rokubimini, soem_interface::EthercatBusBase* bus,
-                          const std::shared_ptr<setup::RokubiminiEthercat>& rokubiminiEthercatSetup) const;
+  bool addRokubiminiToBus(const std::shared_ptr<RokubiminiEthercat>& rokubimini,
+                          rokubimini::soem_interface::EthercatBusBase* bus) const;
 
   /**
    *@fn virtual void doPreStartupActions()
@@ -204,8 +146,6 @@ public:
    *
    */
   void setConfigMode() override;
-
-  void setInitMode() override;
 
   /**
    *@fn virtual void doPostStartupActions()
@@ -220,6 +160,46 @@ public:
 
   void setRunMode() override;
 
+  /**
+   * @fn virtual bool createRokubimini(const std::string& rokubiminiName)
+   *
+   * @brief Creates an RokubiminiEthercat instance
+   *
+   * This function creates a RokubiminiEthercat instance based on a given name and attaches it to the bus.
+   *
+   * @param rokubiminiName The name of the Rokubimini.
+   * @return True if the operation succeeded.
+   *
+   */
+  bool createRokubimini(const std::string& rokubiminiName) override;
+
+  /**
+   * @fn bool loadBusParameters()
+   *
+   * @brief Loads ethercat bus parameters from parameter server.
+   *
+   */
+  bool loadBusParameters() override;
+
+  /**
+   * @fn double loadTimeStep()
+   *
+   * @brief Loads the time_step from the Parameter Server.
+   *
+   */
+  double loadTimeStep() override;
+
+  void setInitMode() override;
+
+  /**
+   * @fn void publishBusManagerRosDiagnostics()
+   *
+   * @brief Publish the ROS Diagnostics of the Bus Manager.
+   *
+   */
+
+  void publishBusManagerRosDiagnostics() override{ /* do nothing */ };
+
 protected:
   /**
    *@var std::recursive_mutex busMutex_
@@ -230,11 +210,19 @@ protected:
   std::recursive_mutex busMutex_;
 
   /**
-   *@var BusMap buses_
+   *@var std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>  bus_
    *
-   *@brief Map with all the Ethercat buses available.
+   *@brief The Ethercat bus instance.
    */
-  BusMap buses_;
+  std::unique_ptr<rokubimini::soem_interface::EthercatBusBase> bus_;
+
+  /**
+   *@var std::string ethercatBusName_
+   *
+   *@brief The name of the Ethercat bus.
+   */
+
+  std::string ethercatBusName_;
 };
 
 using RokubiminiEthercatBusManagerPtr = std::shared_ptr<RokubiminiEthercatBusManager>;

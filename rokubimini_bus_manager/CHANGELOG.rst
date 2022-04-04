@@ -61,6 +61,19 @@ Changelog for package rokubimini_bus_manager
 0.5.8 (2020-11-13)
 ------------------
 
+0.5.9 (2021-02-06)
+------------------
+* add url to wiki
+* Contributors: Mike Karamousadakis
+
+0.6.0 (2021-06-22)
+------------------
+* Feature - Make bus managers bota nodes
+* Contributors: Mike Karamousadakis
+
+0.6.1 (2021-09-28)
+------------------
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/rename-project' into 'master'

@@ -6,6 +6,7 @@
  */
 
 #pragma once
+#include <stdint.h>
 
 namespace rokubimini
 {
@@ -25,13 +26,12 @@ enum class ModeState : unsigned int
   INIT_MODE
 };
 
-enum class ErrorState : unsigned int
+struct ErrorFlags
 {
-  NO_ERROR = 0,
-  OFFSET_ERROR,
-  CALIBRATION_ERROR,
-  PACKET_READING_ERROR,
-  SYNC_ERROR
+  uint8_t frame_sync;
+  uint8_t crc;
+  uint8_t timeout;
+  uint8_t polling_sync;
 };
 
 }  // namespace serial

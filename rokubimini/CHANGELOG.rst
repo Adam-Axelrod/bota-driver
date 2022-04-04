@@ -74,6 +74,25 @@ Changelog for package rokubimini
 * add condition for adding -faligned-new flag in GCC
 * Contributors: Mike Karam, Mike Karamousadakis
 
+0.5.9 (2021-02-06)
+------------------
+* add url to wiki
+* Feature - add firmware update
+* Feature - add unit testing of rokubimini
+* fix catkin_lint warning: variable CMAKE_CXX_FLAGS is modified
+* Contributors: Mike Karam, Mike Karamousadakis
+
+0.6.0 (2021-06-22)
+------------------
+* New launch interface - the topology is in the launch file
+* Contributors: Mike Karam, Mike Karamousadakis
+
+0.6.1 (2021-09-28)
+------------------
+* Set imu angular rate.
+* add missing files in install space
+* Contributors: Martin, Mike Karam, Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/move-publishers-to-instances'

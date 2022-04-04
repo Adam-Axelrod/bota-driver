@@ -69,6 +69,37 @@ Changelog for package rokubimini_serial
 ------------------
 
 
+0.5.9 (2021-02-06)
+------------------
+* add url to wiki
+* Feature - add reset services
+* Feature - add firmware update
+* Separated adapter from urdf and changed publishing topic names in bota_driver.
+* fix bug on startup related to modeState
+* Contributors: Ilias Patsiaouras, Lefteris Kotsonis, Mike Karamousadakis
+
+0.6.0 (2021-06-22)
+------------------
+* Fix bugs
+* Acknowledgement of serial commands
+* Parsing of product name and boot messages of serial sensor
+* Publishing based on the timestamp of serial sensor
+* Automatically change to the maximum available baud rate
+* New launch interface - the topology is in the launch file
+* Feature - add format of commands based on command classes
+* Feature - add regex and command classes
+* Fix - mean wrench before reset
+* Contributors: Ilias Patsiaouras, Lefteris Kotsonis, Mike Karamousadakis
+
+0.6.1 (2021-09-28)
+------------------
+* Throttle error message, set max attempts to open serial port.
+* remove shutting down because of too many timeouts
+* Handle time stamp as uint and not float
+* add missing files in install space
+* Show serial number in boot
+* Contributors: Ilias Patsiaouras, Lefteris Kotsonis, Martin Wermelinger, Mike Karam, Mike Karamousadakis
+
 0.5.0 (2020-10-20)
 ------------------
 * Merge branch 'feature/move-publishers-to-instances'

@@ -19,10 +19,10 @@ done
 
 mkdir $CATKIN_WS/packages
 
-packages=(bota_signal_handler bota_worker bota_node rokubimini rokubimini_bus_manager rokubimini_msgs rokubimini_serial rokubimini_ethercat rokubimini_factory rokubimini_manager bota_device_driver bota_driver)
+packages=(bota_signal_handler bota_worker bota_node rokubimini rokubimini_bus_manager rokubimini_msgs rokubimini_serial rokubimini_ethercat bota_driver)
 
 rosdeps_file="/etc/ros/rosdep/sources.list.d/51-my-packages.list"
 sudo rm $rosdeps_file
 for package_name in ${packages[@]}; do
-	roscd $package_name && rm -rf debian/ obj-x86_64-linux-gnu/ && bloom-generate rosdebian --os-name $OS_NAME --os-version $OS_CODE_NAME --ros-distro $ROS_DISTRO && fakeroot debian/rules binary && dpkg -i "../ros-$ROS_DISTRO-${package_name//_/-}"*.deb && cp "../ros-$ROS_DISTRO-${package_name//_/-}"*.deb $CATKIN_WS/packages && touch rosdep.yaml && echo "$package_name:" >rosdep.yaml && echo "  ubuntu: [ros-$ROS_DISTRO-${package_name//_/-}]" >>rosdep.yaml && sudo echo "yaml file://$(pwd)/rosdep.yaml" >>$rosdeps_file && rosdep update
+	roscd $package_name && rm -rf debian/ obj-x86_64-linux-gnu/ && bloom-generate rosdebian --os-name $OS_NAME --os-version $OS_CODE_NAME --ros-distro $ROS_DISTRO && fakeroot debian/rules binary && dpkg -i "../ros-$ROS_DISTRO-${package_name//_/-}"*.deb && cp "../ros-$ROS_DISTRO-${package_name//_/-}"*.deb $CATKIN_WS/packages && touch rosdep.yaml && echo "$package_name:" >rosdep.yaml && echo "  ubuntu: [ros-$ROS_DISTRO-${package_name//_/-}]" >>rosdep.yaml && sudo echo "yaml file://$(pwd)/rosdep.yaml" >>$rosdeps_file && rosdep update --rosdistro=$ROS_DISTRO
 done

@@ -2,7 +2,7 @@
 
 #include <cstdint>
 #include <ros/console.h>
-#include <yaml-cpp/yaml.h>
+#include <ros/node_handle.h>
 
 namespace rokubimini
 {
@@ -17,6 +17,7 @@ namespace configuration
 class SensorConfiguration
 {
 public:
+  using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
   /**
    * @fn SensorConfiguration()
    *
@@ -47,13 +48,15 @@ public:
   ~SensorConfiguration() = default;
 
   /**
-   * @fn void fromFile(const YAML::Node &yamlNode)
+   * @fn bool load(const std::string& key, NodeHandlePtr nh)
    *
-   * @brief Loads the sensor configuration settings from file.
+   * @brief Loads the sensor configuration from the parameter server
    *
-   * @param yamlNode The yaml node to parse.
+   * @param key The key to search in the parameter server.
+   * @param nh The ROS NodeHandle to access the parameter server.
+   * @return True if the sensor configuration was loaded successfully.
    */
-  void fromFile(const YAML::Node& yamlNode);
+  bool load(const std::string& key, const NodeHandlePtr& nh);
 
   /**
    * @fn uint8_t getCalibrationMatrixActive() const

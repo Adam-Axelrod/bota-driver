@@ -1,12 +1,13 @@
 <?xml version="1.0"?>
 <package format="2">
   <name>rokubimini_description</name>
-  <version>0.5.8</version>
+  <version>0.6.1</version>
   <description>The rokubimini_description package</description>
 
   <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
 
   <license>Apache 2.0</license>
+  <url>http://wiki.ros.org/bota_driver</url>
 
   <buildtool_depend>catkin</buildtool_depend>
   

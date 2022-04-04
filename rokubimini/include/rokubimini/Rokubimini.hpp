@@ -10,9 +10,12 @@
 #include <rokubimini/configuration/Configuration.hpp>
 #include <rokubimini/configuration/SensorConfiguration.hpp>
 #include <rokubimini/configuration/ForceTorqueFilter.hpp>
-#include <rokubimini/setup/Rokubimini.hpp>
+#include <utility>
 
+#include <diagnostic_updater/diagnostic_updater.h>
+#include <diagnostic_updater/publisher.h>
 #include <ros/node_handle.h>
+
 namespace rokubimini
 {
 /**
@@ -25,6 +28,9 @@ class Rokubimini
 {
 public:
   using NodeHandlePtr = std::shared_ptr<ros::NodeHandle>;
+  using DiagnosticsUpdaterPtr = std::shared_ptr<diagnostic_updater::Updater>;
+  using RosPublisherPtr = std::shared_ptr<ros::Publisher>;
+  using TimerPtr = std::shared_ptr<ros::Timer>;
   using ReadingCb = std::function<void(const std::string&, const Reading&)>;
   using ErrorCb = std::function<void(const std::string&)>;
   using ErrorRecoveredCb = std::function<void(const std::string&)>;
@@ -44,6 +50,14 @@ public:
    *
    */
   Rokubimini() = default;
+
+  /**
+   * @fn Rokubimini(const std::string name, NodeHandlePtr nh)
+   *
+   * @brief Constructor with initialization list for the name and nh
+   *
+   */
+  Rokubimini(const std::string& name, NodeHandlePtr nh) : name_(name), nh_(std::move(nh)){ /* do nothing */ };
   virtual ~Rokubimini() = default;
 
   /**
@@ -81,16 +95,6 @@ public:
   {
     return configuration_;
   }
-
-  /**
-   * @fn bool loadRokubiminiSetup(const setup::Rokubimini *setup)
-   *
-   * @brief Loads the configuration of the device from the \a {Rokubimini Setup} provided.
-   * @param setup The \a {Rokubimini Setup} to load.
-   *
-   * @return True if the load was successful.
-   */
-  bool loadRokubiminiSetup(const setup::Rokubimini* setup);
 
   /**
    * @fn void addReadingCb(const ReadingCb &readingCb, const int priority = 0)
@@ -608,16 +612,66 @@ public:
    */
   virtual void publishRosMessages() = 0;
 
+  /**
+   * @fn void load(const std::string& busName, NodeHandlePtr nh)
+   *
+   * @brief Loads the rokubimini configuration from the parameter server.
+   *
+   *
+   */
+  virtual void load();
+
+  /**
+   * @fn std::string getProductName() const
+   *
+   * @brief Gets the product name of the device.
+   * @return The product name.
+   *
+   */
+  std::string getProductName() const
+  {
+    return productName_;
+  }
+
+  /**
+   * @fn void createRosDiagnostics()
+   *
+   * @brief Creates ROS diagnostics for the rokubimini device. It's virtual because it's implementation specific.
+   *
+   *
+   */
+  virtual void createRosDiagnostics() = 0;
+
+  /**
+   * @fn void publishRosDiagnostics()
+   *
+   * @brief Publishes ROS diagnostics from the rokubimini device. It's virtual because it's implementation
+   * specific.
+   *
+   *
+   */
+  virtual void publishRosDiagnostics() = 0;
+
 protected:
   /**
-   * @fn virtual void dostartupWithCommunication()
+   * @fn virtual void preSetupConfiguration()
    *
-   * @brief Starts up a Rokubimini device after communication has been established.
+   * @brief Pre-setup configuration hook.
    *
    * This method is virtual because it's implementation-specific.
    *
    */
-  virtual void doStartupWithCommunication() = 0;
+  virtual void preSetupConfiguration() = 0;
+
+  /**
+   * @fn virtual void postSetupConfiguration()
+   *
+   * @brief Post-setup configuration hook.
+   *
+   * This method is virtual because it's implementation-specific.
+   *
+   */
+  virtual void postSetupConfiguration() = 0;
 
   /**
    * @fn void setStatusword(Statusword &statusword)
@@ -696,6 +750,14 @@ protected:
   NodeHandlePtr nh_;
 
   /**
+   * @var std::string productName_
+   *
+   * @brief The product name of the rokubimini.
+   *
+   */
+  std::string productName_;
+
+  /**
    * @var std::multimap<int, ReadingCb, std::greater<int>> readingCbs_
    *
    * @brief The list with the reading callbacks.
@@ -750,6 +812,30 @@ protected:
    *
    */
   std::multimap<int, DeviceReconnectedCb, std::greater<int>> deviceReconnectedCbs_;
+
+  /**
+   * @var DiagnosticsUpdaterPtr connectionStatusUpdater_
+   *
+   * @brief The Connection Status diagnostics updater
+   *
+   */
+  DiagnosticsUpdaterPtr connectionStatusUpdater_;
+
+  /**
+   * @var TimerPtr dataFlagsDiagnosticsTimer_
+   *
+   * @brief A timer for running the Data Flags Diagnostics update callback.
+   *
+   */
+  TimerPtr dataFlagsDiagnosticsTimer_;
+
+  /**
+   * @var RosPublisherPtr dataFlagsDiagnosticsPublisher_
+   *
+   * @brief The Publisher for publishing Data Flags Diagnostics.
+   *
+   */
+  RosPublisherPtr dataFlagsDiagnosticsPublisher_;
 };
 
 }  // namespace rokubimini

@@ -2,6 +2,8 @@
 #include <rokubimini_ethercat/soem_interface/EthercatBusBase.hpp>
 #include <rokubimini_ethercat/soem_interface/EthercatSlaveBase.hpp>
 
+namespace rokubimini
+{
 namespace soem_interface
 {
 EthercatSlaveBase::EthercatSlaveBase(EthercatBusBase* bus, const uint32_t address) : bus_(bus), address_(address)
@@ -84,3 +86,4 @@ bool EthercatSlaveBase::sendSdoWriteGeneric(const std::string& indexString, cons
 }
 
 }  // namespace soem_interface
+}  // namespace rokubimini

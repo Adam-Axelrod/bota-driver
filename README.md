@@ -3,7 +3,7 @@
 ## Overview
 
 This software package will provide a driver and a ROS interface for the ethercat and serial version of the rokubi mini force-torque sensor.
-This is at the moment just a skeleton to connect to rokubi mini devices and support the driver development of its firmware. 
+This is at the moment just a skeleton to connect to rokubi mini devices and support the driver development of its firmware.
 
 **Authors(s):** Ilias Patsiaouras, Mike Karamousadakis
 
@@ -21,11 +21,13 @@ In order to use the `bota_driver` package, you need to download first the follow
 
 - [Robot Operating System (ROS)](http://wiki.ros.org) (middleware for robotics),
 - [soem](https://github.com/mgruhler/soem)
+- [ethercat_grant](https://github.com/shadow-robot/ethercat_grant)
 
 Before building, you need to make sure that all the binary dependencies are installed. To do so, run in a terminal:
 
 ```bash
 cd catkin_workspace/ && rosdep update && rosdep install --from-path src --ignore-src -y -r
+sudo apt install libxmlrpcpp-dev librosconsole-dev
 ```
 
 #### Building
@@ -33,7 +35,7 @@ cd catkin_workspace/ && rosdep update && rosdep install --from-path src --ignore
 To build the bota_driver from source, clone the latest version from this repository into your catkin workspace and compile the package using:
 
 1. The `catkin_tools` package:
-   
+
 	```bash
 	cd catkin_workspace/src
 	git clone https://gitlab.com/botasys/bota_driver.git
@@ -80,21 +82,9 @@ The ethercat implementation of rokubimini.
 
 The serial implementation of rokubimini.
 
-#### rokubimini_manager
-
-The manager of multiple rokubiminis, independently of their implementation (ethercat or serial).
-
 #### rokubimini_bus_manager
 
 An abstract class for managing a bus.
-
-#### rokubimini_factory
-
-The factory that creates each implementation based on the configuration file `config/setup.yaml`.
-
-#### bota_device_driver
-
-Contains a ROS node that communicates with a manager that handles one or multiple rokubiminis (depends on the config file `setup.yaml`). This package contains config files `config/setup.yaml` and `config/rokubimini_sensor.yaml` to configure the communication and the sensor itself.
 
 #### bota_node
 
@@ -114,40 +104,92 @@ Contains the definitions of the ROS messages and services used for communication
 
 ## Usage
 
-You need to have sudo rights to the network card. Use the provided setcap launch files to achieve this:
+### Launching
 
-```bash
-  roslaunch bota_device_driver  rokubimini_wrapper.launch password:=<your_sudo_password>
-```
+#### Serial
 
-or you could run it without using your password (and without accessing the network card with sudo credentials though), with:
-
-```bash
-  roslaunch bota_device_driver  rokubimini.launch
-```
-**Note:** The above command should be combined with escalated privileges (e.g. `su root`) to work with the EtherCAT devices. If no EtherCAT device is present, the above command could work without `root` privileges provided that the user is in the `dialout` group. This can be done with:
+If no EtherCAT device is present, the `roslaunch` commands with only serial devices works without `root` privileges provided that the user is in the `dialout` group. This can be done with:
 
 ```bash
 sudo usermod -a -G dialout username
 ```
 Please log off and log in again for the changes to take effect!
 
+To run the sensor you can use the following command:
+```bash
+  roslaunch rokubimini_serial rokubimini_serial.launch
+```
+
+#### EtherCAT
+The EtherCAT device driver is using SOEM which requires access to certain network capabilities as it is using raw sockets, and as such any executable linking
+against SOEM needs to be run with certain privileges.
+Typically, you would run any SOEM executables with `sudo` or as `root`.
+This is impractical for any ROS system, and as such there exists a tool called
+[`ethercat_grant`](https://github.com/shadow-robot/ethercat_grant) that helps with that.
+
+If you followed the installation instruction above `ethercat_grant` is already installed. Alternatively, you can install it with
+```bash
+sudo apt install ros-<DISTRO>-ethercat-grant libxmlrpcpp-dev librosconsole-dev
+```
+and add the following `launch prefix` to the `node` tag of the `rokubimini_ethercat_bus_manager_node` in your launchfile
+```xml
+launch-prefix="ethercat_grant
+```
+**Note:** This launch prefix is already added to the default launch file and you can run the driver of an EtherCAT device with:
+```bash
+  roslaunch rokubimini_ethercat rokubimini_ethercat.launch
+```
+
+##### (Alternative:) EtherCAT without launch prefix
+Instead of using the `ethercat_grant` launch prefix, the above command to run the EtherCAT device driver can also be combined with escalated privileges (e.g. `su root` or `sudo su`, if you don't have set a `root` password).
+
+### Extra `launch` Arguments
+
+#### Niceness
+If you want to change the niceness of the node, consider adding the following XML element as `launch_prefix`:
+```xml
+	<arg name="launch_prefix" default="nice -n -10" />
+	...
+	<node name="bus0" pkg="rokubimini_serial" type="rokubimini_serial_bus_manager_node"  output="screen" launch-prefix="$(arg launch_prefix)" required="true">
+```
+**Note:** If you are running the launch file as a **normal** user, you need to append to your `/etc/security/limits.conf` file the following line (change `username` to your username):
+```bash
+username - nice -20
+```
+Please log off and log in again for the changes to take effect!
+
+#### GDB
+For using a `launch` file with `gdb`, you need the following XML element:
+```xml
+  <arg name="launch_prefix_gdb" default="gdb -ex run --args" />
+```
+
+### ROS Diagnostics
+
+The `bota_driver` uses the ROS diagnostics ([`diagnostics`](http://wiki.ros.org/diagnostics)) for providing feedback related to the current connection and data status of the connected devices. To monitor the diagnostics, the user should run in a separate terminal window the following command, after a ROS master has been started (otherwise `roscore` must run):
+
+```bash
+rosrun rqt_runtime_monitor rqt_runtime_monitor
+```
+
 ### Configuration
 
-The following parameters can be set in `setup.yaml`:
+In order to run your existing setup, you should modify accordingly the launch file that matches your case (`serial` or `ethercat`  - found in `rokubimini_[serial|ethercat]/launch` directory). In these `launch` files, there are two kinds of parameters; parameters for each rokubimini and parameters for the bus.
 
+The parameters for each rokubimini are the following:
 - name: The name of the rokubimini devices. Needed to handle multiple devices on the master side,
 - configuration_file: The relative path to the configuration file of the sensor
-- product_code: The product code of each device.
-- For the ethercat devices:
-  - ethercat_bus: The ethercat bus containing the sensor. Is the ethernet adapter name on which the sensor is connected to, as indicated in the ifconfig command output.
-  - ethercat_address: The address of the slave. Ethercat addresss are distributed to each slave incrementally. The slave closest to the master has address 1, the second one 2 etc.
-  - ethercat_pdo_type: The PDO type used for communication. Details about different PDO types can be found in the object dictionary. Currently, we only support Z
-- For the serial devices:
+- product_name: The product name of each device.
+- ethercat_address (**EtherCAT only**): The address of the EtherCAT device. EtherCAT addresses are distributed to each slave incrementally. The slave closest to the master has address 1, the second one 2 etc.
+
+The parameters for each bus are the following:
+- For the `ethercat` bus:
+  - ethercat_bus: The ethercat bus containing the sensor. Is the ethernet adapter name on which the sensor is connected to, as indicated in the `ifconfig` command output.
+- For the `serial` bus:
   - port: The serial port to connect to communicate with the serial sensor.
   - baud_rate: The baud rate used for the serial communication.
 
-The following parameters can be set in `rokubimini_sensor.yaml`:
+For configuring the sensor parameters, the following parameters can be set in a `rokubimini_sensor.yaml` file (and set in the `configuration_file` parameter of the `launch` file):
 
 - set_reading_to_nan_on_disconnect: Sets the reading to nan when the sensor disconnects
 - imu_acceleration_range: 0 = ±2g, 1 = ±4g, 2 = ±8g, 3 = ±16g
@@ -171,13 +213,30 @@ None
 
 ### Published Topics
 
-* **`/rokubimini/<name>/ft_sensor_readings/reading`** (`rokubimini_msgs/Reading`)
-* **`/rokubimini/<name>/ft_sensor_readings/imu`** ([`sensor_msgs/Imu`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Imu.html))
-* **`/rokubimini/<name>/ft_sensor_readings/wrench`** ([`geometry_msgs/WrenchStamped`](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/WrenchStamped.html))
-* **`/rokubimini/<name>/ft_sensor_readings/temperature`** ([`sensor_msgs/Temperautre`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Temperature.html))
+* **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/reading`** (`rokubimini_msgs/Reading`)
+* **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/imu`** ([`sensor_msgs/Imu`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Imu.html))
+* **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/wrench`** ([`geometry_msgs/WrenchStamped`](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/WrenchStamped.html))
+* **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/temperature`** ([`sensor_msgs/Temperature`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Temperature.html))
+* **`/diagnostics`** ([`diagnostic_msgs/DiagnosticArray`](http://docs.ros.org/en/melodic/api/diagnostic_msgs/html/msg/DiagnosticArray.html))
 
-The **`<name>`** is the configuration parameter `name` that is set from the [setup](bota_device_driver/config/setup.yaml).
-	
+### Services
+
+- For Serial devices:
+  * **`/<bus_name>/<rokubimini_name>/firmware_update`** (`rokubimini_msgs/FirmwareUpdateSerial`). Arguments:
+    * `file_path`: The path of the firmware update file.
+  * **`/<bus_name>/<rokubimini_name>/reset_wrench`** (`rokubimini_msgs/ResetWrench`). Arguments:
+    * `desired_wrench`: The desired wrench to set.
+- For EtherCAT devices:
+  * **`/<bus_name>/<rokubimini_name>/firmware_update`** (`rokubimini_msgs/FirmwareUpdateEthercat`). Arguments:
+    * `file_name`: The name of the firmware file.
+    * `file_path`: The path of the firmware update file.
+	* `password`: The password for authorization.
+  * **`/<bus_name>/<rokubimini_name>/reset_wrench`** (`rokubimini_msgs/ResetWrench`). Arguments:
+    * `desired_wrench`: The desired wrench to set.
+
+**Notes:**
+- The **`<bus_name>`** is the `name` attribute in the `node` element, that is set in the launch file.
+- The **`<rokubimini_name>`** is the configuration parameter `ft_sensor_x_name` that is set in the launch file.
 ## Support
 
 For any queries or problems found with the software provided, please contact us at `sw-support@botasys.com`

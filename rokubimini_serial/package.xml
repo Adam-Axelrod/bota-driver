@@ -2,12 +2,12 @@
 
 <package format="2">
   <name>rokubimini_serial</name>
-  <version>0.5.8</version>
+  <version>0.6.1</version>
   <description>Rokubimini Serial implementation.</description>
   
   <license>Apache 2.0</license>
+  <url>http://wiki.ros.org/bota_driver</url>
   <maintainer email="sw-support@botasys.com">Bota Systems AG</maintainer>
-  <url type="website">https://gitlab.com/botasys/bota_driver</url>
   
   <buildtool_depend>catkin</buildtool_depend>
 

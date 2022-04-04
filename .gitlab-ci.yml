@@ -1,6 +1,9 @@
 stages:
   - format-check
   - build-test-lint
+  - hardware-test-startup
+  - hardware-test-func
+  - hardware-test-freq
   - deploy-image
   - cleanup
   - release
@@ -16,12 +19,13 @@ clang_format_check:
   stage: format-check
   image: docker:git
   services:
-    - docker:dind
+    - name: docker:dind
+      command: ["--registry-mirror", "https://mirror.gcr.io"] # Specify the registry mirror here
   variables:
     CLANG_FORMAT_CHECK: "file"
     CLANG_FORMAT_VERSION: "8"
   before_script:
-    - apk add --update bash coreutils tar py-pip
+    - echo $DOCKER_HOST && docker info && apk add --update bash coreutils tar py-pip
     - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master
   script:
     - >
@@ -33,7 +37,8 @@ build_run_tests_check_lint:
   stage: build-test-lint
   image: docker:git
   services:
-    - docker:dind
+    - name: docker:dind
+      command: ["--registry-mirror", "https://mirror.gcr.io"] # Specify the registry mirror here
   variables:
     PRERELEASE: "false"
     CLANG_TIDY: "true"
@@ -61,7 +66,8 @@ deploy_image:
   stage: deploy-image
   image: docker:latest
   services:
-    - docker:dind
+    - name: docker:dind
+      command: ["--registry-mirror", "https://mirror.gcr.io"] # Specify the registry mirror here
   before_script:
     - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
   script:
@@ -78,14 +84,49 @@ build_deb_packages:
   before_script:
     - apt update && apt install -y git build-essential python-catkin-tools dh-make fakeroot python-bloom python3-vcstool
     - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/bota_driver/
-    - git clone --quiet --depth 1 https://github.com/ros-industrial/industrial_ci .industrial_ci -b master && source .industrial_ci/industrial_ci/src/util.sh && source .industrial_ci/industrial_ci/src/env.sh
   script:
-    - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y -r && apt-get clean && catkin build bota_driver
-    - cd /root/catkin_ws/src/bota_driver && ./create_debs.sh && mkdir -pv /builds/$CI_PROJECT_PATH/build && cp  /root/catkin_ws/packages/* /builds/$CI_PROJECT_PATH/build
+    - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y && apt-get clean && catkin build bota_driver
+    - cd /root/catkin_ws/src/bota_driver && source ./env.sh && ./create_debs.sh && mkdir -pv /builds/$CI_PROJECT_PATH/build && cp  /root/catkin_ws/packages/* /builds/$CI_PROJECT_PATH/build
   # The files which are to be made available in GitLab
   artifacts:
     paths:
       - build/*
+
+hardware_test_startup:
+  stage: hardware-test-startup
+  tags:
+    - hwtests
+  image: ros:$ROS_DISTRO-ros-base
+  before_script:
+    - apt update && apt install -y git build-essential python-catkin-tools dh-make
+    - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/bota_driver/
+  script:
+    - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y && apt-get clean && catkin build bota_driver
+    - cd /root/catkin_ws/src/bota_driver && tests/hardware_test_startup.sh
+
+hardware_test_func:
+  stage: hardware-test-func
+  tags:
+    - hwtests
+  image: ros:$ROS_DISTRO-ros-base
+  before_script:
+    - apt update && apt install -y git build-essential python-catkin-tools dh-make
+    - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/bota_driver/
+  script:
+    - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y && apt-get clean && catkin build bota_driver
+    - cd /root/catkin_ws/src/bota_driver && tests/hardware_test_func.sh
+
+hardware_test_freq:
+  stage: hardware-test-freq
+  tags:
+    - hwtests
+  image: ros:$ROS_DISTRO-ros-base
+  before_script:
+    - apt update && apt install -y git build-essential python-catkin-tools dh-make
+    - mkdir -p /root/catkin_ws/src && cp -r . /root/catkin_ws/src/bota_driver/
+  script:
+    - . /opt/ros/$ROS_DISTRO/setup.bash && cd /root/catkin_ws/ && rosdep install --from-path src --ignore-src -y && apt-get clean && catkin build bota_driver
+    - cd /root/catkin_ws/src/bota_driver && tests/hardware_test_freq.sh
 
 delete_test_image:
   # taken from https://docs.gitlab.com/ee/user/packages/container_registry/#delete-images-using-gitlab-cicd
@@ -95,7 +136,8 @@ delete_test_image:
   image: docker:latest
   stage: cleanup
   services:
-    - docker:dind
+    - name: docker:dind
+      command: ["--registry-mirror", "https://mirror.gcr.io"] # Specify the registry mirror here
   variables:
     REG_SHA256: ade837fc5224acd8c34732bf54a94f579b47851cc6a7fd5899a98386b782e228
     REG_VERSION: 0.16.1
