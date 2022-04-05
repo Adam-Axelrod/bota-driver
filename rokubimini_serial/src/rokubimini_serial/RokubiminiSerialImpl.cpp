@@ -1010,7 +1010,7 @@ bool RokubiminiSerialImpl::setInitMode()
   }
   else
   {
-    modeState_ = ModeState::CONFIG_MODE;
+    modeState_ = ModeState::INIT_MODE;
     lock.unlock();
 
     if (runInThreadedMode_ && pollingThread_.joinable())

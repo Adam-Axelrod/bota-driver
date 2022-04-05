@@ -78,6 +78,14 @@ public:
   bool addRokubiminiToBus(const std::shared_ptr<RokubiminiSerial>& rokubimini) const;
 
   /**
+   * @fn void setInitMode()
+   *
+   * @brief Sets all the serial devices in init mode.
+   *
+   */
+  void setInitMode() override;
+
+  /**
    * @fn void setConfigMode()
    *
    * @brief Sets all the serial devices in config mode.

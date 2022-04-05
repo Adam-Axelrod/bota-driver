@@ -553,7 +553,6 @@ protected:
    *
    *
    */
-
   std::atomic<bool> isRunning_{ false };
 };
 
