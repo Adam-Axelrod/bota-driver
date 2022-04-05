@@ -82,6 +82,27 @@ bool RokubiminiBusManager::initialDeviceCalibration()
     ROS_WARN_STREAM("Cannot prepare initial device calibration, Rokubimini Bus Manager is already running.");
     return false;
   }
+  ROS_DEBUG_STREAM("Starting up Rokubimini Bus Manager ...");
+  startupWithoutCommunication();
+  if (!startupCommunication())
+  {
+    shutdownWithoutCommunication();
+    return false;
+  }
+  // Prepare initial device calibration.
+
+  setConfigMode();
+  setAdcRange(0);
+  // save calib paramters
+  setInitMode();
+  setConfigMode();
+
+  // Initial device calibration
+
+  // Set calibrations
+
+  setRunMode();
+  isRunning_ = true;
   return true;
 }
 
@@ -130,6 +151,11 @@ bool RokubiminiBusManager::load()
   {
     ROS_ERROR("[%s] Could not create rokubiminis from parameter server", name_.c_str());
     return false;
+  }
+  std::string key = "production";
+  if (nh_->hasParam(key))
+  {
+    nh_->getParam(key, isProduction_);
   }
   return true;
 }

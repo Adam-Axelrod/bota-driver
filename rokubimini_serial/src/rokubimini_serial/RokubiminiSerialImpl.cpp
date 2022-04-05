@@ -1174,7 +1174,7 @@ bool RokubiminiSerialImpl::setAdcRange(const unsigned int range)
   {
     return false;
   }
-  ROS_DEBUG("[%s] Setting ADC range: %u", name_.c_str(), range);
+  ROS_INFO("[%s] Setting ADC range: %u", name_.c_str(), range);
   char buffer[100];
   int ret = sprintf(buffer, "j,%u", range);
 

@@ -508,6 +508,22 @@ public:
   }
 
   /**
+   * @fn virtual void setAdcRange()
+   *
+   * @brief Starts up all Rokubimini devices after communication has been established from the Bus Manager.
+   *
+   * This method is virtual because it's implementation-specific.
+   *
+   */
+  inline void setAdcRange(const unsigned int range) const
+  {
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      rokubimini->setAdcRange(range);
+    }
+  }
+
+  /**
    * @fn virtual void updateProcessReading()
    *
    * @brief Updates all \a Rokubimini instances with new measurements.
@@ -566,13 +582,13 @@ protected:
   std::atomic<bool> isRunning_{ false };
 
   /**
-   * @var std::atomic<bool> isProduction_
+   * @var bool isProduction_
    *
    * @brief Boolean that specifies if the Manager is used for production (calibration).
    *
    *
    */
-  std::atomic<bool> isProduction_{ false };
+  bool isProduction_{ false };
 };
 
 }  // namespace rokubimini
