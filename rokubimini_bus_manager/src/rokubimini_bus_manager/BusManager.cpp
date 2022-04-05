@@ -14,11 +14,20 @@ bool RokubiminiBusManager::init()
     return false;
   }
 
-  if (!startup())
-  {
-    ROS_WARN("[%s] Bus Manager could not startup", name_.c_str());
-    return false;
+  if (!isProduction_) {
+    if (!startup())
+    {
+      ROS_WARN("[%s] Bus Manager could not startup", name_.c_str());
+      return false;
+    }
+  } else {
+    if (!initialDeviceCalibration())
+    {
+      ROS_WARN("[%s] Bus Manager could not do initial device calibration", name_.c_str());
+      return false;
+    }
   }
+
   createRokubiminiRosPublishers();
   createRokubiminiRosServices();
   createRokubiminiRosDiagnostics();
@@ -63,6 +72,16 @@ bool RokubiminiBusManager::startup()
   startupWithCommunication();
   setRunMode();
   isRunning_ = true;
+  return true;
+}
+
+bool RokubiminiBusManager::initialDeviceCalibration()
+{
+  if (isRunning_)
+  {
+    ROS_WARN_STREAM("Cannot prepare initial device calibration, Rokubimini Bus Manager is already running.");
+    return false;
+  }
   return true;
 }
 

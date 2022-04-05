@@ -131,8 +131,18 @@ public:
    * devices.
    *
    */
-
   virtual bool startup();
+
+  /**
+   * @fn bool initialDeviceCalibration()
+   *
+   * @brief Perform the initial device calibration with all the Rokubimini devices.
+   *
+   * This method does the initial device calibration with all the Rokubimini
+   * devices before running the communication.
+   *
+   */
+  virtual bool initialDeviceCalibration();
 
   /**
    * @fn bool update(const bota_worker::WorkerEvent& event);
@@ -554,6 +564,15 @@ protected:
    *
    */
   std::atomic<bool> isRunning_{ false };
+
+  /**
+   * @var std::atomic<bool> isProduction_
+   *
+   * @brief Boolean that specifies if the Manager is used for production (calibration).
+   *
+   *
+   */
+  std::atomic<bool> isProduction_{ false };
 };
 
 }  // namespace rokubimini
