@@ -90,6 +90,13 @@ bool RokubiminiEthercatBusManager::addRokubiminiToBus(const std::shared_ptr<Roku
   return true;
 }
 
+void RokubiminiEthercatBusManager::hardwareReset()
+{
+  ROS_WARN_STREAM("Hardware reset");
+  setInitMode();
+  setRunMode();
+}
+
 void RokubiminiEthercatBusManager::setInitMode()
 {
   ROS_WARN_STREAM("setting to INIT");

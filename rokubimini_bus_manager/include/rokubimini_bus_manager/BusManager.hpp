@@ -206,6 +206,16 @@ public:
   virtual void readBus(){ /* do nothing */ };
 
   /**
+   * @fn virtual void hardwareReset()
+   *
+   * @brief Reboot the devices controlled from the BusManager.
+   *
+   * This method allows the BusManager to reboot the devices (hardware reset)
+   *
+   */
+  virtual void hardwareReset(){};
+
+  /**
    * @fn virtual void setConfigMode()
    *
    * @brief Sets the devices controlled from the BusManager to config mode.
@@ -214,7 +224,6 @@ public:
    * for every Rokubimini instance.
    *
    */
-
   virtual void setConfigMode(){ /* do nothing */ };
 
   /**
@@ -225,7 +234,6 @@ public:
    * This method allows the BusManager to set the devices to init mode.
    *
    */
-
   virtual void setInitMode(){};
 
   /**
@@ -237,7 +245,6 @@ public:
    * Rokubimini instance.
    *
    */
-
   virtual void setRunMode(){ /* do nothing */ };
 
   /**
@@ -496,8 +503,6 @@ public:
    *
    * @brief Starts up all Rokubimini devices after communication has been established from the Bus Manager.
    *
-   * This method is virtual because it's implementation-specific.
-   *
    */
   inline void startupWithCommunication() const
   {
@@ -510,9 +515,7 @@ public:
   /**
    * @fn virtual void setAdcRange()
    *
-   * @brief Starts up all Rokubimini devices after communication has been established from the Bus Manager.
-   *
-   * This method is virtual because it's implementation-specific.
+   * @brief Sets the ADC range on all Rokubimini.
    *
    */
   inline bool setAdcRange(const unsigned int range) const
@@ -521,6 +524,22 @@ public:
     for (const auto& rokubimini : rokubiminis_)
     {
       success &= rokubimini->setAdcRange(range);
+    }
+    return success;
+  }
+
+  /**
+   * @fn virtual void saveCalibrationParameters()
+   *
+   * @brief Saves the current calibration on all Rokubimini devices.
+   *
+   */
+  inline bool saveCalibrationParameters() const
+  {
+    bool success = true;
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      success &= rokubimini->saveCalibrationParameters();
     }
     return success;
   }

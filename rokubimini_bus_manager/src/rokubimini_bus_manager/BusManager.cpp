@@ -99,9 +99,16 @@ bool RokubiminiBusManager::initialDeviceCalibration()
     ROS_WARN("[%s] Bus Manager could not set adc range.", name_.c_str());
     return false;
   }
-  // save calib parameters
-
-  setInitMode();
+  // save calibration parameters
+  if (!saveCalibrationParameters())
+  {
+    ROS_WARN("[%s] Bus Manager could not save calibration parameters.", name_.c_str());
+    return false;
+  }
+  // hardware reset
+  hardwareReset();
+  //setInitMode();
+  // Switch to config mode
   setConfigMode();
 
   // Initial device calibration

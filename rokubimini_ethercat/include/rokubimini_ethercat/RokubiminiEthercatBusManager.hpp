@@ -137,6 +137,14 @@ public:
                           rokubimini::soem_interface::EthercatBusBase* bus) const;
 
   /**
+   * @fn void hardwareReset()
+   *
+   * @brief Reboots all the ethercat devices (init mode).
+   *
+   */
+  void hardwareReset() override;
+
+  /**
    * @fn void setInitMode()
    *
    * @brief Sets all the ethercat devices in init mode.

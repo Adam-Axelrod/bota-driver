@@ -78,6 +78,14 @@ public:
   bool addRokubiminiToBus(const std::shared_ptr<RokubiminiSerial>& rokubimini) const;
 
   /**
+   * @fn void hardwareReset()
+   *
+   * @brief Reboots all the serial devices (hardware reset).
+   *
+   */
+  void hardwareReset() override;
+
+  /**
    * @fn void setInitMode()
    *
    * @brief Sets all the serial devices in init mode.

@@ -295,7 +295,6 @@ public:
    *
    * @return True if the operation was successful.
    */
-
   bool setHardwareReset();
 
   /**
@@ -320,7 +319,7 @@ public:
   bool saveConfigParameter() override;
 
   /**
-   * @fn bool saveCalibParameter()
+   * @fn bool saveCalibrationParameters()
    *
    * @brief Saves the current calibration to the device.
    *
@@ -328,7 +327,7 @@ public:
    * successfully saved in the device.
    *
    */
-  bool saveCalibParameter() override;
+  bool saveCalibrationParameters() override;
 
   /**
    * @fn bool setAdcRange(const unsigned int range)

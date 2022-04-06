@@ -491,7 +491,7 @@ public:
   bool saveConfigParameter();
 
   /**
-   * @fn bool saveCalibParameter()
+   * @fn bool saveCalibrationParameters()
    *
    * @brief Saves the current Calibration to the device.
    *
@@ -499,7 +499,7 @@ public:
    * successfully saved in the device.
    *
    */
-  bool saveCalibParameter();
+  bool saveCalibrationParameters();
 
   /**
    * @fn bool setAdcRange(const unsigned int range)

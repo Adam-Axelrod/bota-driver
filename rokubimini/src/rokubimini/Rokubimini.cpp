@@ -105,7 +105,7 @@ bool Rokubimini::setCalibrations()
     ROS_ERROR_STREAM("Failed to perform system offset calibration for device " << getName());
     return false;
   }
-  if (!saveCalibParameter())
+  if (!saveCalibrationParameters())
   {
     ROS_ERROR_STREAM("Failed to save calibration parameters for device " << getName());
     return false;

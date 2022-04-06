@@ -433,13 +433,15 @@ bool RokubiminiEthercatSlave::saveConfigParameter()
   return success;
 }
 
-bool RokubiminiEthercatSlave::saveCalibParameter()
+bool RokubiminiEthercatSlave::saveCalibrationParameters()
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   ROS_DEBUG("[%s] Saving calibration parameters", name_.c_str());
   bool success = true;
   /* to save calibration parameters the calibration passphrase needed to be set */
-  success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_PASSPHRASE, false, 0x87654321);
+  calibration::SensorCalibration sensor_calibration;
+  success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_PASSPHRASE, false,
+                          sensor_calibration.getPassPhrase());
   success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_RETAIN_CALIBRATION);
   uint8_t status;
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
@@ -452,7 +454,7 @@ bool RokubiminiEthercatSlave::saveCalibParameter()
   sendSdoRead(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_PASSPHRASE, false, passPhrase);
   if (passPhrase != 0)
   {
-    ROS_ERROR("[%s] Could not save calibration parameters on device. Passphrase did not resetted, %u", name_.c_str(),
+    ROS_ERROR("[%s] Could not save calibration parameters on device. Passphrase did not reset, %u", name_.c_str(),
               passPhrase);
     return false;
   }
