@@ -68,46 +68,53 @@ void Rokubimini::startupWithCommunication()
   postSetupConfiguration();
 }
 
-bool Rokubimini::setCalibrations()
+bool Rokubimini::runProductionCalibration()
 {
   preSetupConfiguration();
+  ROS_INFO_STREAM("[runProductionCalibration] Set force torque filter parameters.");
   if (configuration_.hasForceTorqueFilter())
   {
     setForceTorqueFilter(configuration_.getForceTorqueFilter());
   }
   else
   {
-    ROS_ERROR_STREAM("To perform calibration you need to setup filters");
+    ROS_ERROR_STREAM("[runProductionCalibration] To perform calibration you need to setup filters");
+    return false;
   }
+  ROS_INFO_STREAM("[runProductionCalibration] Save configuration parameters.");
   if (!saveConfigParameter())
   {
-    ROS_ERROR_STREAM("Failed to save configuration parameters for device " << getName());
+    ROS_ERROR_STREAM("[runProductionCalibration] Failed to save configuration parameters for device " << getName());
     return false;
   }
-
+  ROS_INFO_STREAM("[runProductionCalibration] DAC offset calibration.");
   if (!dacOffsetCalibration())
   {
-    ROS_ERROR_STREAM("Failed to perform DAC offset calibration for device " << getName());
+    ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform DAC offset calibration for device " << getName());
     return false;
   }
+  ROS_INFO_STREAM("[runProductionCalibration] Internal offset calibration.");
   if (!internalOffsetCalibration())
   {
-    ROS_ERROR_STREAM("Failed to perform internal offset calibration for device " << getName());
+    ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform internal offset calibration for device " << getName());
     return false;
   }
+  ROS_INFO_STREAM("[runProductionCalibration] Internal gain calibration.");
   if (!internalGainCalibration())
   {
-    ROS_ERROR_STREAM("Failed to perform internal gain calibration for device " << getName());
+    ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform internal gain calibration for device " << getName());
     return false;
   }
+  ROS_INFO_STREAM("[runProductionCalibration] System offset calibration.");
   if (!systemOffsetCalibration())
   {
-    ROS_ERROR_STREAM("Failed to perform system offset calibration for device " << getName());
+    ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform system offset calibration for device " << getName());
     return false;
   }
+  ROS_INFO_STREAM("[runProductionCalibration] Save calibration parameters.");
   if (!saveCalibrationParameters())
   {
-    ROS_ERROR_STREAM("Failed to save calibration parameters for device " << getName());
+    ROS_ERROR_STREAM("[runProductionCalibration] Failed to save calibration parameters for device " << getName());
     return false;
   }
   postSetupConfiguration();

@@ -156,6 +156,27 @@ bool RokubiminiSerialCommandSave::formatCommand(std::string& formattedString)
   return true;
 }
 
+bool RokubiminiSerialCommandCalibrateDac::formatCommand(std::string& formattedString)
+{
+  formattedString.clear();
+  formattedString.assign(formatString_);
+  return true;
+}
+
+bool RokubiminiSerialCommandAdcOffsetCalibration::formatCommand(std::string& formattedString)
+{
+  formattedString.clear();
+  formattedString.assign(formatString_);
+  return true;
+}
+
+bool RokubiminiSerialCommandAdcGainCalibration::formatCommand(std::string& formattedString)
+{
+  formattedString.clear();
+  formattedString.assign(formatString_);
+  return true;
+}
+
 bool RokubiminiSerialCommandLoad::formatCommand(std::string& formattedString)
 {
   formattedString.clear();

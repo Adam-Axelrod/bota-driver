@@ -545,6 +545,22 @@ public:
   }
 
   /**
+   * @fn virtual void runProductionCalibration()
+   *
+   * @brief run the internal (production) calibration on all Rokubimini devices.
+   *
+   */
+  inline bool runProductionCalibration() const
+  {
+    bool success = true;
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      success &= rokubimini->runProductionCalibration();
+    }
+    return success;
+  }
+
+  /**
    * @fn virtual void updateProcessReading()
    *
    * @brief Updates all \a Rokubimini instances with new measurements.

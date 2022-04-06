@@ -197,13 +197,13 @@ public:
   void startupWithoutCommunication();
 
   /**
-   * @fn virtual void setCalibrations()
+   * @fn virtual void runProductionCalibration()
    *
    * @brief Starts up a Rokubimini device after setting calibrations
    *
    *
    */
-  bool setCalibrations();
+  bool runProductionCalibration();
 
   /**
    * @fn virtual void startupWithCommunication()

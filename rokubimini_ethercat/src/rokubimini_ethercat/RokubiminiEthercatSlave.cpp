@@ -464,7 +464,7 @@ bool RokubiminiEthercatSlave::saveCalibrationParameters()
 bool RokubiminiEthercatSlave::dacOffsetCalibration()
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_DEBUG("[%s] Calibrating Offset for DAC", name_.c_str());
+  ROS_INFO("[%s] Calibrating Offset for DAC", name_.c_str());
   bool success = true;
   uint8_t adc_range;
   success &= sendSdoRead(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_ADC_RANGE, false, adc_range);
@@ -484,7 +484,7 @@ bool RokubiminiEthercatSlave::dacOffsetCalibration()
 bool RokubiminiEthercatSlave::internalOffsetCalibration()
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_DEBUG("[%s] Calibrating internal Offset", name_.c_str());
+  ROS_INFO("[%s] Calibrating internal Offset", name_.c_str());
   bool success = true;
   success &=
       sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_INTERNAL_OFFSET_CALIBRATION);
@@ -501,7 +501,7 @@ bool RokubiminiEthercatSlave::internalOffsetCalibration()
 bool RokubiminiEthercatSlave::internalGainCalibration()
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_DEBUG("[%s] Calibrating internal Gain", name_.c_str());
+  ROS_INFO("[%s] Calibrating internal Gain", name_.c_str());
   bool success = true;
   success &=
       sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_INTERNAL_GAIN_CALIBRATION);
@@ -518,7 +518,7 @@ bool RokubiminiEthercatSlave::internalGainCalibration()
 bool RokubiminiEthercatSlave::systemOffsetCalibration()
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_DEBUG("[%s] Calibrating System Offset", name_.c_str());
+  ROS_INFO("[%s] Calibrating System Offset", name_.c_str());
   bool success = true;
   success &=
       sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_SYSTEM_OFFSET_CALIBRATION);

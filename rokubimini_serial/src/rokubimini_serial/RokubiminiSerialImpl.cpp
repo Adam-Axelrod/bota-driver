@@ -1192,9 +1192,16 @@ bool RokubiminiSerialImpl::dacOffsetCalibration()
   {
     return false;
   }
-
+  ROS_INFO("[%s] DAC offset calibration", name_.c_str());
+  auto dac_offset = RokubiminiSerialCommandCalibrateDac();
+  std::string str;
+  if (!dac_offset.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the set DAC offset command", name_.c_str());
+    return false;
+  }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial("A");
+  bool success = sendCommand(str);
   lock.unlock();
   return success;
 }
@@ -1205,9 +1212,16 @@ bool RokubiminiSerialImpl::internalOffsetCalibration()
   {
     return false;
   }
-
+  ROS_INFO("[%s] ADC offset calibration", name_.c_str());
+  auto adc_offset = RokubiminiSerialCommandAdcOffsetCalibration();
+  std::string str;
+  if (!adc_offset.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the set ADC offset command", name_.c_str());
+    return false;
+  }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial("o");
+  bool success = sendCommand(str);
   lock.unlock();
   return success;
 }
@@ -1218,9 +1232,16 @@ bool RokubiminiSerialImpl::internalGainCalibration()
   {
     return false;
   }
-
+  ROS_INFO("[%s] ADC gain calibration", name_.c_str());
+  auto adc_gain = RokubiminiSerialCommandAdcGainCalibration();
+  std::string str;
+  if (!adc_gain.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the set ADC gain command", name_.c_str());
+    return false;
+  }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial("g");
+  bool success = sendCommand(str);
   lock.unlock();
   return success;
 }
@@ -1231,9 +1252,16 @@ bool RokubiminiSerialImpl::systemOffsetCalibration()
   {
     return false;
   }
-
+  ROS_INFO("[%s] System offset calibration", name_.c_str());
+  auto adc_gain = RokubiminiSerialCommandAdcOffsetCalibration();
+  std::string str;
+  if (!adc_gain.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the set system offset command", name_.c_str());
+    return false;
+  }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial("o");
+  bool success = sendCommand(str);
   lock.unlock();
   return success;
 }
