@@ -10,7 +10,7 @@
     <param name="num_spinners" type="int" value="1" />
     <param name="ethercat_bus" type="string" value="enx3c8cf8fb1b86" />
     <param name="rokubiminis/ft_sensor1/name" type="string" value="ft_sensor1" />
-    <param name="rokubiminis/ft_sensor1/product_name" type="string" value="BFT-ROKS-ECAT-M8" />
+    <param name="rokubiminis/ft_sensor1/product_name" type="string" value="BFT-ROKA-ECAT-M8" />
     <rosparam ns="rokubiminis/ft_sensor1" command="load" file="$(find bota_driver_testing)/config/rokubimini_sensor_test_51.yaml" />
     <param name="rokubiminis/ft_sensor1/ethercat_address" type="int" value="1" />
   </node>
@@ -27,8 +27,8 @@
     <param name="topic_name" value="/bus1/ft_sensor1/ft_sensor_readings/wrench" />
     <param name="test_duration" value="30.0" />
     <param name="max_sigma_fxy" value="0.6" />
-    <param name="max_sigma_fz" value="0.5" />
-    <param name="max_sigma_txy" value="0.01" />
+    <param name="max_sigma_fz" value="0.6" />
+    <param name="max_sigma_txy" value="0.014" />
     <param name="max_sigma_tz" value="0.005" />
   </test>
 </launch>
