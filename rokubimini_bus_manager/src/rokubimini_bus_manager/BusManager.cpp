@@ -14,13 +14,16 @@ bool RokubiminiBusManager::init()
     return false;
   }
 
-  if (!isProduction_) {
+  if (!isProduction_)
+  {
     if (!startup())
     {
       ROS_WARN("[%s] Bus Manager could not startup", name_.c_str());
       return false;
     }
-  } else {
+  }
+  else
+  {
     if (!initialDeviceCalibration())
     {
       ROS_WARN("[%s] Bus Manager could not do initial device calibration", name_.c_str());
@@ -91,8 +94,10 @@ bool RokubiminiBusManager::initialDeviceCalibration()
   }
 
   // Prepare initial device calibration.
+  ROS_INFO_STREAM("Prepare initial device calibration");
   // Switch to config mode
   setConfigMode();
+
   // Set adc range
   if (!setAdcRange(0))
   {
@@ -107,7 +112,7 @@ bool RokubiminiBusManager::initialDeviceCalibration()
   }
   // hardware reset
   hardwareReset();
-  //setInitMode();
+  setInitMode();
   // Switch to config mode
   setConfigMode();
 

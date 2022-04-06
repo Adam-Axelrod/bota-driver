@@ -109,6 +109,7 @@ void RokubiminiSerialBusManager::setConfigMode()
     {
       ROS_ERROR("[%s] The Serial device could not switch to configuration mode", rokubimini_serial->getName().c_str());
     }
+    std::this_thread::sleep_for(std::chrono::microseconds(1000000));
   }
 }
 void RokubiminiSerialBusManager::setRunMode()
