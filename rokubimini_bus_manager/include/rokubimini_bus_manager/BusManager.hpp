@@ -515,12 +515,14 @@ public:
    * This method is virtual because it's implementation-specific.
    *
    */
-  inline void setAdcRange(const unsigned int range) const
+  inline bool setAdcRange(const unsigned int range) const
   {
+    bool success = true;
     for (const auto& rokubimini : rokubiminis_)
     {
-      rokubimini->setAdcRange(range);
+      success &= rokubimini->setAdcRange(range);
     }
+    return success;
   }
 
   /**

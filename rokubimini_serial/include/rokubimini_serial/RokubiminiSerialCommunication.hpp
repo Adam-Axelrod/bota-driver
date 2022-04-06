@@ -92,6 +92,19 @@ private:
   uint32_t row_;
 };
 
+class RokubiminiSerialCommandAdcRange : public RokubiminiSerialCommand
+{
+public:
+  RokubiminiSerialCommandAdcRange() = delete;
+  RokubiminiSerialCommandAdcRange(const uint8_t& range);
+
+  bool formatCommand(std::string& formattedString) override;
+
+private:
+  const std::string formatString_ = "j,%u";
+  uint8_t range_;
+};
+
 class RokubiminiSerialCommandHardReset : public RokubiminiSerialCommand
 {
 public:

@@ -979,7 +979,6 @@ bool RokubiminiSerialImpl::setRunMode()
 
 bool RokubiminiSerialImpl::setHardwareReset()
 {
-  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
   auto hard_reset_command = RokubiminiSerialCommandHardReset();
   std::string str;
   if (!hard_reset_command.formatCommand(str))
@@ -987,6 +986,7 @@ bool RokubiminiSerialImpl::setHardwareReset()
     ROS_ERROR("[%s] Could not format the hardware reset command", name_.c_str());
     return false;
   }
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
   bool success = writeSerial(str);
   lock.unlock();
   return success;
@@ -1175,17 +1175,17 @@ bool RokubiminiSerialImpl::setAdcRange(const unsigned int range)
     return false;
   }
   ROS_INFO("[%s] Setting ADC range: %u", name_.c_str(), range);
-  char buffer[100];
-  int ret = sprintf(buffer, "j,%u", range);
-
-  if (ret < 0)
+  auto set_adc_range = RokubiminiSerialCommandAdcRange(range);
+  std::string str;
+  if (!set_adc_range.formatCommand(str))
   {
-    ROS_ERROR("[%s] sprintf failed to write data", name_.c_str());
+    ROS_ERROR("[%s] Could not format the set adc range command", name_.c_str());
     return false;
   }
-  std::string str(buffer);
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = writeSerial(str);
+  // TODO: use send command instead (parse ack)
+  bool success = sendCommand(str);
+  //bool success = writeSerial(str);
   lock.unlock();
   return success;
 }

@@ -101,6 +101,26 @@ bool RokubiminiSerialCommandSensorCalibrationRow::formatCommand(std::string& for
   return true;
 }
 
+RokubiminiSerialCommandAdcRange::RokubiminiSerialCommandAdcRange(const uint8_t& range)
+: range_(range)
+{
+}
+
+bool RokubiminiSerialCommandAdcRange::formatCommand(std::string& formattedString)
+{
+  char buffer[100];
+  int bytes_count = sprintf(buffer, formatString_.c_str(), range_);
+
+  if (bytes_count < 0)
+  {
+    ROS_ERROR("Failed to format ADC range command");
+    return false;
+  }
+  formattedString.clear();
+  formattedString.assign(buffer, bytes_count);
+  return true;
+}
+
 bool RokubiminiSerialCommandHardReset::formatCommand(std::string& formattedString)
 {
   formattedString.clear();
