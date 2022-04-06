@@ -551,7 +551,7 @@ protected:
    * service" callback.
    *
    */
-  const static uint32_t TOTAL_NUMBER_OF_WRENCH_MESSAGES = 100;
+  const static uint32_t TOTAL_NUMBER_OF_WRENCH_MESSAGES = 50;
 
   /**
    * @var eigen::Matrix<double, 6, Dynamic> resetServiceWrenchSamples_
