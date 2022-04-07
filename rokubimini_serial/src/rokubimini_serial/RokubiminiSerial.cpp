@@ -367,62 +367,104 @@ bool RokubiminiSerial::resetWrenchCallback(rokubimini_msgs::ResetWrench::Request
 {
   ROS_INFO("[%s] Reseting sensor measurements...", name_.c_str());
 
-  // initialize all variables to zero
-  wrenchMessageCount_ = 0;
-  // enable the computation of the mean wrench
-  computeMeanWrenchFlag_ = true;
-  // wait for computing the mean of wrench measurements
-  while (wrenchMessageCount_ != TOTAL_NUMBER_OF_WRENCH_MESSAGES)
-    ;
-  // disable the computation of the mean wrench
-  computeMeanWrenchFlag_ = false;
-
-  if (!setConfigMode())
-  {
-    ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
-    response.success = false;
-    return true;
-  }
-  geometry_msgs::Wrench wrench;
-  Eigen::Matrix<double, 6, 1> mean_wrench;
-  // lock to get the mean wrench offset value
-  {
-    std::lock_guard<std::recursive_mutex> lock(meanWrenchOffsetMutex_);
-    mean_wrench = resetServiceWrenchSamples_.rowwise().mean();
-    wrench.force.x = mean_wrench(0, 0);
-    wrench.force.y = mean_wrench(1, 0);
-    wrench.force.z = mean_wrench(2, 0);
-    wrench.torque.x = mean_wrench(3, 0);
-    wrench.torque.y = mean_wrench(4, 0);
-    wrench.torque.z = mean_wrench(5, 0);
-  }
-
-  geometry_msgs::Wrench desired_wrench = request.desired_wrench;
-  auto current_offset = configuration_.getForceTorqueOffset();
+  bool success = false;
+  unsigned int count = 0;
   Eigen::Matrix<double, 6, 1> new_offset;
-  // new offset = current offset + desired offset - current wrench measurements
-  new_offset(0, 0) = desired_wrench.force.x - wrench.force.x + current_offset(0, 0);
-  new_offset(1, 0) = desired_wrench.force.y - wrench.force.y + current_offset(1, 0);
-  new_offset(2, 0) = desired_wrench.force.z - wrench.force.z + current_offset(2, 0);
-  new_offset(3, 0) = desired_wrench.torque.x - wrench.torque.x + current_offset(3, 0);
-  new_offset(4, 0) = desired_wrench.torque.y - wrench.torque.y + current_offset(4, 0);
-  new_offset(5, 0) = desired_wrench.torque.z - wrench.torque.z + current_offset(5, 0);
-  ROS_DEBUG_STREAM("[" << getName() << "] "
-                       << "New offset is: " << new_offset);
-  if (!setForceTorqueOffset(new_offset))
+
+  while (!success and count < 8)
   {
-    ROS_ERROR("[%s] Could not write new offset to device", name_.c_str());
-    response.success = false;
-    return true;
+    // initialize all variables to zero
+    wrenchMessageCount_ = 0;
+    // enable the computation of the mean wrench
+    computeMeanWrenchFlag_ = true;
+    // wait for computing the mean of wrench measurements
+    while (wrenchMessageCount_ != TOTAL_NUMBER_OF_WRENCH_MESSAGES)
+      ;
+    // disable the computation of the mean wrench
+    computeMeanWrenchFlag_ = false;
+
+    if (!setConfigMode())
+    {
+      ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
+      response.success = false;
+      return true;
+    }
+    geometry_msgs::Wrench wrench;
+    Eigen::Matrix<double, 6, 1> mean_wrench;
+    // lock to get the mean wrench offset value
+    {
+      std::lock_guard<std::recursive_mutex> lock(meanWrenchOffsetMutex_);
+      mean_wrench = resetServiceWrenchSamples_.rowwise().mean();
+      wrench.force.x = mean_wrench(0, 0);
+      wrench.force.y = mean_wrench(1, 0);
+      wrench.force.z = mean_wrench(2, 0);
+      wrench.torque.x = mean_wrench(3, 0);
+      wrench.torque.y = mean_wrench(4, 0);
+      wrench.torque.z = mean_wrench(5, 0);
+    }
+
+    geometry_msgs::Wrench desired_wrench = request.desired_wrench;
+    auto current_offset = configuration_.getForceTorqueOffset();
+    // new offset = current offset + desired offset - current wrench measurements
+    new_offset(0, 0) = desired_wrench.force.x - wrench.force.x + current_offset(0, 0);
+    new_offset(1, 0) = desired_wrench.force.y - wrench.force.y + current_offset(1, 0);
+    new_offset(2, 0) = desired_wrench.force.z - wrench.force.z + current_offset(2, 0);
+    new_offset(3, 0) = desired_wrench.torque.x - wrench.torque.x + current_offset(3, 0);
+    new_offset(4, 0) = desired_wrench.torque.y - wrench.torque.y + current_offset(4, 0);
+    new_offset(5, 0) = desired_wrench.torque.z - wrench.torque.z + current_offset(5, 0);
+    ROS_DEBUG_STREAM("[" << getName() << "] "
+                         << "New offset is: " << new_offset);
+    if (!setForceTorqueOffset(new_offset))
+    {
+      ROS_ERROR("[%s] Could not write new offset to device", name_.c_str());
+      response.success = false;
+      return true;
+    }
+    if (!setRunMode())
+    {
+      ROS_ERROR("[%s] Device could not switch to run mode", name_.c_str());
+      response.success = false;
+      return true;
+    }
+    configuration_.setForceTorqueOffset(new_offset);
+
+    // initialize all variables to zero
+    wrenchMessageCount_ = 0;
+    // enable the computation of the mean wrench
+    computeMeanWrenchFlag_ = true;
+    // wait for computing the mean of wrench measurements
+    while (wrenchMessageCount_ != TOTAL_NUMBER_OF_WRENCH_MESSAGES)
+      ;
+    // disable the computation of the mean wrench
+    computeMeanWrenchFlag_ = false;
+
+    // lock to get the mean wrench offset value
+    {
+      std::lock_guard<std::recursive_mutex> lock(meanWrenchOffsetMutex_);
+      mean_wrench = resetServiceWrenchSamples_.rowwise().mean();
+    }
+    success = true;
+    Eigen::Vector3d forceError;
+    forceError << mean_wrench(0, 0) - desired_wrench.force.x, mean_wrench(1, 0) - desired_wrench.force.y,
+        mean_wrench(2, 0) - desired_wrench.force.z;
+    if (forceError.norm() > 0.2)
+    {
+      ROS_DEBUG_STREAM("Could not reset wrench. Force error" << forceError);
+      success = false;
+    }
+
+    Eigen::Vector3d torqueError;
+    torqueError << mean_wrench(3, 0) - desired_wrench.torque.x, mean_wrench(4, 0) - desired_wrench.torque.y,
+        mean_wrench(5, 0) - desired_wrench.torque.z;
+    if (torqueError.norm() > 0.01)
+    {
+      ROS_DEBUG_STREAM("Could not reset wrench. Torque error" << torqueError);
+      success = false;
+    }
+    count++;
   }
-  if (!setRunMode())
-  {
-    ROS_ERROR("[%s] Device could not switch to run mode", name_.c_str());
-    response.success = false;
-    return true;
-  }
-  response.success = true;
-  configuration_.setForceTorqueOffset(new_offset);
+
+  response.success = success;
   ROS_INFO("[%s] Sensor measurements are reset successfully", name_.c_str());
   return true;
 }
