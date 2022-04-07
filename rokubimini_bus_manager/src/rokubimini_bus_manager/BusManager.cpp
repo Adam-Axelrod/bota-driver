@@ -94,9 +94,10 @@ bool RokubiminiBusManager::initialDeviceCalibration()
   }
 
   // Prepare initial device calibration.
-  ROS_INFO_STREAM("Prepare initial device calibration");
+  ROS_INFO("[%s] Prepare initial device calibration", name_.c_str());
   // Switch to config mode
   setConfigMode();
+  startupWithCommunication();
 
   // Set adc range
   if (!setAdcRange(0))

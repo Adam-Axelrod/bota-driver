@@ -92,7 +92,7 @@ bool RokubiminiEthercatBusManager::addRokubiminiToBus(const std::shared_ptr<Roku
 
 void RokubiminiEthercatBusManager::hardwareReset()
 {
-  ROS_INFO_STREAM("Hardware reset");
+  ROS_INFO("[%s] Hardware reset", name_.c_str());
   setBusInit();
   setBusPreOperational();
   setBusSafeOperational();
@@ -101,17 +101,14 @@ void RokubiminiEthercatBusManager::hardwareReset()
 
 void RokubiminiEthercatBusManager::setInitMode()
 {
-  ROS_INFO_STREAM("setting to INIT");
   setBusInit();
 }
 void RokubiminiEthercatBusManager::setConfigMode()
 {
-  ROS_INFO_STREAM("setting to CONFIG");
   setBusPreOperational();
 }
 void RokubiminiEthercatBusManager::setRunMode()
 {
-  ROS_INFO_STREAM("setting to RUN");
   setBusSafeOperational();
   setBusOperational();
 }

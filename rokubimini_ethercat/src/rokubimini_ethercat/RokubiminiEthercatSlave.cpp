@@ -169,25 +169,6 @@ bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range)
   return success;
 }
 
-bool RokubiminiEthercatSlave::setAdcRange(const unsigned int range)
-{
-  std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_INFO("[%s] Setting ADC range: %u", name_.c_str(), range);
-  bool success = true;
-  success &=
-      sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_ADC_RANGE, false, static_cast<uint8_t>(range));
-
-  ROS_INFO("[%s] Read status.", name_.c_str());
-  uint8_t status;
-  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
-  if (status != 0)
-  {
-    ROS_ERROR("[%s] Could not set ADC range on device. Status value is: %u", name_.c_str(), status);
-    return false;
-  }
-  return success;
-}
-
 bool RokubiminiEthercatSlave::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
@@ -283,8 +264,6 @@ bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCali
 bool RokubiminiEthercatSlave::setConfigMode()
 {
   setState(EC_STATE_PRE_OP);
-  // Sleep for some time to give the slave time to execute the pre-op cb
-  std::this_thread::sleep_for(std::chrono::milliseconds(500));
   if (!waitForState(EC_STATE_PRE_OP))
   {
     ROS_ERROR("[%s] Slave failed to switch to PREOP state", name_.c_str());
@@ -470,6 +449,24 @@ bool RokubiminiEthercatSlave::saveCalibrationParameters()
   return success;
 }
 
+bool RokubiminiEthercatSlave::setAdcRange(const unsigned int range)
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  ROS_INFO("[%s] Setting ADC range to %u.", name_.c_str(), range);
+  bool success = true;
+  success &=
+      sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_ADC_RANGE, false, static_cast<uint8_t>(range));
+
+  uint8_t status;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
+  if (status != 0)
+  {
+    ROS_ERROR("[%s] Could not set ADC range on device. Status value is: %u", name_.c_str(), status);
+    return false;
+  }
+  return success;
+}
+
 bool RokubiminiEthercatSlave::dacOffsetCalibration()
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
@@ -478,11 +475,9 @@ bool RokubiminiEthercatSlave::dacOffsetCalibration()
   uint8_t adc_range;
   success &= sendSdoRead(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_ADC_RANGE, false, adc_range);
   ROS_INFO("[%s] Performing DAC calib with adc_range: %u", name_.c_str(), adc_range);
-  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_DAC_OFFSET_CALIBRATION);
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_DAC_OFFSET_CALIBRATION,
+                          60000000);
 
-  sleep(1.0);
-
-  ROS_INFO("[%s] Read status.", name_.c_str());
   uint8_t status;
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
   if (status != 0)
@@ -498,8 +493,8 @@ bool RokubiminiEthercatSlave::internalOffsetCalibration()
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   ROS_INFO("[%s] Calibrating internal Offset", name_.c_str());
   bool success = true;
-  success &=
-      sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_INTERNAL_OFFSET_CALIBRATION);
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false,
+                          OD_CONTROL_SID_COMMAND_INTERNAL_OFFSET_CALIBRATION, 2000000);
   uint8_t status;
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
   if (status != 0)
@@ -515,8 +510,8 @@ bool RokubiminiEthercatSlave::internalGainCalibration()
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   ROS_INFO("[%s] Calibrating internal Gain", name_.c_str());
   bool success = true;
-  success &=
-      sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_INTERNAL_GAIN_CALIBRATION);
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false,
+                          OD_CONTROL_SID_COMMAND_INTERNAL_GAIN_CALIBRATION, 2000000);
   uint8_t status;
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
   if (status != 0)
@@ -532,8 +527,8 @@ bool RokubiminiEthercatSlave::systemOffsetCalibration()
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   ROS_INFO("[%s] Calibrating System Offset", name_.c_str());
   bool success = true;
-  success &=
-      sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_SYSTEM_OFFSET_CALIBRATION);
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false,
+                          OD_CONTROL_SID_COMMAND_SYSTEM_OFFSET_CALIBRATION, 2000000);
   uint8_t status;
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
   if (status != 0)
