@@ -172,10 +172,19 @@ bool RokubiminiEthercatSlave::setAngularRateRange(const unsigned int range)
 bool RokubiminiEthercatSlave::setAdcRange(const unsigned int range)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_DEBUG("[%s] Setting ADC range: %u", name_.c_str(), range);
+  ROS_INFO("[%s] Setting ADC range: %u", name_.c_str(), range);
   bool success = true;
   success &=
       sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_ADC_RANGE, false, static_cast<uint8_t>(range));
+
+  ROS_INFO("[%s] Read status.", name_.c_str());
+  uint8_t status;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
+  if (status != 0)
+  {
+    ROS_ERROR("[%s] Could not set ADC range on device. Status value is: %u", name_.c_str(), status);
+    return false;
+  }
   return success;
 }
 
@@ -436,10 +445,8 @@ bool RokubiminiEthercatSlave::saveConfigParameter()
 bool RokubiminiEthercatSlave::saveCalibrationParameters()
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  ROS_DEBUG("[%s] Saving calibration parameters", name_.c_str());
+  ROS_INFO("[%s] Saving calibration parameters", name_.c_str());
   bool success = true;
-  ROS_WARN_STREAM("Saving of configuration parameters is disabled!");
-  return true;
   /* to save calibration parameters the calibration passphrase needed to be set */
   calibration::SensorCalibration sensor_calibration;
   success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_PASSPHRASE, false,
@@ -472,7 +479,10 @@ bool RokubiminiEthercatSlave::dacOffsetCalibration()
   success &= sendSdoRead(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_ADC_RANGE, false, adc_range);
   ROS_INFO("[%s] Performing DAC calib with adc_range: %u", name_.c_str(), adc_range);
   success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_DAC_OFFSET_CALIBRATION);
+
   sleep(1.0);
+
+  ROS_INFO("[%s] Read status.", name_.c_str());
   uint8_t status;
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
   if (status != 0)
