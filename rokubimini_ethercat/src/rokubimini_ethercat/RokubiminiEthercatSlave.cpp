@@ -438,6 +438,8 @@ bool RokubiminiEthercatSlave::saveCalibrationParameters()
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   ROS_DEBUG("[%s] Saving calibration parameters", name_.c_str());
   bool success = true;
+  ROS_WARN_STREAM("Saving of configuration parameters is disabled!");
+  return true;
   /* to save calibration parameters the calibration passphrase needed to be set */
   calibration::SensorCalibration sensor_calibration;
   success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_PASSPHRASE, false,

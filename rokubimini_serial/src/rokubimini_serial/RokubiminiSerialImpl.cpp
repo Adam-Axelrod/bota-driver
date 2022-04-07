@@ -1179,9 +1179,7 @@ bool RokubiminiSerialImpl::setAdcRange(const unsigned int range)
     return false;
   }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  // TODO: use send command instead (parse ack)
   bool success = sendCommand(str);
-  //bool success = writeSerial(str);
   lock.unlock();
   return success;
 }

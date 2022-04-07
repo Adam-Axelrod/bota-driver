@@ -101,8 +101,7 @@ bool RokubiminiSerialCommandSensorCalibrationRow::formatCommand(std::string& for
   return true;
 }
 
-RokubiminiSerialCommandAdcRange::RokubiminiSerialCommandAdcRange(const uint8_t& range)
-: range_(range)
+RokubiminiSerialCommandAdcRange::RokubiminiSerialCommandAdcRange(const uint8_t& range) : range_(range)
 {
 }
 
