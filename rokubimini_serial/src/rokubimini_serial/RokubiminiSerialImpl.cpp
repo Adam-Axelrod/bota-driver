@@ -480,6 +480,7 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
     }
     ROS_DEBUG("[%s] Successful initialization of first communication with baud rate %u", name_.c_str(),
               baudRate_.value);
+    setHardwareReset();
     closeSerialPort();
   }
 
@@ -978,7 +979,7 @@ bool RokubiminiSerialImpl::setRunMode()
 
 bool RokubiminiSerialImpl::setHardwareReset()
 {
-  ROS_INFO("[%s] Hardware reset", name_.c_str());
+  ROS_DEBUG("[%s] Hardware reset", name_.c_str());
   auto hard_reset_command = RokubiminiSerialCommandHardReset();
   std::string str;
   if (!hard_reset_command.formatCommand(str))
@@ -990,8 +991,8 @@ bool RokubiminiSerialImpl::setHardwareReset()
   bool success = true;
   success &= clearReadBuffer();
   success &= writeSerial(str);
-  RokubiminiSerialResponseRegexBoot reg;
-  success &= parseRegexWaitTimeout(reg, 3);
+  //RokubiminiSerialResponseRegexBoot reg;
+  //success &= parseRegexWaitTimeout(reg, 3);
   lock.unlock();
   return success;
 }
