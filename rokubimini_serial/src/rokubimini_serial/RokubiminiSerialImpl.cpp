@@ -991,8 +991,6 @@ bool RokubiminiSerialImpl::setHardwareReset()
   bool success = true;
   success &= clearReadBuffer();
   success &= writeSerial(str);
-  //RokubiminiSerialResponseRegexBoot reg;
-  //success &= parseRegexWaitTimeout(reg, 3);
   lock.unlock();
   return success;
 }
