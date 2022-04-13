@@ -277,5 +277,26 @@ bool RokubiminiSerialResponseRegexSerialNumber::matchInString(const std::string&
   RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "Serial number is: %u", getSerialNumber());
   return success;
 }
+
+bool RokubiminiSerialResponseRegexBoot::matchInString(const std::string& str)
+{
+  bool success = false;
+  std::smatch matches;
+  success = regex_search(str, matches, stringRegex_);
+  if (matches.empty() || !matches.ready())
+  {
+    return false;
+  }
+  ROS_DEBUG("Match size is: %zu", matches.size());
+  for (unsigned i = 0; i < matches.size(); ++i)
+  {
+    ROS_DEBUG_STREAM("match " << i << ": " << matches[i]);
+    ROS_DEBUG_STREAM(" (with a length of " << matches[i].length() << ")");
+  }
+  std::string s = matches[0];
+  ROS_DEBUG_STREAM("String is: " << s);
+
+  return success;
+}
 }  // namespace serial
 }  // namespace rokubimini

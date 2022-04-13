@@ -20,6 +20,8 @@ double RokubiminiEthercatBusManager::loadTimeStep()
     {
       int ft_sampling_rate;
       rokubimini->getForceTorqueSamplingRate(ft_sampling_rate);
+      auto rokubimini_ethercat = std::dynamic_pointer_cast<RokubiminiEthercat>(rokubimini);
+      rokubimini_ethercat->setRunsAsync(true);
       minimumft_sampling_rate = std::min(minimumft_sampling_rate, ft_sampling_rate);
     }
     time_step = 1.0 / static_cast<float>(minimumft_sampling_rate);

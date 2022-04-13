@@ -194,6 +194,7 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     slave->getSerialNumber(serial_number);
     RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "[" << getName() << "] "
                                                                << "S/N: " << serial_number);
+    slave->setSerialNumber(serial_number);
   }
   // Set up the communication IO mapping.
   // Note: ecx_config_map_group(..) requests the slaves to go to SAFE-OP.
@@ -311,11 +312,6 @@ void EthercatBusBase::shutdown()
   {
     setState(EC_STATE_INIT);
     waitForState(EC_STATE_INIT);
-  }
-
-  for (auto& slave : slaves_)
-  {
-    slave->shutdown();
   }
 
   // Close the port.
@@ -476,6 +472,21 @@ EthercatBusBase::PdoSizeMap EthercatBusBase::getHardwarePdoSizes()
   }
 
   return pdo_map;
+}
+
+uint8_t EthercatBusBase::getSlaveState(uint16_t slave)
+{
+  std::lock_guard<std::recursive_mutex> guard(contextMutex_);
+  assert(static_cast<int>(slave) <= getNumberOfSlaves());
+  ecx_readstate(&ecatContext_);
+  return ecatSlavelist_[slave].state;
+}
+
+uint16_t EthercatBusBase::getSlaveALStatusCode(uint16_t slave)
+{
+  std::lock_guard<std::recursive_mutex> guard(contextMutex_);
+  assert(static_cast<int>(slave) <= getNumberOfSlaves());
+  return ecatContext_.slavelist[slave].ALstatuscode;
 }
 
 EthercatBusBase::PdoSizePair EthercatBusBase::getHardwarePdoSizes(const uint16_t slave)

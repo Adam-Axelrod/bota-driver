@@ -1,6 +1,8 @@
 #include <rokubimini_ethercat/RokubiminiEthercat.hpp>
 #include <csignal>
 #include <thread>
+#include <diagnostic_updater/DiagnosticStatusWrapper.h>
+#include <diagnostic_msgs/DiagnosticArray.h>
 
 namespace rokubimini
 {
@@ -66,6 +68,8 @@ void RokubiminiEthercat::updateProcessReading()
 void RokubiminiEthercat::shutdownWithCommunication()
 {
   slavePtr_->shutdown();
+  // publish the last diagnostics before shutdown
+  connectionStatusUpdater_->force_update();
 }
 
 bool RokubiminiEthercat::deviceIsMissing() const
@@ -152,6 +156,7 @@ using RokubiminiReadingRos = rokubimini_msgs::msg::Reading;
 using RokubiminiWrenchRos = geometry_msgs::msg::WrenchStamped;
 using RokubiminiImuRos = sensor_msgs::msg::Imu;
 using RokubiminiTemperatureRos = sensor_msgs::msg::Temperature;
+using DiagnosticArrayRos = diagnostic_msgs::msg::DiagnosticArray;
 void RokubiminiEthercat::createRosPublishers()
 {
   readingPublisher_ = nh_->create_publisher<RokubiminiReadingRos>(
@@ -165,8 +170,14 @@ void RokubiminiEthercat::createRosPublishers()
 
   temperaturePublisher_ = nh_->create_publisher<RokubiminiTemperatureRos>(
       std::string(nh_->get_name()) + "/" + getName() + "/ft_sensor_readings/temperature", 1);
+
+  dataFlagsDiagnosticsPublisher_ = nh_->create_publisher<DiagnosticArrayRos>("/diagnostics", 1);
 }
 
+void RokubiminiEthercat::setRunsAsync(bool runsAsync)
+{
+  slavePtr_->setRunsAsync(runsAsync);
+}
 void RokubiminiEthercat::publishRosMessages()
 {
   auto reading = getReading();
@@ -203,6 +214,8 @@ void RokubiminiEthercat::publishRosMessages()
   wrenchPublisher_->publish(reading.getWrench());
   imuPublisher_->publish(reading.getImu());
   temperaturePublisher_->publish(reading.getTemperature());
+  // update the data flags to be used by diagnostics
+  slavePtr_->updateDataFlags();
 }
 
 void RokubiminiEthercat::signalShutdown()
@@ -210,6 +223,54 @@ void RokubiminiEthercat::signalShutdown()
   // wait a small amount of time so that the callback can return the result to the user.
   std::this_thread::sleep_for(std::chrono::microseconds(500));
   kill(getpid(), SIGINT);
+}
+
+void RokubiminiEthercat::updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+{
+  slavePtr_->updateConnectionStatus(stat);
+}
+
+void RokubiminiEthercat::createRosDiagnostics()
+{
+  connectionStatusUpdater_ = std::make_shared<diagnostic_updater::Updater>();
+  unsigned int serial_number;
+  getSerialNumber(serial_number);
+  connectionStatusUpdater_->setHardwareID(std::to_string(serial_number));
+  connectionStatusUpdater_->add(getName() + ": Status", this, &RokubiminiEthercat::updateConnectionStatus);
+  // create the timer for the data flags diagnostics
+  dataFlagsDiagnosticsTimer_ = std::make_shared<rclcpp::Timer>(
+      nh_->createTimer(rclcpp::Duration(0.1), &RokubiminiEthercat::publishDataFlagsDiagnostics, this));
+}
+
+void RokubiminiEthercat::publishRosDiagnostics()
+{
+  publishConnectionStatusDiagnostics();
+}
+
+void RokubiminiEthercat::publishConnectionStatusDiagnostics()
+{
+  connectionStatusUpdater_->update();
+}
+
+void RokubiminiEthercat::publishDataFlagsDiagnostics(const rclcpp::TimerEvent& event)
+{
+  // publish the Data Status Diagnostics
+  diagnostic_updater::DiagnosticStatusWrapper stat;
+  slavePtr_->createDataFlagsDiagnostics(stat);
+  // reset the data flags
+  slavePtr_->resetDataFlags();
+  // set the namespace of the diagnostics status
+  stat.name = nh_->getNamespace().substr(1) + ": " + getName() + ": Data Flags";
+  // set the hardware ID
+  unsigned int serial_number;
+  getSerialNumber(serial_number);
+  stat.hardware_id = std::to_string(serial_number);
+  // create the diagnostics array and fill it with the Diagnostics Status message
+  diagnostic_msgs::DiagnosticArray diagnostics_array;
+  diagnostics_array.status.emplace_back(stat);
+  // fill the Header
+  diagnostics_array.header.stamp = ros::Time::now();
+  dataFlagsDiagnosticsPublisher_->publish(diagnostics_array);
 }
 
 bool RokubiminiEthercat::firmwareUpdateCallback(
@@ -230,61 +291,103 @@ bool RokubiminiEthercat::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::sr
                                              std::shared_ptr<rokubimini_msgs::srv::ResetWrench::Response> response)
 {
   RCLCPP_INFO(nh_->get_logger(), "Reseting sensor measurements...");
-
-  // initialize all variables to zero
-  wrenchMessageCount_ = 0;
-  // enable the computation of the mean wrench
-  computeMeanWrenchFlag_ = true;
-  // wait for computing the mean of wrench measurements
-  while (wrenchMessageCount_ != TOTAL_NUMBER_OF_WRENCH_MESSAGES)
-    ;
-  // disable the computation of the mean wrench
-  computeMeanWrenchFlag_ = false;
-  if (!setConfigMode())
-  {
-    RCLCPP_ERROR(nh_->get_logger(), "Device could not switch to config mode");
-    response->success = false;
-    return true;
-  }
-  geometry_msgs::msg::Wrench wrench;
-  Eigen::Matrix<double, 6, 1> mean_wrench;
-  // lock to get the mean wrench offset value
-  {
-    std::lock_guard<std::recursive_mutex> lock(meanWrenchOffsetMutex_);
-    mean_wrench = resetServiceWrenchSamples_.rowwise().mean();
-    wrench.force.x = mean_wrench(0, 0);
-    wrench.force.y = mean_wrench(1, 0);
-    wrench.force.z = mean_wrench(2, 0);
-    wrench.torque.x = mean_wrench(3, 0);
-    wrench.torque.y = mean_wrench(4, 0);
-    wrench.torque.z = mean_wrench(5, 0);
-  }
-  geometry_msgs::msg::Wrench desired_wrench = request->desired_wrench;
-  auto current_offset = configuration_.getForceTorqueOffset();
+  bool success = false;
+  unsigned int count = 0;
   Eigen::Matrix<double, 6, 1> new_offset;
-  // new offset = current wrench measurements + current offset - desired offset
-  new_offset(0, 0) = desired_wrench.force.x - wrench.force.x + current_offset(0, 0);
-  new_offset(1, 0) = desired_wrench.force.y - wrench.force.y + current_offset(1, 0);
-  new_offset(2, 0) = desired_wrench.force.z - wrench.force.z + current_offset(2, 0);
-  new_offset(3, 0) = desired_wrench.torque.x - wrench.torque.x + current_offset(3, 0);
-  new_offset(4, 0) = desired_wrench.torque.y - wrench.torque.y + current_offset(4, 0);
-  new_offset(5, 0) = desired_wrench.torque.z - wrench.torque.z + current_offset(5, 0);
-  RCLCPP_DEBUG_STREAM(nh_->get_logger(), "[" << getName() << "] "
-                                             << "New offset is: " << new_offset);
-  if (!setForceTorqueOffset(new_offset))
+
+  while (!success and count < 8)
   {
-    RCLCPP_ERROR(nh_->get_logger(), "Could not write new offset to device");
-    response->success = false;
-    return true;
+    // initialize all variables to zero
+    wrenchMessageCount_ = 0;
+    // enable the computation of the mean wrench
+    computeMeanWrenchFlag_ = true;
+    // wait for computing the mean of wrench measurements
+    while (wrenchMessageCount_ != TOTAL_NUMBER_OF_WRENCH_MESSAGES)
+      ;
+    // disable the computation of the mean wrench
+    computeMeanWrenchFlag_ = false;
+    if (!setConfigMode())
+    {
+      RCLCPP_ERROR(nh_->get_logger(), "Device could not switch to config mode");
+      response->success = false;
+      return true;
+    }
+    geometry_msgs::msg::Wrench wrench;
+    Eigen::Matrix<double, 6, 1> mean_wrench;
+    // lock to get the mean wrench offset value
+    {
+      std::lock_guard<std::recursive_mutex> lock(meanWrenchOffsetMutex_);
+      mean_wrench = resetServiceWrenchSamples_.rowwise().mean();
+      wrench.force.x = mean_wrench(0, 0);
+      wrench.force.y = mean_wrench(1, 0);
+      wrench.force.z = mean_wrench(2, 0);
+      wrench.torque.x = mean_wrench(3, 0);
+      wrench.torque.y = mean_wrench(4, 0);
+      wrench.torque.z = mean_wrench(5, 0);
+    }
+    geometry_msgs::msg::Wrench desired_wrench = request->desired_wrench;
+    auto current_offset = configuration_.getForceTorqueOffset();
+    // new offset = current wrench measurements + current offset - desired offset
+    new_offset(0, 0) = desired_wrench.force.x - wrench.force.x + current_offset(0, 0);
+    new_offset(1, 0) = desired_wrench.force.y - wrench.force.y + current_offset(1, 0);
+    new_offset(2, 0) = desired_wrench.force.z - wrench.force.z + current_offset(2, 0);
+    new_offset(3, 0) = desired_wrench.torque.x - wrench.torque.x + current_offset(3, 0);
+    new_offset(4, 0) = desired_wrench.torque.y - wrench.torque.y + current_offset(4, 0);
+    new_offset(5, 0) = desired_wrench.torque.z - wrench.torque.z + current_offset(5, 0);
+    RCLCPP_DEBUG_STREAM(nh_->get_logger(), "[" << getName() << "] "
+                                               << "New offset is: " << new_offset);
+    if (!setForceTorqueOffset(new_offset))
+    {
+      RCLCPP_ERROR(nh_->get_logger(), "Could not write new offset to device");
+      response->success = false;
+      return true;
+    }
+    if (!setRunMode())
+    {
+      RCLCPP_ERROR(nh_->get_logger(), "Device could not switch to run mode");
+      response->success = false;
+      return true;
+    }
+    response->success = true;
+    configuration_.setForceTorqueOffset(new_offset);
+
+    // initialize all variables to zero
+    wrenchMessageCount_ = 0;
+    // enable the computation of the mean wrench
+    computeMeanWrenchFlag_ = true;
+    // wait for computing the mean of wrench measurements
+    while (wrenchMessageCount_ != TOTAL_NUMBER_OF_WRENCH_MESSAGES)
+      ;
+    // disable the computation of the mean wrench
+    computeMeanWrenchFlag_ = false;
+
+    // lock to get the mean wrench offset value
+    {
+      std::lock_guard<std::recursive_mutex> lock(meanWrenchOffsetMutex_);
+      mean_wrench = resetServiceWrenchSamples_.rowwise().mean();
+    }
+    success = true;
+    Eigen::Vector3d forceError;
+    forceError << mean_wrench(0, 0) - desired_wrench.force.x, mean_wrench(1, 0) - desired_wrench.force.y,
+    mean_wrench(2, 0) - desired_wrench.force.z;
+    if (forceError.norm() > 0.2)
+    {
+      RCLCPP_DEBUG_STREAM(nh_->get_logger(), "Could not reset wrench. Force error" << forceError);
+      success = false;
+    }
+
+    Eigen::Vector3d torqueError;
+    torqueError << mean_wrench(3, 0) - desired_wrench.torque.x, mean_wrench(4, 0) - desired_wrench.torque.y,
+    mean_wrench(5, 0) - desired_wrench.torque.z;
+    if (torqueError.norm() > 0.01)
+    {
+      RCLCPP_DEBUG_STREAM(nh_->get_logger(), "Could not reset wrench. Torque error" << torqueError);
+      success = false;
+    }
+    count++;
   }
-  if (!setRunMode())
-  {
-    RCLCPP_ERROR(nh_->get_logger(), "Device could not switch to run mode");
-    response->success = false;
-    return true;
-  }
-  response->success = true;
-  configuration_.setForceTorqueOffset(new_offset);
+
+  response.success = success;
   RCLCPP_INFO(nh_->get_logger(), "Sensor measurements are reset successfully");
   return true;
 }
@@ -394,7 +497,7 @@ bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subind
 }
 
 template <>
-bool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess,
+sbool RokubiminiEthercat::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess,
                                       const int32_t value)
 {
   return slavePtr_->sendSdoWriteInt32(index, subindex, completeAccess, value);

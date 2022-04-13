@@ -21,6 +21,7 @@ bool RokubiminiBusManager::init()
   }
   createRokubiminiRosPublishers();
   createRokubiminiRosServices();
+  createRokubiminiRosDiagnostics();
   std::vector<std::shared_ptr<Rokubimini>> rokubiminis;
   if (getRokubiminis().empty())
   {
@@ -74,6 +75,8 @@ bool RokubiminiBusManager::update(const bota_worker::WorkerEvent& event)
   updateProcessReading();
   writeToBus();
   publishRosMessages();
+  publishBusManagerRosDiagnostics();
+  publishRokubiminiRosDiagnostics();
   return true;
 }
 

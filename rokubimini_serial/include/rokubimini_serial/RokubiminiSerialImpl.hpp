@@ -25,6 +25,7 @@
 #include <condition_variable>
 #include <atomic>
 #include <memory>
+#include <diagnostic_updater/diagnostic_updater.h>
 
 //! Device driver specific dependencies
 // #include "rokubimini_serial/RokubiminiSerialImplOptions.hpp"
@@ -101,12 +102,12 @@ union RxFrame
   };
   uint8_t bytes[1];
 };
-struct BaudRates
+struct BaudRateStruct
 {
-  uint32_t baudRateInt;
-  uint32_t baudRateMask;
+  uint32_t value; /* The baud rate of the serial communication, as a normal integer (e.g. 115200 etc) */
+  uint32_t mask;  /* The baud rate of the serial communication, as a termios bit mask. */
 };
-const static std::map<uint32_t, BaudRates> CODE_TO_BAUD_RATE_MAP = {
+const static std::map<uint32_t, BaudRateStruct> CODE_TO_BAUD_RATE_MAP = {
   { 0, { 9600, B9600 } },
   { 1, { 57600, B57600 } },
   { 2, { 115200, B115200 } },
@@ -233,6 +234,36 @@ public:
   std::string getName() const
   {
     return name_;
+  }
+
+  std::string getModeStateString() const
+  {
+    switch (modeState_)
+    {
+      case ModeState::CONFIG_MODE:
+        return "Config Mode";
+      case ModeState::RUN_MODE:
+        return "Run Mode";
+      case ModeState::INIT_MODE:
+        return "Init Mode";
+      default:
+        return "ERROR: Unrecognized mode state";
+    }
+  }
+
+  std::string getConnectionStateString() const
+  {
+    switch (connectionState_)
+    {
+      case ConnectionState::DISCONNECTED:
+        return "Disconnected";
+      case ConnectionState::ISCONNECTING:
+        return "Is Connecting";
+      case ConnectionState::CONNECTED:
+        return "Connected";
+      default:
+        return "ERROR: Unrecognized connection state";
+    }
   }
 
   /**
@@ -563,6 +594,74 @@ public:
     runsAsync_ = runsAsync;
   }
 
+  /**
+   * @fn std::string getErrorStrings() const
+   *
+   * @brief Retrieves detailed error indication.
+   *
+   * @return The error string.
+   *
+   */
+
+  std::vector<std::string> getErrorStrings() const;
+
+  /**
+   * @fn bool hasError() const
+   *
+   * @brief Checks the connection has errors.
+   *
+   * @return True if the connection has errors.
+   *
+   */
+
+  bool hasError() const;
+
+  /**
+   * @fn void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   *
+   * @brief Fills the Device Connection Status (ROS diagnostics).
+   * @param stat The status to be filled with the new diagnostics.
+   *
+   */
+
+  void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
+
+  /**
+   * @fn void getFrameDataStatus(DataStatus& status)
+   *
+   * @brief Gets the latest frame's Data Status.
+   * @param status The status to be filled with the latest Data Status.
+   */
+
+  void getFrameDataStatus(DataStatus& status);
+
+  /**
+   * @fn void createDataFlagsDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat)
+   *
+   * @brief Creates the Data Flags Diagnostics status
+   * @param stat The status to be filled with the new diagnostics.
+   *
+   */
+
+  void createDataFlagsDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat);
+
+  /**
+   * @fn void resetDataFlags()
+   *
+   * @brief Resets the Data Flags variable `currentDataFlagsDiagnostics_`.
+   *
+   */
+
+  void resetDataFlags();
+
+  /**
+   * @fn void updateDataFlags()
+   *
+   * @brief Updates the Data Flags variable `currentDataFlagsDiagnostics_`.
+   *
+   */
+  void updateDataFlags();
+
 private:
   /**
    * @fn bool startPollingThread()
@@ -615,11 +714,11 @@ private:
    *
    * @brief Parses the acknowledgement from the serial device.
    * @param command_code The command code to parse the ACK for.
-   * @param timeout The timeout in seconds to wait before parsing the acknowledgement. By default this is set to 1
+   * @param timeout The timeout in seconds to wait before parsing the acknowledgement. By default this is set to 2
    * seconds.
    * @return True if the acknowledgement was received successfully.
    */
-  bool parseAcknowledgement(const char& command_code, const double& timeout = 1.0);
+  bool parseAcknowledgement(const char& command_code, const double& timeout = 2.0);
 
   /**
    * @fn bool clearReadBuffer()
@@ -785,17 +884,6 @@ private:
   bool isConnecting() const;
 
   /**
-   * @fn bool hasError() const
-   *
-   * @brief Checks the connection has errors.
-   *
-   * @return True if the connection has errors.
-   *
-   */
-
-  bool hasError() const;
-
-  /**
    * @fn bool isInConfigMode() const
    *
    * @brief Checks if the ModeState is Config Mode.
@@ -818,7 +906,7 @@ private:
   ConnectionState getConnectionState() const;
 
   /**
-   * @fn ErrorState getErrorState() const
+   * @fn ErrorFlags getErrorFlags() const
    *
    * @brief Gets the current error status.
    *
@@ -826,18 +914,7 @@ private:
    *
    */
 
-  ErrorState getErrorState() const;
-
-  /**
-   * @fn std::string getErrorString() const
-   *
-   * @brief Retrieves detailed error indication.
-   *
-   * @return The error string.
-   *
-   */
-
-  std::string getErrorString() const;
+  ErrorFlags getErrorFlags() const;
 
   /**
    * @fn bool openSerialPort()
@@ -957,13 +1034,13 @@ private:
   std::string port_;
 
   /**
-   * @var std::uint32_t baudRate_
+   * @var BaudRateStruct baudRate_
    *
    * @brief The baud rate of the serial communication, as a termios bit mask.
    *
    */
 
-  std::uint32_t baudRate_;
+  BaudRateStruct baudRate_;
 
   /**
    * @var std:string productName_
@@ -1107,13 +1184,12 @@ private:
   boost::atomic<ConnectionState> connectionState_;
 
   /**
-   * @var boost::atomic<ErrorState> errorState_
+   * @var ErrorFlags errorFlags_
    *
-   * @brief Internal error state.
+   * @brief Flags to indicate errors in serial communication.
    *
    */
-  boost::atomic<ErrorState> errorState_;
-
+  ErrorFlags errorFlags_;
   /**
    * @var boost::atomic<ModeState> modeState_
    *
@@ -1297,10 +1373,23 @@ private:
   std::atomic<bool> runsAsync_;
 
   /**
-   * @var rclcpp::Time updateFrameStamp_
+   * @var DataStatus frameDataStatus_
    *
-   * @brief The time stamp of the last frame reading.
+   * @brief The current frame's Data Status.
    *
+   */
+  DataStatus frameDataStatus_;
+
+  /**
+   * @var std::atomic<DataStatus> currentDataFlagsDiagnostics_
+   *
+   * @brief The current Data Flags Diagnostics (Data Status) which is updated when a new frame is published and is
+   * published by the DataFlagsDiagnosticsPublisher.
+   *
+   */
+  std::atomic<DataStatus> currentDataFlagsDiagnostics_;
+  /**
+   * @var rclcpp::Time frameTimestamp_
    */
   rclcpp::Time frameTimestamp_;
 

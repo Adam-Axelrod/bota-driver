@@ -9,24 +9,24 @@
       name="${prefix}_mounting">
       <inertial>
         <origin
-          xyz="-1.0427E-05 -0.0012441 0.010482"
+          xyz="-9.4473E-05 0.00063177 0.010132"
           rpy="0 0 0" />
         <mass
-          value="0.12633" />
+          value="0.14931" />
         <inertia
-          ixx="4.7281E-05"
-          ixy="3.9217E-09"
-          ixz="-9.7216E-10"
-          iyy="5.4333E-05"
-          iyz="2.413E-07"
-          izz="8.75E-05" />
+          ixx="4.8806E-05"
+          ixy="3.2223E-08"
+          ixz="-1.0415E-07"
+          iyy="5.5473E-05"
+          iyz="1.3709E-07"
+          izz="8.9696E-05" />
       </inertial>
       <visual>
         <origin
           xyz="0 0 0"
           rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://rokubimini_description/meshes/BFT_SENS_ECAT_M8/mounting.STL" />
+          <mesh filename="package://rokubimini_description/meshes/BFT_SENS_M8/mounting.STL" />
         </geometry>
         <material
           name="">
@@ -50,37 +50,32 @@
           <cylinder radius="0.0065" length="0.032"/>
         </geometry>
       </collision>
+      <collision>
+        <origin
+          xyz="0 0 0.03"
+          rpy="0 0 0" />
+        <geometry>
+          <cylinder radius="0.0315" length="0.01"/>
+        </geometry>
+      </collision>
     </link>
 
     <link
       name="${prefix}_imu">
       <inertial>
         <origin
-          xyz="-0.00017427 -0.00075655 -0.0031216"
+          xyz="-7.28164825396643E-05 1.54951151759942E-05 -0.00279059266096084"
           rpy="0 0 0" />
         <mass
-          value="0.0031626" />
+          value="0.00841533584597687" />
         <inertia
-          ixx="1.5773E-07"
-          ixy="-2.29E-11"
-          ixz="-4.5155E-13"
-          iyy="1.5929E-07"
-          iyz="3.4636E-12"
-          izz="3.1594E-07" />
+          ixx="4.36835040253875E-07"
+          ixy="-6.98609475825204E-11"
+          ixz="-6.08397676352913E-15"
+          iyy="4.41035649008913E-07"
+          iyz="1.1033148379698E-11"
+          izz="8.74962095262403E-07" />
       </inertial>
-      <visual>
-        <origin
-          xyz="0 0 -0.0035"
-          rpy="0 0 0" />
-        <geometry>
-          <cylinder radius="0.019" length="0.0075"/>
-        </geometry>
-        <material
-          name="Bota_material">
-          <color
-            rgba="0.79216 0.81961 0.93333 1" />
-        </material>
-      </visual>
     </link>
 
     <joint
@@ -113,28 +108,6 @@
           iyz="-4.9937E-08"
           izz="4.0048E-05" />
       </inertial>
-
-      <visual>
-        <origin
-          xyz="0 0 0"
-          rpy="0 0 0" />
-        <geometry>
-          <mesh filename="package://rokubimini_description/meshes/BFT_SENS_ECAT_M8/wrench.STL" />
-        </geometry>
-        <material
-          name="">
-          <color
-            rgba="0.6902 0.61176 0.52941 1" />
-        </material>
-      </visual>
-      <collision>
-        <origin
-          xyz="0 0 -0.005"
-          rpy="0 0 0" />
-        <geometry>
-          <cylinder radius="0.0315" length="0.01"/>
-        </geometry>
-      </collision>
     </link>
 
     <joint

@@ -101,6 +101,21 @@ public:
   bool addSlave(const EthercatSlaveBasePtr& slave);
 
   /*!
+   * Return the state of a slave.
+   * @slave EtherCAT slave.
+   * @return The EtherCAT state of the slave.
+   */
+  uint8_t getSlaveState(uint16_t slave);
+
+  /**
+   * @brief  Returns the AL Status Code of a slave
+   *
+   * @param[in]  slave  Address of the slave.
+   * @return The AL Status code of the slave.
+   */
+  uint16_t getSlaveALStatusCode(uint16_t slave);
+
+  /*!
    * Startup the bus communication.
    * @param sizeCheck	perform a check of the Rx and Tx Pdo sizes defined in the PdoInfo oject of the slaves
    * @return True if successful.

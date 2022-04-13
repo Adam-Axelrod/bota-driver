@@ -171,7 +171,7 @@ This is impractical for any ROS system, and as such there exists a tool called
 
 If you followed the installation instruction above `ethercat_grant` is already installed. Alternatively, you can install it with
 ```bash
-sudo apt install ros-<DISTRO>-ethercat-grant
+sudo apt install ros-<DISTRO>-ethercat-grant libxmlrpcpp-dev librosconsole-dev
 ```
 and add the following `launch prefix` to the `node` tag of the `rokubimini_ethercat_bus_manager_node` in your launchfile
 ```xml
@@ -226,7 +226,8 @@ None
 * **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/reading`** (`rokubimini_msgs/Reading`)
 * **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/imu`** ([`sensor_msgs/Imu`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Imu.html))
 * **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/wrench`** ([`geometry_msgs/WrenchStamped`](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/WrenchStamped.html))
-* **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/temperature`** ([`sensor_msgs/Temperautre`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Temperature.html))
+* **`/<bus_name>/<rokubimini_name>/ft_sensor_readings/temperature`** ([`sensor_msgs/Temperature`](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Temperature.html))
+* **`/diagnostics`** ([`diagnostic_msgs/DiagnosticArray`](http://docs.ros.org/en/melodic/api/diagnostic_msgs/html/msg/DiagnosticArray.html))
 
 ### Services
 
