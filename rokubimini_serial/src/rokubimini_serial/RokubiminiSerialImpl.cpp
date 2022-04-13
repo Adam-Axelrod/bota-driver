@@ -979,7 +979,6 @@ bool RokubiminiSerialImpl::setRunMode()
 
 bool RokubiminiSerialImpl::setHardwareReset()
 {
-  ROS_DEBUG("[%s] Hardware reset", name_.c_str());
   auto hard_reset_command = RokubiminiSerialCommandHardReset();
   std::string str;
   if (!hard_reset_command.formatCommand(str))

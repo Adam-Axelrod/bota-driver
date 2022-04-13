@@ -118,7 +118,6 @@ bool RokubiminiBusManager::initialDeviceCalibration()
   setConfigMode();
 
   // Initial device calibration
-  // Set calibrations
   if (!runProductionCalibration())
   {
     ROS_WARN("[%s] Bus Manager could not run production calibration.", name_.c_str());

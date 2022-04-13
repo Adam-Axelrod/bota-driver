@@ -59,7 +59,6 @@ public:
    * @brief Post-setup configuration hook.
    *
    */
-
   void postSetupConfiguration() override;
 
   /**
@@ -102,7 +101,6 @@ public:
    * @brief Checks if the device is missing.
    *
    */
-
   bool deviceIsMissing() const override;
 
   /**
@@ -115,7 +113,6 @@ public:
    * SerialBusManager has terminated communication with the device.
    *
    */
-
   void shutdownWithCommunication() override;
 
   /**
@@ -131,7 +128,6 @@ public:
    * implementation.
    *
    */
-
   void setImplPointer(const RokubiminiSerialImplPtr& implPtr)
   {
     implPtr_ = implPtr;
@@ -147,8 +143,6 @@ public:
    * @return True if the serial number was successfully fetched.
    *
    */
-
-  // Missing: Methods for calling SDO
   bool getSerialNumber(unsigned int& serialNumber) override;
 
   /**
@@ -162,7 +156,6 @@ public:
    * successfully fetched.
    *
    */
-
   bool getForceTorqueSamplingRate(int& samplingRate) override;
 
   /**
@@ -176,7 +169,6 @@ public:
    * successfully set.
    *
    */
-
   bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) override;
 
   /**
@@ -189,7 +181,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAccelerationFilter(const unsigned int filter) override;
 
   /**
@@ -202,7 +193,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAngularRateFilter(const unsigned int filter) override;
 
   /**
@@ -215,7 +205,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAccelerationRange(const unsigned int range) override;
 
   /**
@@ -228,7 +217,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAngularRateRange(const unsigned int range) override;
 
   /**
@@ -241,7 +229,6 @@ public:
    * successfully set.
    *
    */
-
   bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) override;
 
   /**
@@ -254,7 +241,6 @@ public:
    * successfully set.
    *
    */
-
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) override;
 
   /**
@@ -267,7 +253,6 @@ public:
    * successfully set.
    *
    */
-
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) override;
 
   /**
@@ -383,7 +368,6 @@ public:
    * successfully done in the device.
    *
    */
-
   bool systemOffsetCalibration() override;
 
   /**
@@ -502,7 +486,6 @@ public:
    *
    *
    */
-
   void parseCommunicationMsgs();
 
   /**
@@ -512,7 +495,6 @@ public:
    *
    *
    */
-
   void publishDataFlagsDiagnostics(const ros::TimerEvent& event);
 
   /**
@@ -522,7 +504,6 @@ public:
    *
    *
    */
-
   void publishConnectionStatusDiagnostics();
 
 protected:
@@ -532,7 +513,6 @@ protected:
    * @brief The pointer to implementation.
    *
    */
-
   RokubiminiSerialImplPtr implPtr_{ nullptr };
 
   using RosPublisherPtr = std::shared_ptr<ros::Publisher>;
@@ -542,7 +522,6 @@ protected:
    * @brief The rokubimini_msgs::Reading publisher.
    *
    */
-
   RosPublisherPtr readingPublisher_;
 
   /**

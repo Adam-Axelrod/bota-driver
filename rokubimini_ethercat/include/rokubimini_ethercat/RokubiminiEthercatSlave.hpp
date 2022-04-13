@@ -44,7 +44,6 @@ public:
    *
    *
    */
-
   RokubiminiEthercatSlave() = delete;
 
   /**
@@ -59,7 +58,6 @@ public:
    * @param pdoTypeEnum The PDO type of the RokubiminiEthercatSlave.
    *
    */
-
   RokubiminiEthercatSlave(const std::string& name, rokubimini::soem_interface::EthercatBusBase* bus,
                           const uint32_t address, const PdoTypeEnum pdoTypeEnum);
 
@@ -74,7 +72,6 @@ public:
    * successful.
    *
    */
-
   bool startup() override;
 
   /**
@@ -104,7 +101,6 @@ public:
    *
    *
    */
-
   void updateWrite() override;
 
   /**
@@ -114,7 +110,6 @@ public:
    *
    *
    */
-
   void shutdown() override;
 
   /**
@@ -126,7 +121,6 @@ public:
    * @param state Desired state.
    *
    */
-
   void setState(const uint16_t state);
 
   /**
@@ -138,7 +132,6 @@ public:
    * @param state Desired state.
    * @return True if the state has been reached within the timeout.
    */
-
   bool waitForState(const uint16_t state);
 
   /**
@@ -149,7 +142,6 @@ public:
    * @return The current PDO info.
    *
    */
-
   PdoInfo getCurrentPdoInfo() const override;
 
   /**
@@ -160,7 +152,6 @@ public:
    * @return The name of the device.
    *
    */
-
   std::string getName() const override
   {
     return name_;
@@ -174,7 +165,6 @@ public:
    * @return The current PDO type.
    *
    */
-
   PdoTypeEnum getCurrentPdoTypeEnum() const
   {
     return currentPdoTypeEnum_;
@@ -190,7 +180,6 @@ public:
    * successfully fetched.
    *
    */
-
   bool getSerialNumber(unsigned int& serialNumber) override;
 
   /**
@@ -201,7 +190,6 @@ public:
    * @return The fetched serial number.
    *
    */
-
   inline unsigned int fetchSerialNumber() const
   {
     return serialNumber_;
@@ -218,7 +206,6 @@ public:
    * successfully fetched.
    *
    */
-
   bool getForceTorqueSamplingRate(int& samplingRate);
 
   /**
@@ -232,7 +219,6 @@ public:
    * successfully set.
    *
    */
-
   bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter);
 
   /**
@@ -245,7 +231,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAccelerationFilter(const unsigned int filter);
 
   /**
@@ -258,7 +243,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAngularRateFilter(const unsigned int filter);
 
   /**
@@ -271,7 +255,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAccelerationRange(const unsigned int range);
 
   /**
@@ -284,7 +267,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAngularRateRange(const unsigned int range);
 
   /**
@@ -297,7 +279,6 @@ public:
    * successfully set.
    *
    */
-
   bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset);
 
   /**
@@ -310,7 +291,6 @@ public:
    * successfully set.
    *
    */
-
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration);
 
   /**
@@ -323,7 +303,6 @@ public:
    * successfully set.
    *
    */
-
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration);
 
   /**
@@ -420,7 +399,6 @@ public:
    * successfully done in the device.
    *
    */
-
   bool systemOffsetCalibration();
 
   /**
@@ -431,7 +409,6 @@ public:
    * @param reading The variable to store the reading.
    *
    */
-
   void getReading(rokubimini::Reading& reading) const;
 
   /**
@@ -463,7 +440,6 @@ public:
    * @param stat The status to be filled with the new diagnostics
    *
    */
-
   void createDataFlagsDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat);
 
   /**
@@ -473,7 +449,6 @@ public:
    * @param stat The status to be filled with the new diagnostics.
    *
    */
-
   void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
 
   /**
@@ -482,7 +457,6 @@ public:
    * @brief Returns if the driver runs asynchronously.
    * @return True if there is.
    */
-
   bool runsAsync() const
   {
     return runsAsync_;
@@ -494,7 +468,6 @@ public:
    * @brief Sets the runsAsync_ variable.
    * @param runsAsync The variable to set.
    */
-
   void setRunsAsync(bool runsAsync)
   {
     runsAsync_ = runsAsync;
@@ -506,7 +479,6 @@ public:
    * @brief Resets the Data Flags variable `currentDataFlagsDiagnostics_`.
    *
    */
-
   void resetDataFlags();
 
   /**
@@ -515,7 +487,6 @@ public:
    * @brief Updates the Data Flags variable `currentDataFlagsDiagnostics_`.
    *
    */
-
   void updateDataFlags();
 
 private:
@@ -528,7 +499,6 @@ private:
    * @return True if the PDO was configured successfully.
    *
    */
-
   bool configurePdo(const PdoTypeEnum pdoTypeEnum);
 
   /**
@@ -541,7 +511,6 @@ private:
    * @return True if the operation was successful.
    *
    */
-
   bool sendCalibrationMatrixEntry(const uint8_t subId, const double entry);
 
   /**
@@ -551,7 +520,6 @@ private:
    * @param filePath The path of the file.
    * @return True if operation was successful.
    */
-
   bool readFileToBuffer(const std::string& filePath);
 
   /**
@@ -560,7 +528,6 @@ private:
    * @brief Returns the EtherCAT State of the device.
    * @return The EtherCAT State.
    */
-
   uint8_t getState();
 
   /**
@@ -578,7 +545,6 @@ private:
    * @param state The state to look up.
    * @return A string containing the EtherCAT State.
    */
-
   std::string getSlaveStateString(uint8_t state);
 
   using PdoInfos = std::map<PdoTypeEnum, PdoInfo>;
@@ -589,7 +555,6 @@ private:
    * @brief Name of the sensor.
    *
    */
-
   const std::string name_;
 
   /**
@@ -606,7 +571,6 @@ private:
    * @brief PDO type.
    *
    */
-
   std::atomic<PdoTypeEnum> pdoTypeEnum_;
 
   /**
@@ -615,7 +579,6 @@ private:
    * @brief Current PDO type.
    *
    */
-
   std::atomic<PdoTypeEnum> currentPdoTypeEnum_;
 
   /**
@@ -626,7 +589,6 @@ private:
    * () function.
    *
    */
-
   Reading reading_;
 
   /**
@@ -676,7 +638,6 @@ private:
    * @brief Mutex prohibiting simultaneous access to the Data Flags structure.
    *
    */
-
   mutable std::recursive_mutex dataFlagsMutex_;
 };
 

@@ -298,7 +298,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasSetReadingToNanOnDisconnect() const;
 
   /**
@@ -310,7 +309,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasSensorConfiguration() const;
 
   /**
@@ -322,7 +320,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasForceTorqueFilter() const;
 
   /**
@@ -356,7 +353,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasSensorCalibration() const;
 
   /**
@@ -368,7 +364,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasImuAccelerationRange() const;
 
   /**
@@ -380,7 +375,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasAdcRange() const;
 
   /**
@@ -392,7 +386,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasImuAccelerationFilter() const;
 
   /**
@@ -404,7 +397,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasImuAngularRateFilter() const;
 
   /**
@@ -416,7 +408,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasSaveConfiguration() const;
   /**
    * @fn void printConfiguration() const

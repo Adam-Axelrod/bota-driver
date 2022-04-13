@@ -178,6 +178,7 @@ void RokubiminiEthercat::setRunsAsync(bool runsAsync)
 {
   slavePtr_->setRunsAsync(runsAsync);
 }
+
 void RokubiminiEthercat::publishRosMessages()
 {
   auto reading = getReading();
@@ -387,6 +388,7 @@ bool RokubiminiEthercat::resetWrenchCallback(rokubimini_msgs::ResetWrench::Reque
   ROS_INFO("[%s] Sensor measurements are reset successfully", name_.c_str());
   return true;
 }
+
 void RokubiminiEthercat::createRosServices()
 {
   firmwareUpdateService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/firmware_update",
@@ -394,6 +396,7 @@ void RokubiminiEthercat::createRosServices()
   resetWrenchService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
                                               &RokubiminiEthercat::resetWrenchCallback, this);
 }
+
 bool RokubiminiEthercat::saveCalibrationParameters()
 {
   return slavePtr_->saveCalibrationParameters();

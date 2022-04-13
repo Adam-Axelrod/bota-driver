@@ -192,15 +192,13 @@ public:
    *
    * @brief Starts up a Rokubimini device before communication has been established by the BusManager.
    *
-   *
    */
   void startupWithoutCommunication();
 
   /**
    * @fn virtual void runProductionCalibration()
    *
-   * @brief Starts up a Rokubimini device after setting calibrations
-   *
+   * @brief Run production calibration for Rokubimini device.
    *
    */
   bool runProductionCalibration();
@@ -209,8 +207,6 @@ public:
    * @fn virtual void startupWithCommunication()
    *
    * @brief Starts up a Rokubimini device after communication has been established.
-   *
-   * This method is virtual because it's implementation-specific.
    *
    */
   void startupWithCommunication();
@@ -475,8 +471,7 @@ public:
    * @brief Sets a sensor calibration to the device. It's virtual since it's implementation-specific.
    *
    * @param sensorCalibration The calibration to be set.
-   * @return True if the calibration was
-   * successfully set.
+   * @return True if the calibration was successfully set.
    *
    */
   virtual bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) = 0;
@@ -486,8 +481,7 @@ public:
    *
    * @brief Saves the current configuration to the device. It's virtual since it's implementation-specific.
    *
-   * @return True if the configuration was
-   * successfully saved in the device.
+   * @return True if the configuration was successfully saved in the device.
    *
    */
   virtual bool saveConfigParameter() = 0;
@@ -497,8 +491,7 @@ public:
    *
    * @brief Saves the current calibration to the device. It's virtual since it's implementation-specific.
    *
-   * @return True if the calibration was
-   * successfully saved in the device.
+   * @return True if the calibration was successfully saved in the device.
    *
    */
   virtual bool saveCalibrationParameters() = 0;
@@ -508,8 +501,7 @@ public:
    *
    * @brief Calibrates the DAC Offset of the device. It's virtual since it's implementation-specific.
    *
-   * @return True if the calibration was
-   * successfully done in the device.
+   * @return True if the calibration was successfully done in the device.
    *
    */
   virtual bool dacOffsetCalibration() = 0;
@@ -519,8 +511,7 @@ public:
    *
    * @brief Calibrates the internal Offset of the device. It's virtual since it's implementation-specific.
    *
-   * @return True if the calibration was
-   * successfully done in the device.
+   * @return True if the calibration was successfully done in the device.
    *
    */
   virtual bool internalOffsetCalibration() = 0;
@@ -530,8 +521,7 @@ public:
    *
    * @brief Calibrates the internal Gain of the device. It's virtual since it's implementation-specific.
    *
-   * @return True if the calibration was
-   * successfully done in the device.
+   * @return True if the calibration was successfully done in the device.
    *
    */
   virtual bool internalGainCalibration() = 0;
@@ -541,11 +531,9 @@ public:
    *
    * @brief Calibrates the system Offset of the device. It's virtual since it's implementation-specific.
    *
-   * @return True if the calibration was
-   * successfully done in the device.
+   * @return True if the calibration was successfully done in the device.
    *
    */
-
   virtual bool systemOffsetCalibration() = 0;
 
   /**

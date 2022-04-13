@@ -138,7 +138,6 @@ public:
    *
    *
    */
-
   RokubiminiSerialImpl() = delete;
 
   /**
@@ -151,7 +150,6 @@ public:
    * @param baudRate The baud rate of the serial communication.
    *
    */
-
   RokubiminiSerialImpl(const std::string& name, const std::string& port);
 
   ~RokubiminiSerialImpl() = default;
@@ -164,7 +162,6 @@ public:
    * @return True if the initialization was successful.
    *
    */
-
   bool init();
 
   /**
@@ -176,7 +173,6 @@ public:
    * successful.
    *
    */
-
   bool startup();
 
   /**
@@ -187,7 +183,6 @@ public:
    *
    *
    */
-
   void updateRead(){ /* do nothing */ };
 
   /**
@@ -198,7 +193,6 @@ public:
    *
    *
    */
-
   void updateWrite(){ /* do nothing */ };
 
   /**
@@ -208,7 +202,6 @@ public:
    *
    *
    */
-
   void closeSerialPort();
 
   /**
@@ -219,7 +212,6 @@ public:
    *
    *
    */
-
   void shutdown();
 
   /**
@@ -230,7 +222,6 @@ public:
    * @return The name of the device.
    *
    */
-
   std::string getName() const
   {
     return name_;
@@ -276,7 +267,6 @@ public:
    * successfully fetched.
    *
    */
-
   bool getSerialNumber(unsigned int& serialNumber)
   {
     serialNumber = serialNumber_;
@@ -294,7 +284,6 @@ public:
    * successfully fetched.
    *
    */
-
   bool getForceTorqueSamplingRate(int& samplingRate)
   {
     return false;
@@ -311,7 +300,6 @@ public:
    * successfully set.
    *
    */
-
   bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter);
 
   /**
@@ -324,7 +312,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAccelerationFilter(const unsigned int filter)
   {
     return false;
@@ -340,7 +327,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAngularRateFilter(const unsigned int filter)
   {
     return false;
@@ -356,7 +342,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAccelerationRange(const unsigned int range)
   {
     return false;
@@ -372,7 +357,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAngularRateRange(const unsigned int range)
   {
     return false;
@@ -388,7 +372,6 @@ public:
    * successfully set.
    *
    */
-
   bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset);
 
   /**
@@ -401,7 +384,6 @@ public:
    * successfully set.
    *
    */
-
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration);
 
   /**
@@ -414,7 +396,6 @@ public:
    * successfully set.
    *
    */
-
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration);
 
   /**
@@ -425,7 +406,6 @@ public:
    * @param reading The variable to store the reading.
    *
    */
-
   void getReading(rokubimini::Reading& reading);
 
   /**
@@ -452,7 +432,6 @@ public:
    *
    * @return True if the operation was successful.
    */
-
   bool setHardwareReset();
 
   /**
@@ -555,7 +534,6 @@ public:
    * successfully done in the device.
    *
    */
-
   bool systemOffsetCalibration();
 
   /**
@@ -670,7 +648,6 @@ public:
    * @return The error string.
    *
    */
-
   std::vector<std::string> getErrorStrings() const;
 
   /**
@@ -681,7 +658,6 @@ public:
    * @return True if the connection has errors.
    *
    */
-
   bool hasError() const;
 
   /**
@@ -691,7 +667,6 @@ public:
    * @param stat The status to be filled with the new diagnostics.
    *
    */
-
   void updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat);
 
   /**
@@ -700,7 +675,6 @@ public:
    * @brief Gets the latest frame's Data Status.
    * @param status The status to be filled with the latest Data Status.
    */
-
   void getFrameDataStatus(DataStatus& status);
 
   /**
@@ -710,7 +684,6 @@ public:
    * @param stat The status to be filled with the new diagnostics.
    *
    */
-
   void createDataFlagsDiagnostics(diagnostic_updater::DiagnosticStatusWrapper& stat);
 
   /**
@@ -719,7 +692,6 @@ public:
    * @brief Resets the Data Flags variable `currentDataFlagsDiagnostics_`.
    *
    */
-
   void resetDataFlags();
 
   /**
@@ -740,7 +712,6 @@ private:
    * successful.
    *
    */
-
   bool startPollingThread();
 
   /**
@@ -818,7 +789,6 @@ private:
    * @return True if the operation was successful.
    *
    */
-
   bool sendCalibrationMatrixEntry(const uint8_t subId, const double entry)
   {
     return false;
@@ -900,7 +870,6 @@ private:
    * successful.
    *
    */
-
   bool connect();
 
   /**
@@ -913,7 +882,6 @@ private:
    * successful.
    *
    */
-
   bool connect(const std::string& port);
 
   /**
@@ -926,7 +894,6 @@ private:
    * successful.
    *
    */
-
   bool readDevice(RxFrame& frame);
 
   /**
@@ -937,7 +904,6 @@ private:
    * @return True if the device is connected.
    *
    */
-
   bool isConnected() const;
 
   /**
@@ -948,7 +914,6 @@ private:
    * @return True if device is in the process of connecting.
    *
    */
-
   bool isConnecting() const;
 
   /**
@@ -959,7 +924,6 @@ private:
    * @return True if the ModeState is Config Mode.
    *
    */
-
   bool isInConfigMode() const;
 
   /**
@@ -970,7 +934,6 @@ private:
    * @return The current connection status.
    *
    */
-
   ConnectionState getConnectionState() const;
 
   /**
@@ -981,7 +944,6 @@ private:
    * @return The current error status.
    *
    */
-
   ErrorFlags getErrorFlags() const;
 
   /**
@@ -993,6 +955,7 @@ private:
    * @return True if the serial port was openned successfully.
    *
    */
+
   bool openSerialPort(bool keepOpening);
   /**
    * @fn bool initSensorCommunication(bool keepOpening)
@@ -1005,7 +968,6 @@ private:
    * successful.
    *
    */
-
   bool initSensorCommunication(bool keepOpening);
 
   /**
@@ -1019,7 +981,6 @@ private:
    * successfully.
    *
    */
-
   bool initSerialPort(const std::string& port);
 
   /**
@@ -1032,7 +993,6 @@ private:
    * @return The checksum calculated.
    *
    */
-
   uint16_t calcCrc16X25(uint8_t* data, int len);
 
   /**
@@ -1045,7 +1005,6 @@ private:
    * @return The new checksum calculated.
    *
    */
-
   uint16_t crcCcittUpdate(uint16_t crc, uint8_t data);
 
   /**
@@ -1078,7 +1037,6 @@ private:
    * @brief Name of the sensor.
    *
    */
-
   std::string name_;
 
   /**
@@ -1089,7 +1047,6 @@ private:
    * () function.
    *
    */
-
   Reading serialImplReading_;
 
   /**
@@ -1098,7 +1055,6 @@ private:
    * @brief The serial port to connect to.
    *
    */
-
   std::string port_;
 
   /**
@@ -1107,7 +1063,6 @@ private:
    * @brief The baud rate of the serial communication, as a termios bit mask.
    *
    */
-
   BaudRateStruct baudRate_;
 
   /**
@@ -1116,7 +1071,6 @@ private:
    * @brief The product name of the device.
    *
    */
-
   std::string productName_;
 
   /**
@@ -1125,7 +1079,6 @@ private:
    * @brief The serial number of the device.
    *
    */
-
   uint32_t serialNumber_;
 
   /**
@@ -1134,7 +1087,6 @@ private:
    * @brief Mutex prohibiting simultaneous access the internal Reading variable.
    *
    */
-
   mutable std::mutex readingMutex_;
 
   /**
@@ -1143,7 +1095,6 @@ private:
    * @brief Mutex prohibiting simultaneous access to Serial device.
    *
    */
-
   mutable std::recursive_mutex serialMutex_;
 
   /**
@@ -1152,7 +1103,6 @@ private:
    * @brief The USB file descriptor.
    *
    */
-
   boost::atomic<int> usbFileDescriptor_;
 
   /**
@@ -1161,7 +1111,6 @@ private:
    * @brief Flag that indicates if the frame is synced.
    *
    */
-
   boost::atomic<bool> frameSync_;
 
   /**
@@ -1170,7 +1119,6 @@ private:
    * @brief Input stream for the USB file descriptor.
    *
    */
-
   std::ifstream usbStreamIn_;
 
   /**
@@ -1179,7 +1127,6 @@ private:
    * @brief Output stream for the USB file descriptor.
    *
    */
-
   std::ofstream usbStreamOut_;
 
   /**
@@ -1188,7 +1135,6 @@ private:
    * @brief The frame header value.
    *
    */
-
   uint8_t frameHeader = 0xAA;
 
   /**
@@ -1198,7 +1144,6 @@ private:
    * sensor.
    *
    */
-
   RxFrame frame_;
 
   /*
@@ -1221,7 +1166,6 @@ private:
    * rate.
    *
    */
-
   double pollingThreadTimeStep_;
 
   /**
@@ -1230,7 +1174,6 @@ private:
    * @brief Connection thread handle.
    *
    */
-
   boost::thread connectionThread_;
 
   /**
@@ -1239,7 +1182,6 @@ private:
    * @brief Polling thread handle.
    *
    */
-
   boost::thread pollingThread_;
 
   /**
@@ -1248,7 +1190,6 @@ private:
    * @brief Internal connection state.
    *
    */
-
   boost::atomic<ConnectionState> connectionState_;
 
   /**
@@ -1258,14 +1199,15 @@ private:
    *
    */
   ErrorFlags errorFlags_;
+
   /**
    * @var boost::atomic<ModeState> modeState_
    *
    * @brief Mode state of the sensor.
    *
    */
-
   boost::atomic<ModeState> modeState_;
+
   /**
    * @var boost::atomic<bool> isRunning_
    *
@@ -1298,7 +1240,6 @@ private:
    * @brief Correct frames counter.
    *
    */
-
   unsigned long frameSuccessCounter_;
 
   /**
@@ -1307,7 +1248,6 @@ private:
    * @brief Counter for frames with CRC errors.
    *
    */
-
   unsigned long frameCrcErrorCounter_;
 
   /**
@@ -1325,6 +1265,7 @@ private:
    *
    */
   unsigned int maxFrameSyncErrorCounts_;
+
   /**
    * @var unsigned int maxCountOpenSerialPort_
    *
@@ -1332,6 +1273,7 @@ private:
    *
    */
   unsigned int maxCountOpenSerialPort_;
+
   /**
    * @var static uint64_t nsecPerSec_
    *
@@ -1339,6 +1281,7 @@ private:
    *
    */
   const static uint64_t NSEC_PER_SEC = 1000000000;
+
   /**
    * @var const static uint8_t DEFAULT_BAUD_RATE_OPTION = 3
    *
@@ -1346,6 +1289,7 @@ private:
    *
    */
   const static uint8_t DEFAULT_BAUD_RATE_OPTION = 3;
+
   /**
    * @var const static uint8_t MAX_BAUD_RATE_OPTION = 4
    *
@@ -1455,8 +1399,8 @@ private:
    * published by the DataFlagsDiagnosticsPublisher.
    *
    */
-
   std::atomic<DataStatus> currentDataFlagsDiagnostics_;
+
   ros::Time frameTimestamp_;
 };
 

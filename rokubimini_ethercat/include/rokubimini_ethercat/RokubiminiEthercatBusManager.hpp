@@ -139,7 +139,7 @@ public:
   /**
    * @fn void hardwareReset()
    *
-   * @brief Reboots all the ethercat devices (init mode).
+   * @brief Resets all the ethercat devices (init mode).
    *
    */
   void hardwareReset() override;

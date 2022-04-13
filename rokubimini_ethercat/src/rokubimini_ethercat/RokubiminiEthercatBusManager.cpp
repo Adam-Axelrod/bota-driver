@@ -123,7 +123,7 @@ bool RokubiminiEthercatBusManager::startupBus()
 void RokubiminiEthercatBusManager::setBusOperational()
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  // Only set the state but do not wait for it, since some devices (e.g. junctions) might not be able to reach it.
+  // Set the state and wait for it. Hint: some devices (e.g. junctions) might not be able to reach it.
   bus_->setState(EC_STATE_OPERATIONAL);
   bus_->waitForState(EC_STATE_OPERATIONAL);
 }
@@ -131,7 +131,7 @@ void RokubiminiEthercatBusManager::setBusOperational()
 void RokubiminiEthercatBusManager::setBusInit()
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  // Only set the state but do not wait for it, since some devices (e.g. junctions) might not be able to reach it.
+  // Set the state and wait for it. Hint: some devices (e.g. junctions) might not be able to reach it.
   bus_->setState(EC_STATE_INIT);
   bus_->waitForState(EC_STATE_INIT);
 }
@@ -139,7 +139,7 @@ void RokubiminiEthercatBusManager::setBusInit()
 void RokubiminiEthercatBusManager::setBusPreOperational()
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  // Only set the state but do not wait for it, since some devices (e.g. junctions) might not be able to reach it.
+  // Set the state and wait for it. Hint: some devices (e.g. junctions) might not be able to reach it.
   bus_->setState(EC_STATE_PRE_OP);
   bus_->waitForState(EC_STATE_PRE_OP);
 }
@@ -147,7 +147,7 @@ void RokubiminiEthercatBusManager::setBusPreOperational()
 void RokubiminiEthercatBusManager::setBusSafeOperational()
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  // Only set the state but do not wait for it, since some devices (e.g. junctions) might not be able to reach it.
+  // Set the state and wait for it. Hint: some devices (e.g. junctions) might not be able to reach it.
   bus_->setState(EC_STATE_SAFE_OP);
   bus_->waitForState(EC_STATE_SAFE_OP);
 }
