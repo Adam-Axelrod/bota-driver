@@ -9,17 +9,17 @@
       name="${prefix}_mounting">
       <inertial>
         <origin
-          xyz="-1.4429E-05 -0.0012322 0.010377"
+          xyz="-0.00011559 0.00060052 0.010067"
           rpy="0 0 0" />
         <mass
-          value="0.12949" />
+          value="0.15393" />
         <inertia
-          ixx="4.7439E-05"
-          ixy="3.8988E-09"
-          ixz="-9.7261E-10"
-          iyy="5.4492E-05"
-          iyz="2.413E-07"
-          izz="8.7816E-05" />
+          ixx="4.907E-05"
+          ixy="3.2541E-08"
+          ixz="-1.0415E-07"
+          iyy="5.5735E-05"
+          iyz="1.3709E-07"
+          izz="9.0228E-05" />
       </inertial>
       <visual>
         <origin
@@ -27,7 +27,7 @@
           rpy="0 0 0" />
         <geometry>
           <mesh
-            filename="package://rokubimini_description/meshes/BFT_SENS_SER_M8/mounting.STL" />
+            filename="package://rokubimini_description/meshes/BFT_SENS_M8/mounting.STL" />
         </geometry>
         <material
           name="">
@@ -51,46 +51,32 @@
           <cylinder radius="0.0065" length="0.032"/>
         </geometry>
       </collision>
+      <collision>
+        <origin
+          xyz="0 0 0.03"
+          rpy="0 0 0" />
+        <geometry>
+          <cylinder radius="0.0315" length="0.01"/>
+        </geometry>
+      </collision>
     </link>
 
     <link
       name="${prefix}_wrench">
       <inertial>
         <origin
-          xyz="-1.9753E-07 0.00017443 -0.0070758"
+          xyz="-0.00018335 -3.3341E-07 -0.0070612"
           rpy="0 0 0" />
         <mass
-          value="0.081117" />
+          value="0.08253" />
         <inertia
-          ixx="2.1858E-05"
-          ixy="-1.9153E-12"
-          ixz="3.7592E-11"
-          iyy="2.2215E-05"
-          iyz="-4.9937E-08"
-          izz="4.0048E-05" />
+          ixx="2.2674E-05"
+          ixy="-3.9222E-12"
+          ixz="4.8952E-08"
+          iyy="2.2294E-05"
+          iyz="4.0972E-11"
+          izz="4.0919E-05" />
       </inertial>
-      <visual>
-        <origin
-          xyz="0 0 0"
-          rpy="0 0 0" />
-        <geometry>
-          <mesh
-            filename="package://rokubimini_description/meshes/BFT_SENS_SER_M8/wrench.STL" />
-        </geometry>
-        <material
-          name="">
-          <color
-            rgba="0.6902 0.61176 0.52941 1" />
-        </material>
-      </visual>
-      <collision>
-        <origin
-          xyz="0 0 -0.005"
-          rpy="0 0 0" />
-        <geometry>
-          <cylinder radius="0.0315" length="0.01"/>
-        </geometry>
-      </collision>
     </link>
 
     <joint
