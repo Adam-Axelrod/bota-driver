@@ -16,12 +16,12 @@
 
   <joint name="world_joint" type="fixed">
     <parent link="world" />
-    <child link = "ft_sensor0_mounting" />
+    <child link = "$(arg prefix)_mounting" />
     <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
   </joint>
 
   <joint name="realsense_joint" type="fixed">
-    <parent link="ft_sensor0_mech3" />
+    <parent link="$(arg prefix)_mech3" />
     <child link = "Realsense_adapter_mounting" />
     <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
   </joint>
