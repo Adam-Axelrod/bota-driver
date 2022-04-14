@@ -1298,15 +1298,15 @@ void RokubiminiSerialImpl::updateConnectionStatus(diagnostic_updater::Diagnostic
 {
   if (!isConnected() && !isConnecting())
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, getConnectionStateString());
+    stat.summary(diagnostic_msgs::msg::DiagnosticStatus::ERROR, getConnectionStateString());
   }
   else if (isConnecting())
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::WARN, getConnectionStateString());
+    stat.summary(diagnostic_msgs::msg::DiagnosticStatus::WARN, getConnectionStateString());
   }
   else if (isConnected())
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, getConnectionStateString());
+    stat.summary(diagnostic_msgs::msg::DiagnosticStatus::OK, getConnectionStateString());
   }
   stat.add("Device Mode State", getModeStateString());
   stat.add("Runs Async", runsAsync() ? "Yes" : "No");
@@ -1343,15 +1343,15 @@ void RokubiminiSerialImpl::createDataFlagsDiagnostics(diagnostic_updater::Diagno
   std::bitset<16> bits(data_status.byte);
   if (data_status.invalid_measurements)
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, "Errors in Data Flags");
+    stat.summary(diagnostic_msgs::msg::DiagnosticStatus::ERROR, "Errors in Data Flags");
   }
   else if (data_status.app_took_too_long || data_status.overrange || data_status.raw_measurements)
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::WARN, "Warnings in Data Flags");
+    stat.summary(diagnostic_msgs::msg::DiagnosticStatus::WARN, "Warnings in Data Flags");
   }
   else
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, "No errors in Data Flags");
+    stat.summary(diagnostic_msgs::msg::DiagnosticStatus::OK, "No errors in Data Flags");
   }
   stat.add("Sensor is skipping measurements", data_status.app_took_too_long ? "Yes" : "No");
   stat.add("Measuring range exceeded", data_status.overrange ? "Yes" : "No");

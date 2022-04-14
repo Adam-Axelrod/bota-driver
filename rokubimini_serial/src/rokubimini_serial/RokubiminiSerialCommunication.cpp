@@ -287,14 +287,14 @@ bool RokubiminiSerialResponseRegexBoot::matchInString(const std::string& str)
   {
     return false;
   }
-  ROS_DEBUG("Match size is: %zu", matches.size());
+  RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "Match size is: %zu", matches.size());
   for (unsigned i = 0; i < matches.size(); ++i)
   {
-    ROS_DEBUG_STREAM("match " << i << ": " << matches[i]);
-    ROS_DEBUG_STREAM(" (with a length of " << matches[i].length() << ")");
+    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"), "match " << i << ": " << matches[i]);
+    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"), " (with a length of " << matches[i].length() << ")");
   }
   std::string s = matches[0];
-  ROS_DEBUG_STREAM("String is: " << s);
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"), "String is: " << s);
 
   return success;
 }

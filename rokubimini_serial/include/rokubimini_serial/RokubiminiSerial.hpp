@@ -441,14 +441,14 @@ public:
   void parseCommunicationMsgs();
 
   /**
-   * @fn void publishDataFlagsDiagnostics(const ros::TimerEvent& event)
+   * @fn void publishDataFlagsDiagnostics()
    *
    * @brief Publishes the Data Flags Diagnostics to the "/diagnostics" topic.
    *
    *
    */
 
-  void publishDataFlagsDiagnostics(const ros::TimerEvent& event);
+  void publishDataFlagsDiagnostics();
 
   /**
    * @fn void publishConnectionStatusDiagnostics()

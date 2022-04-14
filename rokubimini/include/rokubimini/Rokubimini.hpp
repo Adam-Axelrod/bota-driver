@@ -13,8 +13,9 @@
 #include <utility>
 
 #include <rclcpp/rclcpp.hpp>
-#include <diagnostic_updater/diagnostic_updater.h>
-#include <diagnostic_updater/publisher.h>
+#include <rclcpp/create_timer.hpp>
+#include <diagnostic_updater/diagnostic_updater.hpp>
+#include <diagnostic_updater/publisher.hpp>
 
 namespace rokubimini
 {
@@ -29,8 +30,8 @@ class Rokubimini
 public:
   using NodeHandlePtr = std::shared_ptr<rclcpp::Node>;
   using DiagnosticsUpdaterPtr = std::shared_ptr<diagnostic_updater::Updater>;
-  using RosPublisherPtr = std::shared_ptr<rclcpp::Publisher>;
-  using TimerPtr = std::shared_ptr<rclcpp::Timer>;
+  using RosPublisherPtr = rclcpp::Publisher<diagnostic_msgs::msg::DiagnosticArray>::SharedPtr;
+  using TimerPtr = rclcpp::TimerBase::SharedPtr;
   using ReadingCb = std::function<void(const std::string&, const Reading&)>;
   using ErrorCb = std::function<void(const std::string&)>;
   using ErrorRecoveredCb = std::function<void(const std::string&)>;

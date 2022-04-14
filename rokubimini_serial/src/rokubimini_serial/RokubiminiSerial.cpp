@@ -1,8 +1,8 @@
 #include <rokubimini_serial/RokubiminiSerial.hpp>
 #include <csignal>
 #include <thread>
-#include <diagnostic_updater/DiagnosticStatusWrapper.h>
-#include <diagnostic_msgs/DiagnosticArray.h>
+#include <diagnostic_updater/diagnostic_status_wrapper.hpp>
+#include <diagnostic_msgs/msg/diagnostic_array.hpp>
 
 namespace rokubimini
 {
@@ -251,6 +251,7 @@ bool RokubiminiSerial::setInitMode()
 using RokubiminiReadingRos = rokubimini_msgs::msg::Reading;
 using RokubiminiWrenchRos = geometry_msgs::msg::WrenchStamped;
 using RokubiminiTemperatureRos = sensor_msgs::msg::Temperature;
+using DiagnosticArrayRos = diagnostic_msgs::msg::DiagnosticArray;
 void RokubiminiSerial::createRosPublishers()
 {
   readingPublisher_ = nh_->create_publisher<RokubiminiReadingRos>(
@@ -395,7 +396,6 @@ bool RokubiminiSerial::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::srv:
       response->success = false;
       return true;
     }
-    response->success = true;
     configuration_.setForceTorqueOffset(new_offset);
 
     // initialize all variables to zero
@@ -434,7 +434,7 @@ bool RokubiminiSerial::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::srv:
     count++;
   }
 
-  response.success = success;
+  response->success = success;
   RCLCPP_INFO(nh_->get_logger(), "Sensor measurements are reset successfully");
   return true;
 }
@@ -454,15 +454,17 @@ void RokubiminiSerial::updateConnectionStatus(diagnostic_updater::DiagnosticStat
 
 void RokubiminiSerial::createRosDiagnostics()
 {
-  connectionStatusUpdater_ = std::make_shared<diagnostic_updater::Updater>();
+  connectionStatusUpdater_ = std::make_shared<diagnostic_updater::Updater>(nh_);
   unsigned int serial_number;
   implPtr_->getSerialNumber(serial_number);
   connectionStatusUpdater_->setHardwareID(std::to_string(serial_number));
   connectionStatusUpdater_->add(getName() + ": Device Connection Status", this,
                                 &RokubiminiSerial::updateConnectionStatus);
   // create the timer for the data flags diagnostics
-  dataFlagsDiagnosticsTimer_ = std::make_shared<ros::Timer>(
-      nh_->createTimer(ros::Duration(0.1), &RokubiminiSerial::publishDataFlagsDiagnostics, this));
+  dataFlagsDiagnosticsTimer_ = rclcpp::create_timer(
+      nh_, nh_->get_clock(), rclcpp::Duration(0, 100000000), std::bind(&RokubiminiSerial::publishDataFlagsDiagnostics, this));
+//  dataFlagsDiagnosticsTimer_ = std::make_shared<ros::Timer>(
+//      nh_->createTimer(ros::Duration(0.1), &RokubiminiSerial::publishDataFlagsDiagnostics, this));
 }
 void RokubiminiSerial::publishRosDiagnostics()
 {
@@ -471,10 +473,11 @@ void RokubiminiSerial::publishRosDiagnostics()
 
 void RokubiminiSerial::publishConnectionStatusDiagnostics()
 {
-  connectionStatusUpdater_->update();
+  RCLCPP_INFO(nh_->get_logger(), "publishConnectionStatusDiagnostics");
+  connectionStatusUpdater_->force_update();
 }
 
-void RokubiminiSerial::publishDataFlagsDiagnostics(const ros::TimerEvent& event)
+void RokubiminiSerial::publishDataFlagsDiagnostics()
 {
   // publish the Data Flags Diagnostics
   diagnostic_updater::DiagnosticStatusWrapper stat;
@@ -482,16 +485,16 @@ void RokubiminiSerial::publishDataFlagsDiagnostics(const ros::TimerEvent& event)
   // reset the data flags
   implPtr_->resetDataFlags();
   // set the namespace of the diagnostics status
-  stat.name = nh_->getNamespace().substr(1) + ": " + getName() + ": Data Flags";
+  stat.name = std::string(nh_->get_name()) + ": " + getName() + ": Data Flags";
   // set the hardware ID
   unsigned int serial_number;
   getSerialNumber(serial_number);
   stat.hardware_id = std::to_string(serial_number);
   // create the diagnostics array and fill it with the Diagnostics Status message
-  diagnostic_msgs::DiagnosticArray diagnostics_array;
+  diagnostic_msgs::msg::DiagnosticArray diagnostics_array;
   diagnostics_array.status.emplace_back(stat);
   // fill the Header
-  diagnostics_array.header.stamp = ros::Time::now();
+  diagnostics_array.header.stamp = nh_->get_clock()->now();
   dataFlagsDiagnosticsPublisher_->publish(diagnostics_array);
 }
 }  // namespace serial
