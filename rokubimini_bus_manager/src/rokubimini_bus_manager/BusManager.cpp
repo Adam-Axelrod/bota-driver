@@ -84,10 +84,10 @@ bool RokubiminiBusManager::initialDeviceCalibration()
 {
   if (isRunning_)
   {
-    ROS_WARN_STREAM("Cannot prepare initial device calibration, Rokubimini Bus Manager is already running.");
+    RCLCPP_WARN_STREAM(nh_->get_logger(), "Cannot prepare initial device calibration, Rokubimini Bus Manager is already running.");
     return false;
   }
-  ROS_DEBUG_STREAM("Starting up Rokubimini Bus Manager ...");
+  RCLCPP_DEBUG_STREAM(nh_->get_logger(), "Starting up Rokubimini Bus Manager ...");
   startupWithoutCommunication();
   if (!startupCommunication())
   {
@@ -96,7 +96,7 @@ bool RokubiminiBusManager::initialDeviceCalibration()
   }
 
   // Prepare initial device calibration.
-  ROS_INFO("[%s] Prepare initial device calibration", name_.c_str());
+  RCLCPP_INFO(nh_->get_logger(), "[%s] Prepare initial device calibration", name_.c_str());
   // Switch to config mode
   setConfigMode();
   startupWithCommunication();
@@ -104,13 +104,13 @@ bool RokubiminiBusManager::initialDeviceCalibration()
   // Set adc range
   if (!setAdcRange(0))
   {
-    ROS_WARN("[%s] Bus Manager could not set adc range.", name_.c_str());
+    RCLCPP_WARN(nh_->get_logger(), "[%s] Bus Manager could not set adc range.", name_.c_str());
     return false;
   }
   // save calibration parameters
   if (!saveCalibrationParameters())
   {
-    ROS_WARN("[%s] Bus Manager could not save calibration parameters.", name_.c_str());
+    RCLCPP_WARN(nh_->get_logger(), "[%s] Bus Manager could not save calibration parameters.", name_.c_str());
     return false;
   }
   // hardware reset
@@ -122,7 +122,7 @@ bool RokubiminiBusManager::initialDeviceCalibration()
   // Initial device calibration
   if (!runProductionCalibration())
   {
-    ROS_WARN("[%s] Bus Manager could not run production calibration.", name_.c_str());
+    RCLCPP_WARN(nh_->get_logger(), "[%s] Bus Manager could not run production calibration.", name_.c_str());
     return false;
   }
 
@@ -179,9 +179,10 @@ bool RokubiminiBusManager::load()
     return false;
   }
   std::string key = "production";
-  if (nh_->hasParam(key))
+  nh_->declare_parameter<bool>(key, false);
+  if (!nh_->get_parameter(key, isProduction_))
   {
-    nh_->getParam(key, isProduction_);
+    isProduction_ = false;
   }
   return true;
 }

@@ -185,12 +185,11 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     {
       hasSaveConfiguration_ = false;
     }
-    key_string = rokubiminiName + "/adc_range";
-    if (nh->hasParam(key_string))
+    key_string = "adc_range";
+    int adc_range;
+    nh->declare_parameter<int>(key_string, 0);
+    if (nh->get_parameter(key_string, adc_range))
     {
-      ROS_DEBUG_STREAM(key_string << " found in Parameter Server");
-      int adc_range;
-      nh->getParam(key_string, adc_range);
       setAdcRange(static_cast<unsigned int>(adc_range));
       hasAdcRange_ = true;
     }

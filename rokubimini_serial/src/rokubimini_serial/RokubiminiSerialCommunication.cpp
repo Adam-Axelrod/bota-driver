@@ -112,7 +112,7 @@ bool RokubiminiSerialCommandAdcRange::formatCommand(std::string& formattedString
 
   if (bytes_count < 0)
   {
-    ROS_ERROR("Failed to format ADC range command");
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "Failed to format ADC range command");
     return false;
   }
   formattedString.clear();

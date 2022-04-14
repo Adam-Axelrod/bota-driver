@@ -74,38 +74,38 @@ bool Rokubimini::runProductionCalibration()
   }
   else
   {
-    ROS_ERROR_STREAM("[runProductionCalibration] To perform calibration you need to setup filters");
+    RCLCPP_ERROR_STREAM(nh_->get_logger(), "[runProductionCalibration] To perform calibration you need to setup filters");
     return false;
   }
   if (!saveConfigParameter())
   {
-    ROS_ERROR_STREAM("[runProductionCalibration] Failed to save configuration parameters for device " << getName());
+    RCLCPP_ERROR_STREAM(nh_->get_logger(), "[runProductionCalibration] Failed to save configuration parameters for device " << getName());
     return false;
   }
   if (!dacOffsetCalibration())
   {
-    ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform DAC offset calibration for device " << getName());
+    RCLCPP_ERROR_STREAM(nh_->get_logger(), "[runProductionCalibration] Failed to perform DAC offset calibration for device " << getName());
     return false;
   }
   if (!internalOffsetCalibration())
   {
-    ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform internal offset calibration for device "
+    RCLCPP_ERROR_STREAM(nh_->get_logger(), "[runProductionCalibration] Failed to perform internal offset calibration for device "
                      << getName());
     return false;
   }
   if (!internalGainCalibration())
   {
-    ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform internal gain calibration for device " << getName());
+    RCLCPP_ERROR_STREAM(nh_->get_logger(), "[runProductionCalibration] Failed to perform internal gain calibration for device " << getName());
     return false;
   }
   if (!systemOffsetCalibration())
   {
-    ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform system offset calibration for device " << getName());
+    RCLCPP_ERROR_STREAM(nh_->get_logger(), "[runProductionCalibration] Failed to perform system offset calibration for device " << getName());
     return false;
   }
   if (!saveCalibrationParameters())
   {
-    ROS_ERROR_STREAM("[runProductionCalibration] Failed to save calibration parameters for device " << getName());
+    RCLCPP_ERROR_STREAM(nh_->get_logger(), "[runProductionCalibration] Failed to save calibration parameters for device " << getName());
     return false;
   }
   postSetupConfiguration();
