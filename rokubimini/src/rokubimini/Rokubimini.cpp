@@ -65,6 +65,53 @@ void Rokubimini::startupWithCommunication()
   postSetupConfiguration();
 }
 
+bool Rokubimini::runProductionCalibration()
+{
+  preSetupConfiguration();
+  if (configuration_.hasForceTorqueFilter())
+  {
+    setForceTorqueFilter(configuration_.getForceTorqueFilter());
+  }
+  else
+  {
+    ROS_ERROR_STREAM("[runProductionCalibration] To perform calibration you need to setup filters");
+    return false;
+  }
+  if (!saveConfigParameter())
+  {
+    ROS_ERROR_STREAM("[runProductionCalibration] Failed to save configuration parameters for device " << getName());
+    return false;
+  }
+  if (!dacOffsetCalibration())
+  {
+    ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform DAC offset calibration for device " << getName());
+    return false;
+  }
+  if (!internalOffsetCalibration())
+  {
+    ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform internal offset calibration for device "
+                     << getName());
+    return false;
+  }
+  if (!internalGainCalibration())
+  {
+    ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform internal gain calibration for device " << getName());
+    return false;
+  }
+  if (!systemOffsetCalibration())
+  {
+    ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform system offset calibration for device " << getName());
+    return false;
+  }
+  if (!saveCalibrationParameters())
+  {
+    ROS_ERROR_STREAM("[runProductionCalibration] Failed to save calibration parameters for device " << getName());
+    return false;
+  }
+  postSetupConfiguration();
+  return true;
+}
+
 void Rokubimini::startupWithoutCommunication()
 {
 }

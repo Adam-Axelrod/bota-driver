@@ -75,6 +75,31 @@ bool RokubiminiSerialBusManager::startupCommunication()
   return true;
 }
 
+void RokubiminiSerialBusManager::hardwareReset()
+{
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    auto rokubimini_serial = std::dynamic_pointer_cast<RokubiminiSerial>(rokubimini);
+    if (!rokubimini_serial->setHardwareReset())
+    {
+      ROS_ERROR("[%s] The Serial device could not trigger hardware reset", rokubimini_serial->getName().c_str());
+    }
+    std::this_thread::sleep_for(std::chrono::microseconds(3000000));
+  }
+}
+
+void RokubiminiSerialBusManager::setInitMode()
+{
+  for (const auto& rokubimini : rokubiminis_)
+  {
+    auto rokubimini_serial = std::dynamic_pointer_cast<RokubiminiSerial>(rokubimini);
+    if (!rokubimini_serial->setInitMode())
+    {
+      ROS_ERROR("[%s] The Serial device could not switch to init mode", rokubimini_serial->getName().c_str());
+    }
+  }
+}
+
 void RokubiminiSerialBusManager::setConfigMode()
 {
   for (const auto& rokubimini : rokubiminis_)
@@ -99,5 +124,6 @@ void RokubiminiSerialBusManager::setRunMode()
     }
   }
 }
+
 }  // namespace serial
 }  // namespace rokubimini

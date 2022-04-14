@@ -1022,7 +1022,6 @@ bool RokubiminiSerialImpl::setRunMode()
 
 bool RokubiminiSerialImpl::setHardwareReset()
 {
-  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
   auto hard_reset_command = RokubiminiSerialCommandHardReset();
   std::string str;
   if (!hard_reset_command.formatCommand(str))
@@ -1031,7 +1030,10 @@ bool RokubiminiSerialImpl::setHardwareReset()
                  name_.c_str());
     return false;
   }
-  bool success = writeSerial(str);
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = true;
+  success &= clearReadBuffer();
+  success &= writeSerial(str);
   lock.unlock();
   return success;
 }
@@ -1055,7 +1057,7 @@ bool RokubiminiSerialImpl::setInitMode()
   }
   else
   {
-    modeState_ = ModeState::CONFIG_MODE;
+    modeState_ = ModeState::INIT_MODE;
     lock.unlock();
 
     if (runInThreadedMode_ && pollingThread_.joinable())
@@ -1201,6 +1203,111 @@ bool RokubiminiSerialImpl::saveConfigParameter()
   {
     RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not format the save config command",
                  name_.c_str());
+    return false;
+  }
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = sendCommand(str);
+  lock.unlock();
+  return success;
+}
+
+bool RokubiminiSerialImpl::saveCalibrationParameters()
+{
+  return saveConfigParameter();
+}
+
+bool RokubiminiSerialImpl::setAdcRange(const unsigned int range)
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+  ROS_INFO("[%s] Setting ADC range: %u", name_.c_str(), range);
+  auto set_adc_range = RokubiminiSerialCommandAdcRange(range);
+  std::string str;
+  if (!set_adc_range.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the set adc range command", name_.c_str());
+    return false;
+  }
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = sendCommand(str);
+  lock.unlock();
+  return success;
+}
+
+bool RokubiminiSerialImpl::dacOffsetCalibration()
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+  ROS_INFO("[%s] DAC offset calibration", name_.c_str());
+  auto dac_offset = RokubiminiSerialCommandCalibrateDac();
+  std::string str;
+  if (!dac_offset.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the set DAC offset command", name_.c_str());
+    return false;
+  }
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = sendCommand(str);
+  lock.unlock();
+  return success;
+}
+
+bool RokubiminiSerialImpl::internalOffsetCalibration()
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+  ROS_INFO("[%s] ADC offset calibration", name_.c_str());
+  auto adc_offset = RokubiminiSerialCommandAdcOffsetCalibration();
+  std::string str;
+  if (!adc_offset.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the set ADC offset command", name_.c_str());
+    return false;
+  }
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = sendCommand(str);
+  lock.unlock();
+  return success;
+}
+
+bool RokubiminiSerialImpl::internalGainCalibration()
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+  ROS_INFO("[%s] ADC gain calibration", name_.c_str());
+  auto adc_gain = RokubiminiSerialCommandAdcGainCalibration();
+  std::string str;
+  if (!adc_gain.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the set ADC gain command", name_.c_str());
+    return false;
+  }
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = sendCommand(str);
+  lock.unlock();
+  return success;
+}
+
+bool RokubiminiSerialImpl::systemOffsetCalibration()
+{
+  if (!isInConfigMode())
+  {
+    return false;
+  }
+  ROS_INFO("[%s] System offset calibration", name_.c_str());
+  auto adc_gain = RokubiminiSerialCommandAdcOffsetCalibration();
+  std::string str;
+  if (!adc_gain.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the set system offset command", name_.c_str());
     return false;
   }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);

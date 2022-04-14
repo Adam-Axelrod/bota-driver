@@ -92,6 +92,19 @@ private:
   uint32_t row_;
 };
 
+class RokubiminiSerialCommandAdcRange : public RokubiminiSerialCommand
+{
+public:
+  RokubiminiSerialCommandAdcRange() = delete;
+  RokubiminiSerialCommandAdcRange(const uint8_t& range);
+
+  bool formatCommand(std::string& formattedString) override;
+
+private:
+  const std::string formatString_ = "j,%u";
+  uint8_t range_;
+};
+
 class RokubiminiSerialCommandHardReset : public RokubiminiSerialCommand
 {
 public:
@@ -149,6 +162,42 @@ public:
 
 private:
   const std::string formatString_ = "s";
+};
+
+class RokubiminiSerialCommandCalibrateDac : public RokubiminiSerialCommand
+{
+public:
+  RokubiminiSerialCommandCalibrateDac() = default;
+  ;
+
+  bool formatCommand(std::string& formattedString) override;
+
+private:
+  const std::string formatString_ = "A";
+};
+
+class RokubiminiSerialCommandAdcOffsetCalibration : public RokubiminiSerialCommand
+{
+public:
+  RokubiminiSerialCommandAdcOffsetCalibration() = default;
+  ;
+
+  bool formatCommand(std::string& formattedString) override;
+
+private:
+  const std::string formatString_ = "o";
+};
+
+class RokubiminiSerialCommandAdcGainCalibration : public RokubiminiSerialCommand
+{
+public:
+  RokubiminiSerialCommandAdcGainCalibration() = default;
+  ;
+
+  bool formatCommand(std::string& formattedString) override;
+
+private:
+  const std::string formatString_ = "g";
 };
 
 class RokubiminiSerialCommandLoad : public RokubiminiSerialCommand

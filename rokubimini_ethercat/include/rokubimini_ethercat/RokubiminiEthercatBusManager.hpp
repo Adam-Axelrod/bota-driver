@@ -76,6 +76,11 @@ public:
   void setBusSafeOperational();
 
   /**
+   *@brief      Sets bus to init state
+   */
+  void setBusInit();
+
+  /**
    *@brief      Sets bus to pre operational state
    */
   void setBusPreOperational();
@@ -132,27 +137,35 @@ public:
                           rokubimini::soem_interface::EthercatBusBase* bus) const;
 
   /**
-   *@fn virtual void doPreStartupActions()
+   * @fn void hardwareReset()
    *
-   *@brief Allows for Pre-Startup Actions from the EthercatBusManager.
-   *This method allows the EthercatBusManager to do some startup
-   *actions before the \a startup() method is called for
-   *every RokubiminiEthercat instance.
+   * @brief Resets all the ethercat devices (init mode).
+   *
+   */
+  void hardwareReset() override;
+
+  /**
+   * @fn void setInitMode()
+   *
+   * @brief Sets all the ethercat devices in init mode.
+   *
+   */
+  void setInitMode() override;
+
+  /**
+   * @fn void setConfigMode()
+   *
+   * @brief Sets all the ethercat devices in config mode.
    *
    */
   void setConfigMode() override;
 
   /**
-   *@fn virtual void doPostStartupActions()
+   * @fn void setRunMode()
    *
-   *@brief Allows for Post-Startup Actions from the EthercatBusManager.
-   *
-   *This method allows the EthercatBusManager to do some startup
-   *actions after the \a startup() method is called for
-   *every RokubiminiEthercat instance.
+   * @brief Sets all the ethercat devices in run mode.
    *
    */
-
   void setRunMode() override;
 
   /**

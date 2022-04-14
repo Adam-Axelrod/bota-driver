@@ -219,7 +219,7 @@ public:
    */
   template <typename Value>
   bool sendSdoWrite(const uint16_t slave, const uint16_t index, const uint8_t subindex, const bool completeAccess,
-                    const Value value)
+                    const Value value, const int timeout = EC_TIMEOUTRXM)
   {
     assert(static_cast<int>(slave) <= getNumberOfSlaves());
     const int size = sizeof(Value);
@@ -228,7 +228,7 @@ public:
     {
       std::lock_guard<std::recursive_mutex> guard(contextMutex_);
       wkc = ecx_SDOwrite(&ecatContext_, slave, index, subindex, static_cast<boolean>(completeAccess), size, &value_copy,
-                         EC_TIMEOUTRXM);
+                         timeout);
     }
     if (wkc <= 0)
     {

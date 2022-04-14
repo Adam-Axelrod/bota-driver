@@ -88,11 +88,22 @@ bool RokubiminiEthercatBusManager::addRokubiminiToBus(const std::shared_ptr<Roku
   return true;
 }
 
+void RokubiminiEthercatBusManager::hardwareReset()
+{
+  ROS_INFO("[%s] Hardware reset", name_.c_str());
+  setBusInit();
+  setBusPreOperational();
+  setBusSafeOperational();
+  setBusOperational();
+}
+
+void RokubiminiEthercatBusManager::setInitMode()
+{
+  setBusInit();
+}
 void RokubiminiEthercatBusManager::setConfigMode()
 {
   setBusPreOperational();
-  // Sleep for some time to give the slave time to execute the pre-op cb
-  std::this_thread::sleep_for(std::chrono::milliseconds(500));
 }
 void RokubiminiEthercatBusManager::setRunMode()
 {
@@ -110,22 +121,33 @@ bool RokubiminiEthercatBusManager::startupBus()
 void RokubiminiEthercatBusManager::setBusOperational()
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  // Only set the state but do not wait for it, since some devices (e.g. junctions) might not be able to reach it.
+  // Set the state and wait for it. Hint: some devices (e.g. junctions) might not be able to reach it.
   bus_->setState(EC_STATE_OPERATIONAL);
+  bus_->waitForState(EC_STATE_OPERATIONAL);
+}
+
+void RokubiminiEthercatBusManager::setBusInit()
+{
+  std::lock_guard<std::recursive_mutex> lock(busMutex_);
+  // Set the state and wait for it. Hint: some devices (e.g. junctions) might not be able to reach it.
+  bus_->setState(EC_STATE_INIT);
+  bus_->waitForState(EC_STATE_INIT);
 }
 
 void RokubiminiEthercatBusManager::setBusPreOperational()
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  // Only set the state but do not wait for it, since some devices (e.g. junctions) might not be able to reach it.
+  // Set the state and wait for it. Hint: some devices (e.g. junctions) might not be able to reach it.
   bus_->setState(EC_STATE_PRE_OP);
+  bus_->waitForState(EC_STATE_PRE_OP);
 }
 
 void RokubiminiEthercatBusManager::setBusSafeOperational()
 {
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
-  // Only set the state but do not wait for it, since some devices (e.g. junctions) might not be able to reach it.
+  // Set the state and wait for it. Hint: some devices (e.g. junctions) might not be able to reach it.
   bus_->setState(EC_STATE_SAFE_OP);
+  bus_->waitForState(EC_STATE_SAFE_OP);
 }
 
 void RokubiminiEthercatBusManager::waitForState(const uint16_t state, const uint16_t slave,

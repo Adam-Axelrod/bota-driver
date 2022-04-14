@@ -178,6 +178,7 @@ void RokubiminiEthercat::setRunsAsync(bool runsAsync)
 {
   slavePtr_->setRunsAsync(runsAsync);
 }
+
 void RokubiminiEthercat::publishRosMessages()
 {
   auto reading = getReading();
@@ -381,6 +382,7 @@ bool RokubiminiEthercat::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::sr
   RCLCPP_INFO(nh_->get_logger(), "Sensor measurements are reset successfully");
   return true;
 }
+
 void RokubiminiEthercat::createRosServices()
 {
   firmwareUpdateService_ = nh_->create_service<rokubimini_msgs::srv::FirmwareUpdateEthercat>(
@@ -390,6 +392,37 @@ void RokubiminiEthercat::createRosServices()
       std::string(nh_->get_name()) + "/" + getName() + "/reset_wrench",
       std::bind(&RokubiminiEthercat::resetWrenchCallback, this, std::placeholders::_1, std::placeholders::_2));
 }
+
+bool RokubiminiEthercat::saveCalibrationParameters()
+{
+  return slavePtr_->saveCalibrationParameters();
+}
+
+bool RokubiminiEthercat::setAdcRange(const unsigned int range)
+{
+  return slavePtr_->setAdcRange(range);
+}
+
+bool RokubiminiEthercat::dacOffsetCalibration()
+{
+  return slavePtr_->dacOffsetCalibration();
+}
+
+bool RokubiminiEthercat::internalOffsetCalibration()
+{
+  return slavePtr_->internalOffsetCalibration();
+}
+
+bool RokubiminiEthercat::internalGainCalibration()
+{
+  return slavePtr_->internalGainCalibration();
+}
+
+bool RokubiminiEthercat::systemOffsetCalibration()
+{
+  return slavePtr_->systemOffsetCalibration();
+}
+
 bool RokubiminiEthercat::sendSdoReadGeneric(const std::string& indexString, const std::string& subindexString,
                                             const std::string& valueTypeString, std::string& valueString)
 {
