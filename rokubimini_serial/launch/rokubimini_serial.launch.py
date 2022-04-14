@@ -24,9 +24,9 @@ def generate_launch_description():
                 {
                     'num_spinners': 1
                 },
-                {
-                    'time_step': 0.01
-                },
+                # {
+                #     'time_step': 0.01
+                # },
                 {
                     'port': '/dev/ttyUSB0'
                 },

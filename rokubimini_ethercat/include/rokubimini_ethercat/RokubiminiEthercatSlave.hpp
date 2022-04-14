@@ -1,6 +1,6 @@
 #pragma once
 
-#include <diagnostic_updater/diagnostic_updater.h>
+#include <diagnostic_updater/diagnostic_updater.hpp>
 // soem_interface
 #include <rokubimini_ethercat/soem_interface/EthercatBusBase.hpp>
 #include <rokubimini_ethercat/soem_interface/EthercatSlaveBase.hpp>

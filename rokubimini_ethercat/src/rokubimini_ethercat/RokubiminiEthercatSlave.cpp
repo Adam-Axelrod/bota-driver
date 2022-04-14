@@ -8,6 +8,7 @@
 #include <rokubimini_ethercat/sdo/RxSdoCalibration.hpp>
 
 #include <fstream>
+#include <bitset>
 #include <thread>
 namespace rokubimini
 {
@@ -304,23 +305,23 @@ void RokubiminiEthercatSlave::updateConnectionStatus(diagnostic_updater::Diagnos
   uint16_t al_status_code = getALStatusCode();
   if (state == EC_STATE_INIT || has_error)
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, "Slave is in " + getSlaveStateString(state));
+    stat.summary(diagnostic_msgs::msg::DiagnosticStatus::ERROR, "Slave is in " + getSlaveStateString(state));
   }
   else if (state == EC_STATE_PRE_OP || !bus_->workingCounterIsOk())
   {
     if (state == EC_STATE_PRE_OP)
     {
-      stat.summary(diagnostic_msgs::DiagnosticStatus::WARN, "Slave is in " + getSlaveStateString(state));
+      stat.summary(diagnostic_msgs::msg::DiagnosticStatus::WARN, "Slave is in " + getSlaveStateString(state));
     }
     else if (!bus_->workingCounterIsOk())
     {
-      stat.summary(diagnostic_msgs::DiagnosticStatus::WARN, "Working counter is too low, expected working counter is " +
+      stat.summary(diagnostic_msgs::msg::DiagnosticStatus::WARN, "Working counter is too low, expected working counter is " +
                                                                 std::to_string(bus_->getExpectedWorkingCounter()));
     }
   }
   else if (state == EC_STATE_SAFE_OP || state == EC_STATE_OPERATIONAL)
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, "Slave is in " + getSlaveStateString(state));
+    stat.summary(diagnostic_msgs::msg::DiagnosticStatus::OK, "Slave is in " + getSlaveStateString(state));
   }
   stat.add("EtherCAT Slave State", getSlaveStateString(state));
   stat.add("Product Name", getProductName());
@@ -359,15 +360,15 @@ void RokubiminiEthercatSlave::createDataFlagsDiagnostics(diagnostic_updater::Dia
       status_word.hasErrorAdcOutOfSync() || status_word.hasErrorSensingRangeExceeded() ||
       status_word.hasFatalSupplyVoltage())
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::ERROR, "Errors in Data Flags");
+    stat.summary(diagnostic_msgs::msg::DiagnosticStatus::ERROR, "Errors in Data Flags");
   }
   else if (status_word.hasWarningOvertemperature())
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::WARN, "Errors in Data Flags");
+    stat.summary(diagnostic_msgs::msg::DiagnosticStatus::WARN, "Errors in Data Flags");
   }
   else
   {
-    stat.summary(diagnostic_msgs::DiagnosticStatus::OK, "No errors in Data Flags");
+    stat.summary(diagnostic_msgs::msg::DiagnosticStatus::OK, "No errors in Data Flags");
   }
   stat.add("ADC Saturated", bits[0] ? "Yes" : "No");
   stat.add("ACC Saturated", bits[1] ? "Yes" : "No");

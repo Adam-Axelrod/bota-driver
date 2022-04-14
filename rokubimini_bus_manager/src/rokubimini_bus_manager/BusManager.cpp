@@ -75,8 +75,6 @@ bool RokubiminiBusManager::update(const bota_worker::WorkerEvent& event)
   updateProcessReading();
   writeToBus();
   publishRosMessages();
-  publishBusManagerRosDiagnostics();
-  publishRokubiminiRosDiagnostics();
   return true;
 }
 

@@ -75,7 +75,6 @@ void RokubiminiSerial::update()
   {
     updateProcessReading();
     publishRosMessages();
-    publishRosDiagnostics();
   }
 }
 void RokubiminiSerial::updateProcessReading()
@@ -454,7 +453,7 @@ void RokubiminiSerial::updateConnectionStatus(diagnostic_updater::DiagnosticStat
 
 void RokubiminiSerial::createRosDiagnostics()
 {
-  connectionStatusUpdater_ = std::make_shared<diagnostic_updater::Updater>(nh_);
+  connectionStatusUpdater_ = std::make_shared<diagnostic_updater::Updater>(nh_, 0.1);
   unsigned int serial_number;
   implPtr_->getSerialNumber(serial_number);
   connectionStatusUpdater_->setHardwareID(std::to_string(serial_number));
@@ -463,18 +462,6 @@ void RokubiminiSerial::createRosDiagnostics()
   // create the timer for the data flags diagnostics
   dataFlagsDiagnosticsTimer_ = rclcpp::create_timer(
       nh_, nh_->get_clock(), rclcpp::Duration(0, 100000000), std::bind(&RokubiminiSerial::publishDataFlagsDiagnostics, this));
-//  dataFlagsDiagnosticsTimer_ = std::make_shared<ros::Timer>(
-//      nh_->createTimer(ros::Duration(0.1), &RokubiminiSerial::publishDataFlagsDiagnostics, this));
-}
-void RokubiminiSerial::publishRosDiagnostics()
-{
-  publishConnectionStatusDiagnostics();
-}
-
-void RokubiminiSerial::publishConnectionStatusDiagnostics()
-{
-  RCLCPP_INFO(nh_->get_logger(), "publishConnectionStatusDiagnostics");
-  connectionStatusUpdater_->force_update();
 }
 
 void RokubiminiSerial::publishDataFlagsDiagnostics()

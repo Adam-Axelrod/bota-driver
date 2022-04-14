@@ -400,27 +400,7 @@ public:
       rokubimini->publishRosMessages();
     }
   }
-  /**
-   * @fn void publishBusManagerRosDiagnostics()
-   *
-   * @brief Publish the ROS Diagnostics for the Bus Manager. It's virtual since it's implementation specific.
-   *
-   */
-  virtual void publishBusManagerRosDiagnostics() = 0;
 
-  /**
-   * @fn void publishRokubiminiRosDiagnostics() const
-   *
-   * @brief Publishes the ROS Diagnostics for each attached rokubimini.
-   *
-   */
-  inline void publishRokubiminiRosDiagnostics() const
-  {
-    for (const auto& rokubimini : rokubiminis_)
-    {
-      rokubimini->publishRosDiagnostics();
-    }
-  }
   /**
    * @fn void startupWithoutCommunication() const
    *

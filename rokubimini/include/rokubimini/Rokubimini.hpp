@@ -566,16 +566,6 @@ public:
    */
   virtual void createRosDiagnostics() = 0;
 
-  /**
-   * @fn void publishRosDiagnostics()
-   *
-   * @brief Publishes ROS diagnostics from the rokubimini device. It's virtual because it's implementation
-   * specific.
-   *
-   *
-   */
-  virtual void publishRosDiagnostics() = 0;
-
 protected:
   /**
    * @fn virtual void preSetupConfiguration()
