@@ -555,7 +555,8 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
       RokubiminiSerialResponseRegexBoot reg;
       if (!parseRegexWaitTimeout(reg, 2))
       {
-        RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Failed to parse successfully the boot response", name_.c_str());
+        RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Failed to parse successfully the boot response",
+                     name_.c_str());
         return false;
       }
     }
@@ -617,7 +618,8 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
   RokubiminiSerialResponseRegexBoot reg;
   if (!parseRegexWaitTimeout(reg, 2))
   {
-    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Failed to parse successfully the boot response.", name_.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Failed to parse successfully the boot response.",
+                 name_.c_str());
     return false;
   }
   // Finally if the whole process succeeded, change the connection state to CONNECTED.

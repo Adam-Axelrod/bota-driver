@@ -315,8 +315,9 @@ void RokubiminiEthercatSlave::updateConnectionStatus(diagnostic_updater::Diagnos
     }
     else if (!bus_->workingCounterIsOk())
     {
-      stat.summary(diagnostic_msgs::msg::DiagnosticStatus::WARN, "Working counter is too low, expected working counter is " +
-                                                                std::to_string(bus_->getExpectedWorkingCounter()));
+      stat.summary(diagnostic_msgs::msg::DiagnosticStatus::WARN,
+                   "Working counter is too low, expected working counter is " +
+                       std::to_string(bus_->getExpectedWorkingCounter()));
     }
   }
   else if (state == EC_STATE_SAFE_OP || state == EC_STATE_OPERATIONAL)
