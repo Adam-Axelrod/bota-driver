@@ -64,7 +64,7 @@ public:
   {
     if (msg->header.stamp.sec <= 0)
       return;
-    if skip_
+    if (skip_)
     {
       skip_ = false;
       return;
