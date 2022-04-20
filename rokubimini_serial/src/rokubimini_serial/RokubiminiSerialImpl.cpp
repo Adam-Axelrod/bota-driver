@@ -147,9 +147,6 @@ void RokubiminiSerialImpl::shutdown()
   // Signal for termination (all background thread)
   isRunning_ = false;
 
-  // change the connection state for ros diagnostics
-  connectionState_ = ConnectionState::DISCONNECTED;
-
   if (runsAsync())
   {
     // notify the publishing thread to stop
@@ -168,6 +165,9 @@ void RokubiminiSerialImpl::shutdown()
     pollingThread_.join();
   }
   closeSerialPort();
+
+  // change the connection state for ros diagnostics
+  connectionState_ = ConnectionState::DISCONNECTED;
 
   RCLCPP_INFO(rclcpp::get_logger("Serial Communication"), "[%s] Shut-down successful", name_.c_str());
 }
