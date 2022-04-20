@@ -60,16 +60,16 @@ def generate_test_description():
                     'test_duration': 30
                 },
                 {
-                    'max_sigma_fxy': 0.08
+                    'max_sigma_fxy': 0.1
                 },
                 {
-                    'max_sigma_fz': 0.07
+                    'max_sigma_fz': 0.08
                 },
                 {
-                    'max_sigma_txy': 0.001
+                    'max_sigma_txy': 0.0015
                 },
                 {
-                    'max_sigma_tz': 0.0004
+                    'max_sigma_tz': 0.0006
                 }
             ]
         ),
