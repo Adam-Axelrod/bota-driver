@@ -239,8 +239,8 @@ void RokubiminiEthercat::createRosDiagnostics()
   connectionStatusUpdater_->setHardwareID(std::to_string(serial_number));
   connectionStatusUpdater_->add(getName() + ": Status", this, &RokubiminiEthercat::updateConnectionStatus);
   // create the timer for the data flags diagnostics
-  dataFlagsDiagnosticsTimer_ = rclcpp::create_timer(
-      nh_, nh_->get_clock(), rclcpp::Duration(0, 100000000), std::bind(&RokubiminiEthercat::publishDataFlagsDiagnostics, this));
+  dataFlagsDiagnosticsTimer_ = rclcpp::create_timer(nh_, nh_->get_clock(), rclcpp::Duration(0, 100000000),
+                                                    std::bind(&RokubiminiEthercat::publishDataFlagsDiagnostics, this));
 }
 
 void RokubiminiEthercat::publishDataFlagsDiagnostics()
@@ -360,7 +360,7 @@ bool RokubiminiEthercat::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::sr
     success = true;
     Eigen::Vector3d forceError;
     forceError << mean_wrench(0, 0) - desired_wrench.force.x, mean_wrench(1, 0) - desired_wrench.force.y,
-    mean_wrench(2, 0) - desired_wrench.force.z;
+        mean_wrench(2, 0) - desired_wrench.force.z;
     if (forceError.norm() > 0.2)
     {
       RCLCPP_DEBUG_STREAM(nh_->get_logger(), "Could not reset wrench. Force error" << forceError);
@@ -369,7 +369,7 @@ bool RokubiminiEthercat::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::sr
 
     Eigen::Vector3d torqueError;
     torqueError << mean_wrench(3, 0) - desired_wrench.torque.x, mean_wrench(4, 0) - desired_wrench.torque.y,
-    mean_wrench(5, 0) - desired_wrench.torque.z;
+        mean_wrench(5, 0) - desired_wrench.torque.z;
     if (torqueError.norm() > 0.01)
     {
       RCLCPP_DEBUG_STREAM(nh_->get_logger(), "Could not reset wrench. Torque error" << torqueError);

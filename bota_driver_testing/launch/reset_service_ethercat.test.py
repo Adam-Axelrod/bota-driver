@@ -38,7 +38,7 @@ def generate_test_description():
                     'rokubiminis/ft_sensor0/name': launch.substitutions.LaunchConfiguration('ft_sensor_a_name')
                 },
                 {
-                    'rokubiminis/ft_sensor0/product_name': 'BFT-ROKS-ECAT-M8'
+                    'rokubiminis/ft_sensor0/product_name': 'BFT-ROKA-ECAT-M8'
                 },
                 {
                     'rokubiminis/ft_sensor0/ethercat_address': 1

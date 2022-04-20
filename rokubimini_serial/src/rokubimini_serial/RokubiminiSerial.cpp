@@ -412,7 +412,7 @@ bool RokubiminiSerial::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::srv:
     new_offset(4, 0) = desired_wrench.torque.y - wrench.torque.y + current_offset(4, 0);
     new_offset(5, 0) = desired_wrench.torque.z - wrench.torque.z + current_offset(5, 0);
     RCLCPP_DEBUG_STREAM(nh_->get_logger(), "[" << getName() << "] "
-    << "New offset is: " << new_offset);
+                                               << "New offset is: " << new_offset);
     if (!setForceTorqueOffset(new_offset))
     {
       RCLCPP_ERROR(nh_->get_logger(), "Could not write new offset to device");
@@ -445,7 +445,7 @@ bool RokubiminiSerial::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::srv:
     success = true;
     Eigen::Vector3d forceError;
     forceError << mean_wrench(0, 0) - desired_wrench.force.x, mean_wrench(1, 0) - desired_wrench.force.y,
-    mean_wrench(2, 0) - desired_wrench.force.z;
+        mean_wrench(2, 0) - desired_wrench.force.z;
     if (forceError.norm() > 0.2)
     {
       RCLCPP_DEBUG_STREAM(nh_->get_logger(), "Could not reset wrench. Force error" << forceError);
@@ -454,7 +454,7 @@ bool RokubiminiSerial::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::srv:
 
     Eigen::Vector3d torqueError;
     torqueError << mean_wrench(3, 0) - desired_wrench.torque.x, mean_wrench(4, 0) - desired_wrench.torque.y,
-    mean_wrench(5, 0) - desired_wrench.torque.z;
+        mean_wrench(5, 0) - desired_wrench.torque.z;
     if (torqueError.norm() > 0.01)
     {
       RCLCPP_DEBUG_STREAM(nh_->get_logger(), "Could not reset wrench. Torque error" << torqueError);
@@ -490,8 +490,8 @@ void RokubiminiSerial::createRosDiagnostics()
   connectionStatusUpdater_->add(getName() + ": Device Connection Status", this,
                                 &RokubiminiSerial::updateConnectionStatus);
   // create the timer for the data flags diagnostics
-  dataFlagsDiagnosticsTimer_ = rclcpp::create_timer(
-      nh_, nh_->get_clock(), rclcpp::Duration(0, 100000000), std::bind(&RokubiminiSerial::publishDataFlagsDiagnostics, this));
+  dataFlagsDiagnosticsTimer_ = rclcpp::create_timer(nh_, nh_->get_clock(), rclcpp::Duration(0, 100000000),
+                                                    std::bind(&RokubiminiSerial::publishDataFlagsDiagnostics, this));
 }
 
 void RokubiminiSerial::publishDataFlagsDiagnostics()
