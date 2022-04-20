@@ -32,8 +32,9 @@ protected:
   VectorXd tySamples_;
   VectorXd tzSamples_;
   int testDuration_;
+  bool skip_;
 
-  BotaDriverSignalQuality() : msgCount_(0), maxCount_(1000)
+  BotaDriverSignalQuality() : msgCount_(0), maxCount_(1000), skip_(true)
   {
     nh_ = std::make_shared<rclcpp::Node>("bota_driver_test_signal_quality");
   }
@@ -63,6 +64,11 @@ public:
   {
     if (msg->header.stamp.sec <= 0)
       return;
+    if skip_
+    {
+      skip_ = false;
+      return;
+    }
     std::uint32_t lpos = msgCount_;
     msgCount_++;
     fxSamples_.conservativeResize(msgCount_);
@@ -88,6 +94,7 @@ TEST_F(BotaDriverSignalQuality, SignalQuality)
   nh_->declare_parameter<std::string>("topic_name");
   ASSERT_EQ(nh_->get_parameter<std::string>("topic_name", topicName_), true);
 
+  skip_ = true;
   sub_ = nh_->create_subscription<geometry_msgs::msg::WrenchStamped>(
       topicName_, 1, std::bind(&BotaDriverSignalQuality::wrenchCallback, this, std::placeholders::_1));
 
