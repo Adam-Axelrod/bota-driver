@@ -131,7 +131,10 @@ void RokubiminiEthercatBusManager::setBusInit()
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
   // Set the state and wait for it. Hint: some devices (e.g. junctions) might not be able to reach it.
   bus_->setState(EC_STATE_INIT);
-  bus_->waitForState(EC_STATE_INIT);
+  if (!bus_->waitForState(EC_STATE_INIT))
+  {
+    RCLCPP_WARN(nh_->get_logger(), "[%s] Could not set bus to state init.", name_.c_str());
+  }
 }
 
 void RokubiminiEthercatBusManager::setBusPreOperational()
@@ -139,7 +142,10 @@ void RokubiminiEthercatBusManager::setBusPreOperational()
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
   // Set the state and wait for it. Hint: some devices (e.g. junctions) might not be able to reach it.
   bus_->setState(EC_STATE_PRE_OP);
-  bus_->waitForState(EC_STATE_PRE_OP);
+  if (!bus_->waitForState(EC_STATE_PRE_OP))
+  {
+    RCLCPP_WARN(nh_->get_logger(), "[%s] Could not set bus to state pre op.", name_.c_str());
+  }
 }
 
 void RokubiminiEthercatBusManager::setBusSafeOperational()
@@ -147,7 +153,10 @@ void RokubiminiEthercatBusManager::setBusSafeOperational()
   std::lock_guard<std::recursive_mutex> lock(busMutex_);
   // Set the state and wait for it. Hint: some devices (e.g. junctions) might not be able to reach it.
   bus_->setState(EC_STATE_SAFE_OP);
-  bus_->waitForState(EC_STATE_SAFE_OP);
+  if (!bus_->waitForState(EC_STATE_SAFE_OP))
+  {
+    RCLCPP_WARN(nh_->get_logger(), "[%s] Could not set bus to state safe op.", name_.c_str());
+  }
 }
 
 void RokubiminiEthercatBusManager::waitForState(const uint16_t state, const uint16_t slave,

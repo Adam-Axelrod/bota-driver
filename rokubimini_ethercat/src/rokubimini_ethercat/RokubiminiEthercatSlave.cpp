@@ -415,12 +415,12 @@ bool RokubiminiEthercatSlave::saveConfigParameter()
   RCLCPP_DEBUG(rclcpp::get_logger("EtherCAT slave"), "[%s] Saving configuration parameters", name_.c_str());
   bool success = true;
   success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_RETAIN_CONFIGURATION);
-  uint8_t status;
-  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
-  if (status != 0)
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
   {
     RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),
-                 "[%s] Could not save configuration parameters on device. Status value is: %u", name_.c_str(), status);
+                 "[%s] Could not save configuration parameters on device.  Command value is: %u", name_.c_str(), command);
     return false;
   }
   return success;
@@ -436,11 +436,11 @@ bool RokubiminiEthercatSlave::saveCalibrationParameters()
   success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_PASSPHRASE, false,
                           sensor_calibration.getPassPhrase());
   success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_RETAIN_CALIBRATION);
-  uint8_t status;
-  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
-  if (status != 0)
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
   {
-    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),  "[%s] Could not save calibration parameters on device. Status value is: %u", name_.c_str(), status);
+    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),  "[%s] Could not save calibration parameters on device. Command value is: %u", name_.c_str(), command);
     return false;
   }
   uint32_t passPhrase;
@@ -451,6 +451,7 @@ bool RokubiminiEthercatSlave::saveCalibrationParameters()
               passPhrase);
     return false;
   }
+  std::this_thread::sleep_for(std::chrono::milliseconds(500));
   return success;
 }
 
@@ -462,11 +463,11 @@ bool RokubiminiEthercatSlave::setAdcRange(const unsigned int range)
   success &=
       sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_ADC_RANGE, false, static_cast<uint8_t>(range));
 
-  uint8_t status;
-  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
-  if (status != 0)
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
   {
-    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),  "[%s] Could not set ADC range on device. Status value is: %u", name_.c_str(), status);
+    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),  "[%s] Could not set ADC range on device. Command value is: %u", name_.c_str(), command);
     return false;
   }
   return success;
@@ -483,11 +484,11 @@ bool RokubiminiEthercatSlave::dacOffsetCalibration()
   success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_DAC_OFFSET_CALIBRATION,
                           60000000);
 
-  uint8_t status;
-  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
-  if (status != 0)
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
   {
-    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),  "[%s] Could not calibrate Offset for DAC on device. Status value is: %u", name_.c_str(), status);
+    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),  "[%s] Could not calibrate Offset for DAC on device. Command value is: %u", name_.c_str(), command);
     return false;
   }
   return success;
@@ -500,11 +501,11 @@ bool RokubiminiEthercatSlave::internalOffsetCalibration()
   bool success = true;
   success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false,
                           OD_CONTROL_SID_COMMAND_INTERNAL_OFFSET_CALIBRATION, 2000000);
-  uint8_t status;
-  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
-  if (status != 0)
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
   {
-    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),  "[%s] Could not calibrate internal Offset on device. Status value is: %u", name_.c_str(), status);
+    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),  "[%s] Could not calibrate internal Offset on device. Command value is: %u", name_.c_str(), command);
     return false;
   }
   return success;
@@ -517,11 +518,11 @@ bool RokubiminiEthercatSlave::internalGainCalibration()
   bool success = true;
   success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false,
                           OD_CONTROL_SID_COMMAND_INTERNAL_GAIN_CALIBRATION, 2000000);
-  uint8_t status;
-  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
-  if (status != 0)
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
   {
-    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),  "[%s] Could not calibrate internal Gain on device. Status value is: %u", name_.c_str(), status);
+    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),  "[%s] Could not calibrate internal Gain on device. Command value is: %u", name_.c_str(), command);
     return false;
   }
   return success;
@@ -534,11 +535,11 @@ bool RokubiminiEthercatSlave::systemOffsetCalibration()
   bool success = true;
   success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false,
                           OD_CONTROL_SID_COMMAND_SYSTEM_OFFSET_CALIBRATION, 2000000);
-  uint8_t status;
-  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
-  if (status != 0)
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
   {
-    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),  "[%s] Could not calibrate System Offset on device. Status value is: %u", name_.c_str(), status);
+    RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),  "[%s] Could not calibrate System Offset on device. Command value is: %u", name_.c_str(), command);
     return false;
   }
   return success;
