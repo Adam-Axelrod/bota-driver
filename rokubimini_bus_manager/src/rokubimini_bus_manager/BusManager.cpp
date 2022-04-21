@@ -84,7 +84,8 @@ bool RokubiminiBusManager::initialDeviceCalibration()
 {
   if (isRunning_)
   {
-    RCLCPP_WARN_STREAM(nh_->get_logger(), "Cannot prepare initial device calibration, Rokubimini Bus Manager is already running.");
+    RCLCPP_WARN_STREAM(nh_->get_logger(),
+                       "Cannot prepare initial device calibration, Rokubimini Bus Manager is already running.");
     return false;
   }
   RCLCPP_DEBUG_STREAM(nh_->get_logger(), "Starting up Rokubimini Bus Manager ...");

@@ -1229,7 +1229,8 @@ bool RokubiminiSerialImpl::setAdcRange(const unsigned int range)
   std::string str;
   if (!set_adc_range.formatCommand(str))
   {
-    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not format the set adc range command", name_.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not format the set adc range command",
+                 name_.c_str());
     return false;
   }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
@@ -1249,7 +1250,8 @@ bool RokubiminiSerialImpl::dacOffsetCalibration()
   std::string str;
   if (!dac_offset.formatCommand(str))
   {
-    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not format the set DAC offset command", name_.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not format the set DAC offset command",
+                 name_.c_str());
     return false;
   }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
@@ -1269,7 +1271,8 @@ bool RokubiminiSerialImpl::internalOffsetCalibration()
   std::string str;
   if (!adc_offset.formatCommand(str))
   {
-    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not format the set ADC offset command", name_.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not format the set ADC offset command",
+                 name_.c_str());
     return false;
   }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
@@ -1289,7 +1292,8 @@ bool RokubiminiSerialImpl::internalGainCalibration()
   std::string str;
   if (!adc_gain.formatCommand(str))
   {
-    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not format the set ADC gain command", name_.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not format the set ADC gain command",
+                 name_.c_str());
     return false;
   }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
@@ -1309,7 +1313,8 @@ bool RokubiminiSerialImpl::systemOffsetCalibration()
   std::string str;
   if (!adc_gain.formatCommand(str))
   {
-    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not format the set system offset command", name_.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not format the set system offset command",
+                 name_.c_str());
     return false;
   }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
