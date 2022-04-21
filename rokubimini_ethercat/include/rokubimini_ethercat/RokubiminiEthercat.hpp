@@ -559,6 +559,11 @@ protected:
    *
    */
   Eigen::Matrix<double, 6, Eigen::Dynamic> resetServiceWrenchSamples_;
+
+  /**
+   * TODO fix this
+   */
+  std::atomic<uint32_t> startCount_{ 0 };
 };
 
 template <>

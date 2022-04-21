@@ -144,6 +144,7 @@ bool RokubiminiEthercat::setConfigMode()
 
 bool RokubiminiEthercat::setRunMode()
 {
+  startCount_ = 0;
   return slavePtr_->setRunMode();
 }
 
@@ -191,6 +192,11 @@ void RokubiminiEthercat::publishRosMessages()
   reading_msg.is_force_torque_saturated = reading.isForceTorqueSaturated();
   reading_msg.temperature = reading.getTemperature();
 
+  if (startCount_ < 3)
+  {
+    startCount_++;
+    return;
+  }
   // if reset wrench is triggered take the mean of the measurements
   if (computeMeanWrenchFlag_)
   {
@@ -207,10 +213,15 @@ void RokubiminiEthercat::publishRosMessages()
     resetServiceWrenchSamples_(4, lpos) = reading.getWrench().wrench.torque.y;
     resetServiceWrenchSamples_(5, lpos) = reading.getWrench().wrench.torque.z;
   }
+
   readingPublisher_->publish(reading_msg);
-  //  RCLCPP_INFO(nh_->get_logger(), "[RokubiminiEthercat::publishRosMessages]");
-  //  RCLCPP_INFO_STREAM(nh_->get_logger(), "[RokubiminiEthercat::publishRosMessages] " <<
-  //  reading.getWrench().wrench.force.z); RCLCPP_INFO_STREAM(nh_->get_logger(), "Test" << reading_msg.wrench);
+  //  RCLCPP_INFO_STREAM(nh_->get_logger(), "[RokubiminiEthercat::publishRosMessages] reading " <<
+  //  reading_msg.wrench.wrench.force.x);
+  //  RCLCPP_INFO_STREAM(nh_->get_logger(), "[RokubiminiEthercat::publishRosMessages] Fx " <<
+  //  reading.getWrench().wrench.force.x); RCLCPP_INFO_STREAM(nh_->get_logger(),
+  //  "[RokubiminiEthercat::publishRosMessages] Fy " << reading.getWrench().wrench.force.y);
+  //  RCLCPP_INFO_STREAM(nh_->get_logger(),
+  //  "[RokubiminiEthercat::publishRosMessages] Fz " << reading.getWrench().wrench.force.z);
   wrenchPublisher_->publish(reading.getWrench());
   imuPublisher_->publish(reading.getImu());
   temperaturePublisher_->publish(reading.getTemperature());
