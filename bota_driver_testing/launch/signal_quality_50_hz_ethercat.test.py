@@ -66,10 +66,10 @@ def generate_test_description():
                     'max_sigma_fz': 0.08
                 },
                 {
-                    'max_sigma_txy': 0.0015
+                    'max_sigma_txy': 0.002
                 },
                 {
-                    'max_sigma_tz': 0.0006
+                    'max_sigma_tz': 0.001
                 }
             ]
         ),
