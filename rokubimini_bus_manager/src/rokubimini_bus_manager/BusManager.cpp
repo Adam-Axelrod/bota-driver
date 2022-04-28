@@ -116,6 +116,8 @@ bool RokubiminiBusManager::initialDeviceCalibration()
   setInitMode();
   // Switch to config mode
   setConfigMode();
+  setRunMode();
+  setConfigMode();
 
   // Initial device calibration
   if (!runProductionCalibration())
@@ -127,6 +129,7 @@ bool RokubiminiBusManager::initialDeviceCalibration()
   // hardware reset
   hardwareReset();
 
+  setConfigMode();
   setRunMode();
   isRunning_ = true;
   return true;
