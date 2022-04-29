@@ -94,9 +94,13 @@ void RokubiminiEthercatBusManager::hardwareReset()
 {
   ROS_INFO("[%s] Hardware reset", name_.c_str());
   setBusInit();
+  std::this_thread::sleep_for(std::chrono::milliseconds(500));
   setBusPreOperational();
+  std::this_thread::sleep_for(std::chrono::milliseconds(500));
   setBusSafeOperational();
+  std::this_thread::sleep_for(std::chrono::milliseconds(500));
   setBusOperational();
+  std::this_thread::sleep_for(std::chrono::milliseconds(500));
 }
 
 void RokubiminiEthercatBusManager::setInitMode()
