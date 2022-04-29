@@ -106,6 +106,8 @@ void RokubiminiEthercatBusManager::setInitMode()
 void RokubiminiEthercatBusManager::setConfigMode()
 {
   setBusPreOperational();
+  // TODO: why is this necessary?
+  std::this_thread::sleep_for(std::chrono::milliseconds(500));
 }
 void RokubiminiEthercatBusManager::setRunMode()
 {
