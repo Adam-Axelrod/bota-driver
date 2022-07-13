@@ -29,6 +29,6 @@
     <param name="max_sigma_fxy" value="0.1" />
     <param name="max_sigma_fz" value="0.08" />
     <param name="max_sigma_txy" value="0.0015" />
-    <param name="max_sigma_tz" value="0.0006" />
+    <param name="max_sigma_tz" value="0.0008" />
   </test>
 </launch>
