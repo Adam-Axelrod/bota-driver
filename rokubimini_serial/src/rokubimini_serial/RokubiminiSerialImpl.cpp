@@ -40,6 +40,7 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , usbStreamIn_{ nullptr }
   , usbStreamOut_{ nullptr }
   , runInThreadedMode_(true)
+  , pollingThreadTimeStep_(0.0)
   , connectionThread_()
   , pollingThread_()
   , connectionState_(ConnectionState::DISCONNECTED)
@@ -234,7 +235,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
      * variable for the sync flag will preserve status of sync
      * between calls */
     time_delta = 0.0;
-    clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+    clock_gettime(CLOCK_MONOTONIC, &t_current);
     while (!frameSync_ && time_delta < readTimeout_)
     {
       uint8_t possible_header;
@@ -249,6 +250,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
           ROS_INFO("[%s] Frame synced with 0x%X header", name_.c_str(), frameHeader);
           frameSync_ = true;
           frameOffset_ = 0;
+          return true;
         }
         else
         {
@@ -261,7 +263,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
         usbStreamIn_.get(dummy);
       }
       t_previous = t_current;
-      clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+      clock_gettime(CLOCK_MONOTONIC, &t_current);
       time_delta += diffSec(t_previous, t_current);
     }
     if (time_delta > readTimeout_)
@@ -273,7 +275,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
     try
     {
       time_delta = 0.0;
-      clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+      clock_gettime(CLOCK_MONOTONIC, &t_current);
       ROS_DEBUG("[%s] Frame offset before reading is: %u", name_.c_str(), frameOffset_);
       while (!read_finished && time_delta < readTimeout_)
       {
@@ -302,7 +304,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
           }
         }
         t_previous = t_current;
-        clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+        clock_gettime(CLOCK_MONOTONIC, &t_current);
         time_delta += diffSec(t_previous, t_current);
       }
       frameTimestamp_ = ros::Time::now();
@@ -600,7 +602,7 @@ bool RokubiminiSerialImpl::parseRegexWaitTimeout(RokubiminiSerialResponseRegex& 
 {
   std::string str, tmp_str;
   timespec t_start, t_current;
-  clock_gettime(CLOCK_MONOTONIC_RAW, &t_start);
+  clock_gettime(CLOCK_MONOTONIC, &t_start);
   t_current = t_start;
   while (diffSec(t_start, t_current) < timeout)  // run the loop for timeout seconds.
   {
@@ -611,7 +613,7 @@ bool RokubiminiSerialImpl::parseRegexWaitTimeout(RokubiminiSerialResponseRegex& 
       ROS_DEBUG("[%s] Found exact match: %s, time: %f", name_.c_str(), str.c_str(), diffSec(t_start, t_current));
       return true;
     }
-    clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+    clock_gettime(CLOCK_MONOTONIC, &t_current);
   }
   return false;
 }
@@ -631,7 +633,7 @@ bool RokubiminiSerialImpl::readSerialWaitTimeout(const uint32_t& numChars, std::
   char buffer[numChars];
   uint32_t read_offset = 0, stored_chars;
   timespec t_start, t_current;
-  clock_gettime(CLOCK_MONOTONIC_RAW, &t_start);
+  clock_gettime(CLOCK_MONOTONIC, &t_start);
   t_current = t_start;
   while (diffSec(t_start, t_current) < timeout)  // run the loop for timeout seconds.
   {
@@ -641,7 +643,7 @@ bool RokubiminiSerialImpl::readSerialWaitTimeout(const uint32_t& numChars, std::
       stored_chars = usbStreamIn_.readsome((char*)&buffer[read_offset], sizeof(buffer) - read_offset);
       read_offset += stored_chars;
     }
-    clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+    clock_gettime(CLOCK_MONOTONIC, &t_current);
   }
   str.assign(buffer, read_offset);
   // return whether there were any chars to read
@@ -762,7 +764,7 @@ void RokubiminiSerialImpl::connectionWorker()
 
 void RokubiminiSerialImpl::pollingWorker()
 {
-  // Configure the scheduling policy for the pollin gthread
+  // Configure the scheduling policy for the polling thread
   int priority = 99;
   sched_param params;
   params.sched_priority = priority;
@@ -793,7 +795,7 @@ void RokubiminiSerialImpl::pollingWorker()
   if (!runsAsync())
   {
     // create timespec for the cycle time by breaking the time step into integral and fractional part with modf()
-    t_cycle.tv_nsec = NSEC_PER_SEC * modf(pollingThreadTimeStep_, &int_part);
+    t_cycle.tv_nsec = NSEC_PER_SEC * modf(0.9 * pollingThreadTimeStep_, &int_part);
     t_cycle.tv_sec = static_cast<uint64_t>(int_part);
     // make the read timeout depend on the input time step padded with a margin
     readTimeout_ = FTDI_DRIVER_LATENCY + (1 + TIMEOUT_MARGIN) * pollingThreadTimeStep_;
@@ -802,7 +804,7 @@ void RokubiminiSerialImpl::pollingWorker()
   // Start sensor polling
   while (isRunning_ && modeState_ == ModeState::RUN_MODE)
   {
-    clock_gettime(CLOCK_MONOTONIC_RAW, &t_current);
+    clock_gettime(CLOCK_MONOTONIC, &t_current);
     // Poll the serial device, skipping processing in current iteration if no valid data has been received
     RxFrame frame;
 
@@ -825,15 +827,18 @@ void RokubiminiSerialImpl::pollingWorker()
                  "stamp diff=%f",
                  name_.c_str(), time_stamp, time_stamp_previous, time_stamp_diff);
       }
-      // check for polling errors
-      if ((fabs(time_stamp_diff - pollingThreadTimeStep_) >
-           FTDI_DRIVER_LATENCY + TIMEOUT_MARGIN * pollingThreadTimeStep_) &&
-          frameSuccessCounter_ > 1 && !runsAsync())
+      if (!runsAsync())
       {
-        pollingSyncErrorCounter_++;
-        ROS_WARN("[%s] Polling is out of sync! time step=%f and time stamp diff=%f", name_.c_str(),
-                 pollingThreadTimeStep_, time_stamp_diff);
-        errorFlags_.polling_sync = 1;
+        // check for polling errors
+        if ((fabs(time_stamp_diff - pollingThreadTimeStep_) >
+             FTDI_DRIVER_LATENCY + TIMEOUT_MARGIN * pollingThreadTimeStep_) &&
+            frameSuccessCounter_ > 1 && !runsAsync())
+        {
+          pollingSyncErrorCounter_++;
+          ROS_WARN("[%s] Polling is out of sync! time step=%f and time stamp diff=%f", name_.c_str(),
+                   pollingThreadTimeStep_, time_stamp_diff);
+          errorFlags_.polling_sync = 1;
+        }
       }
       if (runsAsync())
       {
@@ -841,12 +846,12 @@ void RokubiminiSerialImpl::pollingWorker()
         readTimeout_ = (time_stamp_diff < MAXIMUM_ACCEPTABLE_TIMEOUT) ?
                            FTDI_DRIVER_LATENCY + (1 + TIMEOUT_MARGIN) * time_stamp_diff :
                            MAXIMUM_ACCEPTABLE_TIMEOUT;
-        // make the time stamp difference zero in the first time
-        if (frameSuccessCounter_ == 1)
+        if (frameSuccessCounter_ <= 1 || usbStreamIn_.rdbuf()->in_avail() >= static_cast<long int>(sizeof(RxFrame)))
         {
           time_stamp_diff = 0;
         }
-        t_cycle.tv_nsec = NSEC_PER_SEC * modf(time_stamp_diff, &int_part);
+        // Use a scaling factor (0.9) to avoid sleeping to long.
+        t_cycle.tv_nsec = NSEC_PER_SEC * modf(time_stamp_diff * 0.9, &int_part);
         t_cycle.tv_sec = static_cast<uint64_t>(int_part);
       }
       // Store the final measurement into the primary buffer
@@ -861,9 +866,10 @@ void RokubiminiSerialImpl::pollingWorker()
         newFrameIsAvailable_.notify_one();
       }
     }
+    clock_gettime(CLOCK_MONOTONIC, &t_current);
     t_loop = timespecAdd(t_current, t_cycle);
-    // Sleep to implement cyclic polling
-    clock_nanosleep(CLOCK_MONOTONIC_RAW, TIMER_ABSTIME, &t_loop, nullptr);
+    // Sleep to avoid too fast polling
+    clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &t_loop, nullptr);
     loop_counter++;
   }
 
@@ -1197,7 +1203,7 @@ bool RokubiminiSerialImpl::printUserConfig()
   uint8_t c;
   uint64_t timespec_diff_ns;
   timespec tnow, t_loop;
-  clock_gettime(CLOCK_MONOTONIC_RAW, &tnow);
+  clock_gettime(CLOCK_MONOTONIC, &tnow);
   t_loop = tnow;
   lock.lock();
   ROS_INFO("[%s] Printing user configuration:", name_.c_str());
@@ -1210,7 +1216,7 @@ bool RokubiminiSerialImpl::printUserConfig()
       usbStreamIn_.readsome((char*)&c, 1);
       printf("%c", c);
     }
-    clock_gettime(CLOCK_MONOTONIC_RAW, &t_loop);
+    clock_gettime(CLOCK_MONOTONIC, &t_loop);
     timespec_diff_ns = (t_loop.tv_sec - tnow.tv_sec) * 1e9 + (t_loop.tv_nsec - tnow.tv_nsec);
   } while (timespec_diff_ns < 1e9);  // run the loop for 1sec.
   lock.unlock();
