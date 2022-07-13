@@ -291,9 +291,6 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
           {
             uint32_t remainder_bytes = frameOffset_ % sizeof(RxFrame);
             ROS_DEBUG("[%s] Whole frame received, remaining bytes: %u", name_.c_str(), remainder_bytes);
-            if (remainder_bytes > 0) {
-              ROS_INFO("Remaining bytes: %u", remainder_bytes);
-            }
             frame = placeholder_;
             if (remainder_bytes != 0)
             {
@@ -798,7 +795,7 @@ void RokubiminiSerialImpl::pollingWorker()
   if (!runsAsync())
   {
     // create timespec for the cycle time by breaking the time step into integral and fractional part with modf()
-    t_cycle.tv_nsec = NSEC_PER_SEC * modf(0.9*pollingThreadTimeStep_, &int_part);
+    t_cycle.tv_nsec = NSEC_PER_SEC * modf(0.9 * pollingThreadTimeStep_, &int_part);
     t_cycle.tv_sec = static_cast<uint64_t>(int_part);
     // make the read timeout depend on the input time step padded with a margin
     readTimeout_ = FTDI_DRIVER_LATENCY + (1 + TIMEOUT_MARGIN) * pollingThreadTimeStep_;
@@ -834,8 +831,8 @@ void RokubiminiSerialImpl::pollingWorker()
       {
         // check for polling errors
         if ((fabs(time_stamp_diff - pollingThreadTimeStep_) >
-        FTDI_DRIVER_LATENCY + TIMEOUT_MARGIN * pollingThreadTimeStep_) &&
-        frameSuccessCounter_ > 1 && !runsAsync())
+             FTDI_DRIVER_LATENCY + TIMEOUT_MARGIN * pollingThreadTimeStep_) &&
+            frameSuccessCounter_ > 1 && !runsAsync())
         {
           pollingSyncErrorCounter_++;
           ROS_WARN("[%s] Polling is out of sync! time step=%f and time stamp diff=%f", name_.c_str(),
@@ -854,7 +851,7 @@ void RokubiminiSerialImpl::pollingWorker()
           time_stamp_diff = 0;
         }
         // Use a scaling factor (0.9) to avoid sleeping to long.
-        t_cycle.tv_nsec = NSEC_PER_SEC * modf(time_stamp_diff*0.9, &int_part);
+        t_cycle.tv_nsec = NSEC_PER_SEC * modf(time_stamp_diff * 0.9, &int_part);
         t_cycle.tv_sec = static_cast<uint64_t>(int_part);
       }
       // Store the final measurement into the primary buffer
