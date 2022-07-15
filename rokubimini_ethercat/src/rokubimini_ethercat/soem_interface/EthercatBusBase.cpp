@@ -152,10 +152,10 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     auto product_name = slave->getProductName();
     if (!isCorrectDeviceName(slave->getAddress(), product_name))
     {
-      ROS_ERROR_STREAM("[" << getName() << "] "
-                           << "Slave '" << slave->getName() << "': Invalid product name '" << product_name
-                           << "' given, didn't match the actual product name of the device: '"
-                           << getDeviceName(slave->getAddress()) << "'");
+      ROS_WARN_STREAM("[" << getName() << "] "
+                          << "Slave '" << slave->getName() << "': Invalid product name '" << product_name
+                          << "' given, didn't match the actual product name of the device: '"
+                          << getDeviceName(slave->getAddress()) << "'");
       slave->setProductName(getDeviceName(slave->getAddress()));
     }
   }

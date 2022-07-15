@@ -118,7 +118,7 @@ bool Worker::start(const int priority)
     }
   }
 
-  ROS_INFO("Worker [%s] started", options_.name_.c_str());
+  ROS_DEBUG("Worker [%s] started", options_.name_.c_str());
   return true;
 }
 
@@ -184,7 +184,7 @@ void Worker::run()
     } while (running_);
   }
 
-  ROS_INFO("Worker [%s] terminated.", options_.name_.c_str());
+  ROS_DEBUG("Worker [%s] terminated.", options_.name_.c_str());
   done_ = true;
 }
 

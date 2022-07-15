@@ -149,6 +149,7 @@ void RokubiminiSerialImpl::shutdown()
   if (runsAsync())
   {
     // notify the publishing thread to stop
+    dataReady_ = true;
     newFrameIsAvailable_.notify_all();
   }
 
@@ -218,7 +219,7 @@ bool RokubiminiSerialImpl::connect(const std::string& port)
 void RokubiminiSerialImpl::increaseAndCheckTimeoutCounter()
 {
   ++timeoutCounter_;
-  ROS_WARN("[%s] Timeout reached and didn't get any valid data from the device.", name_.c_str());
+  ROS_WARN_THROTTLE(1.0, "[%s] Timeout reached and didn't get any valid data from the device.", name_.c_str());
 }
 
 bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
