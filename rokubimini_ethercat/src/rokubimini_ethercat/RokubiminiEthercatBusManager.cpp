@@ -110,7 +110,7 @@ void RokubiminiEthercatBusManager::setInitMode()
 void RokubiminiEthercatBusManager::setConfigMode()
 {
   setBusPreOperational();
-  // TODO: why is this necessary?
+  // Sleep for some time to give the slave time to execute the pre-op cb
   std::this_thread::sleep_for(std::chrono::milliseconds(500));
 }
 void RokubiminiEthercatBusManager::setRunMode()

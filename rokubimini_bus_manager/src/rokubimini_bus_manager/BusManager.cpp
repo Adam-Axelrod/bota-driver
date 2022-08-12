@@ -127,6 +127,8 @@ bool RokubiminiBusManager::initialDeviceCalibration()
   // hardware reset
   hardwareReset();
 
+  // TODO: Why is a double reset necessary?
+  setInitMode();
   setConfigMode();
   setRunMode();
   isRunning_ = true;
