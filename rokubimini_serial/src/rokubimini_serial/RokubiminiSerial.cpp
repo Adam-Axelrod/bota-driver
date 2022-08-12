@@ -43,9 +43,9 @@ void RokubiminiSerial::parseCommunicationMsgs()
   }
   if (productName_ != implPtr_->getProductName())
   {
-    RCLCPP_ERROR(nh_->get_logger(),
-                 "[%s] Invalid product name '%s' given, didn't match the actual product name of the device: '%s'",
-                 name_.c_str(), productName_.c_str(), implPtr_->getProductName().c_str());
+    RCLCPP_WARN(nh_->get_logger(),
+                "[%s] Invalid product name '%s' given, didn't match the actual product name of the device: '%s'",
+                name_.c_str(), productName_.c_str(), implPtr_->getProductName().c_str());
     productName_ = implPtr_->getProductName();
   }
 }
@@ -79,11 +79,6 @@ void RokubiminiSerial::update()
 }
 void RokubiminiSerial::updateProcessReading()
 {
-  /* ATTENTION
-  **
-  ** All of this is legacy code
-  **
-  */
   // if the polling is async and the thread reaching this method is from application, return immediately.
   {
     std::lock_guard<std::recursive_mutex> lock(readingMutex_);
@@ -93,43 +88,13 @@ void RokubiminiSerial::updateProcessReading()
     auto statusword(reading_.getStatusword());
     setStatusword(statusword);
     statuswordRequested_ = false;
-
-    // Handle some errors here
-
-    // Log if activated.
-    // if (logger_.logIsActive()) {
-    //   logger_.addDataToLog(reading_);
-    // }
-
-    // External reading callbacks.
-    for (const auto& reading_cb : readingCbs_)
-    {
-      reading_cb.second(getName(), reading_);
-    }
   }
 
   if (deviceIsMissing())
   {
     Statusword statusword;
-    // statusword.setStateEnum(fsm::StateEnum::DeviceMissing);
     setStatusword(statusword);
   }
-  else
-  {
-    // if (statusword_.isEmpty()) {
-    //   requestAndSetStatusword();
-    // }
-    // if (statusword_.isEmpty()) {
-    //   return;
-    // }
-  }
-
-  // const fsm::StateEnum activeState = statusword_.getStateEnum();
-  // if (activeState == fsm::StateEnum::NA) {
-  //   RCLCPP_WARN_STREAM(nh_->get_logger(), "The FSM state is not available.");
-  //   return;
-  // }
-  // stateMachine_.updateActiveState(activeState);
 }
 
 void RokubiminiSerial::shutdownWithCommunication()

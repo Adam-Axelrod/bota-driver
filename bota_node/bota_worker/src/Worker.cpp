@@ -121,7 +121,7 @@ bool Worker::start(const int priority)
     }
   }
 
-  RCLCPP_INFO(rclcpp::get_logger("Bota Worker"), "Worker [%s] started", options_.name_.c_str());
+  RCLCPP_DEBUG(rclcpp::get_logger("Bota Worker"), "Worker [%s] started", options_.name_.c_str());
   return true;
 }
 
@@ -190,7 +190,7 @@ void Worker::run()
     } while (running_);
   }
 
-  RCLCPP_INFO(rclcpp::get_logger("Bota Worker"), "Worker [%s] terminated.", options_.name_.c_str());
+  RCLCPP_DEBUG(rclcpp::get_logger("Bota Worker"), "Worker [%s] terminated.", options_.name_.c_str());
   done_ = true;
 }
 

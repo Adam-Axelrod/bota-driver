@@ -156,11 +156,11 @@ bool EthercatBusBase::startup(const bool sizeCheck)
     auto product_name = slave->getProductName();
     if (!isCorrectDeviceName(slave->getAddress(), product_name))
     {
-      RCLCPP_ERROR_STREAM(rclcpp::get_logger("EtherCAT bus"),
-                          "[" << getName() << "] "
-                              << "Slave '" << slave->getName() << "': Invalid product name '" << product_name
-                              << "' given, didn't match the actual product name of the device: '"
-                              << getDeviceName(slave->getAddress()) << "'");
+      RCLCPP_WARN_STREAM(rclcpp::get_logger("EtherCAT bus"),
+                         "[" << getName() << "] "
+                             << "Slave '" << slave->getName() << "': Invalid product name '" << product_name
+                             << "' given, didn't match the actual product name of the device: '"
+                             << getDeviceName(slave->getAddress()) << "'");
       slave->setProductName(getDeviceName(slave->getAddress()));
     }
   }
