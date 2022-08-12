@@ -27,43 +27,13 @@ void RokubiminiEthercat::updateProcessReading()
     auto statusword(reading_.getStatusword());
     setStatusword(statusword);
     statuswordRequested_ = false;
-
-    // Handle some errors here
-
-    // Log if activated.
-    // if (logger_.logIsActive()) {
-    //   logger_.addDataToLog(reading_);
-    // }
-
-    // External reading callbacks.
-    for (const auto& reading_cb : readingCbs_)
-    {
-      reading_cb.second(getName(), reading_);
-    }
   }
 
   if (deviceIsMissing())
   {
     Statusword statusword;
-    //   statusword.setStateEnum(fsm::StateEnum::DeviceMissing);
     setStatusword(statusword);
   }
-  else
-  {
-    // if (statusword_.isEmpty()) {
-    //   requestAndSetStatusword();
-    // }
-    // if (statusword_.isEmpty()) {
-    //   return;
-    // }
-  }
-
-  // const fsm::StateEnum activeState = statusword_.getStateEnum();
-  // if (activeState == fsm::StateEnum::NA) {
-  //   ROS_WARN_STREAM("The FSM state is not available.");
-  //   return;
-  // }
-  // stateMachine_.updateActiveState(activeState);
 }
 
 void RokubiminiEthercat::shutdownWithCommunication()
