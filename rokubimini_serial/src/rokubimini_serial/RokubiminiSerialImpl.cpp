@@ -519,6 +519,7 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
    */
   if (comm_setup.getBaudRate() != MAX_BAUD_RATE_OPTION)
   {
+    RokubiminiSerialResponseRegexBoot regexBoot;
     if (comm_setup.getBaudRate() != DEFAULT_BAUD_RATE_OPTION)
     {
       closeSerialPort();
@@ -532,28 +533,34 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
       }
       ROS_DEBUG("[%s] Successful initialization of second communication with baud rate %u", name_.c_str(),
                 baudRate_.value);
-      RokubiminiSerialResponseRegexBoot reg;
-      if (!parseRegexWaitTimeout(reg, 2))
-      {
-        ROS_ERROR("[%s] Failed to parse successfully the boot response", name_.c_str());
-        return false;
-      }
     }
-    ROS_DEBUG("[%s] Setting max baud rate to device", name_.c_str());
-    // set the maximum baud rate
-    uint8_t max_baud_rate = MAX_BAUD_RATE_OPTION;
-    comm_setup.setBaudRate(max_baud_rate);
+    // Wait for sensor boot.
+    if (!parseRegexWaitTimeout(regexBoot, 2))
+    {
+      ROS_ERROR("[%s] Failed to parse successfully the boot response", name_.c_str());
+      return false;
+    }
+    // Set the sensor in init mode.
     if (!setInitMode())
     {
       ROS_ERROR("[%s] Device could not switch to init mode", name_.c_str());
       return false;
     }
-    // set the sensor in configuration mode.
+    // Set the sensor in configuration mode.
     if (!setConfigMode())
     {
       ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
       return false;
     }
+    if (!parseRegexWaitTimeout(regexBoot, 2))
+    {
+      ROS_ERROR("[%s] Failed to parse successfully the boot response", name_.c_str());
+      return false;
+    }
+    ROS_DEBUG("[%s] Setting max baud rate to device", name_.c_str());
+    // set the maximum baud rate
+    uint8_t max_baud_rate = MAX_BAUD_RATE_OPTION;
+    comm_setup.setBaudRate(max_baud_rate);
     // leave the rest of the fields (temp. comp., calibration active, data format) as we found them
     configuration::SensorConfiguration sensor_config;
     sensor_config.setTemperatureCompensationActive(comm_setup.getTempComp());
