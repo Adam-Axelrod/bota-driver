@@ -23,10 +23,13 @@ In order to use the `bota_driver` package, you need to download first the follow
 - [soem](https://github.com/mgruhler/soem)
 - [ethercat_grant](https://github.com/shadow-robot/ethercat_grant)
 
-Before building, you need to make sure that all the binary dependencies are installed. To do so, run in a terminal:
+Before building, you need to clone the repository and make sure that all the binary dependencies are installed. To do so, run in a terminal:
 
 ```bash
-cd catkin_workspace/ && rosdep update && rosdep install --from-path src --ignore-src -y -r
+cd catkin_workspace/src
+git clone https://gitlab.com/botasys/bota_driver.git
+cd ../
+rosdep update && rosdep install --from-path src --ignore-src -y -r
 sudo apt install libxmlrpcpp-dev librosconsole-dev
 ```
 
@@ -37,18 +40,14 @@ To build the bota_driver from source, clone the latest version from this reposit
 1. The `catkin_tools` package:
 
 	```bash
-	cd catkin_workspace/src
-	git clone https://gitlab.com/botasys/bota_driver.git
-	cd ../
+	cd catkin_workspace
 	catkin build bota_driver
 	```
 
 2. If you don't have the `catkin_tools` package, you can still build from source with `catkin_make`:
 
 	```bash
-	cd catkin_workspace/src
-	git clone https://gitlab.com/botasys/bota_driver.git
-	cd ../
+	cd catkin_workspace
 	catkin_make --only-pkg-with-deps bota_driver
 	# Don't forget to switch back to building all packages when you are done:
 	# catkin_make -DCATKIN_WHITELIST_PACKAGES=""
@@ -57,9 +56,7 @@ To build the bota_driver from source, clone the latest version from this reposit
 3. Finally, you can build from source with `catkin_make_isolated`. The only difference is that each package will be processed sequentially:
 
 	```bash
-	cd catkin_workspace/src
-	git clone https://gitlab.com/botasys/bota_driver.git
-	cd ../
+	cd catkin_workspace
 	catkin_make_isolated --pkg bota_driver
 	```
 
@@ -106,6 +103,13 @@ Contains the definitions of the ROS messages and services used for communication
 
 ### Launching
 
+**Note:** The driver node sets the realtime priority to ensure the correct update rate with low jitter. Therefore your user needs rights to set this priority. If you are running the launch file as a **normal** user, you need to append to your `/etc/security/limits.conf` file the following lines (change `username` to your username):
+```bash
+username		 soft	 rtprio	  99
+username		 hard	 rtprio	  99
+```
+Please log off and log in again for the changes to take effect!
+
 #### Serial
 
 If no EtherCAT device is present, the `roslaunch` commands with only serial devices works without `root` privileges provided that the user is in the `dialout` group. This can be done with:
@@ -117,7 +121,7 @@ Please log off and log in again for the changes to take effect!
 
 To run the sensor you can use the following command:
 ```bash
-  roslaunch rokubimini_serial rokubimini_serial.launch
+roslaunch rokubimini_serial rokubimini_serial.launch
 ```
 
 #### EtherCAT
@@ -137,7 +141,7 @@ launch-prefix="ethercat_grant
 ```
 **Note:** This launch prefix is already added to the default launch file and you can run the driver of an EtherCAT device with:
 ```bash
-  roslaunch rokubimini_ethercat rokubimini_ethercat.launch
+roslaunch rokubimini_ethercat rokubimini_ethercat.launch
 ```
 
 ##### (Alternative:) EtherCAT without launch prefix
