@@ -620,7 +620,8 @@ bool RokubiminiSerialImpl::parseRegexWaitTimeout(RokubiminiSerialResponseRegex& 
   while (diffSec(t_start, t_current) < timeout)  // run the loop for timeout seconds.
   {
     readSerialNoWait(1, tmp_str);
-    if (tmp_str.size() > 0) {
+    if (tmp_str.size() > 0)
+    {
       str.append(tmp_str);
       if (reg.matchInString(str))
       {
