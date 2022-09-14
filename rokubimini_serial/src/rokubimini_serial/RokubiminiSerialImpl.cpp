@@ -601,6 +601,11 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
     ROS_ERROR("[%s] Failed to parse successfully the boot response.", name_.c_str());
     return false;
   }
+  if (!parseCommunicationMsgs())
+  {
+    ROS_ERROR("[%s] Failed to parse successfully the communication msgs.", name_.c_str());
+    return false;
+  }
   // Finally if the whole process succeeded, change the connection state to CONNECTED.
   connectionState_ = ConnectionState::CONNECTED;
   return true;
@@ -615,11 +620,13 @@ bool RokubiminiSerialImpl::parseRegexWaitTimeout(RokubiminiSerialResponseRegex& 
   while (diffSec(t_start, t_current) < timeout)  // run the loop for timeout seconds.
   {
     readSerialNoWait(1, tmp_str);
-    str.append(tmp_str);
-    if (reg.matchInString(str))
-    {
-      ROS_DEBUG("[%s] Found exact match: %s, time: %f", name_.c_str(), str.c_str(), diffSec(t_start, t_current));
-      return true;
+    if (tmp_str.size() > 0) {
+      str.append(tmp_str);
+      if (reg.matchInString(str))
+      {
+        ROS_DEBUG("[%s] Found exact match: %s, time: %f", name_.c_str(), str.c_str(), diffSec(t_start, t_current));
+        return true;
+      }
     }
     clock_gettime(CLOCK_MONOTONIC, &t_current);
   }
@@ -675,6 +682,15 @@ bool RokubiminiSerialImpl::parseCommunicationMsgs(const double& timeout)
     ROS_ERROR("[%s] Failed to parse Serial Number of the serial device", name_.c_str());
     return false;
   }
+
+  RokubiminiSerialResponseRegexFirmwareVersion firmware_version_regex;
+  success &= parseRegexWaitTimeout(firmware_version_regex);
+  if (!success)
+  {
+    ROS_ERROR("[%s] Failed to parse Firmware Version of the serial device", name_.c_str());
+    return false;
+  }
+
   serialNumber_ = serial_number_regex.getSerialNumber();
   return true;
 }
