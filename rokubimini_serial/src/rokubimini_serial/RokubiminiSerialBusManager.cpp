@@ -85,7 +85,7 @@ void RokubiminiSerialBusManager::hardwareReset()
     {
       ROS_ERROR("[%s] The Serial device could not trigger hardware reset", rokubimini_serial->getName().c_str());
     }
-    std::this_thread::sleep_for(std::chrono::microseconds(3000000));
+    rokubimini_serial->parseCommunicationMsgs();
   }
 }
 
