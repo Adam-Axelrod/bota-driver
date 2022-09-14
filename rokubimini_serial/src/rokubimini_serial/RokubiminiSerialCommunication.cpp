@@ -271,6 +271,35 @@ bool RokubiminiSerialResponseRegexSerialNumber::matchInString(const std::string&
   return success;
 }
 
+bool RokubiminiSerialResponseRegexFirmwareVersion::matchInString(const std::string& str)
+{
+  bool success = false;
+  std::smatch matches;
+  success = regex_search(str, matches, stringRegex_);
+  if (matches.empty() || !matches.ready())
+  {
+    return false;
+  }
+  ROS_DEBUG("Match size is: %zu", matches.size());
+  for (unsigned i = 0; i < matches.size(); ++i)
+  {
+    ROS_DEBUG_STREAM("match " << i << ": " << matches[i]);
+    ROS_DEBUG_STREAM(" (with a length of " << matches[i].length() << ")");
+  }
+  std::string s = matches[0];
+  char firmware_version[25];
+  ROS_DEBUG_STREAM("String is: " << s << " and format is: " << format_);
+  int ret = sscanf(s.c_str(), format_.c_str(), &firmware_version);
+  if (ret < 1)
+  {
+    ROS_ERROR("Failed to format firmware version");
+    return false;
+  }
+  firmwareVersion_.assign(firmware_version);
+  ROS_DEBUG("Firmware version is: %s", getFirmwareVersion().c_str());
+  return success;
+}
+
 bool RokubiminiSerialResponseRegexBoot::matchInString(const std::string& str)
 {
   bool success = false;
