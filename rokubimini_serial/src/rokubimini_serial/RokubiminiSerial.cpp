@@ -327,8 +327,7 @@ bool RokubiminiSerial::firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateSer
   return true;
 }
 
-bool RokubiminiSerial::shutdownService(std_srvs::Trigger::Request& request,
-                                       std_srvs::Trigger::Response& response)
+bool RokubiminiSerial::shutdownService(std_srvs::Trigger::Request& request, std_srvs::Trigger::Response& response)
 {
   RokubiminiSerial::signalShutdown();
   return true;

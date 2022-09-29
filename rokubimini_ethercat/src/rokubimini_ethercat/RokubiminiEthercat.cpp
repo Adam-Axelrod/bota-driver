@@ -254,8 +254,7 @@ bool RokubiminiEthercat::firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateE
   return true;
 }
 
-bool RokubiminiEthercat::shutdownService(std_srvs::Trigger::Request& request,
-                                         std_srvs::Trigger::Response& response)
+bool RokubiminiEthercat::shutdownService(std_srvs::Trigger::Request& request, std_srvs::Trigger::Response& response)
 {
   RokubiminiEthercat::shutdownWithCommunication();
   RokubiminiEthercat::signalShutdown();
