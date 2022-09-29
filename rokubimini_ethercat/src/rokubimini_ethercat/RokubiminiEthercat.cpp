@@ -254,6 +254,14 @@ bool RokubiminiEthercat::firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateE
   return true;
 }
 
+bool RokubiminiEthercat::shutdownService(std_srvs::Trigger::Request& request,
+                                         std_srvs::Trigger::Response& response)
+{
+  RokubiminiEthercat::shutdownWithCommunication();
+  RokubiminiEthercat::signalShutdown();
+  return true;
+}
+
 bool RokubiminiEthercat::resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request,
                                              rokubimini_msgs::ResetWrench::Response& response)
 {
@@ -365,6 +373,8 @@ void RokubiminiEthercat::createRosServices()
                                                  &RokubiminiEthercat::firmwareUpdateCallback, this);
   resetWrenchService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
                                               &RokubiminiEthercat::resetWrenchCallback, this);
+  shutdownService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/shutdown",
+                                           &RokubiminiEthercat::shutdownService, this);
 }
 
 bool RokubiminiEthercat::saveCalibrationParameters()

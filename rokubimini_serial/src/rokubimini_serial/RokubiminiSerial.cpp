@@ -327,6 +327,13 @@ bool RokubiminiSerial::firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateSer
   return true;
 }
 
+bool RokubiminiSerial::shutdownService(std_srvs::Trigger::Request& request,
+                                       std_srvs::Trigger::Response& response)
+{
+  RokubiminiSerial::signalShutdown();
+  return true;
+}
+
 bool RokubiminiSerial::resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request,
                                            rokubimini_msgs::ResetWrench::Response& response)
 {
@@ -439,6 +446,8 @@ void RokubiminiSerial::createRosServices()
                                                  &RokubiminiSerial::firmwareUpdateCallback, this);
   resetWrenchService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
                                               &RokubiminiSerial::resetWrenchCallback, this);
+  shutdownService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/shutdown",
+                                           &RokubiminiSerial::shutdownService, this);
 }
 void RokubiminiSerial::updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
 {

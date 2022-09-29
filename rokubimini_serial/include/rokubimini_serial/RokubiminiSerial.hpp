@@ -5,6 +5,7 @@
 #include <utility>
 #include <rokubimini_msgs/FirmwareUpdateSerial.h>
 #include <rokubimini_msgs/ResetWrench.h>
+#include <std_srvs/Trigger.h>
 #include <geometry_msgs/Wrench.h>
 #include <thread>
 #include <Eigen/Dense>
@@ -442,6 +443,17 @@ public:
                               rokubimini_msgs::FirmwareUpdateSerial::Response& response);
 
   /**
+ * @fn shutdownService(std_srvs::Trigger::Request& request,
+                            std_srvs::Trigger::Response& response);
+ *
+ * @brief The callback for shuting down the driver.
+ * @param request The request of the ROS service.
+ * @param response The response of the ROS service.
+ * @return True always.
+ */
+  bool shutdownService(std_srvs::Trigger::Request& request, std_srvs::Trigger::Response& response);
+
+  /**
    * @fn resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request, rokubimini_msgs::ResetWrench::Response&
    * response)
    *
@@ -555,6 +567,14 @@ protected:
    *
    */
   ros::ServiceServer resetWrenchService_;
+
+  /**
+   * @var ros::ServiceServer shutdownService_
+   *
+   * @brief The service for shutting down the driver.
+   *
+   */
+  ros::ServiceServer shutdownService_;
 
   /**
    * @var uint64_t noFrameSyncCounter_
