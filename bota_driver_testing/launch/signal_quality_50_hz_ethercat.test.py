@@ -69,7 +69,7 @@ def generate_test_description():
                     'max_sigma_txy': 0.0015
                 },
                 {
-                    'max_sigma_tz': 0.0006
+                    'max_sigma_tz': 0.0007
                 }
             ]
         ),
