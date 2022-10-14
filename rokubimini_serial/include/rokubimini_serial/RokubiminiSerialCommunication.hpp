@@ -266,6 +266,21 @@ private:
   uint32_t serialNumber_;
 };
 
+class RokubiminiSerialResponseRegexFirmwareVersion : public RokubiminiSerialResponseRegex
+{
+public:
+  bool matchInString(const std::string& str) override;
+  inline const std::string& getFirmwareVersion()
+  {
+    return firmwareVersion_;
+  }
+
+private:
+  const std::regex stringRegex_ = std::regex("FW version:\\s(.*)\\r");
+  const std::string format_ = "FW version: %s\r";
+  std::string firmwareVersion_;
+};
+
 class RokubiminiSerialResponseRegexBoot : public RokubiminiSerialResponseRegex
 {
 public:

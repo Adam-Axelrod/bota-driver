@@ -80,7 +80,7 @@ In order to use the `bota_driver` package, you need to download first the follow
 - [soem for ROS2](https://github.com/cplasberg/soem/tree/foxy-devel)
 - [xacro for ROS2](https://github.com/ros/xacro/tree/ros2)
 
-Before building, you need to make sure that all the binary dependencies are installed. To do so, run in a terminal:
+Before building, you need to clone the repository and make sure that all the binary dependencies are installed. To do so, run in a terminal:
 
 ```bash
 cd ros2_workspace/ && rosdep update && rosdep install --from-path src --ignore-src -y -r
@@ -141,6 +141,13 @@ Contains the definitions of the ROS messages and services used for communication
 ## Usage
 
 ### Launching
+
+**Note:** The driver node sets the realtime priority to ensure the correct update rate with low jitter. Therefore your user needs rights to set this priority. If you are running the launch file as a **normal** user, you need to append to your `/etc/security/limits.conf` file the following lines (change `username` to your username):
+```bash
+username		 soft	 rtprio	  99
+username		 hard	 rtprio	  99
+```
+Please log off and log in again for the changes to take effect!
 
 #### Serial
 
