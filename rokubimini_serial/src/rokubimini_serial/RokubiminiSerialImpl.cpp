@@ -635,8 +635,8 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
   }
   if (!parseCommunicationMsgs())
   {
-    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Failed to parse successfully the communication msgs.",
-                 name_.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"),
+                 "[%s] Failed to parse successfully the communication msgs.", name_.c_str());
     return false;
   }
   // Finally if the whole process succeeded, change the connection state to CONNECTED.
@@ -658,8 +658,8 @@ bool RokubiminiSerialImpl::parseRegexWaitTimeout(RokubiminiSerialResponseRegex& 
       str.append(tmp_str);
       if (reg.matchInString(str))
       {
-        RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "[%s] Found exact match: %s, time: %f",
-                     name_.c_str(), str.c_str(), diffSec(t_start, t_current));
+        RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "[%s] Found exact match: %s, time: %f", name_.c_str(),
+                                        str.c_str(), diffSec(t_start, t_current));
         return true;
       }
     }
@@ -715,8 +715,8 @@ bool RokubiminiSerialImpl::parseCommunicationMsgs(const double& timeout)
   success &= parseRegexWaitTimeout(serial_number_regex);
   if (!success)
   {
-    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Failed to parse Serial Number of the serial device",
-                 name_.c_str());
+    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"),
+                 "[%s] Failed to parse Serial Number of the serial device", name_.c_str());
     return false;
   }
 

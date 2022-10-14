@@ -291,7 +291,8 @@ bool RokubiminiSerialResponseRegexFirmwareVersion::matchInString(const std::stri
   for (unsigned i = 0; i < matches.size(); ++i)
   {
     RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"), "match " << i << ": " << matches[i]);
-    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"), " (with a length of " << matches[i].length() << ")");
+    RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"),
+                        " (with a length of " << matches[i].length() << ")");
   }
   std::string s = matches[0];
   char firmware_version[25];
