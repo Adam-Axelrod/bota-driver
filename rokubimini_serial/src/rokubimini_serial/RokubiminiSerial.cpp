@@ -220,7 +220,7 @@ void RokubiminiSerial::createRosPublishers()
 {
   readingPublisher_ = nh_->create_publisher<RokubiminiReadingRos>(
       std::string(nh_->get_name()) + "/" + getName() + "/ft_sensor_readings/reading", 1);
-      
+
   wrenchPublisher_ = nh_->create_publisher<RokubiminiWrenchRos>(
       std::string(nh_->get_name()) + "/" + getName() + "/ft_sensor_readings/wrench", 1);
 
