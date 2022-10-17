@@ -550,6 +550,14 @@ protected:
    *
    */
   std::thread publishingThread_;
+
+  /**
+   * @var std::atomic<bool> publishFlag_
+   *
+   * @brief The flag for starting publishing. Set after initializing the publishers
+   *
+   */
+  std::atomic<bool> publishFlag_{ false };
 };
 
 }  // namespace serial

@@ -96,7 +96,7 @@ The `colcon` command line tool:
 	cd ros2_workspace/src
 	git clone https://gitlab.com/botasys/bota_driver.git
 	cd ../
-	colcon build --packages-up-to bota_driver
+	colcon build --symlink-install --packages-up-to bota_driver
 	```
 
 ### Unit Tests

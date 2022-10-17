@@ -220,7 +220,7 @@ void RokubiminiSerial::createRosPublishers()
 {
   readingPublisher_ = nh_->create_publisher<RokubiminiReadingRos>(
       std::string(nh_->get_name()) + "/" + getName() + "/ft_sensor_readings/reading", 1);
-
+      
   wrenchPublisher_ = nh_->create_publisher<RokubiminiWrenchRos>(
       std::string(nh_->get_name()) + "/" + getName() + "/ft_sensor_readings/wrench", 1);
 
@@ -228,11 +228,12 @@ void RokubiminiSerial::createRosPublishers()
       std::string(nh_->get_name()) + "/" + getName() + "/ft_sensor_readings/temperature", 1);
 
   dataFlagsDiagnosticsPublisher_ = nh_->create_publisher<DiagnosticArrayRos>("/diagnostics", 1);
+  publishFlag_ = true;
 }
 
 void RokubiminiSerial::publishRosMessages()
 {
-  if (implPtr_->hasFrameSync() && implPtr_->isRunning())
+  if (publishFlag_ && implPtr_->hasFrameSync() && implPtr_->isRunning())
   {
     auto reading = getReading();
     rokubimini_msgs::msg::Reading reading_msg;
