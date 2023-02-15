@@ -277,7 +277,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
     {
       time_delta = 0.0;
       clock_gettime(CLOCK_MONOTONIC, &t_current);
-      //ROS_DEBUG("[%s] Frame offset before reading is: %u", name_.c_str(), frameOffset_);
+      // ROS_DEBUG("[%s] Frame offset before reading is: %u", name_.c_str(), frameOffset_);
       while (!read_finished && time_delta < readTimeout_)
       {
         stored_chars = usbStreamIn_.readsome((char*)&placeholder_.bytes + frameOffset_, sizeof(RxFrame) - frameOffset_);
@@ -286,12 +286,12 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
         {
           if (frameOffset_ < sizeof(RxFrame))
           {
-            //ROS_DEBUG("[%s] Stored chars from the device: %d", name_.c_str(), frameOffset_);
+            // ROS_DEBUG("[%s] Stored chars from the device: %d", name_.c_str(), frameOffset_);
           }
           else
           {
             uint32_t remainder_bytes = frameOffset_ % sizeof(RxFrame);
-            //ROS_DEBUG("[%s] Whole frame received, remaining bytes: %u", name_.c_str(), remainder_bytes);
+            // ROS_DEBUG("[%s] Whole frame received, remaining bytes: %u", name_.c_str(), remainder_bytes);
             frame = placeholder_;
             if (remainder_bytes != 0)
             {
@@ -478,7 +478,8 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
   //   success = openSerialPort(keepOpening);
   //   if (!success)
   //   {
-  //     ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_.value);
+  //     ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(),
+  //     baudRate_.value);
   //     return false;
   //   }
   //   ROS_DEBUG("[%s] Successful initialization of first communication with baud rate %u", name_.c_str(),
