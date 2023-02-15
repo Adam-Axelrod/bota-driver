@@ -558,7 +558,7 @@ public:
    * @param timeout The timeout in seconds to wait. By default this is set to 1 seconds.
    * @return True if the operation was successful.
    */
-  bool parseCommunicationMsgs(const double& timeout = 1.0);
+  bool parseCommunicationMsgs(const double& timeout = 5.0);
 
   /**
    * @fn std::string getProductName() const
@@ -707,7 +707,7 @@ private:
    * @param timeout The timeout in seconds to wait. By default this is set to 1 seconds.
    * @return True if new characters were read from the serial device.
    */
-  bool readSerialWaitTimeout(const uint32_t& numChars, std::string& str, const double& timeout = 1.0);
+  bool readSerialWaitTimeout(const uint32_t& numChars, std::string& str, const double& timeout = 5.0);
 
   /**
    * @fn bool parseAcknowledgement(const char& command_code)
@@ -718,7 +718,7 @@ private:
    * seconds.
    * @return True if the acknowledgement was received successfully.
    */
-  bool parseAcknowledgement(const char& command_code, const double& timeout = 2.0);
+  bool parseAcknowledgement(const char& command_code, const double& timeout = 5.0);
 
   /**
    * @fn bool clearReadBuffer()
@@ -764,7 +764,7 @@ private:
    * @param timeout The timeout in seconds to wait before parsing the regex. By default this is set to 1 seconds.
    * @return True if the operation was successful.
    */
-  bool parseRegexWaitTimeout(RokubiminiSerialResponseRegex& reg, const double& timeout = 1.0);
+  bool parseRegexWaitTimeout(RokubiminiSerialResponseRegex& reg, const double& timeout = 5.0);
 
   using timespec = struct timespec;
 

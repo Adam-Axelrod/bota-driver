@@ -277,7 +277,7 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
     {
       time_delta = 0.0;
       clock_gettime(CLOCK_MONOTONIC, &t_current);
-      ROS_DEBUG("[%s] Frame offset before reading is: %u", name_.c_str(), frameOffset_);
+      //ROS_DEBUG("[%s] Frame offset before reading is: %u", name_.c_str(), frameOffset_);
       while (!read_finished && time_delta < readTimeout_)
       {
         stored_chars = usbStreamIn_.readsome((char*)&placeholder_.bytes + frameOffset_, sizeof(RxFrame) - frameOffset_);
@@ -286,12 +286,12 @@ bool RokubiminiSerialImpl::readDevice(RxFrame& frame)
         {
           if (frameOffset_ < sizeof(RxFrame))
           {
-            ROS_DEBUG("[%s] Stored chars from the device: %d", name_.c_str(), frameOffset_);
+            //ROS_DEBUG("[%s] Stored chars from the device: %d", name_.c_str(), frameOffset_);
           }
           else
           {
             uint32_t remainder_bytes = frameOffset_ % sizeof(RxFrame);
-            ROS_DEBUG("[%s] Whole frame received, remaining bytes: %u", name_.c_str(), remainder_bytes);
+            //ROS_DEBUG("[%s] Whole frame received, remaining bytes: %u", name_.c_str(), remainder_bytes);
             frame = placeholder_;
             if (remainder_bytes != 0)
             {
@@ -472,42 +472,42 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
    * @brief Step 1. Open port in every possible baud rate and send hardware reset.
    *
    */
-  for (const auto& baud_rate_option : CODE_TO_BAUD_RATE_MAP)
-  {
-    baudRate_ = baud_rate_option.second;
-    success = openSerialPort(keepOpening);
-    if (!success)
-    {
-      ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_.value);
-      return false;
-    }
-    ROS_DEBUG("[%s] Successful initialization of first communication with baud rate %u", name_.c_str(),
-              baudRate_.value);
-    setHardwareReset();
-    closeSerialPort();
-  }
+  // for (const auto& baud_rate_option : CODE_TO_BAUD_RATE_MAP)
+  // {
+  //   baudRate_ = baud_rate_option.second;
+  //   success = openSerialPort(keepOpening);
+  //   if (!success)
+  //   {
+  //     ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_.value);
+  //     return false;
+  //   }
+  //   ROS_DEBUG("[%s] Successful initialization of first communication with baud rate %u", name_.c_str(),
+  //             baudRate_.value);
+  //   setHardwareReset();
+  //   closeSerialPort();
+  // }
 
   /**
    * @brief Step 2. Open port with default baud rate and parse communication setup.
    *
    */
 
-  baudRate_ = CODE_TO_BAUD_RATE_MAP.find(DEFAULT_BAUD_RATE_OPTION)->second;
-  success = openSerialPort(keepOpening);
-  if (!success)
-  {
-    ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_.value);
-    return false;
-  }
+  // baudRate_ = CODE_TO_BAUD_RATE_MAP.find(DEFAULT_BAUD_RATE_OPTION)->second;
+  // success = openSerialPort(keepOpening);
+  // if (!success)
+  // {
+  //   ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_.value);
+  //   return false;
+  // }
 
-  ROS_DEBUG("[%s] Successful initialization of first communication with default baud rate.", name_.c_str());
-  RokubiminiSerialResponseRegexCommSetup comm_setup;
-  success = parseRegexWaitTimeout(comm_setup, 2);
-  if (!success)
-  {
-    ROS_ERROR("[%s] Failed to parse successfully the communication setup", name_.c_str());
-    return false;
-  }
+  // ROS_DEBUG("[%s] Successful initialization of first communication with default baud rate.", name_.c_str());
+  // RokubiminiSerialResponseRegexCommSetup comm_setup;
+  // success = parseRegexWaitTimeout(comm_setup, 2);
+  // if (!success)
+  // {
+  //   ROS_ERROR("[%s] Failed to parse successfully the communication setup", name_.c_str());
+  //   return false;
+  // }
   /**
    * @brief Step 3. Apply the following logic:
    * - If the baud rate parsed is the maximum available, re-open the port with max baud rate and continue.
@@ -517,76 +517,76 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
    * rate), open the port with actual baud rate, set the max baud rate, re-open the port with max baud rate and
    * continue.
    */
-  if (comm_setup.getBaudRate() != MAX_BAUD_RATE_OPTION)
-  {
-    RokubiminiSerialResponseRegexBoot regexBoot;
-    if (comm_setup.getBaudRate() != DEFAULT_BAUD_RATE_OPTION)
-    {
-      closeSerialPort();
-      baudRate_ = CODE_TO_BAUD_RATE_MAP.find((comm_setup.getBaudRate()))->second;
-      success = openSerialPort(keepOpening);
-      if (!success)
-      {
-        ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(),
-                  baudRate_.value);
-        return false;
-      }
-      ROS_DEBUG("[%s] Successful initialization of second communication with baud rate %u", name_.c_str(),
-                baudRate_.value);
-    }
-    // Wait for sensor boot.
-    if (!parseRegexWaitTimeout(regexBoot, 2))
-    {
-      ROS_ERROR("[%s] Failed to parse successfully the boot response", name_.c_str());
-      return false;
-    }
-    // Set the sensor in init mode.
-    if (!setInitMode())
-    {
-      ROS_ERROR("[%s] Device could not switch to init mode", name_.c_str());
-      return false;
-    }
-    // Set the sensor in configuration mode.
-    if (!setConfigMode())
-    {
-      ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
-      return false;
-    }
-    if (!parseRegexWaitTimeout(regexBoot, 2))
-    {
-      ROS_ERROR("[%s] Failed to parse successfully the boot response", name_.c_str());
-      return false;
-    }
-    ROS_DEBUG("[%s] Setting max baud rate to device", name_.c_str());
-    // set the maximum baud rate
-    uint8_t max_baud_rate = MAX_BAUD_RATE_OPTION;
-    comm_setup.setBaudRate(max_baud_rate);
-    // leave the rest of the fields (temp. comp., calibration active, data format) as we found them
-    configuration::SensorConfiguration sensor_config;
-    sensor_config.setTemperatureCompensationActive(comm_setup.getTempComp());
-    sensor_config.setCalibrationMatrixActive(comm_setup.getCalibration());
-    uint8_t data_format = 0;  // this is required for the driver to operate in binary mode
-    // set the communication setup with the new max baud rate
-    if (!setCommunicationSetup(sensor_config, data_format, comm_setup.getBaudRate()))
-    {
-      ROS_ERROR("[%s] Could not set the communication setup", name_.c_str());
-      return false;
-    }
-    // save the configuration
-    if (!saveConfigParameter())
-    {
-      ROS_ERROR("[%s] Could not save the configuration to the device", name_.c_str());
-      return false;
-    }
-    // set hardware reset to device
-    if (!setHardwareReset())
-    {
-      ROS_ERROR("[%s] Device could not switch to run mode", name_.c_str());
-      return false;
-    }
-  }
-  closeSerialPort();
-  ROS_DEBUG("[%s] Re-initializing serial-port at: %s with maximum baud rate", name_.c_str(), port_.c_str());
+  // if (comm_setup.getBaudRate() != MAX_BAUD_RATE_OPTION)
+  // {
+  //   RokubiminiSerialResponseRegexBoot regexBoot;
+  //   if (comm_setup.getBaudRate() != DEFAULT_BAUD_RATE_OPTION)
+  //   {
+  //     closeSerialPort();
+  //     baudRate_ = CODE_TO_BAUD_RATE_MAP.find((comm_setup.getBaudRate()))->second;
+  //     success = openSerialPort(keepOpening);
+  //     if (!success)
+  //     {
+  //       ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(),
+  //                 baudRate_.value);
+  //       return false;
+  //     }
+  //     ROS_DEBUG("[%s] Successful initialization of second communication with baud rate %u", name_.c_str(),
+  //               baudRate_.value);
+  //   }
+  //   // Wait for sensor boot.
+  //   if (!parseRegexWaitTimeout(regexBoot, 2))
+  //   {
+  //     ROS_ERROR("[%s] Failed to parse successfully the boot response", name_.c_str());
+  //     return false;
+  //   }
+  //   // Set the sensor in init mode.
+  //   if (!setInitMode())
+  //   {
+  //     ROS_ERROR("[%s] Device could not switch to init mode", name_.c_str());
+  //     return false;
+  //   }
+  //   // Set the sensor in configuration mode.
+  //   if (!setConfigMode())
+  //   {
+  //     ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
+  //     return false;
+  //   }
+  //   if (!parseRegexWaitTimeout(regexBoot, 2))
+  //   {
+  //     ROS_ERROR("[%s] Failed to parse successfully the boot response", name_.c_str());
+  //     return false;
+  //   }
+  //   ROS_DEBUG("[%s] Setting max baud rate to device", name_.c_str());
+  //   // set the maximum baud rate
+  //   uint8_t max_baud_rate = MAX_BAUD_RATE_OPTION;
+  //   comm_setup.setBaudRate(max_baud_rate);
+  //   // leave the rest of the fields (temp. comp., calibration active, data format) as we found them
+  //   configuration::SensorConfiguration sensor_config;
+  //   sensor_config.setTemperatureCompensationActive(comm_setup.getTempComp());
+  //   sensor_config.setCalibrationMatrixActive(comm_setup.getCalibration());
+  //   uint8_t data_format = 0;  // this is required for the driver to operate in binary mode
+  //   // set the communication setup with the new max baud rate
+  //   if (!setCommunicationSetup(sensor_config, data_format, comm_setup.getBaudRate()))
+  //   {
+  //     ROS_ERROR("[%s] Could not set the communication setup", name_.c_str());
+  //     return false;
+  //   }
+  //   // save the configuration
+  //   if (!saveConfigParameter())
+  //   {
+  //     ROS_ERROR("[%s] Could not save the configuration to the device", name_.c_str());
+  //     return false;
+  //   }
+  //   // set hardware reset to device
+  //   if (!setHardwareReset())
+  //   {
+  //     ROS_ERROR("[%s] Device could not switch to run mode", name_.c_str());
+  //     return false;
+  //   }
+  // }
+  // closeSerialPort();
+  // ROS_DEBUG("[%s] Re-initializing serial-port at: %s with maximum baud rate", name_.c_str(), port_.c_str());
 
   baudRate_ = CODE_TO_BAUD_RATE_MAP.find(MAX_BAUD_RATE_OPTION)->second;
   success = openSerialPort(keepOpening);
@@ -596,7 +596,7 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
     return false;
   }
   RokubiminiSerialResponseRegexBoot reg;
-  if (!parseRegexWaitTimeout(reg, 2))
+  if (!parseRegexWaitTimeout(reg, 5.0))
   {
     ROS_ERROR("[%s] Failed to parse successfully the boot response.", name_.c_str());
     return false;
@@ -608,6 +608,7 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
   }
   // Finally if the whole process succeeded, change the connection state to CONNECTED.
   connectionState_ = ConnectionState::CONNECTED;
+  ROS_DEBUG("[%s] Re-initializing serial-port at: %s with maximum baud rate", name_.c_str(), port_.c_str());
   return true;
 }
 
