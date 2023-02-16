@@ -595,6 +595,7 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
     ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_.value);
     return false;
   }
+  setHardwareReset();
   RokubiminiSerialResponseRegexBoot reg;
   if (!parseRegexWaitTimeout(reg, 2))
   {
