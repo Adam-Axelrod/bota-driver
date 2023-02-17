@@ -764,6 +764,7 @@ bool RokubiminiSerialImpl::initSerialPort(const std::string& port)
     ROS_ERROR("[%s] Failed to open file streams.", name_.c_str());
     return false;
   }
+  ROS_INFO("[%s] Opened serial-port: '%s'", name_.c_str(), port.c_str());
   return true;
 }
 
