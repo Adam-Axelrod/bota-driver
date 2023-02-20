@@ -598,7 +598,7 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
   }
   setHardwareReset();
   RokubiminiSerialResponseRegexBoot reg;
-  if (!parseRegexWaitTimeout(reg, 5.0))
+  if (!parseRegexWaitTimeout(reg, 10.0))
   {
     ROS_ERROR("[%s] Failed to parse successfully the boot response.", name_.c_str());
     return false;
