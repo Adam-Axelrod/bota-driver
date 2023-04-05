@@ -568,6 +568,22 @@ protected:
    *
    */
   std::thread publishingThread_;
+
+  /**
+   * @var  bool publishersSet_
+   *
+   * @brief Flag to check whether publishers are ready.
+   *
+   */
+  bool publishersSet_ = false;
+
+  /**
+   * @var  bool rosDiagnosticsSet_
+   *
+   * @brief Flag to check whether ros diagnostics are ready.
+   *
+   */
+  bool rosDiagnosticsSet_ = false;
 };
 
 }  // namespace serial

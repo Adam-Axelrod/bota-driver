@@ -73,8 +73,11 @@ void RokubiminiSerial::update()
   while (implPtr_->isRunning())
   {
     updateProcessReading();
-    publishRosMessages();
-    publishRosDiagnostics();
+    if (publishersSet_ && rosDiagnosticsSet_)
+    {
+      publishRosMessages();
+      publishRosDiagnostics();
+    }
   }
 }
 void RokubiminiSerial::updateProcessReading()
@@ -227,6 +230,7 @@ void RokubiminiSerial::createRosPublishers()
       nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/temperature", 10, false));
   dataFlagsDiagnosticsPublisher_ =
       std::make_shared<ros::Publisher>(nh_->advertise<diagnostic_msgs::DiagnosticArray>("/diagnostics", 10, false));
+  publishersSet_ = true;
 }
 
 void RokubiminiSerial::publishRosMessages()
@@ -426,6 +430,7 @@ void RokubiminiSerial::createRosDiagnostics()
   // create the timer for the data flags diagnostics
   dataFlagsDiagnosticsTimer_ = std::make_shared<ros::Timer>(
       nh_->createTimer(ros::Duration(0.1), &RokubiminiSerial::publishDataFlagsDiagnostics, this));
+  rosDiagnosticsSet_ = true;
 }
 void RokubiminiSerial::publishRosDiagnostics()
 {
