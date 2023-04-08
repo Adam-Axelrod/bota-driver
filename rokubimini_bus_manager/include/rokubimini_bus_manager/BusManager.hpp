@@ -131,8 +131,18 @@ public:
    * devices.
    *
    */
-
   virtual bool startup();
+
+  /**
+   * @fn bool initialDeviceCalibration()
+   *
+   * @brief Perform the initial device calibration with all the Rokubimini devices.
+   *
+   * This method does the initial device calibration with all the Rokubimini
+   * devices before running the communication.
+   *
+   */
+  virtual bool initialDeviceCalibration();
 
   /**
    * @fn bool update(const bota_worker::WorkerEvent& event);
@@ -196,6 +206,16 @@ public:
   virtual void readBus(){ /* do nothing */ };
 
   /**
+   * @fn virtual void hardwareReset()
+   *
+   * @brief Reboot the devices controlled from the BusManager.
+   *
+   * This method allows the BusManager to reboot the devices (hardware reset)
+   *
+   */
+  virtual void hardwareReset(){};
+
+  /**
    * @fn virtual void setConfigMode()
    *
    * @brief Sets the devices controlled from the BusManager to config mode.
@@ -204,8 +224,17 @@ public:
    * for every Rokubimini instance.
    *
    */
-
   virtual void setConfigMode(){ /* do nothing */ };
+
+  /**
+   * @fn virtual void setInitMode()
+   *
+   * @brief Sets the devices controlled from the BusManager to init mode.
+   *
+   * This method allows the BusManager to set the devices to init mode.
+   *
+   */
+  virtual void setInitMode(){};
 
   /**
    * @fn virtual void setRunMode()
@@ -216,7 +245,6 @@ public:
    * Rokubimini instance.
    *
    */
-
   virtual void setRunMode(){ /* do nothing */ };
 
   /**
@@ -475,8 +503,6 @@ public:
    *
    * @brief Starts up all Rokubimini devices after communication has been established from the Bus Manager.
    *
-   * This method is virtual because it's implementation-specific.
-   *
    */
   inline void startupWithCommunication() const
   {
@@ -484,6 +510,54 @@ public:
     {
       rokubimini->startupWithCommunication();
     }
+  }
+
+  /**
+   * @fn virtual void setAdcRange()
+   *
+   * @brief Sets the ADC range on all Rokubimini.
+   *
+   */
+  inline bool setAdcRange(const unsigned int range) const
+  {
+    bool success = true;
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      success &= rokubimini->setAdcRange(range);
+    }
+    return success;
+  }
+
+  /**
+   * @fn virtual void saveCalibrationParameters()
+   *
+   * @brief Saves the current calibration on all Rokubimini devices.
+   *
+   */
+  inline bool saveCalibrationParameters() const
+  {
+    bool success = true;
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      success &= rokubimini->saveCalibrationParameters();
+    }
+    return success;
+  }
+
+  /**
+   * @fn virtual void runProductionCalibration()
+   *
+   * @brief run the internal (production) calibration on all Rokubimini devices.
+   *
+   */
+  inline bool runProductionCalibration() const
+  {
+    bool success = true;
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      success &= rokubimini->runProductionCalibration();
+    }
+    return success;
   }
 
   /**
@@ -542,8 +616,16 @@ protected:
    *
    *
    */
-
   std::atomic<bool> isRunning_{ false };
+
+  /**
+   * @var bool isProduction_
+   *
+   * @brief Boolean that specifies if the Manager is used for production (calibration).
+   *
+   *
+   */
+  bool isProduction_{ false };
 };
 
 }  // namespace rokubimini

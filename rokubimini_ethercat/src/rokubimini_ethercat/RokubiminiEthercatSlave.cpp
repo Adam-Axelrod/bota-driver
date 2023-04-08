@@ -264,8 +264,6 @@ bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCali
 bool RokubiminiEthercatSlave::setConfigMode()
 {
   setState(EC_STATE_PRE_OP);
-  // Sleep for some time to give the slave time to execute the pre-op cb
-  std::this_thread::sleep_for(std::chrono::milliseconds(500));
   if (!waitForState(EC_STATE_PRE_OP))
   {
     ROS_ERROR("[%s] Slave failed to switch to PREOP state", name_.c_str());
@@ -412,13 +410,131 @@ bool RokubiminiEthercatSlave::saveConfigParameter()
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   ROS_DEBUG("[%s] Saving configuration parameters", name_.c_str());
   bool success = true;
-  uint8_t retain_configuration = 0x01;
-  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, retain_configuration);
-  uint8_t status;
-  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_STATUS, false, status);
-  if (status != 0)
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_RETAIN_CONFIGURATION);
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
   {
-    ROS_ERROR("[%s] Could not save configuration parameters on device. Status value is: %u", name_.c_str(), status);
+    ROS_ERROR("[%s] Could not save configuration parameters on device. Command value is: %u", name_.c_str(), command);
+    return false;
+  }
+  return success;
+}
+
+bool RokubiminiEthercatSlave::saveCalibrationParameters()
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  ROS_INFO("[%s] Saving calibration parameters", name_.c_str());
+  bool success = true;
+  /* to save calibration parameters the calibration passphrase needed to be set */
+  calibration::SensorCalibration sensor_calibration;
+  success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_PASSPHRASE, false,
+                          sensor_calibration.getPassPhrase());
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_RETAIN_CALIBRATION);
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
+  {
+    ROS_ERROR("[%s] Could not save calibration parameters on device. Command value is: %u", name_.c_str(), command);
+    return false;
+  }
+  uint32_t passPhrase;
+  sendSdoRead(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_PASSPHRASE, false, passPhrase);
+  if (passPhrase != 0)
+  {
+    ROS_ERROR("[%s] Could not save calibration parameters on device. Passphrase did not reset, %u", name_.c_str(),
+              passPhrase);
+    return false;
+  }
+  std::this_thread::sleep_for(std::chrono::milliseconds(500));
+  return success;
+}
+
+bool RokubiminiEthercatSlave::setAdcRange(const unsigned int range)
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  ROS_INFO("[%s] Setting ADC range to %u.", name_.c_str(), range);
+  bool success = true;
+  success &=
+      sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_ADC_RANGE, false, static_cast<uint8_t>(range));
+
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
+  {
+    ROS_ERROR("[%s] Could not set ADC range on device. Command value is: %u", name_.c_str(), command);
+    return false;
+  }
+  return success;
+}
+
+bool RokubiminiEthercatSlave::dacOffsetCalibration()
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  ROS_INFO("[%s] Calibrating Offset for DAC", name_.c_str());
+  bool success = true;
+  uint8_t adc_range;
+  success &= sendSdoRead(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_ADC_RANGE, false, adc_range);
+  ROS_INFO("[%s] Performing DAC calib with adc_range: %u", name_.c_str(), adc_range);
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_DAC_OFFSET_CALIBRATION,
+                          60000000);
+
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
+  {
+    ROS_ERROR("[%s] Could not calibrate Offset for DAC on device. Command value is: %u", name_.c_str(), command);
+    return false;
+  }
+  return success;
+}
+
+bool RokubiminiEthercatSlave::internalOffsetCalibration()
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  ROS_INFO("[%s] Calibrating internal Offset", name_.c_str());
+  bool success = true;
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false,
+                          OD_CONTROL_SID_COMMAND_INTERNAL_OFFSET_CALIBRATION, 2000000);
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
+  {
+    ROS_ERROR("[%s] Could not calibrate internal Offset on device. Command value is: %u", name_.c_str(), command);
+    return false;
+  }
+  return success;
+}
+
+bool RokubiminiEthercatSlave::internalGainCalibration()
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  ROS_INFO("[%s] Calibrating internal Gain", name_.c_str());
+  bool success = true;
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false,
+                          OD_CONTROL_SID_COMMAND_INTERNAL_GAIN_CALIBRATION, 2000000);
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
+  {
+    ROS_ERROR("[%s] Could not calibrate internal Gain on device. Command value is: %u", name_.c_str(), command);
+    return false;
+  }
+  return success;
+}
+
+bool RokubiminiEthercatSlave::systemOffsetCalibration()
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  ROS_INFO("[%s] Calibrating System Offset", name_.c_str());
+  bool success = true;
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false,
+                          OD_CONTROL_SID_COMMAND_SYSTEM_OFFSET_CALIBRATION, 2000000);
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
+  {
+    ROS_ERROR("[%s] Could not calibrate System Offset on device. Command value is: %u", name_.c_str(), command);
     return false;
   }
   return success;
