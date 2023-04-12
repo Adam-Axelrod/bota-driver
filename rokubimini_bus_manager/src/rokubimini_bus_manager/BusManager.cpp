@@ -35,7 +35,6 @@ bool RokubiminiBusManager::init()
   options.timeStep_ = loadTimeStep();
   if (options.timeStep_ != 0)
   {
-    ROS_WARN_STREAM("Starting Worker at " << 1 / options.timeStep_ << " Hz, based on force/torque sampling rate.");
     if (!this->addWorker(options))
     {
       ROS_ERROR_STREAM("[RokubiminiBusManager] Worker " << options.name_ << "could not be added!");

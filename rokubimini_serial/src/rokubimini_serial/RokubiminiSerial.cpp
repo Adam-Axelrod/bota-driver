@@ -52,13 +52,15 @@ void RokubiminiSerial::parseCommunicationMsgs()
 bool RokubiminiSerial::setPublishMode(double timeStep)
 {
   // if the timeStep variable is 0, we set the flag 'runsAsync' to true. By default the 'runsAsync' flag is false.
+
   if (timeStep == 0)
   {
     implPtr_->setRunsAsync(true);
   }
   else
   {
-    implPtr_->setPollingTimeStep(timeStep);
+    ROS_WARN_STREAM("[" << name_.c_str() << "] Starting publishing worker at " << 1.0 / timeStep
+                        << " Hz, based on time step.");
   }
   return true;
 }

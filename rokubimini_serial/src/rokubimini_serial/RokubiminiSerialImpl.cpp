@@ -40,7 +40,6 @@ RokubiminiSerialImpl::RokubiminiSerialImpl(const std::string& name, const std::s
   , usbStreamIn_{ nullptr }
   , usbStreamOut_{ nullptr }
   , runInThreadedMode_(true)
-  , pollingThreadTimeStep_(0.0)
   , connectionThread_()
   , pollingThread_()
   , connectionState_(ConnectionState::DISCONNECTED)
@@ -818,14 +817,6 @@ void RokubiminiSerialImpl::pollingWorker()
   unsigned long loop_counter = 0;
   pollingSyncErrorCounter_ = 0;
   double int_part;
-  if (!runsAsync())
-  {
-    // create timespec for the cycle time by breaking the time step into integral and fractional part with modf()
-    t_cycle.tv_nsec = NSEC_PER_SEC * modf(0.9 * pollingThreadTimeStep_, &int_part);
-    t_cycle.tv_sec = static_cast<uint64_t>(int_part);
-    // make the read timeout depend on the input time step padded with a margin
-    readTimeout_ = FTDI_DRIVER_LATENCY + (1 + TIMEOUT_MARGIN) * pollingThreadTimeStep_;
-  }
 
   // Start sensor polling
   while (isRunning_ && modeState_ == ModeState::RUN_MODE)
@@ -853,33 +844,19 @@ void RokubiminiSerialImpl::pollingWorker()
                  "stamp diff=%f",
                  name_.c_str(), time_stamp, time_stamp_previous, time_stamp_diff);
       }
-      if (!runsAsync())
+
+      // change the t_cycle so that the loop time can adapt to the Hz of the sensor
+      readTimeout_ = (time_stamp_diff < MAXIMUM_ACCEPTABLE_TIMEOUT) ?
+                         FTDI_DRIVER_LATENCY + (1 + TIMEOUT_MARGIN) * time_stamp_diff :
+                         MAXIMUM_ACCEPTABLE_TIMEOUT;
+      if (frameSuccessCounter_ <= 1 || usbStreamIn_.rdbuf()->in_avail() >= static_cast<long int>(sizeof(RxFrame)))
       {
-        // check for polling errors
-        if ((fabs(time_stamp_diff - pollingThreadTimeStep_) >
-             FTDI_DRIVER_LATENCY + TIMEOUT_MARGIN * pollingThreadTimeStep_) &&
-            frameSuccessCounter_ > 1 && !runsAsync())
-        {
-          pollingSyncErrorCounter_++;
-          ROS_WARN("[%s] Polling is out of sync! time step=%f and time stamp diff=%f", name_.c_str(),
-                   pollingThreadTimeStep_, time_stamp_diff);
-          errorFlags_.polling_sync = 1;
-        }
+        time_stamp_diff = 0;
       }
-      if (runsAsync())
-      {
-        // change the t_cycle so that the loop time can adapt to the Hz of the sensor
-        readTimeout_ = (time_stamp_diff < MAXIMUM_ACCEPTABLE_TIMEOUT) ?
-                           FTDI_DRIVER_LATENCY + (1 + TIMEOUT_MARGIN) * time_stamp_diff :
-                           MAXIMUM_ACCEPTABLE_TIMEOUT;
-        if (frameSuccessCounter_ <= 1 || usbStreamIn_.rdbuf()->in_avail() >= static_cast<long int>(sizeof(RxFrame)))
-        {
-          time_stamp_diff = 0;
-        }
-        // Use a scaling factor (0.9) to avoid sleeping to long.
-        t_cycle.tv_nsec = NSEC_PER_SEC * modf(time_stamp_diff * 0.9, &int_part);
-        t_cycle.tv_sec = static_cast<uint64_t>(int_part);
-      }
+      // Use a scaling factor (0.9) to avoid sleeping to long.
+      t_cycle.tv_nsec = NSEC_PER_SEC * modf(time_stamp_diff * 0.9, &int_part);
+      t_cycle.tv_sec = static_cast<uint64_t>(int_part);
+
       // Store the final measurement into the primary buffer
       {
         std::lock_guard<std::mutex> lock(readingMutex_);
