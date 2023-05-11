@@ -575,18 +575,6 @@ public:
   }
 
   /**
-   * @fn void setPollingTimeStep(double timeStep)
-   *
-   * @brief Sets the time step of the polling thread in seconds.
-   * @parameter timeStep The time step in seconds.
-   */
-  void setPollingTimeStep(double timeStep)
-  {
-    pollingThreadTimeStep_ = timeStep;
-    setRunsAsync(false);
-  }
-
-  /**
    * @fn bool hasFrameSync()
    *
    * @brief Returns if there is frame synchronization with the device.

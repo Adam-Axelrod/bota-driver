@@ -25,6 +25,11 @@ double RokubiminiEthercatBusManager::loadTimeStep()
     }
     time_step = 1.0 / static_cast<float>(minimumft_sampling_rate);
   }
+  else
+  {
+    ROS_WARN_STREAM("[" << name_.c_str() << "] Starting publishing worker at " << 1.0 / time_step
+                        << " Hz, based on time step.");
+  }
   return time_step;
 }
 bool RokubiminiEthercatBusManager::createRokubimini(const std::string& rokubiminiName)

@@ -52,13 +52,15 @@ void RokubiminiSerial::parseCommunicationMsgs()
 bool RokubiminiSerial::setPublishMode(double timeStep)
 {
   // if the timeStep variable is 0, we set the flag 'runsAsync' to true. By default the 'runsAsync' flag is false.
+
   if (timeStep == 0)
   {
     implPtr_->setRunsAsync(true);
   }
   else
   {
-    implPtr_->setPollingTimeStep(timeStep);
+    ROS_WARN_STREAM("[" << name_.c_str() << "] Starting publishing worker at " << 1.0 / timeStep
+                        << " Hz, based on time step.");
   }
   return true;
 }
@@ -73,8 +75,11 @@ void RokubiminiSerial::update()
   while (implPtr_->isRunning())
   {
     updateProcessReading();
-    publishRosMessages();
-    publishRosDiagnostics();
+    if (publishersSet_ && rosDiagnosticsSet_)
+    {
+      publishRosMessages();
+      publishRosDiagnostics();
+    }
   }
 }
 void RokubiminiSerial::updateProcessReading()
@@ -257,6 +262,7 @@ void RokubiminiSerial::createRosPublishers()
       nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/temperature", 10, false));
   dataFlagsDiagnosticsPublisher_ =
       std::make_shared<ros::Publisher>(nh_->advertise<diagnostic_msgs::DiagnosticArray>("/diagnostics", 10, false));
+  publishersSet_ = true;
 }
 
 void RokubiminiSerial::publishRosMessages()
@@ -464,6 +470,7 @@ void RokubiminiSerial::createRosDiagnostics()
   // create the timer for the data flags diagnostics
   dataFlagsDiagnosticsTimer_ = std::make_shared<ros::Timer>(
       nh_->createTimer(ros::Duration(0.1), &RokubiminiSerial::publishDataFlagsDiagnostics, this));
+  rosDiagnosticsSet_ = true;
 }
 void RokubiminiSerial::publishRosDiagnostics()
 {
