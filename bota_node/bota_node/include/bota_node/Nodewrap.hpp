@@ -46,7 +46,7 @@ public:
     if (signalHandlerInstalled_)
     {
       rclcpp::InitOptions options{};
-      options.shutdown_on_sigint = false;
+      options.shutdown_on_signal = false;
       rclcpp::init(argc, argv, options);
     }
     else
