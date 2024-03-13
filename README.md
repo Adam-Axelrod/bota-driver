@@ -160,13 +160,13 @@ Please log off and log in again for the changes to take effect!
 
 To run the sensor you can use the following command:
 ```bash
-ros2 launch rokubimini_serial rokubimini_serial.launch
+ros2 launch rokubimini_serial rokubimini_serial.launch.py
 ```
 
 ##### EtherCAT
 To run an EtherCAT sensor the following command to run the device driver has to be combined with escalated privileges (e.g. `su root` or `sudo su`, if you don't have set a `root` password).
 ```bash
-ros2 launch rokubimini_ethercat rokubimini_ethercat.launch
+ros2 launch rokubimini_ethercat rokubimini_ethercat.launch.py
 ```
 
 ##### EtherCAT with ethercat_grant (Not supported for galactic at the moment)
@@ -186,7 +186,7 @@ launch-prefix="ethercat_grant
 ```
 **Note:** This launch prefix is already added to the default launch file and you can run the driver of an EtherCAT device with:
 ```bash
-ros2 launch rokubimini_ethercat rokubimini_ethercat.launch
+ros2 launch rokubimini_ethercat rokubimini_ethercat.launch.py
 ```
 
 ### Configuration
