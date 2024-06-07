@@ -25,7 +25,7 @@ bool SensorConfiguration::load(const std::string& key, const NodeHandlePtr& nh)
   local_key = key + "/calibration_matrix_active";
   if (nh->hasParam(local_key))
   {
-    bool calibration_matrix_active;
+    int calibration_matrix_active;
     nh->getParam(local_key, calibration_matrix_active);
     calibrationMatrixActive_ = static_cast<uint8_t>(calibration_matrix_active);
     success = true;

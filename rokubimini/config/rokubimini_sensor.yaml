@@ -21,7 +21,7 @@ force_torque_offset:
   Tz: 0.0
 
 sensor_configuration:        
-  calibration_matrix_active:            true
+  calibration_matrix_active:            5
   temperature_compensation_active:      false
   imu_active:                           1   #0=no IMU, 1=internal, 2=external, 3=both
   coordinate_system_active:             false
