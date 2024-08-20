@@ -180,9 +180,9 @@ class RokubiminiSerialResponseRegexCommSetup : public RokubiminiSerialResponseRe
 public:
   bool matchInString(const std::string& str) override;
 
-  inline const uint8_t& getTempComp()
+  inline const uint8_t& getAppMode()
   {
-    return tempComp_;
+    return app_mode_;
   }
   inline const uint8_t& getDataFormat()
   {
@@ -192,9 +192,9 @@ public:
   {
     return baudRate_;
   }
-  inline const uint8_t& getCalibration()
+  inline const uint8_t& getAppSubMode()
   {
-    return calibration_;
+    return app_sub_mode_;
   }
   inline void setBaudRate(uint8_t& baudRate)
   {
@@ -204,10 +204,10 @@ public:
 private:
   const std::regex stringRegex_ = std::regex("\\bc(,\\d){4}\\b");
   const std::string format_ = "c,%c,%c,%c,%c";
-  uint8_t tempComp_;
+  uint8_t app_mode_;
+  uint8_t app_sub_mode_;
   uint8_t dataFormat_;
   uint8_t baudRate_;
-  uint8_t calibration_;
 };
 
 class RokubiminiSerialResponseRegexProductName : public RokubiminiSerialResponseRegex

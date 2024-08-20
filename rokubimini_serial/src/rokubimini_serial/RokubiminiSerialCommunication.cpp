@@ -15,8 +15,8 @@ RokubiminiSerialCommandCommSetup::RokubiminiSerialCommandCommSetup(
 bool RokubiminiSerialCommandCommSetup::formatCommand(std::string& formattedString)
 {
   char buffer[100];
-  int bytes_count = sprintf(buffer, formatString_.c_str(), sensorConfiguration_.getTemperatureCompensationActive(),
-                            sensorConfiguration_.getCalibrationMatrixActive(), dataFormat_, baudRate_);
+  int bytes_count = sprintf(buffer, formatString_.c_str(), sensorConfiguration_.getAppMode(),
+                            sensorConfiguration_.getAppSubMode(), dataFormat_, baudRate_);
 
   if (bytes_count < 0)
   {
@@ -166,21 +166,21 @@ bool RokubiminiSerialResponseRegexCommSetup::matchInString(const std::string& st
     ROS_DEBUG_STREAM(" (with a length of " << matches[i].length() << ")");
   }
   std::string s = matches[0];
-  char temp_comp, calibration, data_format, baud_rate;
+  char app_mode, app_sub_mode, data_format, baud_rate;
   ROS_DEBUG_STREAM("String is: " << s << " and format is: " << format_);
-  int bytes_count = sscanf(s.c_str(), format_.c_str(), &temp_comp, &calibration, &data_format, &baud_rate);
+  int bytes_count = sscanf(s.c_str(), format_.c_str(), &app_mode, &app_sub_mode, &data_format, &baud_rate);
   if (bytes_count < 4)
   {
     ROS_ERROR("Failed to format communication setup fields");
     return false;
   }
   // use character arithmetic for extracting integer from ASCII codes.
-  tempComp_ = temp_comp - '0';
-  calibration_ = calibration - '0';
+  app_mode_ = app_mode - '0';
+  app_sub_mode_ = app_sub_mode - '0';
   dataFormat_ = data_format - '0';
   baudRate_ = baud_rate - '0';
-  ROS_DEBUG("Baud rate is: %u, data format is: %u, temp comp: %u, calibration: %u", getBaudRate(), getDataFormat(),
-            getTempComp(), getCalibration());
+  ROS_DEBUG("Baud rate is: %u, data format is: %u, app mode: %u, app sub mode: %u", getBaudRate(), getDataFormat(),
+            getAppMode(), getAppSubMode());
   return success;
 }
 
