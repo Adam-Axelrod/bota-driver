@@ -5,6 +5,7 @@
 #include <utility>
 #include <rokubimini_msgs/FirmwareUpdateSerial.h>
 #include <rokubimini_msgs/ResetWrench.h>
+#include <std_srvs/Trigger.h>
 #include <geometry_msgs/Wrench.h>
 #include <thread>
 #include <Eigen/Dense>
@@ -59,7 +60,6 @@ public:
    * @brief Post-setup configuration hook.
    *
    */
-
   void postSetupConfiguration() override;
 
   /**
@@ -102,7 +102,6 @@ public:
    * @brief Checks if the device is missing.
    *
    */
-
   bool deviceIsMissing() const override;
 
   /**
@@ -115,7 +114,6 @@ public:
    * SerialBusManager has terminated communication with the device.
    *
    */
-
   void shutdownWithCommunication() override;
 
   /**
@@ -131,7 +129,6 @@ public:
    * implementation.
    *
    */
-
   void setImplPointer(const RokubiminiSerialImplPtr& implPtr)
   {
     implPtr_ = implPtr;
@@ -147,8 +144,6 @@ public:
    * @return True if the serial number was successfully fetched.
    *
    */
-
-  // Missing: Methods for calling SDO
   bool getSerialNumber(unsigned int& serialNumber) override;
 
   /**
@@ -162,7 +157,6 @@ public:
    * successfully fetched.
    *
    */
-
   bool getForceTorqueSamplingRate(int& samplingRate) override;
 
   /**
@@ -176,7 +170,6 @@ public:
    * successfully set.
    *
    */
-
   bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) override;
 
   /**
@@ -189,7 +182,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAccelerationFilter(const unsigned int filter) override;
 
   /**
@@ -202,7 +194,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAngularRateFilter(const unsigned int filter) override;
 
   /**
@@ -215,7 +206,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAccelerationRange(const unsigned int range) override;
 
   /**
@@ -228,7 +218,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAngularRateRange(const unsigned int range) override;
 
   /**
@@ -241,7 +230,6 @@ public:
    * successfully set.
    *
    */
-
   bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) override;
 
   /**
@@ -254,7 +242,6 @@ public:
    * successfully set.
    *
    */
-
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) override;
 
   /**
@@ -267,7 +254,6 @@ public:
    * successfully set.
    *
    */
-
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) override;
 
   /**
@@ -295,7 +281,6 @@ public:
    *
    * @return True if the operation was successful.
    */
-
   bool setHardwareReset();
 
   /**
@@ -318,6 +303,73 @@ public:
    *
    */
   bool saveConfigParameter() override;
+
+  /**
+   * @fn bool saveCalibrationParameters()
+   *
+   * @brief Saves the current calibration to the device.
+   *
+   * @return True if the calibration was
+   * successfully saved in the device.
+   *
+   */
+  bool saveCalibrationParameters() override;
+
+  /**
+   * @fn bool setAdcRange(const unsigned int range)
+   *
+   * @brief Sets an ADC range to the device.
+   *
+   * @param range The range to be set.
+   * @return True if the ADC range was
+   * successfully set.
+   *
+   */
+  bool setAdcRange(const unsigned int range) override;
+
+  /**
+   * @fn bool dacOffsetCalibration()()
+   *
+   * @brief Calibrates the DAC Offset of the device.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+   */
+  bool dacOffsetCalibration() override;
+
+  /**
+   * @fn bool internalOffsetCalibration()
+   *
+   * @brief Calibrates the internal Offset of the device.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+   */
+  bool internalOffsetCalibration() override;
+
+  /**
+   * @fn bool internalGainCalibration()
+   *
+   * @brief Calibrates the internal Gain of the device.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+   */
+  bool internalGainCalibration() override;
+
+  /**
+   * @fn bool systemOffsetCalibration()
+   *
+   * @brief Calibrates the system Offset of the device.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+   */
+  bool systemOffsetCalibration() override;
 
   /**
    * @fn bool loadConfig()
@@ -391,6 +443,17 @@ public:
                               rokubimini_msgs::FirmwareUpdateSerial::Response& response);
 
   /**
+ * @fn shutdownService(std_srvs::Trigger::Request& request,
+                            std_srvs::Trigger::Response& response);
+ *
+ * @brief The callback for shuting down the driver.
+ * @param request The request of the ROS service.
+ * @param response The response of the ROS service.
+ * @return True always.
+ */
+  bool shutdownService(std_srvs::Trigger::Request& request, std_srvs::Trigger::Response& response);
+
+  /**
    * @fn resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request, rokubimini_msgs::ResetWrench::Response&
    * response)
    *
@@ -435,7 +498,6 @@ public:
    *
    *
    */
-
   void parseCommunicationMsgs();
 
   /**
@@ -445,7 +507,6 @@ public:
    *
    *
    */
-
   void publishDataFlagsDiagnostics(const ros::TimerEvent& event);
 
   /**
@@ -455,7 +516,6 @@ public:
    *
    *
    */
-
   void publishConnectionStatusDiagnostics();
 
 protected:
@@ -465,7 +525,6 @@ protected:
    * @brief The pointer to implementation.
    *
    */
-
   RokubiminiSerialImplPtr implPtr_{ nullptr };
 
   using RosPublisherPtr = std::shared_ptr<ros::Publisher>;
@@ -475,7 +534,6 @@ protected:
    * @brief The rokubimini_msgs::Reading publisher.
    *
    */
-
   RosPublisherPtr readingPublisher_;
 
   /**
@@ -509,6 +567,14 @@ protected:
    *
    */
   ros::ServiceServer resetWrenchService_;
+
+  /**
+   * @var ros::ServiceServer shutdownService_
+   *
+   * @brief The service for shutting down the driver.
+   *
+   */
+  ros::ServiceServer shutdownService_;
 
   /**
    * @var uint64_t noFrameSyncCounter_

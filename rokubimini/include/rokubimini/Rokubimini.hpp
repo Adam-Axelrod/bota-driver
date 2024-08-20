@@ -192,16 +192,21 @@ public:
    *
    * @brief Starts up a Rokubimini device before communication has been established by the BusManager.
    *
-   *
    */
   void startupWithoutCommunication();
+
+  /**
+   * @fn virtual void runProductionCalibration()
+   *
+   * @brief Run production calibration for Rokubimini device.
+   *
+   */
+  bool runProductionCalibration();
 
   /**
    * @fn virtual void startupWithCommunication()
    *
    * @brief Starts up a Rokubimini device after communication has been established.
-   *
-   * This method is virtual because it's implementation-specific.
    *
    */
   void startupWithCommunication();
@@ -413,6 +418,18 @@ public:
   virtual bool setAccelerationRange(const unsigned int range) = 0;
 
   /**
+   * @fn bool setAdcRange(const unsigned int range)
+   *
+   * @brief Sets an ADC range to the device. It's virtual since it's implementation-specific.
+   *
+   * @param range The range to be set.
+   * @return True if the ADC range was
+   * successfully set.
+   *
+   */
+  virtual bool setAdcRange(const unsigned int range) = 0;
+
+  /**
    * @fn virtual bool setAngularRateRange(const unsigned int range)
    *
    * @brief Sets an angular rate range to the device. It's virtual since it's implementation-specific.
@@ -454,8 +471,7 @@ public:
    * @brief Sets a sensor calibration to the device. It's virtual since it's implementation-specific.
    *
    * @param sensorCalibration The calibration to be set.
-   * @return True if the calibration was
-   * successfully set.
+   * @return True if the calibration was successfully set.
    *
    */
   virtual bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) = 0;
@@ -465,11 +481,60 @@ public:
    *
    * @brief Saves the current configuration to the device. It's virtual since it's implementation-specific.
    *
-   * @return True if the configuration was
-   * successfully saved in the device.
+   * @return True if the configuration was successfully saved in the device.
    *
    */
   virtual bool saveConfigParameter() = 0;
+
+  /**
+   * @fn virtual bool saveCalibrationParameters()
+   *
+   * @brief Saves the current calibration to the device. It's virtual since it's implementation-specific.
+   *
+   * @return True if the calibration was successfully saved in the device.
+   *
+   */
+  virtual bool saveCalibrationParameters() = 0;
+
+  /**
+   * @fn bool dacOffsetCalibration()
+   *
+   * @brief Calibrates the DAC Offset of the device. It's virtual since it's implementation-specific.
+   *
+   * @return True if the calibration was successfully done in the device.
+   *
+   */
+  virtual bool dacOffsetCalibration() = 0;
+
+  /**
+   * @fn bool internalOffsetCalibration()
+   *
+   * @brief Calibrates the internal Offset of the device. It's virtual since it's implementation-specific.
+   *
+   * @return True if the calibration was successfully done in the device.
+   *
+   */
+  virtual bool internalOffsetCalibration() = 0;
+
+  /**
+   * @fn bool internalGainCalibration()
+   *
+   * @brief Calibrates the internal Gain of the device. It's virtual since it's implementation-specific.
+   *
+   * @return True if the calibration was successfully done in the device.
+   *
+   */
+  virtual bool internalGainCalibration() = 0;
+
+  /**
+   * @fn bool systemOffsetCalibration()
+   *
+   * @brief Calibrates the system Offset of the device. It's virtual since it's implementation-specific.
+   *
+   * @return True if the calibration was successfully done in the device.
+   *
+   */
+  virtual bool systemOffsetCalibration() = 0;
 
   /**
    * @fn Reading getReading() const

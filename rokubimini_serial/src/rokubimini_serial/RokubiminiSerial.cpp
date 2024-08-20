@@ -197,6 +197,36 @@ bool RokubiminiSerial::saveConfigParameter()
   return implPtr_->saveConfigParameter();
 }
 
+bool RokubiminiSerial::saveCalibrationParameters()
+{
+  return implPtr_->saveCalibrationParameters();
+}
+
+bool RokubiminiSerial::setAdcRange(const unsigned int range)
+{
+  return implPtr_->setAdcRange(range);
+}
+
+bool RokubiminiSerial::dacOffsetCalibration()
+{
+  return implPtr_->dacOffsetCalibration();
+}
+
+bool RokubiminiSerial::internalOffsetCalibration()
+{
+  return implPtr_->internalOffsetCalibration();
+}
+
+bool RokubiminiSerial::internalGainCalibration()
+{
+  return implPtr_->internalGainCalibration();
+}
+
+bool RokubiminiSerial::systemOffsetCalibration()
+{
+  return implPtr_->systemOffsetCalibration();
+}
+
 bool RokubiminiSerial::loadConfig()
 {
   return implPtr_->loadConfig();
@@ -300,6 +330,12 @@ bool RokubiminiSerial::firmwareUpdateCallback(rokubimini_msgs::FirmwareUpdateSer
     std::thread shutdown_thread(&RokubiminiSerial::signalShutdown, this);
     shutdown_thread.detach();
   }
+  return true;
+}
+
+bool RokubiminiSerial::shutdownService(std_srvs::Trigger::Request& request, std_srvs::Trigger::Response& response)
+{
+  RokubiminiSerial::signalShutdown();
   return true;
 }
 
@@ -415,6 +451,8 @@ void RokubiminiSerial::createRosServices()
                                                  &RokubiminiSerial::firmwareUpdateCallback, this);
   resetWrenchService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/reset_wrench",
                                               &RokubiminiSerial::resetWrenchCallback, this);
+  shutdownService_ = nh_->advertiseService(nh_->getNamespace() + "/" + getName() + "/shutdown",
+                                           &RokubiminiSerial::shutdownService, this);
 }
 void RokubiminiSerial::updateConnectionStatus(diagnostic_updater::DiagnosticStatusWrapper& stat)
 {

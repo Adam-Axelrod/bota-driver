@@ -243,6 +243,24 @@ public:
   uint8_t getImuAngularRateRange() const;
 
   /**
+   * @fn void setAdcRange(const uint8_t adcRange)
+   *
+   * @brief Sets the \a adcRange variable.
+   * @param adcRange The value to set.
+   *
+   */
+  void setAdcRange(const uint8_t adcRange);
+
+  /**
+   * @fn uint8_t getAdcRange() const
+   *
+   * @brief Gets the \a adcRange variable.
+   * @return The value of \a adcRange to get.
+   *
+   */
+  uint8_t getAdcRange() const;
+
+  /**
    * @fn void setSaveConfiguration(const bool saveConfiguration)
    *
    * @brief Sets the \a saveConfiguration variable.
@@ -280,7 +298,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasSetReadingToNanOnDisconnect() const;
 
   /**
@@ -292,7 +309,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasSensorConfiguration() const;
 
   /**
@@ -304,7 +320,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasForceTorqueFilter() const;
 
   /**
@@ -338,7 +353,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasSensorCalibration() const;
 
   /**
@@ -350,8 +364,18 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasImuAccelerationRange() const;
+
+  /**
+   * @fn bool hasAdcRange() const
+   *
+   * @brief Checks if the value of the \a adcRange_ variable has been set by the user in the configuration
+   * file.
+   *
+   * @return True If the variable has been set by the user.
+   *
+   */
+  bool hasAdcRange() const;
 
   /**
    * @fn bool hasImuAccelerationFilter() const
@@ -362,7 +386,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasImuAccelerationFilter() const;
 
   /**
@@ -374,7 +397,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasImuAngularRateFilter() const;
 
   /**
@@ -386,7 +408,6 @@ public:
    * @return True If the variable has been set by the user.
    *
    */
-
   bool hasSaveConfiguration() const;
   /**
    * @fn void printConfiguration() const
@@ -548,6 +569,22 @@ protected:
    *
    */
   bool hasImuAngularRateRange_;
+
+  /**
+   * @var unsigned int adcRange_
+   *
+   * @brief The adcRange variable.
+   *
+   */
+  unsigned int adcRange_;
+
+  /**
+   * @var bool hasAdcRange_
+   *
+   * @brief Flag indicating if \a adcRange_ is set.
+   *
+   */
+  bool hasAdcRange_;
 
   /**
    * @var Eigen::Matrix<double, 6, 1> forceTorqueOffset_

@@ -5,6 +5,7 @@
 #include <utility>
 #include <rokubimini_msgs/FirmwareUpdateEthercat.h>
 #include <rokubimini_msgs/ResetWrench.h>
+#include <std_srvs/Trigger.h>
 #include <Eigen/Dense>
 namespace rokubimini
 {
@@ -32,7 +33,6 @@ public:
    *
    * The default constructor of the RokubiminiEthercat class.
    */
-
   RokubiminiEthercat() = default;
 
   /**
@@ -50,7 +50,6 @@ public:
    *
    * @brief Pre-setup configuration hook.
    *
-   *
    */
   void preSetupConfiguration() override;
 
@@ -59,9 +58,7 @@ public:
    *
    * @brief Post-setup configuration hook.
    *
-   *
    */
-
   void postSetupConfiguration() override;
 
   /**
@@ -81,7 +78,6 @@ public:
    * @brief Checks if the device is missing.
    *
    */
-
   bool deviceIsMissing() const override;
 
   /**
@@ -94,7 +90,6 @@ public:
    * EthercatBusManager has terminated communication with the device.
    *
    */
-
   void shutdownWithCommunication() override;
 
   /**
@@ -110,7 +105,6 @@ public:
    * implementation.
    *
    */
-
   void setSlavePointer(const RokubiminiEthercatSlavePtr& slavePtr)
   {
     slavePtr_ = slavePtr;
@@ -121,11 +115,9 @@ public:
    *
    * @brief Sets the desired EtherCAT state machine state of the device in the bus.
    *
-   *
    * @param state Desired state.
    *
    */
-
   void setState(const uint16_t state)
   {
     slavePtr_->setState(state);
@@ -136,11 +128,9 @@ public:
    *
    * @brief Wait for an EtherCAT state machine state to be reached.
    *
-   *
    * @param state Desired state.
    * @return True if the state has been reached within the timeout.
    */
-
   bool waitForState(const uint16_t state)
   {
     return slavePtr_->waitForState(state);
@@ -151,13 +141,11 @@ public:
    *
    * @brief Gets the serial number of the device.
    *
-   *
    * @param serialNumber The serial number to be fetched.
    * @return True if the serial number was successfully fetched.
    *
    */
-  // Missing: Methods for calling SDO
-  bool getSerialNumber(unsigned int& samplingRate) override;
+  bool getSerialNumber(unsigned int& serialNumber) override;
 
   /**
    * @fn bool getForceTorqueSamplingRate(int &samplingRate)
@@ -170,7 +158,6 @@ public:
    * successfully fetched.
    *
    */
-
   bool getForceTorqueSamplingRate(int& samplingRate) override;
 
   /**
@@ -184,7 +171,6 @@ public:
    * successfully set.
    *
    */
-
   bool setForceTorqueFilter(const configuration::ForceTorqueFilter& filter) override;
 
   /**
@@ -197,7 +183,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAccelerationFilter(const unsigned int filter) override;
 
   /**
@@ -210,7 +195,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAngularRateFilter(const unsigned int filter) override;
 
   /**
@@ -223,7 +207,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAccelerationRange(const unsigned int range) override;
 
   /**
@@ -236,7 +219,6 @@ public:
    * successfully set.
    *
    */
-
   bool setAngularRateRange(const unsigned int range) override;
 
   /**
@@ -249,7 +231,6 @@ public:
    * successfully set.
    *
    */
-
   bool setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset) override;
 
   /**
@@ -262,7 +243,6 @@ public:
    * successfully set.
    *
    */
-
   bool setSensorConfiguration(const configuration::SensorConfiguration& sensorConfiguration) override;
 
   /**
@@ -275,7 +255,6 @@ public:
    * successfully set.
    *
    */
-
   bool setSensorCalibration(const calibration::SensorCalibration& sensorCalibration) override;
 
   /**
@@ -294,6 +273,7 @@ public:
    *
    * @return True if the operation was successful.
    */
+
   bool setRunMode();
   /**
    * @fn bool saveConfigParameter()
@@ -336,6 +316,17 @@ public:
                               rokubimini_msgs::FirmwareUpdateEthercat::Response& response);
 
   /**
+ * @fn shutdownService(std_srvs::Trigger::Request& request,
+                            std_srvs::Trigger::Response& response);
+ *
+ * @brief The callback for shutting down the driver.
+ * @param request The request of the ROS service.
+ * @param response The response of the ROS service.
+ * @return True always.
+ */
+  bool shutdownService(std_srvs::Trigger::Request& request, std_srvs::Trigger::Response& response);
+
+  /**
    * @fn resetWrenchCallback(rokubimini_msgs::ResetWrench::Request& request, rokubimini_msgs::ResetWrench::Response&
    * response)
    *
@@ -363,6 +354,73 @@ public:
    *
    */
   void publishRosMessages() override;
+
+  /**
+   * @fn bool saveCalibrationParameters()
+   *
+   * @brief Saves the current calibration to the device.
+   *
+   * @return True if the calibration was
+   * successfully saved in the device.
+   *
+   */
+  bool saveCalibrationParameters() override;
+
+  /**
+   * @fn bool setAdcRange(const unsigned int range)
+   *
+   * @brief Sets an ADC range to the device.
+   *
+   * @param range The range to be set.
+   * @return True if the ADC range was
+   * successfully set.
+   *
+   */
+  bool setAdcRange(const unsigned int range) override;
+
+  /**
+   * @fn bool dacOffsetCalibration()()
+   *
+   * @brief Calibrates the DAC Offset of the device.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+   */
+  bool dacOffsetCalibration() override;
+
+  /**
+   * @fn bool internalOffsetCalibration()
+   *
+   * @brief Calibrates the internal Offset of the device.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+   */
+  bool internalOffsetCalibration() override;
+
+  /**
+   * @fn bool internalGainCalibration()
+   *
+   * @brief Calibrates the internal Gain of the device.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+   */
+  bool internalGainCalibration() override;
+
+  /**
+   * @fn bool systemOffsetCalibration()
+   *
+   * @brief Calibrates the system Offset of the device.
+   *
+   * @return True if the calibration was
+   * successfully done in the device.
+   *
+   */
+  bool systemOffsetCalibration() override;
 
   /**
    * @fn void createRosDiagnostics()
@@ -410,7 +468,6 @@ public:
    *
    *
    */
-
   void publishConnectionStatusDiagnostics();
 
   /**
@@ -418,9 +475,7 @@ public:
    *
    * @brief Publishes the Data Flags Diagnostics to the "/diagnostics" topic.
    *
-   *
    */
-
   void publishDataFlagsDiagnostics(const ros::TimerEvent& event);
 
   template <typename Value>
@@ -482,7 +537,6 @@ protected:
    * @brief The pointer to implementation.
    *
    */
-
   RokubiminiEthercatSlavePtr slavePtr_{ nullptr };
 
   using RosPublisherPtr = std::shared_ptr<ros::Publisher>;
@@ -493,7 +547,6 @@ protected:
    * @brief The rokubimini_msgs::Reading publisher.
    *
    */
-
   RosPublisherPtr readingPublisher_;
 
   /**
@@ -535,6 +588,14 @@ protected:
    *
    */
   ros::ServiceServer resetWrenchService_;
+
+  /**
+   * @var ros::ServiceServer shutdownService_
+   *
+   * @brief The service for shutting down the driver.
+   *
+   */
+  ros::ServiceServer shutdownService_;
 
   /**
    * @var std::atomic<bool> computeMeanWrenchFlag_

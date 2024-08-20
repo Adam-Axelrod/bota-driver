@@ -13,10 +13,10 @@ EthercatSlaveBase::EthercatSlaveBase(EthercatBusBase* bus, const uint32_t addres
 // This definition must not be in the header, because of the forward declaration of EthercatBus
 template <typename Value>
 bool EthercatSlaveBase::sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess,
-                                     const Value value)
+                                     const Value value, const int timeout)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
-  return bus_->sendSdoWrite(address_, index, subindex, completeAccess, value);
+  return bus_->sendSdoWrite(address_, index, subindex, completeAccess, value, timeout);
 }
 
 // This definition must not be in the header, because of the forward declaration of EthercatBus
@@ -30,25 +30,32 @@ bool EthercatSlaveBase::sendSdoRead(const uint16_t index, const uint8_t subindex
 
 // These definitions must not be in the header, because of the forward declaration of EthercatBus
 template bool EthercatSlaveBase::sendSdoWrite<int8_t>(const uint16_t index, const uint8_t subindex,
-                                                      const bool completeAccess, const int8_t value);
+                                                      const bool completeAccess, const int8_t value, const int timeout);
 template bool EthercatSlaveBase::sendSdoWrite<int16_t>(const uint16_t index, const uint8_t subindex,
-                                                       const bool completeAccess, const int16_t value);
+                                                       const bool completeAccess, const int16_t value,
+                                                       const int timeout);
 template bool EthercatSlaveBase::sendSdoWrite<int32_t>(const uint16_t index, const uint8_t subindex,
-                                                       const bool completeAccess, const int32_t value);
+                                                       const bool completeAccess, const int32_t value,
+                                                       const int timeout);
 template bool EthercatSlaveBase::sendSdoWrite<int64_t>(const uint16_t index, const uint8_t subindex,
-                                                       const bool completeAccess, const int64_t value);
+                                                       const bool completeAccess, const int64_t value,
+                                                       const int timeout);
 template bool EthercatSlaveBase::sendSdoWrite<uint8_t>(const uint16_t index, const uint8_t subindex,
-                                                       const bool completeAccess, const uint8_t value);
+                                                       const bool completeAccess, const uint8_t value,
+                                                       const int timeout);
 template bool EthercatSlaveBase::sendSdoWrite<uint16_t>(const uint16_t index, const uint8_t subindex,
-                                                        const bool completeAccess, const uint16_t value);
+                                                        const bool completeAccess, const uint16_t value,
+                                                        const int timeout);
 template bool EthercatSlaveBase::sendSdoWrite<uint32_t>(const uint16_t index, const uint8_t subindex,
-                                                        const bool completeAccess, const uint32_t value);
+                                                        const bool completeAccess, const uint32_t value,
+                                                        const int timeout);
 template bool EthercatSlaveBase::sendSdoWrite<uint64_t>(const uint16_t index, const uint8_t subindex,
-                                                        const bool completeAccess, const uint64_t value);
+                                                        const bool completeAccess, const uint64_t value,
+                                                        const int timeout);
 template bool EthercatSlaveBase::sendSdoWrite<float>(const uint16_t index, const uint8_t subindex,
-                                                     const bool completeAccess, const float value);
+                                                     const bool completeAccess, const float value, const int timeout);
 template bool EthercatSlaveBase::sendSdoWrite<double>(const uint16_t index, const uint8_t subindex,
-                                                      const bool completeAccess, const double value);
+                                                      const bool completeAccess, const double value, const int timeout);
 
 template bool EthercatSlaveBase::sendSdoRead<int8_t>(const uint16_t index, const uint8_t subindex,
                                                      const bool completeAccess, int8_t& value);

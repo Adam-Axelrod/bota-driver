@@ -146,10 +146,12 @@ public:
    * @param subindex       Sub-index of the SDO.
    * @param completeAccess Access all sub-inidices at once.
    * @param value          Value to write.
+   * @param timeout        Timeout of SDO.
    * @return True if successful.
    */
   template <typename Value>
-  bool sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const Value value);
+  bool sendSdoWrite(const uint16_t index, const uint8_t subindex, const bool completeAccess, const Value value,
+                    const int timeout = EC_TIMEOUTRXM);
 
   /*!
    * Send a reading SDO.

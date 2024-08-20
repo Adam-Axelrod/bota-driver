@@ -14,11 +14,23 @@ bool RokubiminiBusManager::init()
     return false;
   }
 
-  if (!startup())
+  if (!isProduction_)
   {
-    ROS_WARN("[%s] Bus Manager could not startup", name_.c_str());
-    return false;
+    if (!startup())
+    {
+      ROS_WARN("[%s] Bus Manager could not startup", name_.c_str());
+      return false;
+    }
   }
+  else
+  {
+    if (!initialDeviceCalibration())
+    {
+      ROS_WARN("[%s] Bus Manager could not do initial device calibration", name_.c_str());
+      return false;
+    }
+  }
+
   createRokubiminiRosPublishers();
   createRokubiminiRosServices();
   createRokubiminiRosDiagnostics();
@@ -60,6 +72,63 @@ bool RokubiminiBusManager::startup()
   }
   setConfigMode();
   startupWithCommunication();
+  setRunMode();
+  isRunning_ = true;
+  return true;
+}
+
+bool RokubiminiBusManager::initialDeviceCalibration()
+{
+  if (isRunning_)
+  {
+    ROS_WARN_STREAM("Cannot prepare initial device calibration, Rokubimini Bus Manager is already running.");
+    return false;
+  }
+  ROS_DEBUG_STREAM("Starting up Rokubimini Bus Manager ...");
+  startupWithoutCommunication();
+  if (!startupCommunication())
+  {
+    shutdownWithoutCommunication();
+    return false;
+  }
+
+  // Prepare initial device calibration.
+  ROS_INFO("[%s] Prepare initial device calibration", name_.c_str());
+  // Switch to config mode
+  setConfigMode();
+  startupWithCommunication();
+
+  // Set adc range
+  if (!setAdcRange(0))
+  {
+    ROS_WARN("[%s] Bus Manager could not set adc range.", name_.c_str());
+    return false;
+  }
+  // save calibration parameters
+  if (!saveCalibrationParameters())
+  {
+    ROS_WARN("[%s] Bus Manager could not save calibration parameters.", name_.c_str());
+    return false;
+  }
+  // hardware reset
+  hardwareReset();
+  setInitMode();
+  // Switch to config mode
+  setConfigMode();
+
+  // Initial device calibration
+  if (!runProductionCalibration())
+  {
+    ROS_WARN("[%s] Bus Manager could not run production calibration.", name_.c_str());
+    return false;
+  }
+
+  // hardware reset
+  hardwareReset();
+  // TODO: Why is a double reset necessary?
+  setInitMode();
+  setConfigMode();
+  usleep(1500000);
   setRunMode();
   isRunning_ = true;
   return true;
@@ -110,6 +179,11 @@ bool RokubiminiBusManager::load()
   {
     ROS_ERROR("[%s] Could not create rokubiminis from parameter server", name_.c_str());
     return false;
+  }
+  std::string key = "production";
+  if (nh_->hasParam(key))
+  {
+    nh_->getParam(key, isProduction_);
   }
   return true;
 }
