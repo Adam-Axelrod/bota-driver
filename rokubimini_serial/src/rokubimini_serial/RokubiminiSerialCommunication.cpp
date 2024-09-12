@@ -74,6 +74,8 @@ bool RokubiminiSerialCommandOffset::formatCommand(std::string& formattedString)
 RokubiminiSerialCommandSensorCalibrationRow::RokubiminiSerialCommandSensorCalibrationRow(
     const double& sensorCalibration1, const double& sensorCalibration2, const double& sensorCalibration3,
     const double& sensorCalibration4, const double& sensorCalibration5, const double& sensorCalibration6,
+    const double& sensorCalibration7, const double& sensorCalibration8, const double& sensorCalibration9,
+    const double& sensorCalibration10, const double& sensorCalibration11, const double& sensorCalibration12,
     const uint32_t& row)
   : sensorCalibration1_(sensorCalibration1)
   , sensorCalibration2_(sensorCalibration2)
@@ -81,15 +83,22 @@ RokubiminiSerialCommandSensorCalibrationRow::RokubiminiSerialCommandSensorCalibr
   , sensorCalibration4_(sensorCalibration4)
   , sensorCalibration5_(sensorCalibration5)
   , sensorCalibration6_(sensorCalibration6)
+  , sensorCalibration7_(sensorCalibration7)
+  , sensorCalibration8_(sensorCalibration8)
+  , sensorCalibration9_(sensorCalibration9)
+  , sensorCalibration10_(sensorCalibration10)
+  , sensorCalibration11_(sensorCalibration11)
+  , sensorCalibration12_(sensorCalibration12)
   , row_(row)
 {
 }
 
 bool RokubiminiSerialCommandSensorCalibrationRow::formatCommand(std::string& formattedString)
 {
-  char buffer[100];
+  char buffer[200];
   int bytes_count = sprintf(buffer, formatString_.c_str(), row_, sensorCalibration1_, sensorCalibration2_,
-                            sensorCalibration3_, sensorCalibration4_, sensorCalibration5_, sensorCalibration6_);
+                            sensorCalibration3_, sensorCalibration4_, sensorCalibration5_, sensorCalibration6_, sensorCalibration7_, sensorCalibration8_,
+                            sensorCalibration9_, sensorCalibration10_, sensorCalibration11_, sensorCalibration12_);
 
   if (bytes_count < 0)
   {

@@ -1101,7 +1101,10 @@ bool RokubiminiSerialImpl::setSensorCalibration(const calibration::SensorCalibra
     auto sensor_calibration_row_command = RokubiminiSerialCommandSensorCalibrationRow(
         sensorCalibration.getCalibrationMatrix()(row, 0), sensorCalibration.getCalibrationMatrix()(row, 1),
         sensorCalibration.getCalibrationMatrix()(row, 2), sensorCalibration.getCalibrationMatrix()(row, 3),
-        sensorCalibration.getCalibrationMatrix()(row, 4), sensorCalibration.getCalibrationMatrix()(row, 5), row);
+        sensorCalibration.getCalibrationMatrix()(row, 4), sensorCalibration.getCalibrationMatrix()(row, 5),
+        sensorCalibration.getCalibrationMatrix()(row, 6), sensorCalibration.getCalibrationMatrix()(row, 7),
+        sensorCalibration.getCalibrationMatrix()(row, 8), sensorCalibration.getCalibrationMatrix()(row, 9),
+        sensorCalibration.getCalibrationMatrix()(row, 10), sensorCalibration.getCalibrationMatrix()(row, 11), row);
     std::string str;
     if (!sensor_calibration_row_command.formatCommand(str))
     {
@@ -1468,7 +1471,7 @@ bool RokubiminiSerialImpl::writeSerial(const std::string& str)
     if (str.size() > 64)
     {
       ROS_WARN("[%s] String's length exceeds permittable limit (64)", name_.c_str());
-      return false;
+      // return false;
     }
     ROS_DEBUG("[%s] Number of chars: %zu", name_.c_str(), str.size());
     ROS_DEBUG("[%s] String chars: %s", name_.c_str(), str.c_str());

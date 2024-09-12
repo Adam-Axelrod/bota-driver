@@ -46,6 +46,42 @@ bool SensorCalibration::load(const std::string& key, const NodeHandlePtr& nh)
     nh->getParam(local_key, calibrationMatrix_(0, 5));
     success = true;
   }
+    local_key = calibration_matrix_key + "/1_7";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(0, 6));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/1_8";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(0, 7));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/1_9";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(0, 8));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/1_10";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(0, 9));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/1_11";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(0, 10));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/1_12";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(0, 11));
+    success = true;
+  }
   local_key = calibration_matrix_key + "/2_1";
   if (nh->hasParam(local_key))
   {
@@ -80,6 +116,42 @@ bool SensorCalibration::load(const std::string& key, const NodeHandlePtr& nh)
   if (nh->hasParam(local_key))
   {
     nh->getParam(local_key, calibrationMatrix_(1, 5));
+    success = true;
+  }
+      local_key = calibration_matrix_key + "/2_7";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(2, 6));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/2_8";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(2, 7));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/2_9";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(2, 8));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/2_10";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(2, 9));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/2_11";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(2, 10));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/2_12";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(2, 11));
     success = true;
   }
   local_key = calibration_matrix_key + "/3_1";
@@ -118,6 +190,42 @@ bool SensorCalibration::load(const std::string& key, const NodeHandlePtr& nh)
     nh->getParam(local_key, calibrationMatrix_(2, 5));
     success = true;
   }
+      local_key = calibration_matrix_key + "/3_7";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(2, 6));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/3_8";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(2, 7));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/3_9";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(2, 8));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/3_10";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(2, 9));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/3_11";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(2, 10));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/3_12";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(2, 11));
+    success = true;
+  }
   local_key = calibration_matrix_key + "/4_1";
   if (nh->hasParam(local_key))
   {
@@ -152,6 +260,42 @@ bool SensorCalibration::load(const std::string& key, const NodeHandlePtr& nh)
   if (nh->hasParam(local_key))
   {
     nh->getParam(local_key, calibrationMatrix_(3, 5));
+    success = true;
+  }
+      local_key = calibration_matrix_key + "/4_7";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(3, 6));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/4_8";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(3, 7));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/4_9";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(3, 8));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/4_10";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(3, 9));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/4_11";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(3, 10));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/4_12";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(3, 11));
     success = true;
   }
   local_key = calibration_matrix_key + "/5_1";
@@ -190,6 +334,42 @@ bool SensorCalibration::load(const std::string& key, const NodeHandlePtr& nh)
     nh->getParam(local_key, calibrationMatrix_(4, 5));
     success = true;
   }
+      local_key = calibration_matrix_key + "/5_7";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(4, 6));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/5_8";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(4, 7));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/5_9";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(4, 8));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/5_10";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(4, 9));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/5_11";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(4, 10));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/5_12";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(4, 11));
+    success = true;
+  }
   local_key = calibration_matrix_key + "/6_1";
   if (nh->hasParam(local_key))
   {
@@ -224,6 +404,42 @@ bool SensorCalibration::load(const std::string& key, const NodeHandlePtr& nh)
   if (nh->hasParam(local_key))
   {
     nh->getParam(local_key, calibrationMatrix_(5, 5));
+    success = true;
+  }
+      local_key = calibration_matrix_key + "/6_7";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(5, 6));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/6_8";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(5, 7));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/6_9";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(5, 8));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/6_10";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(5, 9));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/6_11";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(5, 1));
+    success = true;
+  }
+    local_key = calibration_matrix_key + "/6_12";
+  if (nh->hasParam(local_key))
+  {
+    nh->getParam(local_key, calibrationMatrix_(5, 11));
     success = true;
   }
   return success;

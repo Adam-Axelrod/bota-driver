@@ -69,7 +69,7 @@ public:
    * @return The calibration matrix.
    */
 
-  const Eigen::Matrix<double, 6, 6>& getCalibrationMatrix() const
+  const Eigen::Matrix<double, 6, 12>& getCalibrationMatrix() const
   {
     return calibrationMatrix_;
   }
@@ -81,7 +81,7 @@ public:
    * @return The calibration matrix.
    */
 
-  Eigen::Matrix<double, 6, 6>& getCalibrationMatrix()
+  Eigen::Matrix<double, 6, 12>& getCalibrationMatrix()
   {
     return calibrationMatrix_;
   }
@@ -93,7 +93,7 @@ public:
    * @param calibrationMatrix The calibration matrix.
    */
 
-  void setCalibrationMatrix(const Eigen::Matrix<double, 6, 6>& calibrationMatrix)
+  void setCalibrationMatrix(const Eigen::Matrix<double, 6, 12>& calibrationMatrix)
   {
     calibrationMatrix_ = calibrationMatrix;
   }
@@ -109,7 +109,7 @@ private:
    * @var Eigen::Matrix<double, 6, 6> calibrationMatrix_
    * @brief The calibration matrix.
    */
-  Eigen::Matrix<double, 6, 6> calibrationMatrix_;
+  Eigen::Matrix<double, 6, 12> calibrationMatrix_;
 
   /**
    * @var double calibrationTemperature_

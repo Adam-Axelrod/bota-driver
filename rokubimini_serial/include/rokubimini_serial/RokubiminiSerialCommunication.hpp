@@ -77,18 +77,27 @@ public:
   RokubiminiSerialCommandSensorCalibrationRow(const double& sensorCalibration1, const double& sensorCalibration2,
                                               const double& sensorCalibration3, const double& sensorCalibration4,
                                               const double& sensorCalibration5, const double& sensorCalibration6,
+                                              const double& sensorCalibration7, const double& sensorCalibration8,
+                                              const double& sensorCalibration9, const double& sensorCalibration10,
+                                              const double& sensorCalibration11, const double& sensorCalibration12,
                                               const uint32_t& row);
 
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "m%u,%9.6f,%9.6f,%9.6f,%9.6f,%9.6f,%9.6f";
+  const std::string formatString_ = "m%u,%9.6e,%9.6e,%9.6e,%9.6e,%9.6e,%9.6e,%9.6e,%9.6e,%9.6e,%9.6e,%9.6e,%9.6e";
   double sensorCalibration1_;
   double sensorCalibration2_;
   double sensorCalibration3_;
   double sensorCalibration4_;
   double sensorCalibration5_;
   double sensorCalibration6_;
+  double sensorCalibration7_;
+  double sensorCalibration8_;
+  double sensorCalibration9_;
+  double sensorCalibration10_;
+  double sensorCalibration11_;
+  double sensorCalibration12_;
   uint32_t row_;
 };
 
