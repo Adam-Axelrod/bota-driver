@@ -1096,15 +1096,12 @@ bool RokubiminiSerialImpl::setSensorCalibration(const calibration::SensorCalibra
   }
   char buffer[100];
   bool success = true;
-  for (uint32_t row = 0; row < 6; row++)
+  for (uint32_t col = 0; col < 12; col++)
   {
     auto sensor_calibration_row_command = RokubiminiSerialCommandSensorCalibrationRow(
-        sensorCalibration.getCalibrationMatrix()(row, 0), sensorCalibration.getCalibrationMatrix()(row, 1),
-        sensorCalibration.getCalibrationMatrix()(row, 2), sensorCalibration.getCalibrationMatrix()(row, 3),
-        sensorCalibration.getCalibrationMatrix()(row, 4), sensorCalibration.getCalibrationMatrix()(row, 5),
-        sensorCalibration.getCalibrationMatrix()(row, 6), sensorCalibration.getCalibrationMatrix()(row, 7),
-        sensorCalibration.getCalibrationMatrix()(row, 8), sensorCalibration.getCalibrationMatrix()(row, 9),
-        sensorCalibration.getCalibrationMatrix()(row, 10), sensorCalibration.getCalibrationMatrix()(row, 11), row);
+        sensorCalibration.getCalibrationMatrix()(0, col), sensorCalibration.getCalibrationMatrix()(1, col),
+        sensorCalibration.getCalibrationMatrix()(2, col), sensorCalibration.getCalibrationMatrix()(3, col),
+        sensorCalibration.getCalibrationMatrix()(4, col), sensorCalibration.getCalibrationMatrix()(5, col), col);
     std::string str;
     if (!sensor_calibration_row_command.formatCommand(str))
     {
