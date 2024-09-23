@@ -471,20 +471,21 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
    * @brief Step 1. Open port in every possible baud rate and send hardware reset.
    *
    */
-  for (const auto& baud_rate_option : CODE_TO_BAUD_RATE_MAP)
-  {
-    baudRate_ = baud_rate_option.second;
-    success = openSerialPort(keepOpening);
-    if (!success)
-    {
-      ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_.value);
-      return false;
-    }
-    ROS_DEBUG("[%s] Successful initialization of first communication with baud rate %u", name_.c_str(),
-              baudRate_.value);
-    setHardwareReset();
-    closeSerialPort();
-  }
+  // for (const auto& baud_rate_option : CODE_TO_BAUD_RATE_MAP)
+  // {
+  //   baudRate_ = baud_rate_option.second;
+  //   success = openSerialPort(keepOpening);
+  //   if (!success)
+  //   {
+  //     ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_.value);
+  //     return false;
+  //   }
+  //   ROS_DEBUG("[%s] Successful initialization of first communication with baud rate %u", name_.c_str(),
+  //             baudRate_.value);
+  //   setHardwareReset();
+  //   std::cout<<"hardware reset initSensorCommunication"<<std::endl;
+  //   closeSerialPort();
+  // }
 
   /**
    * @brief Step 2. Open port with default baud rate and parse communication setup.
@@ -498,6 +499,7 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
     ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_.value);
     return false;
   }
+  setHardwareReset();
 
   ROS_DEBUG("[%s] Successful initialization of first communication with default baud rate.", name_.c_str());
   RokubiminiSerialResponseRegexCommSetup comm_setup;
@@ -580,7 +582,7 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
     // set hardware reset to device
     if (!setHardwareReset())
     {
-      ROS_ERROR("[%s] Device could not switch to run mode", name_.c_str());
+                ROS_ERROR("[%s] Device could not switch to run mode", name_.c_str());
       return false;
     }
   }
@@ -617,12 +619,12 @@ bool RokubiminiSerialImpl::parseRegexWaitTimeout(RokubiminiSerialResponseRegex& 
   timespec t_start, t_current;
   clock_gettime(CLOCK_MONOTONIC, &t_start);
   t_current = t_start;
-  while (diffSec(t_start, t_current) < timeout)  // run the loop for timeout seconds.
+    while (diffSec(t_start, t_current) < timeout)  // run the loop for timeout seconds.
   {
     readSerialNoWait(1, tmp_str);
     if (tmp_str.size() > 0)
     {
-      str.append(tmp_str);
+            str.append(tmp_str);
       if (reg.matchInString(str))
       {
         ROS_DEBUG("[%s] Found exact match: %s, time: %f", name_.c_str(), str.c_str(), diffSec(t_start, t_current));
@@ -1338,7 +1340,7 @@ bool RokubiminiSerialImpl::sendCommand(const std::string& command)
   bool success = true;
   success &= clearReadBuffer();
   success &= writeSerial(command);
-  success &= parseAcknowledgement(command.front());  // the first character represents the type of command
+    success &= parseAcknowledgement(command.front());  // the first character represents the type of command
   return success;
 }
 
@@ -1459,7 +1461,7 @@ bool RokubiminiSerialImpl::parseAcknowledgement(const char& command_code, const 
 
 bool RokubiminiSerialImpl::writeSerial(const std::string& str)
 {
-  try
+    try
   {
     // check that the string size doesn't exceed the serial input buffer's size (64) of the device.
     if (str.size() > 64)

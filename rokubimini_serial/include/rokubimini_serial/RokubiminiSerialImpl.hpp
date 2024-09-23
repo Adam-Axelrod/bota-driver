@@ -790,7 +790,7 @@ private:
    * @param timeout The timeout in seconds to wait before parsing the regex. By default this is set to 1 seconds.
    * @return True if the operation was successful.
    */
-  bool parseRegexWaitTimeout(RokubiminiSerialResponseRegex& reg, const double& timeout = 1.0);
+  bool parseRegexWaitTimeout(RokubiminiSerialResponseRegex& reg, const double& timeout = 3.0);
 
   using timespec = struct timespec;
 
