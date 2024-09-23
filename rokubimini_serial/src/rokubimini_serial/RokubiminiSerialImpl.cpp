@@ -501,7 +501,7 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
   setHardwareReset();
   ROS_DEBUG("[%s] Successful initialization of first communication with default baud rate.", name_.c_str());
   RokubiminiSerialResponseRegexCommSetup comm_setup;
-  success = parseRegexWaitTimeout(comm_setup, 2);
+  success = parseRegexWaitTimeout(comm_setup, 3);
   if (!success)
   {
     ROS_ERROR("[%s] Failed to parse successfully the communication setup", name_.c_str());
@@ -976,6 +976,7 @@ bool RokubiminiSerialImpl::setRunMode()
     ROS_ERROR("[%s] Could not format the run command", name_.c_str());
     return false;
   }
+  usleep(1000000);
   bool success = sendCommand(str);
   lock.unlock();
   if (!success)
@@ -1464,6 +1465,7 @@ bool RokubiminiSerialImpl::writeSerial(const std::string& str)
 {
   try
   {
+    std::cout<<str<<std::endl;
     // check that the string size doesn't exceed the serial input buffer's size (64) of the device.
     if (str.size() > 64)
     {
