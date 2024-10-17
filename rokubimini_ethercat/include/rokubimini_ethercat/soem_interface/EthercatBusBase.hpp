@@ -154,7 +154,7 @@ public:
    * @return True if the state has been reached within the timeout.
    */
   bool waitForState(const uint16_t state, const uint16_t slave = 0, const unsigned int maxRetries = 40,
-                    const double retrySleep = 0.001);
+                    const double retrySleep = 0.01);
 
   /*!
    * Generate and return the error string.
