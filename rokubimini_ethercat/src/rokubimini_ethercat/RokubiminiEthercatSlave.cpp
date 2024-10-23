@@ -207,6 +207,11 @@ bool RokubiminiEthercatSlave::setSensorConfiguration(const configuration::Sensor
                           sensorConfiguration.getInertiaCompensationActive());
   success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_SENSOR_CONFIGURATION_SID_ORIENTATION_ESTIMATION, false,
                           sensorConfiguration.getOrientationEstimationActive());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_APP_MODE, false,
+                          sensorConfiguration.getAppMode());
+  success &= sendSdoWrite(OD_SENSOR_CONFIGURATION_ID, OD_APP_SUBMODE, false,
+                          sensorConfiguration.getAppSubMode());
+
 
   return success;
 }
