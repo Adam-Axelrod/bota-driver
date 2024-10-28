@@ -57,6 +57,30 @@ public:
    */
   bool load(const std::string& key, const NodeHandlePtr& nh);
 
+    /**
+   * @fn uint8_t getAppMode() const
+   *
+   * @brief Gets the \a calibrationMatrixActive variable.
+   * @return The \a calibrationMatrixActive value.
+   *
+   */
+  uint8_t getAppMode() const
+  {
+    return appMode_;
+  }
+
+    /**
+   * @fn uint8_t getCalibrationMatrixActive() const
+   *
+   * @brief Gets the \a calibrationMatrixActive variable.
+   * @return The \a calibrationMatrixActive value.
+   *
+   */
+  uint8_t getAppSubMode() const
+  {
+    return appSubMode_;
+  }
+
   /**
    * @fn uint8_t getCalibrationMatrixActive() const
    *
@@ -210,6 +234,22 @@ public:
   void print() const;
 
 private:
+  /**
+   * @var uint8_t appMode_
+   *
+   * @brief The appMode_ variable.
+   *
+   */
+  uint8_t appMode_;
+
+  /**
+   * @var uint8_t appSubMode_
+   *
+   * @brief The appSubMode_ variable.
+   *
+   */
+  uint8_t appSubMode_;
+
   /**
    * @var uint16_t sincFilterSize_
    *

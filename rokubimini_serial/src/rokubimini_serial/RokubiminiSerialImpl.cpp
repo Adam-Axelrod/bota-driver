@@ -485,26 +485,24 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
                port_.c_str());
   bool success;
 
-  /**
-   * @brief Step 1. Open port in every possible baud rate and send hardware reset.
-   *
-   */
-  for (const auto& baud_rate_option : CODE_TO_BAUD_RATE_MAP)
-  {
-    baudRate_ = baud_rate_option.second;
-    success = openSerialPort(keepOpening);
-    if (!success)
-    {
-      RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not open serial port %s with baud rate %u",
-                   name_.c_str(), port_.c_str(), baudRate_.value);
-      return false;
-    }
-    RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"),
-                 "[%s] Successful initialization of first communication with baud rate %u", name_.c_str(),
-                 baudRate_.value);
-    setHardwareReset();
-    closeSerialPort();
-  }
+  // /**
+  //  * @brief Step 1. Open port in every possible baud rate and send hardware reset.
+  //  *
+  //  */
+  // for (const auto& baud_rate_option : CODE_TO_BAUD_RATE_MAP)
+  // {
+  //   baudRate_ = baud_rate_option.second;
+  //   success = openSerialPort(keepOpening);
+  //   if (!success)
+  //   {
+  //     ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_.value);
+  //     return false;
+  //   }
+  //   ROS_DEBUG("[%s] Successful initialization of first communication with baud rate %u", name_.c_str(),
+  //             baudRate_.value);
+  //   setHardwareReset();
+  //   closeSerialPort();
+  // }
 
   /**
    * @brief Step 2. Open port with default baud rate and parse communication setup.
@@ -519,9 +517,8 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
                  name_.c_str(), port_.c_str(), baudRate_.value);
     return false;
   }
-
-  RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"),
-               "[%s] Successful initialization of first communication with default baud rate.", name_.c_str());
+  setHardwareReset();
+  ROS_DEBUG("[%s] Successful initialization of first communication with default baud rate.", name_.c_str());
   RokubiminiSerialResponseRegexCommSetup comm_setup;
   success = parseRegexWaitTimeout(comm_setup, 2);
   if (!success)
@@ -541,85 +538,79 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
    */
   if (comm_setup.getBaudRate() != MAX_BAUD_RATE_OPTION)
   {
-    RokubiminiSerialResponseRegexBoot regexBoot;
-    if (comm_setup.getBaudRate() != DEFAULT_BAUD_RATE_OPTION)
-    {
-      closeSerialPort();
-      baudRate_ = CODE_TO_BAUD_RATE_MAP.find((comm_setup.getBaudRate()))->second;
-      success = openSerialPort(keepOpening);
-      if (!success)
-      {
-        RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not open serial port %s with baud rate %u",
-                     name_.c_str(), port_.c_str(), baudRate_.value);
-        return false;
-      }
-      RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"),
-                   "[%s] Successful initialization of second communication with baud rate %u", name_.c_str(),
-                   baudRate_.value);
-    }
-    // Wait for sensor boot.
-    if (!parseRegexWaitTimeout(regexBoot, 2))
-    {
-      RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Failed to parse successfully the boot response",
-                   name_.c_str());
-      return false;
-    }
+    ROS_WARN("[%s] Baud rate not set to maximum", name_.c_str());
+    //   return false;
+    // RokubiminiSerialResponseRegexBoot regexBoot;
+    // if (comm_setup.getBaudRate() != DEFAULT_BAUD_RATE_OPTION)
+    // {
+    //   closeSerialPort();
+    //   baudRate_ = CODE_TO_BAUD_RATE_MAP.find((comm_setup.getBaudRate()))->second;
+    //   success = openSerialPort(keepOpening);
+    //   if (!success)
+    //   {
+    //     ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(),
+    //               baudRate_.value);
+    //     return false;
+    //   }
+    //   ROS_DEBUG("[%s] Successful initialization of second communication with baud rate %u", name_.c_str(),
+    //             baudRate_.value);
+    // }
+    // // Wait for sensor boot.
+    // if (!parseRegexWaitTimeout(regexBoot, 2))
+    // {
+    //   ROS_ERROR("[%s] Failed to parse successfully the boot response", name_.c_str());
+    //   return false;
+    // }
     // Set the sensor in init mode.
-    if (!setInitMode())
-    {
-      RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Device could not switch to init mode",
-                   name_.c_str());
-      return false;
-    }
-    // Set the sensor in configuration mode.
-    if (!setConfigMode())
-    {
-      RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Device could not switch to config mode",
-                   name_.c_str());
-      return false;
-    }
-    if (!parseRegexWaitTimeout(regexBoot, 2))
-    {
-      RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Failed to parse successfully the boot response",
-                   name_.c_str());
-      return false;
-    }
-    RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "[%s] Setting max baud rate to device", name_.c_str());
-    // set the maximum baud rate
-    uint8_t max_baud_rate = MAX_BAUD_RATE_OPTION;
-    comm_setup.setBaudRate(max_baud_rate);
-    // leave the rest of the fields (temp. comp., calibration active, data format) as we found them
-    configuration::SensorConfiguration sensor_config;
-    sensor_config.setTemperatureCompensationActive(comm_setup.getTempComp());
-    sensor_config.setCalibrationMatrixActive(comm_setup.getCalibration());
-    uint8_t data_format = 0;  // this is required for the driver to operate in binary mode
-    // set the communication setup with the new max baud rate
-    if (!setCommunicationSetup(sensor_config, data_format, comm_setup.getBaudRate()))
-    {
-      RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not set the communication setup",
-                   name_.c_str());
-      return false;
-    }
-    // save the configuration
-    if (!saveConfigParameter())
-    {
-      RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not save the configuration to the device",
-                   name_.c_str());
-      return false;
-    }
-    // set hardware reset to device
-    if (!setHardwareReset())
-    {
-      RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Device could not switch to run mode",
-                   name_.c_str());
-      return false;
-    }
+    // if (!setInitMode())
+    // {
+    //   ROS_ERROR("[%s] Device could not switch to init mode", name_.c_str());
+    //   return false;
+    // }
+    // // Set the sensor in configuration mode.
+    // if (!setConfigMode())
+    // {
+    //   ROS_ERROR("[%s] Device could not switch to config mode", name_.c_str());
+    //   return false;
+    // }
+    // if (!parseRegexWaitTimeout(regexBoot, 2))
+    // {
+    //   ROS_ERROR("[%s] Failed to parse successfully the boot response", name_.c_str());
+    //   return false;
+    // }
+    // ROS_DEBUG("[%s] Setting max baud rate to device", name_.c_str());
+    // // set the maximum baud rate
+    // uint8_t max_baud_rate = MAX_BAUD_RATE_OPTION;
+    // comm_setup.setBaudRate(max_baud_rate);
+    // // leave the rest of the fields (temp. comp., calibration active, data format) as we found them
+    // configuration::SensorConfiguration sensor_config;
+    // sensor_config.setTemperatureCompensationActive(comm_setup.getTempComp());
+    // sensor_config.setCalibrationMatrixActive(comm_setup.getCalibration());
+    // uint8_t data_format = 0;  // this is required for the driver to operate in binary mode
+    // // set the communication setup with the new max baud rate
+    // if (!setCommunicationSetup(sensor_config, data_format, comm_setup.getBaudRate()))
+    // {
+    //   ROS_ERROR("[%s] Could not set the communication setup", name_.c_str());
+    //   return false;
+    // }
+    // // save the configuration
+    // if (!saveConfigParameter())
+    // {
+    //   ROS_ERROR("[%s] Could not save the configuration to the device", name_.c_str());
+    //   return false;
+    // }
+    // // set hardware reset to device
+    // if (!setHardwareReset())
+    // {
+    //   ROS_ERROR("[%s] Device could not switch to run mode", name_.c_str());
+    //   return false;
+    // }
   }
   closeSerialPort();
   RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"),
                "[%s] Re-initializing serial-port at: %s with maximum baud rate", name_.c_str(), port_.c_str());
 
-  baudRate_ = CODE_TO_BAUD_RATE_MAP.find(MAX_BAUD_RATE_OPTION)->second;
+  baudRate_ = CODE_TO_BAUD_RATE_MAP.find(comm_setup.getBaudRate())->second;
   success = openSerialPort(keepOpening);
   if (!success)
   {
@@ -1110,10 +1101,10 @@ bool RokubiminiSerialImpl::setInitMode()
 
 bool RokubiminiSerialImpl::setForceTorqueFilter(const configuration::ForceTorqueFilter& filter)
 {
-  if (!isInConfigMode())
-  {
-    return false;
-  }
+  // if (!isInConfigMode())
+  // {
+  //   return false;
+  // }
 
   RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "[%s] Setting force/torque filter", name_.c_str());
   RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "[%s] \tsize: %u", name_.c_str(),
@@ -1122,17 +1113,18 @@ bool RokubiminiSerialImpl::setForceTorqueFilter(const configuration::ForceTorque
   RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "[%s] \tfast: %u", name_.c_str(), filter.getFastEnable());
   RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "[%s] \tskip: %u", name_.c_str(), filter.getSkipEnable());
 
-  auto filter_command = RokubiminiSerialCommandFilter(filter);
-  std::string str;
-  if (!filter_command.formatCommand(str))
-  {
-    RCLCPP_ERROR(rclcpp::get_logger("Serial Communication"), "[%s] Could not format the filter command", name_.c_str());
-    return false;
-  }
-  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = sendCommand(str);
-  lock.unlock();
-  return success;
+  // auto filter_command = RokubiminiSerialCommandFilter(filter);
+  // std::string str;
+  // if (!filter_command.formatCommand(str))
+  // {
+  //   ROS_ERROR("[%s] Could not format the filter command", name_.c_str());
+  //   return false;
+  // }
+  // std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  // bool success = sendCommand(str);
+  // lock.unlock();
+  // return success;
+  return true;
 }
 
 bool RokubiminiSerialImpl::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1>& forceTorqueOffset)
@@ -1206,11 +1198,9 @@ bool RokubiminiSerialImpl::setSensorConfiguration(const configuration::SensorCon
 bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConfiguration& sensorConfiguration,
                                                  const uint8_t& dataFormat, const uint8_t& baudRate)
 {
-  RCLCPP_DEBUG(
-      rclcpp::get_logger("Serial Communication"),
-      "[%s] Setting communication setup with baud rate: %u, data format: %u, temp comp: %u and calibration: %u",
-      name_.c_str(), baudRate, dataFormat, sensorConfiguration.getTemperatureCompensationActive(),
-      sensorConfiguration.getCalibrationMatrixActive());
+  ROS_INFO("[%s] Setting communication setup with baud rate: %u, data format: %u, App Mode: %u and App Sub Mode: %u",
+            name_.c_str(), baudRate, dataFormat, sensorConfiguration.getAppMode(),
+            sensorConfiguration.getAppSubMode());
   auto comm_setup = RokubiminiSerialCommandCommSetup(sensorConfiguration, dataFormat, baudRate);
   std::string str;
   if (!comm_setup.formatCommand(str))
