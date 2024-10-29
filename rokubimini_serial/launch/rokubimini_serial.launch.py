@@ -28,7 +28,7 @@ def generate_launch_description():
                 #     'time_step': 0.01
                 # },
                 {
-                    'port': '/dev/ttyUSB0'
+                    'port': '/dev/ttyACM0'
                 },
                 {
                     'rokubiminis': ['ft_sensor0']  # ['ft_sensor0', 'ft_sensor1']

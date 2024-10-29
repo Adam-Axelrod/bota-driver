@@ -23,18 +23,18 @@ bool SensorConfiguration::load(const std::string& key, const NodeHandlePtr& nh)
   bool success = true;
   std::string local_key;
   local_key = key + "/app_mode";
-  if (nh->hasParam(local_key))
+  if (nh->has_parameter(local_key))
   {
-    int app_sub_mode;
-    nh->getParam(local_key, app_sub_mode);
-    appMode_ = static_cast<uint8_t>(app_sub_mode);
+    int app_mode;
+    nh->get_parameter(local_key, app_mode);
+    appMode_ = static_cast<uint8_t>(app_mode);
     success = true;
   }
   local_key = key + "/app_sub_mode";
-  if (nh->hasParam(local_key))
+  if (nh->has_parameter(local_key))
   {
     int app_sub_mode;
-    nh->getParam(local_key, app_sub_mode);
+    nh->get_parameter(local_key, app_sub_mode);
     appSubMode_ = static_cast<uint8_t>(app_sub_mode);
     success = true;
   }

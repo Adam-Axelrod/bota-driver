@@ -168,7 +168,7 @@ bool RokubiminiSerialResponseRegexCommSetup::matchInString(const std::string& st
   }
   std::string s = matches[0];
   char app_mode, app_sub_mode, data_format, baud_rate;
-  ROS_DEBUG_STREAM("String is: " << s << " and format is: " << format_);
+  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("Serial Communication"), "String is: " << s << " and format is: " << format_);
   int bytes_count = sscanf(s.c_str(), format_.c_str(), &app_mode, &app_sub_mode, &data_format, &baud_rate);
   if (bytes_count < 4)
   {
@@ -180,7 +180,7 @@ bool RokubiminiSerialResponseRegexCommSetup::matchInString(const std::string& st
   app_sub_mode_ = app_sub_mode - '0';
   dataFormat_ = data_format - '0';
   baudRate_ = baud_rate - '0';
-  ROS_DEBUG("Baud rate is: %u, data format is: %u, app mode: %u, app sub mode: %u", getBaudRate(), getDataFormat(),
+  RCLCPP_DEBUG(rclcpp::get_logger("Serial Communication"), "Baud rate is: %u, data format is: %u, app mode: %u, app sub mode: %u", getBaudRate(), getDataFormat(),
             getAppMode(), getAppSubMode());
   return success;
 }
