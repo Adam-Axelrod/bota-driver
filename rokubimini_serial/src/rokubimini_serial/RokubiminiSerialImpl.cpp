@@ -1441,23 +1441,23 @@ void RokubiminiSerialImpl::getFrameDataStatus(DataStatus& status)
 
 bool RokubiminiSerialImpl::parseAcknowledgement(const char& command_code, const double& timeout)
 {
-  // RokubiminiSerialResponseRegexAck ack;
-  // bool success = parseRegexWaitTimeout(ack, timeout);
-  // if (!success)
-  // {
-  //   ROS_ERROR("[%s] Command not found in ACK", name_.c_str());
-  //   return false;
-  // }
-  // if (command_code != ack.getCommand())
-  // {
-  //   ROS_ERROR("[%s] Didn't find the correct command in ACK", name_.c_str());
-  //   return false;
-  // }
-  // if (ack.getReturnCode() != 0)
-  // {
-  //   ROS_ERROR("[%s] Device responded with error code: %u", name_.c_str(), ack.getReturnCode());
-  //   return false;
-  // }
+  RokubiminiSerialResponseRegexAck ack;
+  bool success = parseRegexWaitTimeout(ack, timeout);
+  if (!success)
+  {
+    ROS_ERROR("[%s] Command not found in ACK", name_.c_str());
+    return false;
+  }
+  if (command_code != ack.getCommand())
+  {
+    ROS_ERROR("[%s] Didn't find the correct command in ACK", name_.c_str());
+    return false;
+  }
+  if (ack.getReturnCode() != 0)
+  {
+    ROS_ERROR("[%s] Device responded with error code: %u", name_.c_str(), ack.getReturnCode());
+    return false;
+  }
   return true;
 }
 
