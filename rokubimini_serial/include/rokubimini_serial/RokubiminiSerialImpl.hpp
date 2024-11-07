@@ -77,6 +77,7 @@ union AppOutput
   {
     DataStatus status;
     float forces[6];
+    float accelerations[6];
     uint32_t timestamp;
     float temperature;
     // float volts;

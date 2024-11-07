@@ -219,6 +219,7 @@ bool RokubiminiSerial::setInitMode()
 
 using RokubiminiReadingRos = rokubimini_msgs::Reading;
 using RokubiminiWrenchRos = geometry_msgs::WrenchStamped;
+using RokubiminiImuRos = sensor_msgs::Imu;
 using RokubiminiTemperatureRos = sensor_msgs::Temperature;
 void RokubiminiSerial::createRosPublishers()
 {
@@ -227,6 +228,9 @@ void RokubiminiSerial::createRosPublishers()
 
   wrenchPublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiWrenchRos>(
       nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/wrench", 10, false));
+
+  imuPublisher_ = std::make_shared<ros::Publisher>(
+      nh_->advertise<RokubiminiImuRos>(nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/imu", 10, false));
 
   temperaturePublisher_ = std::make_shared<ros::Publisher>(nh_->advertise<RokubiminiTemperatureRos>(
       nh_->getNamespace() + "/" + getName() + "/ft_sensor_readings/temperature", 10, false));
@@ -266,6 +270,7 @@ void RokubiminiSerial::publishRosMessages()
     }
     readingPublisher_->publish(reading_msg);
     wrenchPublisher_->publish(reading.getWrench());
+    imuPublisher_->publish(reading.getImu());
     temperaturePublisher_->publish(reading.getTemperature());
     // update the data flags to be used by diagnostics
     implPtr_->updateDataFlags();

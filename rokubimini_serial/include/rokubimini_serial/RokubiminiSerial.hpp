@@ -487,6 +487,14 @@ protected:
   RosPublisherPtr wrenchPublisher_;
 
   /**
+   * @var RosPublisherPtr imuPublisher_
+   *
+   * @brief The sensor_msgs::Imu publisher.
+   *
+   */
+  RosPublisherPtr imuPublisher_;
+  
+  /**
    * @var RosPublisherPtr temperaturePublisher_
    *
    * @brief The sensor_msgs::Temperature publisher.

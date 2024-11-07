@@ -21,7 +21,7 @@ force_torque_offset:
   Tz: 0.0
 
 sensor_configuration:        
-  app_mode:                             1
+  app_mode:                             2
   app_sub_mode:                         4
   calibration_matrix_active:            true
   temperature_compensation_active:      false
