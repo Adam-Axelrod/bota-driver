@@ -216,6 +216,8 @@ protected:
    */
 
   std::string ethercatBusName_;
+
+  rokubimini::soem_interface::EthercatBusBase* bus;
 };
 
 using RokubiminiEthercatBusManagerPtr = std::shared_ptr<RokubiminiEthercatBusManager>;
