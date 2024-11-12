@@ -6,6 +6,9 @@ namespace configuration
 {
 void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr& nh)
 {
+  
+  std::cout << "Declaring parameters for " << rokubiminiName << std::endl;
+  
   // blabla load the shit from file
   // Clear the configuration first.
   *this = Configuration();
@@ -14,7 +17,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     // lock the mutex_ for accessing all the internal variables.
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     std::string key_string;
-    key_string = "set_reading_to_nan_on_disconnect";
+    key_string = rokubiminiName + "/set_reading_to_nan_on_disconnect";
     bool set_reading_to_nan_on_disconnect;
     nh->declare_parameter<bool>(key_string, true);
     if (nh->get_parameter(key_string, set_reading_to_nan_on_disconnect))
@@ -26,7 +29,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     {
       hasSetReadingToNanOnDisconnect_ = false;
     }
-    key_string = "imu_acceleration_range";
+    key_string = rokubiminiName + "/imu_acceleration_range";
     int imu_acceleration_range;
     nh->declare_parameter<int>(key_string, 0);
     if (nh->get_parameter(key_string, imu_acceleration_range))
@@ -38,7 +41,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     {
       hasImuAccelerationRange_ = false;
     }
-    key_string = "imu_angular_rate_range";
+    key_string = rokubiminiName + "/imu_angular_rate_range";
     int imu_angular_rate_range;
     nh->declare_parameter<int>(key_string, 0);
     if (nh->get_parameter(key_string, imu_angular_rate_range))
@@ -50,7 +53,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     {
       hasImuAngularRateRange_ = false;
     }
-    key_string = "force_torque_filter";
+    key_string = rokubiminiName + "/force_torque_filter";
     ForceTorqueFilter filter;
     if (filter.load(key_string, nh))
     {
@@ -61,7 +64,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     {
       hasForceTorqueFilter_ = false;
     }
-    key_string = "imu_acceleration_filter";
+    key_string = rokubiminiName + "/imu_acceleration_filter";
     int imu_acceleration_filter;
     nh->declare_parameter<int>(key_string, 0);
     if (nh->get_parameter(key_string, imu_acceleration_filter))
@@ -74,7 +77,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
       hasImuAccelerationFilter_ = false;
     }
 
-    key_string = "imu_angular_rate_filter";
+    key_string = rokubiminiName + "/imu_angular_rate_filter";
     int imu_angular_rate_filter;
     nh->declare_parameter<int>(key_string, 0);
     if (nh->get_parameter(key_string, imu_angular_rate_filter))
@@ -87,7 +90,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
       hasImuAngularRateFilter_ = false;
     }
 
-    key_string = "force_torque_offset";
+    key_string = rokubiminiName + "/force_torque_offset";
     Eigen::Matrix<double, 6, 1> offset;
     bool success = true;
     std::string force_torque_key;
@@ -138,7 +141,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
       hasForceTorqueOffset_ = false;
     }
 
-    key_string = "sensor_configuration";
+    key_string = rokubiminiName + "/sensor_configuration";
     SensorConfiguration configuration;
     if (configuration.load(key_string, nh))
     {
@@ -150,7 +153,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
       hasSensorConfiguration_ = false;
     }
 
-    key_string = "use_custom_calibration";
+    key_string = rokubiminiName + "/use_custom_calibration";
     bool use_custom_calibration;
     nh->declare_parameter<bool>(key_string, false);
     if (nh->get_parameter(key_string, use_custom_calibration))
@@ -162,7 +165,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     {
       hasUseCustomCalibration_ = false;
     }
-    key_string = "sensor_calibration";
+    key_string = rokubiminiName + "/sensor_calibration";
     calibration::SensorCalibration calibration;
     if (calibration.load(key_string, nh))
     {
@@ -173,7 +176,7 @@ void Configuration::load(const std::string& rokubiminiName, const NodeHandlePtr&
     {
       hasSensorCalibration_ = false;
     }
-    key_string = "save_configuration";
+    key_string = rokubiminiName + "/save_configuration";
     bool save_configuration;
     nh->declare_parameter<bool>(key_string, false);
     if (nh->get_parameter(key_string, save_configuration))
