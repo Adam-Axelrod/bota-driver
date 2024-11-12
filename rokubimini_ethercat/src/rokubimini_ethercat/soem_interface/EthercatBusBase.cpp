@@ -61,6 +61,8 @@ int EthercatBusBase::getNumberOfSlaves() const
 
 bool EthercatBusBase::addSlave(const EthercatSlaveBasePtr& slave)
 {
+
+  std::cout << "Adding slave " << slave << std::endl;
   for (const auto& existing_slave : slaves_)
   {
     if (slave->getAddress() == existing_slave->getAddress())

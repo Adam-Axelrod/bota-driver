@@ -33,9 +33,7 @@ bool RokubiminiEthercatBusManager::createRokubimini(const std::string& rokubimin
   auto rokubimini = std::make_shared<RokubiminiEthercat>(rokubiminiName, nh_);
   rokubimini->load();
   rokubiminis_.emplace_back(rokubimini);
-  // Create a new bus.
-  auto bus = new rokubimini::soem_interface::EthercatBusBase(ethercatBusName_);
-  bus_ = std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>(bus);
+
   if (!addRokubiminiToBus(rokubimini, bus))
   {
     RCLCPP_ERROR(nh_->get_logger(), "Could not add rokubimini to bus");
@@ -52,12 +50,22 @@ bool RokubiminiEthercatBusManager::loadBusParameters()
     RCLCPP_ERROR(nh_->get_logger(), "Could not find the ethercat bus parameter.");
     return false;
   }
+
+  // Initialize the bus
+  RCLCPP_ERROR(nh_->get_logger(), "Initializing the bus");
+
+  bus = new rokubimini::soem_interface::EthercatBusBase(ethercatBusName_);
+  bus_ = std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>(bus);
+
+
   return true;
 }
 
 bool RokubiminiEthercatBusManager::addRokubiminiToBus(const std::shared_ptr<RokubiminiEthercat>& rokubimini,
                                                       rokubimini::soem_interface::EthercatBusBase* bus) const
 {
+  RCLCPP_INFO(nh_->get_logger(), "Adding rokubimini to bus");
+  
   std::string ethercat_address_string = "rokubiminis/" + rokubimini->getName() + "/ethercat_address";
   uint32_t ethercat_addr;
   nh_->declare_parameter<int>(ethercat_address_string, 0);
@@ -78,8 +86,11 @@ bool RokubiminiEthercatBusManager::addRokubiminiToBus(const std::shared_ptr<Roku
   }
   PdoTypeEnum ethercat_pdo_enum = PdoTypeEnum::A;
   auto slave = std::make_shared<RokubiminiEthercatSlave>(rokubimini->getName(), bus, ethercat_addr, ethercat_pdo_enum);
+  // RCLCPP_ERROR(nh_->get_logger(), "The slave to be added is %s", slave*);
+
   slave->setProductName(rokubimini->getProductName());
-  if (!bus->addSlave(slave))
+
+  if (!bus_->addSlave(slave))
   {
     return false;
   }

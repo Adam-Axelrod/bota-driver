@@ -42,7 +42,13 @@ public:
    *
    */
   explicit RokubiminiEthercatBusManager(const std::string& busName, NodeHandlePtr nh)
-    : RokubiminiBusManager(busName, std::move(nh)){ /* do nothing */ };
+    : RokubiminiBusManager(busName, std::move(nh)){ 
+      
+      std::cout << "RokubiminiEthercatBusManager constructor" << std::endl;
+
+      // bus_ethercat(std::make_unique<rokubimini::soem_interface::EthercatBusBase>(busName))
+      
+      /* do nothing */ };
 
   /**
    * @fn RokubiminiSerialBusManager(const NodeHandlePtr& nh)
@@ -207,6 +213,8 @@ protected:
    */
 
   std::string ethercatBusName_;
+
+  rokubimini::soem_interface::EthercatBusBase* bus;
 };
 
 using RokubiminiEthercatBusManagerPtr = std::shared_ptr<RokubiminiEthercatBusManager>;

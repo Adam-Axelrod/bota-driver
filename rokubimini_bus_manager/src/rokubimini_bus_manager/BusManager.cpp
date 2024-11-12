@@ -102,6 +102,7 @@ bool RokubiminiBusManager::addRokubiminiToBus(const std::shared_ptr<Rokubimini>&
 };
 bool RokubiminiBusManager::load()
 {
+  RCLCPP_INFO(nh_->get_logger(), "Trying to load bus parameters ...");
   if (!loadBusParameters())
   {
     RCLCPP_ERROR(nh_->get_logger(), "Could not load bus parameters");
@@ -117,12 +118,17 @@ bool RokubiminiBusManager::load()
 
 bool RokubiminiBusManager::createRokubiminisFromParamServer()
 {
+  RCLCPP_INFO(nh_->get_logger(), "Creating Rokubimini from param server");
   bool success = false;
   nh_->declare_parameter<std::vector<std::string>>("rokubiminis", std::vector<std::string>());
   std::vector<std::string> rokubiminis;
   nh_->get_parameter("rokubiminis", rokubiminis);
+
+  // initializeBus();
+
   for (const auto& rokubimini_name : rokubiminis)
   {
+    RCLCPP_INFO(nh_->get_logger(), "Trying to create a rokubimini with name: %s", rokubimini_name.c_str());
     if (!createRokubimini(rokubimini_name))
     {
       RCLCPP_ERROR(nh_->get_logger(), "Could not create rokubimini");

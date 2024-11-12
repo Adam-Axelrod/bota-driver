@@ -8,6 +8,9 @@
 #include <utility>
 #include <rclcpp/rclcpp.hpp>
 
+// soem_interface
+// #include <rokubimini_ethercat/soem_interface/EthercatBusBase.hpp>
+
 namespace rokubimini
 {
 /**
@@ -85,6 +88,8 @@ public:
    *
    * @param rokubimini The Rokubimini instance.
    */
+
+
 
   virtual bool addRokubiminiToBus(const std::shared_ptr<Rokubimini>& rokubimini) const;
 
