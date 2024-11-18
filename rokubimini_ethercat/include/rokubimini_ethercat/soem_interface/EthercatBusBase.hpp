@@ -164,8 +164,7 @@ public:
   std::string getErrorString(ec_errort error);
 
   /**
-   * @brief      Prints application layer status
-   *
+   * @brief      Prints application layer statussudo su
    * @param[in]  slave  Address of the slave, 0 for all slaves.
    */
   void printALStatus(const uint16_t slave = 0);

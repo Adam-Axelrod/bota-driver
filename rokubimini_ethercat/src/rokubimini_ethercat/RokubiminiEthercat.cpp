@@ -273,10 +273,10 @@ bool RokubiminiEthercat::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::sr
     // enable the computation of the mean wrench
     computeMeanWrenchFlag_ = true;
     // wait for computing the mean of wrench measurements
-    while (wrenchMessageCount_ != TOTAL_NUMBER_OF_WRENCH_MESSAGES)
-      ;
+    while (wrenchMessageCount_ != TOTAL_NUMBER_OF_WRENCH_MESSAGES);
     // disable the computation of the mean wrench
     computeMeanWrenchFlag_ = false;
+    std::cout << resetServiceWrenchSamples_.rowwise().mean() << std::endl;
     if (!setConfigMode())
     {
       RCLCPP_ERROR(nh_->get_logger(), "Device could not switch to config mode");
@@ -313,6 +313,7 @@ bool RokubiminiEthercat::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::sr
       response->success = false;
       return true;
     }
+    saveConfigParameter();
     if (!setRunMode())
     {
       RCLCPP_ERROR(nh_->get_logger(), "Device could not switch to run mode");
@@ -343,7 +344,7 @@ bool RokubiminiEthercat::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::sr
         mean_wrench(2, 0) - desired_wrench.force.z;
     if (forceError.norm() > 0.2)
     {
-      RCLCPP_DEBUG_STREAM(nh_->get_logger(), "Could not reset wrench. Force error" << forceError);
+      RCLCPP_INFO_STREAM(nh_->get_logger(), "Could not reset wrench. Force error" << forceError);
       success = false;
     }
 
@@ -352,7 +353,7 @@ bool RokubiminiEthercat::resetWrenchCallback(std::shared_ptr<rokubimini_msgs::sr
         mean_wrench(5, 0) - desired_wrench.torque.z;
     if (torqueError.norm() > 0.01)
     {
-      RCLCPP_DEBUG_STREAM(nh_->get_logger(), "Could not reset wrench. Torque error" << torqueError);
+      RCLCPP_INFO_STREAM(nh_->get_logger(), "Could not reset wrench. Torque error" << torqueError);
       success = false;
     }
     count++;

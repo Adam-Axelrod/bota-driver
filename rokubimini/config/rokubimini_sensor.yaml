@@ -11,7 +11,7 @@
     rokubiminis/ft_sensor0/force_torque_offset/Tz: 0.0
 
     rokubiminis/ft_sensor0/sensor_configuration/app_mode:                             1
-    rokubiminis/ft_sensor0/sensor_configuration/app_sub_mode:                         5
+    rokubiminis/ft_sensor0/sensor_configuration/app_sub_mode:                         4
     rokubiminis/ft_sensor0/sensor_configuration/calibration_matrix_active:            true
     rokubiminis/ft_sensor0/sensor_configuration/temperature_compensation_active:      false
     rokubiminis/ft_sensor0/sensor_configuration/imu_active:                           1   #0=no IMU, 1=internal, 2=external, 3=both

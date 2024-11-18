@@ -333,7 +333,9 @@ void EthercatBusBase::setState(const uint16_t state, const uint16_t slave)
   assert(static_cast<int>(slave) <= getNumberOfSlaves());
   ecatContext_.slavelist[slave].state = state;
   ecx_writestate(&ecatContext_, slave);
-  RCLCPP_DEBUG_STREAM(rclcpp::get_logger("EtherCAT bus"), "Slave " << slave << ": State " << state << " has been set.");
+  std::this_thread::sleep_for(std::chrono::milliseconds(500));
+  RCLCPP_INFO_STREAM(rclcpp::get_logger("EtherCAT bus"), "Slave " << slave << ": State " << state << " has been set.");
+  
 }
 
 bool EthercatBusBase::waitForState(const uint16_t state, const uint16_t slave, const unsigned int maxRetries,

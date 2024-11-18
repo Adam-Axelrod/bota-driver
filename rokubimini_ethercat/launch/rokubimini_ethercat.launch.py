@@ -45,16 +45,14 @@ def generate_launch_description():
 
     config_file_arg = DeclareLaunchArgument(
         'config_file',
-        default_value = os.path.join(get_package_share_directory('rokubimini'), 'config', 'rokubimini_sensor.yaml'),
+        default_value = os.path.join(get_package_share_directory('rokubimini'), 'config', 'rokubimini_sensor_two.yaml'),
         description='Configuration file'
     )
-
-    print(os.path.join(get_package_share_directory('rokubimini'), 'config', 'rokubimini_sensor.yaml'))
 
     node = launch_ros.actions.Node(
             package='rokubimini_ethercat',
             executable='rokubimini_ethercat_bus_manager_node',
-            name='bus0',
+            name='bus1',
             output='screen',
             on_exit=launch.actions.Shutdown(),
             parameters=[
@@ -66,26 +64,20 @@ def generate_launch_description():
                 #     'time_step': 0.01
                 # },
                 {
-                    'ethercat_bus': 'enp0s31f6'
+                    'ethercat_bus': 'enx0026320a147b'
                 },
                 {
-                    'rokubiminis': ['ft_sensor0', 'ft_sensor1', 'ft_sensor2']  
-                },
-                {
-                    'rokubiminis/ft_sensor0/name': 'ft_sensor0',
-                    'rokubiminis/ft_sensor0/product_name': 'BFT-ROKA-ECAT-M8',
-                    'rokubiminis/ft_sensor0/ethercat_address': 1
+                    'rokubiminis': ['ft_sensor1', 'ft_sensor2']  
                 },
                 {
                     'rokubiminis/ft_sensor1/name': 'ft_sensor1',
                     'rokubiminis/ft_sensor1/product_name': 'BFT-ROKA-ECAT-M8',
-                    'rokubiminis/ft_sensor1/ethercat_address': 2
+                    'rokubiminis/ft_sensor1/ethercat_address': 1
                 },
-
                 {
                     'rokubiminis/ft_sensor2/name': 'ft_sensor2',
                     'rokubiminis/ft_sensor2/product_name': 'BFT-ROKA-ECAT-M8',
-                    'rokubiminis/ft_sensor2/ethercat_address': 3
+                    'rokubiminis/ft_sensor2/ethercat_address': 2
                 },
             ]
         )

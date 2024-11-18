@@ -271,9 +271,13 @@ bool RokubiminiEthercatSlave::setSensorCalibration(const calibration::SensorCali
 }
 bool RokubiminiEthercatSlave::setConfigMode()
 {
+
+  // std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+  RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),"I am here");
   setState(EC_STATE_PRE_OP);
   // Sleep for some time to give the slave time to execute the pre-op cb
   std::this_thread::sleep_for(std::chrono::milliseconds(500));
+  RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"),"I am here2");
   if (!waitForState(EC_STATE_PRE_OP))
   {
     RCLCPP_ERROR(rclcpp::get_logger("EtherCAT slave"), "[%s] Slave failed to switch to PREOP state", name_.c_str());
@@ -458,6 +462,7 @@ void RokubiminiEthercatSlave::shutdown()
 void RokubiminiEthercatSlave::setState(const uint16_t state)
 {
   std::lock_guard<std::recursive_mutex> lock(mutex_);
+
   bus_->setState(state, address_);
 }
 
