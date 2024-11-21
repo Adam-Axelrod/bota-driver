@@ -99,7 +99,7 @@ public:
    *@param[in]  retrySleep  The retry sleep
    */
   void waitForState(const uint16_t state, const uint16_t slave = 0, const unsigned int maxRetries = 40,
-                    const double retrySleep = 0.001);
+                    const double retrySleep = 0.01);
 
   /**
    *@brief      Calls update read on the bus
@@ -229,6 +229,8 @@ protected:
    */
 
   std::string ethercatBusName_;
+
+  rokubimini::soem_interface::EthercatBusBase* bus;
 };
 
 using RokubiminiEthercatBusManagerPtr = std::shared_ptr<RokubiminiEthercatBusManager>;

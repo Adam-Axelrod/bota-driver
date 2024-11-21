@@ -37,9 +37,6 @@ bool RokubiminiEthercatBusManager::createRokubimini(const std::string& rokubimin
   auto rokubimini = std::make_shared<RokubiminiEthercat>(rokubiminiName, nh_);
   rokubimini->load();
   rokubiminis_.emplace_back(rokubimini);
-  // Create a new bus.
-  auto bus = new rokubimini::soem_interface::EthercatBusBase(ethercatBusName_);
-  bus_ = std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>(bus);
   if (!addRokubiminiToBus(rokubimini, bus))
   {
     ROS_ERROR("[%s] Could not add rokubimini to bus", name_.c_str());
@@ -60,6 +57,13 @@ bool RokubiminiEthercatBusManager::loadBusParameters()
     ROS_ERROR("[%s] Could not find ethercat bus in Parameter Server: %s", name_.c_str(), ethercat_bus_string.c_str());
     return false;
   }
+
+  // Initialize the bus
+  ROS_INFO("Initializing the bus");
+  bus = new rokubimini::soem_interface::EthercatBusBase(ethercatBusName_);
+  bus_ = std::unique_ptr<rokubimini::soem_interface::EthercatBusBase>(bus);
+
+
   return true;
 }
 
