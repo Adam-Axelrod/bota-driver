@@ -72,16 +72,16 @@ bool SensorConfiguration::load(const std::string& key, const NodeHandlePtr& nh)
     success = success && true;
   }
   local_key = key + "/inertia_compensation_active";
-  int inertia_compensation_active;
-  nh->declare_parameter<int>(local_key, false);
+  bool inertia_compensation_active;
+  nh->declare_parameter<bool>(local_key, false);
   if (nh->get_parameter(local_key, inertia_compensation_active))
   {
     inertiaCompensationActive_ = static_cast<uint8_t>(inertia_compensation_active);
     success = success && true;
   }
   local_key = key + "/orientation_estimation_active";
-  int orientation_estimation_active;
-  nh->declare_parameter<int>(local_key, false);
+  bool orientation_estimation_active;
+  nh->declare_parameter<bool>(local_key, false);
   if (nh->get_parameter(local_key, orientation_estimation_active))
   {
     orientationEstimationActive_ = static_cast<uint8_t>(orientation_estimation_active);
