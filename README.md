@@ -10,7 +10,7 @@ The dependencies for ethercat grant is removed until it is migrated to ROS2. For
 
 ### Dependencies for ROS2
 
-- [soem for ROS2](https://github.com/cplasberg/soem/tree/foxy-devel)
+- [soem for ROS2](https://gitlab.com/botasys/soem/-/tree/foxy-devel)
   - We provide a stable fork of the SOEM package along with our repository.
 
 Helpful script to migrate your launch files to ROS2
