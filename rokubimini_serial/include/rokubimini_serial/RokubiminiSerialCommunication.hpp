@@ -74,21 +74,21 @@ class RokubiminiSerialCommandSensorCalibrationRow : public RokubiminiSerialComma
 {
 public:
   RokubiminiSerialCommandSensorCalibrationRow() = delete;
-  RokubiminiSerialCommandSensorCalibrationRow(const double& sensorCalibration1, const double& sensorCalibration2,
-                                              const double& sensorCalibration3, const double& sensorCalibration4,
-                                              const double& sensorCalibration5, const double& sensorCalibration6,
+  RokubiminiSerialCommandSensorCalibrationRow(const float& sensorCalibration1, const float& sensorCalibration2,
+                                              const float& sensorCalibration3, const float& sensorCalibration4,
+                                              const float& sensorCalibration5, const float& sensorCalibration6,
                                               const uint32_t& row);
 
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "m%u,%9.6f,%9.6f,%9.6f,%9.6f,%9.6f,%9.6f";
-  double sensorCalibration1_;
-  double sensorCalibration2_;
-  double sensorCalibration3_;
-  double sensorCalibration4_;
-  double sensorCalibration5_;
-  double sensorCalibration6_;
+  const std::string formatString_ = "m%u,%08X,%08X,%08X,%08X,%08X,%08X";
+  uint32_t sensorCalibration1_;
+  uint32_t sensorCalibration2_;
+  uint32_t sensorCalibration3_;
+  uint32_t sensorCalibration4_;
+  uint32_t sensorCalibration5_;
+  uint32_t sensorCalibration6_;
   uint32_t row_;
 };
 

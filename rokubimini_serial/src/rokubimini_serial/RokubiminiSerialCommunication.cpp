@@ -72,17 +72,17 @@ bool RokubiminiSerialCommandOffset::formatCommand(std::string& formattedString)
 }
 
 RokubiminiSerialCommandSensorCalibrationRow::RokubiminiSerialCommandSensorCalibrationRow(
-    const double& sensorCalibration1, const double& sensorCalibration2, const double& sensorCalibration3,
-    const double& sensorCalibration4, const double& sensorCalibration5, const double& sensorCalibration6,
+    const float& sensorCalibration1, const float& sensorCalibration2, const float& sensorCalibration3,
+    const float& sensorCalibration4, const float& sensorCalibration5, const float& sensorCalibration6,
     const uint32_t& row)
-  : sensorCalibration1_(sensorCalibration1)
-  , sensorCalibration2_(sensorCalibration2)
-  , sensorCalibration3_(sensorCalibration3)
-  , sensorCalibration4_(sensorCalibration4)
-  , sensorCalibration5_(sensorCalibration5)
-  , sensorCalibration6_(sensorCalibration6)
-  , row_(row)
+  : row_(row)
 {
+  memcpy(&sensorCalibration1_, &sensorCalibration1, sizeof(float));
+  memcpy(&sensorCalibration2_, &sensorCalibration2, sizeof(float));
+  memcpy(&sensorCalibration3_, &sensorCalibration3, sizeof(float));
+  memcpy(&sensorCalibration4_, &sensorCalibration4, sizeof(float));
+  memcpy(&sensorCalibration5_, &sensorCalibration5, sizeof(float));
+  memcpy(&sensorCalibration6_, &sensorCalibration6, sizeof(float));
 }
 
 bool RokubiminiSerialCommandSensorCalibrationRow::formatCommand(std::string& formattedString)
