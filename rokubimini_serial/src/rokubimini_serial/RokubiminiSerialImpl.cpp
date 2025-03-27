@@ -589,7 +589,7 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
   // closeSerialPort();
   // ROS_DEBUG("[%s] Re-initializing serial-port at: %s with maximum baud rate", name_.c_str(), port_.c_str());
 
-  baudRate_ = CODE_TO_BAUD_RATE_MAP.find(comm_setup.getBaudRate())->second;
+  baudRate_ = CODE_TO_BAUD_RATE_MAP.find(DEFAULT_BAUD_RATE_OPTION)->second;
   success = openSerialPort(keepOpening);
   if (!success)
   {
@@ -624,6 +624,7 @@ bool RokubiminiSerialImpl::parseRegexWaitTimeout(RokubiminiSerialResponseRegex& 
     readSerialNoWait(1, tmp_str);
     if (tmp_str.size() > 0)
     {
+      std::cout << tmp_str<<std::endl;
       str.append(tmp_str);
       if (reg.matchInString(str))
       {
@@ -633,6 +634,8 @@ bool RokubiminiSerialImpl::parseRegexWaitTimeout(RokubiminiSerialResponseRegex& 
     }
     clock_gettime(CLOCK_MONOTONIC, &t_current);
   }
+  
+
   return false;
 }
 
@@ -670,31 +673,31 @@ bool RokubiminiSerialImpl::readSerialWaitTimeout(const uint32_t& numChars, std::
 
 bool RokubiminiSerialImpl::parseCommunicationMsgs(const double& timeout)
 {
-  RokubiminiSerialResponseRegexProductName product_name_regex;
-  bool success = parseRegexWaitTimeout(product_name_regex);
-  if (!success)
-  {
-    ROS_ERROR("[%s] Failed to parse Product Name of the serial device", name_.c_str());
-    return false;
-  }
-  productName_ = product_name_regex.getProductName();
-  RokubiminiSerialResponseRegexSerialNumber serial_number_regex;
-  success &= parseRegexWaitTimeout(serial_number_regex);
-  if (!success)
-  {
-    ROS_ERROR("[%s] Failed to parse Serial Number of the serial device", name_.c_str());
-    return false;
-  }
+  // RokubiminiSerialResponseRegexProductName product_name_regex;
+  // bool success = parseRegexWaitTimeout(product_name_regex);
+  // if (!success)
+  // {
+  //   ROS_ERROR("[%s] Failed to parse Product Name of the serial device", name_.c_str());
+  //   return false;
+  // }
+  // productName_ = product_name_regex.getProductName();
+  // RokubiminiSerialResponseRegexSerialNumber serial_number_regex;
+  // success &= parseRegexWaitTimeout(serial_number_regex);
+  // if (!success)
+  // {
+  //   ROS_ERROR("[%s] Failed to parse Serial Number of the serial device", name_.c_str());
+  //   return false;
+  // }
 
-  RokubiminiSerialResponseRegexFirmwareVersion firmware_version_regex;
-  success &= parseRegexWaitTimeout(firmware_version_regex);
-  if (!success)
-  {
-    ROS_ERROR("[%s] Failed to parse Firmware Version of the serial device", name_.c_str());
-    return false;
-  }
+  // RokubiminiSerialResponseRegexFirmwareVersion firmware_version_regex;
+  // success &= parseRegexWaitTimeout(firmware_version_regex);
+  // if (!success)
+  // {
+  //   ROS_ERROR("[%s] Failed to parse Firmware Version of the serial device", name_.c_str());
+  //   return false;
+  // }
 
-  serialNumber_ = serial_number_regex.getSerialNumber();
+  // serialNumber_ = serial_number_regex.getSerialNumber();
   return true;
 }
 
@@ -1076,15 +1079,20 @@ bool RokubiminiSerialImpl::setForceTorqueOffset(const Eigen::Matrix<double, 6, 1
   }
 
   ROS_DEBUG_STREAM("[" << name_.c_str() << "] Setting Force/Torque offset: " << forceTorqueOffset << std::endl);
-  auto offset_command = RokubiminiSerialCommandOffset(forceTorqueOffset);
+  // auto offset_command = RokubiminiSerialCommandOffset(forceTorqueOffset);
   std::string str;
-  if (!offset_command.formatCommand(str))
-  {
-    ROS_ERROR("[%s] Could not format the force torque offset command", name_.c_str());
-    return false;
-  }
+  // if (!offset_command.formatCommand(str))
+  // {
+  //   ROS_ERROR("[%s] Could not format the force torque offset command", name_.c_str());
+  //   return false;
+  // }
+  bool success = true;
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = sendCommand(str);
+  for (int i=1; i<7; i++)
+  {
+    str = "wa,2," + std::to_string(i) + "," + std::to_string(forceTorqueOffset(i-1)) + "\n";
+    success = success && sendCommand(str);
+  }
   lock.unlock();
   return success;
 }
@@ -1095,27 +1103,32 @@ bool RokubiminiSerialImpl::setSensorCalibration(const calibration::SensorCalibra
   {
     return false;
   }
-  char buffer[100];
   bool success = true;
-  for (uint32_t row = 0; row < 6; row++)
+  std::string str;
+  union {
+    float d;
+    uint32_t i;
+} converter;
+
+
+
+  for (uint32_t row = 1; row < 7; row++)
   {
-    auto sensor_calibration_row_command = RokubiminiSerialCommandSensorCalibrationRow(
-        sensorCalibration.getCalibrationMatrix()(row, 0), sensorCalibration.getCalibrationMatrix()(row, 1),
-        sensorCalibration.getCalibrationMatrix()(row, 2), sensorCalibration.getCalibrationMatrix()(row, 3),
-        sensorCalibration.getCalibrationMatrix()(row, 4), sensorCalibration.getCalibrationMatrix()(row, 5), row);
-    std::string str;
-    if (!sensor_calibration_row_command.formatCommand(str))
+    for (int i = 1; i < 7; i++)
     {
-      ROS_ERROR("[%s] Could not format the calibration matrix command", name_.c_str());
-      return false;
+      std::stringstream hexValue;
+      double value =  sensorCalibration.getCalibrationMatrix()(i - 1, row - 1);
+      converter.d = value;
+      hexValue << "0x" << std::hex << std::uppercase << converter.i;
+      
+      str = "wh,21," + std::to_string(i*row) + "," + hexValue.str() + "\n";
+      std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+        success = success && sendCommand(str);
+      lock.unlock();
     }
-    ROS_DEBUG_STREAM("[" << name_.c_str() << "] Calibration matrix line is: " << str << ". Size is " << str.size());
-    std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-    success &= sendCommand(str);
-    lock.unlock();
-    memset(buffer, 0, sizeof(buffer));
+
     // Sleep for 10.0 milliseconds before sending the next chunk of data.
-    std::this_thread::sleep_for(std::chrono::microseconds(10000));
+    std::this_thread::sleep_for(std::chrono::microseconds(1000));
   }
   return success;
 }
@@ -1145,13 +1158,14 @@ bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConf
   //   ROS_ERROR("[%s] Could not format the communication setup command", name_.c_str());
   //   return false;
   // }
+  std::string str;
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  std::str = "wa,14,1," + std::to_string(baudRate) 
+  str = "wa,14,1," + std::to_string(baudRate) + "\n";
   bool success = sendCommand(str);
-  std::str = "wa,3,1," + std::to_string(sensorConfiguration.getAppMode());
-  bool success = sendCommand(str);
-  std::str = "wa,4,1," + std::to_string(sensorConfiguration.getAppSubMode());
-  bool success = sendCommand(str);
+  str = "wa,3,1," + std::to_string(sensorConfiguration.getAppMode())+ "\n";
+  success = sendCommand(str);
+  str = "wa,4,1," + std::to_string(sensorConfiguration.getAppSubMode())+ "\n";
+  success = sendCommand(str);
 
   lock.unlock();
   return success;
@@ -1346,6 +1360,7 @@ bool RokubiminiSerialImpl::printUserConfig()
 bool RokubiminiSerialImpl::sendCommand(const std::string& command)
 {
   bool success = true;
+  std::cout << "Sending command: " << command << std::endl;
   success &= clearReadBuffer();
   success &= writeSerial(command);
   success &= parseAcknowledgement(command.substr(0, 2));  // the first two characters represent the type of command
@@ -1471,7 +1486,7 @@ bool RokubiminiSerialImpl::writeSerial(const std::string& str)
 {
   try
   {
-    std::cout<<str<<std::endl;
+    std::cout<<"size: "<<str.size()<<std::endl;
     // check that the string size doesn't exceed the serial input buffer's size (64) of the device.
     if (str.size() > 64)
     {
@@ -1485,12 +1500,15 @@ bool RokubiminiSerialImpl::writeSerial(const std::string& str)
       usbStreamIn_.sync();
       char cstr[str.size() + 1];
       strcpy(cstr, str.c_str());
-      for (uint8_t i = 0; i < str.size(); i++)
-      {
-        usbStreamOut_.put(cstr[i]);
-        std::this_thread::sleep_for(std::chrono::microseconds(5000));
-        usbStreamOut_.flush();
-      }
+      usbStreamOut_.write(str.c_str(), str.size());
+      usbStreamOut_.flush();
+      // for (uint8_t i = 0; i < str.size(); i++)
+      // {
+      //   std::cout << "Sending: " << cstr[i] << std::endl;
+      //   usbStreamOut_.put(cstr[i]);
+      //   // std::this_thread::sleep_for(std::chrono::microseconds(500));
+      //   usbStreamOut_.flush();
+      // }
       if ((usbStreamOut_.fail() | usbStreamIn_.fail()) != 0)
       {
         ROS_WARN("[%s] Serial Write or Read failed", name_.c_str());

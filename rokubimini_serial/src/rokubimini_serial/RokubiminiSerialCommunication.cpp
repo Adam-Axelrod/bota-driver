@@ -239,19 +239,16 @@ bool RokubiminiSerialResponseRegexAck::matchInString(const std::string& str)
     ROS_DEBUG_STREAM("match " << i << ": " << matches[i]);
     ROS_DEBUG_STREAM(" (with a length of " << matches[i].length() << ")");
   }
-  std::string s = matches[0];
-  char first_number, return_code;
-  ROS_DEBUG_STREAM("String is: " << s << " and format is: " << format_.c_str());
-  int bytes_count = sscanf(s.c_str(), format_.c_str(), &first_number, &command_, &return_code);
-  if (bytes_count < 3)
-  {
-    ROS_ERROR("Failed to format ACK fields");
-    return false;
-  }
-  // use character arithmetic for extracting integer from ASCII codes.
-  firstNumber_ = first_number - '0';
-  returnCode_ = return_code - '0';
-  ROS_DEBUG("First number is: %u, command is: %c, return code: %u", getFirstNumber(), getCommand(), getReturnCode());
+
+  std::string return_code, value;
+
+  command_ = matches[1];
+  return_code = matches[2];
+  value = matches[3];
+
+  returnCode_ = return_code[0] - '0';
+  
+  ROS_DEBUG("Command is: %2s, return code: %u", getCommand().c_str(), getReturnCode());
   return success;
 }
 

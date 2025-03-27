@@ -125,7 +125,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "wa,1,2,0";
+  const std::string formatString_ = "wa,1,2,0\n";
 };
 
 class RokubiminiSerialCommandConfig : public RokubiminiSerialCommand
@@ -137,7 +137,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "wa,1,2,1";
+  const std::string formatString_ = "wa,1,2,1\n";
 };
 
 class RokubiminiSerialCommandRun : public RokubiminiSerialCommand
@@ -149,7 +149,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "wa,1,2,2";
+  const std::string formatString_ = "wa,1,2,2\n";
 };
 
 class RokubiminiSerialCommandSave : public RokubiminiSerialCommand
@@ -161,7 +161,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "wa,7,1,1";
+  const std::string formatString_ = "wa,7,1,1\n";
 };
 
 class RokubiminiSerialCommandCalibrateDac : public RokubiminiSerialCommand
@@ -173,7 +173,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "wa,7,1,11";
+  const std::string formatString_ = "wa,7,1,11\n";
 };
 
 class RokubiminiSerialCommandAdcOffsetCalibration : public RokubiminiSerialCommand
@@ -185,7 +185,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "wa,7,1,12";
+  const std::string formatString_ = "wa,7,1,12\n";
 };
 
 class RokubiminiSerialCommandAdcGainCalibration : public RokubiminiSerialCommand
@@ -197,7 +197,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "wa,7,1,13";
+  const std::string formatString_ = "wa,7,1,13\n";
 };
 
 class RokubiminiSerialCommandLoad : public RokubiminiSerialCommand
@@ -283,7 +283,7 @@ public:
   {
     return firstNumber_;
   }
-  inline const sdt::string& getCommand()
+  inline const std::string& getCommand()
   {
     return command_;
   }
@@ -294,9 +294,10 @@ public:
 
 private:
   const std::regex stringRegex_ = std::regex("(wa|wh|rh|ra),(\\d+),(.*)\n");
-  const std::string format_ = "r,%c,%c,%c";
+  const std::string format_ = "%2s,%d,%10s";
   uint8_t firstNumber_;
   std::string command_;
+  std::string value_;
   std::uint8_t returnCode_;
 };
 

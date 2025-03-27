@@ -745,7 +745,7 @@ private:
    * seconds.
    * @return True if the acknowledgement was received successfully.
    */
-  bool parseAcknowledgement(const std::string& command_code, const double& timeout = 5.0);
+  bool parseAcknowledgement(const std::string& command_code, const double& timeout = 1.0);
 
   /**
    * @fn bool clearReadBuffer()
@@ -1276,7 +1276,7 @@ private:
    * @brief The default baud rate option.
    *
    */
-  const static uint8_t DEFAULT_BAUD_RATE_OPTION = 3;
+  const static uint8_t DEFAULT_BAUD_RATE_OPTION = 4;
 
   /**
    * @var const static uint8_t MAX_BAUD_RATE_OPTION = 4
