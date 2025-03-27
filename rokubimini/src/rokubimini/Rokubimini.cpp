@@ -85,11 +85,12 @@ bool Rokubimini::runProductionCalibration()
     ROS_ERROR_STREAM("[runProductionCalibration] Failed to save configuration parameters for device " << getName());
     return false;
   }
-  if (!dacOffsetCalibration())
-  {
-    ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform DAC offset calibration for device " << getName());
-    return false;
-  }
+  // not used in unity electronics
+  // if (!dacOffsetCalibration())
+  // {
+  //   ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform DAC offset calibration for device " << getName());
+  //   return false;
+  // }
   if (!internalOffsetCalibration())
   {
     ROS_ERROR_STREAM("[runProductionCalibration] Failed to perform internal offset calibration for device "

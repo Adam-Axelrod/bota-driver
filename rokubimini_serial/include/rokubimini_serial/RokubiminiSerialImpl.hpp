@@ -1276,7 +1276,7 @@ private:
    * @brief The default baud rate option.
    *
    */
-  const static uint8_t DEFAULT_BAUD_RATE_OPTION = 3;
+  const static uint8_t DEFAULT_BAUD_RATE_OPTION = 4;
 
   /**
    * @var const static uint8_t MAX_BAUD_RATE_OPTION = 4
