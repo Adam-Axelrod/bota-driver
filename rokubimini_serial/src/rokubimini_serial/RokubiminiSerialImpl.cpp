@@ -491,22 +491,22 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
    *
    */
 
-  baudRate_ = CODE_TO_BAUD_RATE_MAP.find(DEFAULT_BAUD_RATE_OPTION)->second;
-  success = openSerialPort(keepOpening);
-  if (!success)
-  {
-    ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_.value);
-    return false;
-  }
-  setHardwareReset();
-  ROS_DEBUG("[%s] Successful initialization of first communication with default baud rate.", name_.c_str());
-  RokubiminiSerialResponseRegexCommSetup comm_setup;
-  success = parseRegexWaitTimeout(comm_setup, 3);
-  if (!success)
-  {
-    ROS_ERROR("[%s] Failed to parse successfully the communication setup", name_.c_str());
-    return false;
-  }
+  // baudRate_ = CODE_TO_BAUD_RATE_MAP.find(DEFAULT_BAUD_RATE_OPTION)->second;
+  // success = openSerialPort(keepOpening);
+  // if (!success)
+  // {
+  //   ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_.value);
+  //   return false;
+  // }
+  // setHardwareReset();
+  // ROS_DEBUG("[%s] Successful initialization of first communication with default baud rate.", name_.c_str());
+  // RokubiminiSerialResponseRegexCommSetup comm_setup;
+  // success = parseRegexWaitTimeout(comm_setup, 3);
+  // if (!success)
+  // {
+  //   ROS_ERROR("[%s] Failed to parse successfully the communication setup", name_.c_str());
+  //   return false;
+  // }
   /**
    * @brief Step 3. Apply the following logic:
    * - If the baud rate parsed is the maximum available, re-open the port with max baud rate and continue.
@@ -516,9 +516,9 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
    * rate), open the port with actual baud rate, set the max baud rate, re-open the port with max baud rate and
    * continue.
    */
-  if (comm_setup.getBaudRate() != MAX_BAUD_RATE_OPTION)
-  {
-    ROS_WARN("[%s] Baud rate not set to maximum", name_.c_str());
+  // if (comm_setup.getBaudRate() != MAX_BAUD_RATE_OPTION)
+  // {
+  //   ROS_WARN("[%s] Baud rate not set to maximum", name_.c_str());
     //   return false;
     // RokubiminiSerialResponseRegexBoot regexBoot;
     // if (comm_setup.getBaudRate() != DEFAULT_BAUD_RATE_OPTION)
@@ -585,9 +585,9 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
     //   ROS_ERROR("[%s] Device could not switch to run mode", name_.c_str());
     //   return false;
     // }
-  }
-  closeSerialPort();
-  ROS_DEBUG("[%s] Re-initializing serial-port at: %s with maximum baud rate", name_.c_str(), port_.c_str());
+  // }
+  // closeSerialPort();
+  // ROS_DEBUG("[%s] Re-initializing serial-port at: %s with maximum baud rate", name_.c_str(), port_.c_str());
 
   baudRate_ = CODE_TO_BAUD_RATE_MAP.find(comm_setup.getBaudRate())->second;
   success = openSerialPort(keepOpening);
@@ -596,18 +596,18 @@ bool RokubiminiSerialImpl::initSensorCommunication(bool keepOpening)
     ROS_ERROR("[%s] Could not open serial port %s with baud rate %u", name_.c_str(), port_.c_str(), baudRate_.value);
     return false;
   }
-  setHardwareReset();
-  RokubiminiSerialResponseRegexBoot reg;
-  if (!parseRegexWaitTimeout(reg, 5))
-  {
-    ROS_ERROR("[%s] Failed to parse successfully the boot response.", name_.c_str());
-    return false;
-  }
-  if (!parseCommunicationMsgs())
-  {
-    ROS_ERROR("[%s] Failed to parse successfully the communication msgs.", name_.c_str());
-    return false;
-  }
+  // setHardwareReset();
+  // RokubiminiSerialResponseRegexBoot reg;
+  // if (!parseRegexWaitTimeout(reg, 5))
+  // {
+  //   ROS_ERROR("[%s] Failed to parse successfully the boot response.", name_.c_str());
+  //   return false;
+  // }
+  // if (!parseCommunicationMsgs())
+  // {
+  //   ROS_ERROR("[%s] Failed to parse successfully the communication msgs.", name_.c_str());
+  //   return false;
+  // }
   // Finally if the whole process succeeded, change the connection state to CONNECTED.
   connectionState_ = ConnectionState::CONNECTED;
   return true;
@@ -1138,15 +1138,21 @@ bool RokubiminiSerialImpl::setCommunicationSetup(const configuration::SensorConf
   ROS_INFO("[%s] Setting communication setup with baud rate: %u, data format: %u, App Mode: %u and App Sub Mode: %u",
             name_.c_str(), baudRate, dataFormat, sensorConfiguration.getAppMode(),
             sensorConfiguration.getAppSubMode());
-  auto comm_setup = RokubiminiSerialCommandCommSetup(sensorConfiguration, dataFormat, baudRate);
-  std::string str;
-  if (!comm_setup.formatCommand(str))
-  {
-    ROS_ERROR("[%s] Could not format the communication setup command", name_.c_str());
-    return false;
-  }
+  // auto comm_setup = RokubiminiSerialCommandCommSetup(sensorConfiguration, dataFormat, baudRate);
+  // std::string str;
+  // if (!comm_setup.formatCommand(str))
+  // {
+  //   ROS_ERROR("[%s] Could not format the communication setup command", name_.c_str());
+  //   return false;
+  // }
   std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  std::str = "wa,14,1," + std::to_string(baudRate) 
   bool success = sendCommand(str);
+  std::str = "wa,3,1," + std::to_string(sensorConfiguration.getAppMode());
+  bool success = sendCommand(str);
+  std::str = "wa,4,1," + std::to_string(sensorConfiguration.getAppSubMode());
+  bool success = sendCommand(str);
+
   lock.unlock();
   return success;
 }
@@ -1342,7 +1348,7 @@ bool RokubiminiSerialImpl::sendCommand(const std::string& command)
   bool success = true;
   success &= clearReadBuffer();
   success &= writeSerial(command);
-  success &= parseAcknowledgement(command.front());  // the first character represents the type of command
+  success &= parseAcknowledgement(command.substr(0, 2));  // the first two characters represent the type of command
   return success;
 }
 
@@ -1439,7 +1445,7 @@ void RokubiminiSerialImpl::getFrameDataStatus(DataStatus& status)
   status = frameDataStatus_;
 }
 
-bool RokubiminiSerialImpl::parseAcknowledgement(const char& command_code, const double& timeout)
+bool RokubiminiSerialImpl::parseAcknowledgement(const std::string& command_code, const double& timeout)
 {
   RokubiminiSerialResponseRegexAck ack;
   bool success = parseRegexWaitTimeout(ack, timeout);

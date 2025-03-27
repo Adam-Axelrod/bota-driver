@@ -101,7 +101,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "j,%u";
+  const std::string formatString_ = "wa,20,1,%u";
   uint8_t range_;
 };
 
@@ -125,7 +125,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "I";
+  const std::string formatString_ = "wa,1,2,0";
 };
 
 class RokubiminiSerialCommandConfig : public RokubiminiSerialCommand
@@ -137,7 +137,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "C";
+  const std::string formatString_ = "wa,1,2,1";
 };
 
 class RokubiminiSerialCommandRun : public RokubiminiSerialCommand
@@ -149,7 +149,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "R";
+  const std::string formatString_ = "wa,1,2,2";
 };
 
 class RokubiminiSerialCommandSave : public RokubiminiSerialCommand
@@ -161,7 +161,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "s";
+  const std::string formatString_ = "wa,7,1,1";
 };
 
 class RokubiminiSerialCommandCalibrateDac : public RokubiminiSerialCommand
@@ -173,7 +173,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "A";
+  const std::string formatString_ = "wa,7,1,11";
 };
 
 class RokubiminiSerialCommandAdcOffsetCalibration : public RokubiminiSerialCommand
@@ -185,7 +185,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "o";
+  const std::string formatString_ = "wa,7,1,12";
 };
 
 class RokubiminiSerialCommandAdcGainCalibration : public RokubiminiSerialCommand
@@ -197,7 +197,7 @@ public:
   bool formatCommand(std::string& formattedString) override;
 
 private:
-  const std::string formatString_ = "g";
+  const std::string formatString_ = "wa,7,1,13";
 };
 
 class RokubiminiSerialCommandLoad : public RokubiminiSerialCommand
@@ -283,7 +283,7 @@ public:
   {
     return firstNumber_;
   }
-  inline const char& getCommand()
+  inline const sdt::string& getCommand()
   {
     return command_;
   }
@@ -293,10 +293,10 @@ public:
   }
 
 private:
-  const std::regex stringRegex_ = std::regex("r,\\d,\\w,\\d");
+  const std::regex stringRegex_ = std::regex("(wa|wh|rh|ra),(\\d+),(.*)\n");
   const std::string format_ = "r,%c,%c,%c";
   uint8_t firstNumber_;
-  char command_;
+  std::string command_;
   std::uint8_t returnCode_;
 };
 

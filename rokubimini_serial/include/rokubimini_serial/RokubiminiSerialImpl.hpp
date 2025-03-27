@@ -745,7 +745,7 @@ private:
    * seconds.
    * @return True if the acknowledgement was received successfully.
    */
-  bool parseAcknowledgement(const char& command_code, const double& timeout = 5.0);
+  bool parseAcknowledgement(const std::string& command_code, const double& timeout = 5.0);
 
   /**
    * @fn bool clearReadBuffer()
