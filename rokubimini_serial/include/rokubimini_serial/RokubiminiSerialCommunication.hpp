@@ -164,6 +164,18 @@ private:
   const std::string formatString_ = "s";
 };
 
+class RokubiminiSerialCommandDelete : public RokubiminiSerialCommand
+{
+public:
+  RokubiminiSerialCommandDelete() = default;
+  ;
+
+  bool formatCommand(std::string& formattedString) override;
+
+private:
+  const std::string formatString_ = "d";
+};
+
 class RokubiminiSerialCommandCalibrateDac : public RokubiminiSerialCommand
 {
 public:
@@ -251,8 +263,8 @@ public:
   }
 
 private:
-  const std::regex stringRegex_ = std::regex("\\bc(,\\d){4}\\b");
-  const std::string format_ = "c,%c,%c,%c,%c";
+  const std::regex stringRegex_ = std::regex("\\bc(,\\d+){4}\\b");
+  const std::string format_ = "c,%d,%d,%d,%d";
   uint8_t app_mode_;
   uint8_t app_sub_mode_;
   uint8_t dataFormat_;

@@ -381,6 +381,11 @@ bool RokubiminiEthercat::saveCalibrationParameters()
   return slavePtr_->saveCalibrationParameters();
 }
 
+bool RokubiminiEthercat::deleteCalibrationParameters()
+{
+  return slavePtr_->deleteCalibrationParameters();
+}
+
 bool RokubiminiEthercat::setAdcRange(const unsigned int range)
 {
   return slavePtr_->setAdcRange(range);

@@ -196,6 +196,14 @@ public:
   void startupWithoutCommunication();
 
   /**
+   * @fn virtual void SetAdcRange()
+   *
+   * @brief Set adc range.
+   *
+   */
+  bool PreCalib();
+
+  /**
    * @fn virtual void runProductionCalibration()
    *
    * @brief Run production calibration for Rokubimini device.
@@ -495,6 +503,16 @@ public:
    *
    */
   virtual bool saveCalibrationParameters() = 0;
+
+    /**
+   * @fn virtual bool deleteCalibrationParameters()
+   *
+   * @brief Deletes the current calibration to the device. It's virtual since it's implementation-specific.
+   *
+   * @return True if the calibration was successfully deleted in the device.
+   *
+   */
+  virtual bool deleteCalibrationParameters() = 0;
 
   /**
    * @fn bool dacOffsetCalibration()

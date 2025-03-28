@@ -544,6 +544,22 @@ public:
     return success;
   }
 
+/**
+   * @fn virtual void runProductionCalibration()
+   *
+   * @brief run the internal (production) calibration on all Rokubimini devices.
+   *
+   */
+  inline bool PreCalib() const
+  {
+    bool success = true;
+    for (const auto& rokubimini : rokubiminis_)
+    {
+      success &= rokubimini->PreCalib();
+    }
+    return success;
+  }
+
   /**
    * @fn virtual void runProductionCalibration()
    *

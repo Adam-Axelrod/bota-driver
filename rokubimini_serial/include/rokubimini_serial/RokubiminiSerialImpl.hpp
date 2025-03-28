@@ -481,6 +481,17 @@ public:
   bool saveCalibrationParameters();
 
   /**
+   * @fn bool deletesCalibrationParameters()
+   *
+   * @brief Deletes the current Calibration to the device.
+   *
+   * @return True if the Calibration was
+   * successfully deleted in the device.
+   *
+   */
+  bool deleteCalibrationParameters();
+
+  /**
    * @fn bool setAdcRange(const unsigned int range)
    *
    * @brief Sets an ADC range to the device.
@@ -745,7 +756,7 @@ private:
    * seconds.
    * @return True if the acknowledgement was received successfully.
    */
-  bool parseAcknowledgement(const char& command_code, const double& timeout = 5.0);
+  bool parseAcknowledgement(const char& command_code, const double& timeout = 10.0);
 
   /**
    * @fn bool clearReadBuffer()

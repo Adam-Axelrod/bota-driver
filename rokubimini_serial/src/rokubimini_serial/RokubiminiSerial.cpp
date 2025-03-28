@@ -202,6 +202,11 @@ bool RokubiminiSerial::saveCalibrationParameters()
   return implPtr_->saveCalibrationParameters();
 }
 
+bool RokubiminiSerial::deleteCalibrationParameters()
+{
+  return implPtr_->deleteCalibrationParameters();
+}
+
 bool RokubiminiSerial::setAdcRange(const unsigned int range)
 {
   return implPtr_->setAdcRange(range);

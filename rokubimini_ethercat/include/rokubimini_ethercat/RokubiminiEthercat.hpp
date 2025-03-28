@@ -287,6 +287,17 @@ public:
   bool saveConfigParameter() override;
 
   /**
+   * @fn bool deleteCalibrationParameters()
+   *
+   * @brief Deletes the current configuration to the device.
+   *
+   * @return True if the configuration was
+   * successfully deleted in the device.
+   *
+   */
+  bool deleteCalibrationParameters() override;
+
+  /**
    * @fn void createRosPublishers()
    *
    * @brief Adds ROS publishers related to the device.

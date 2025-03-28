@@ -625,6 +625,7 @@ bool RokubiminiSerialImpl::parseRegexWaitTimeout(RokubiminiSerialResponseRegex& 
     if (tmp_str.size() > 0)
     {
       str.append(tmp_str);
+      std::cout<<str<<std::endl;
       if (reg.matchInString(str))
       {
         ROS_DEBUG("[%s] Found exact match: %s, time: %f", name_.c_str(), str.c_str(), diffSec(t_start, t_current));
@@ -1175,6 +1176,25 @@ bool RokubiminiSerialImpl::saveCalibrationParameters()
   return saveConfigParameter();
 }
 
+bool RokubiminiSerialImpl::deleteCalibrationParameters()
+{
+ if (!isInConfigMode())
+  {
+    return false;
+  }
+  auto delete_config = RokubiminiSerialCommandDelete();
+  std::string str;
+  if (!delete_config.formatCommand(str))
+  {
+    ROS_ERROR("[%s] Could not format the delete config command", name_.c_str());
+    return false;
+  }
+  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  bool success = sendCommand(str);
+  lock.unlock();
+  return success;
+}
+
 bool RokubiminiSerialImpl::setAdcRange(const unsigned int range)
 {
   if (!isInConfigMode())
@@ -1197,22 +1217,22 @@ bool RokubiminiSerialImpl::setAdcRange(const unsigned int range)
 
 bool RokubiminiSerialImpl::dacOffsetCalibration()
 {
-  if (!isInConfigMode())
-  {
-    return false;
-  }
-  ROS_INFO("[%s] DAC offset calibration", name_.c_str());
-  auto dac_offset = RokubiminiSerialCommandCalibrateDac();
-  std::string str;
-  if (!dac_offset.formatCommand(str))
-  {
-    ROS_ERROR("[%s] Could not format the set DAC offset command", name_.c_str());
-    return false;
-  }
-  std::unique_lock<std::recursive_mutex> lock(serialMutex_);
-  bool success = sendCommand(str);
-  lock.unlock();
-  return success;
+  // if (!isInConfigMode())
+  // {
+  //   return false;
+  // }
+  // ROS_INFO("[%s] DAC offset calibration", name_.c_str());
+  // auto dac_offset = RokubiminiSerialCommandCalibrateDac();
+  // std::string str;
+  // if (!dac_offset.formatCommand(str))
+  // {
+  //   ROS_ERROR("[%s] Could not format the set DAC offset command", name_.c_str());
+  //   return false;
+  // }
+  // std::unique_lock<std::recursive_mutex> lock(serialMutex_);
+  // bool success = sendCommand(str);
+  // lock.unlock();
+  return true;
 }
 
 bool RokubiminiSerialImpl::internalOffsetCalibration()

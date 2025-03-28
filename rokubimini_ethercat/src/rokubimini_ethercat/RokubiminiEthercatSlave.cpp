@@ -415,7 +415,7 @@ bool RokubiminiEthercatSlave::saveConfigParameter()
   std::lock_guard<std::recursive_mutex> lock(mutex_);
   ROS_DEBUG("[%s] Saving configuration parameters", name_.c_str());
   bool success = true;
-  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_RETAIN_CONFIGURATION);
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_RETAIN_CONFIGURATION, 2000000);
   uint8_t command;
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
   if (command != 0)
@@ -435,7 +435,7 @@ bool RokubiminiEthercatSlave::saveCalibrationParameters()
   calibration::SensorCalibration sensor_calibration;
   success &= sendSdoWrite(OD_SENSOR_CALIBRATION_ID, OD_SENSOR_CALIBRATION_SID_PASSPHRASE, false,
                           sensor_calibration.getPassPhrase());
-  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_RETAIN_CALIBRATION);
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_RETAIN_CALIBRATION, 2000000);
   uint8_t command;
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
   if (command != 0)
@@ -452,6 +452,22 @@ bool RokubiminiEthercatSlave::saveCalibrationParameters()
     return false;
   }
   std::this_thread::sleep_for(std::chrono::milliseconds(500));
+  return success;
+}
+
+bool RokubiminiEthercatSlave::deleteCalibrationParameters()
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  ROS_INFO("[%s] Deleting configuration parameters", name_.c_str());
+  bool success = true;
+  success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, OD_CONTROL_SID_COMMAND_DELETE_CALIBRATION, 2000000);
+  uint8_t command;
+  success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
+  if (command != 0)
+  {
+    ROS_ERROR("[%s] Could not delete configuration parameters on device. Command value is: %u", name_.c_str(), command);
+    return false;
+  }
   return success;
 }
 
@@ -517,7 +533,7 @@ bool RokubiminiEthercatSlave::internalGainCalibration()
   ROS_INFO("[%s] Calibrating internal Gain", name_.c_str());
   bool success = true;
   success &= sendSdoWrite(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false,
-                          OD_CONTROL_SID_COMMAND_INTERNAL_GAIN_CALIBRATION, 2000000);
+                          OD_CONTROL_SID_COMMAND_INTERNAL_GAIN_CALIBRATION, 5000000);
   uint8_t command;
   success &= sendSdoRead(OD_CONTROL_ID, OD_CONTROL_SID_COMMAND, false, command);
   if (command != 0)

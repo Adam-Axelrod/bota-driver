@@ -346,6 +346,17 @@ public:
   bool saveCalibrationParameters();
 
   /**
+   * @fn bool deleteCalibrationParameters()
+   *
+   * @brief Deletes the current Calibration to the device.
+   *
+   * @return True if the Calibration was
+   * successfully deleted in the device.
+   *
+   */
+  bool deleteCalibrationParameters();
+
+  /**
    * @fn bool setAdcRange(const unsigned int range)
    *
    * @brief Sets an ADC range to the device.

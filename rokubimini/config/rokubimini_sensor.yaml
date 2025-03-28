@@ -6,11 +6,11 @@ set_reading_to_nan_on_disconnect:  false
 # imu_acceleration_filter: 1
 # imu_angular_rate_filter: 3
 
-# force_torque_filter:
-  # sinc_filter_size: 64
-  # chop_enable:      false
-  # fir_disable:      true
-  # fast_enable:      false
+force_torque_filter:
+  sinc_filter_size: 64
+  chop_enable:      false
+  fir_disable:      true
+  fast_enable:      false
 
 force_torque_offset:
   Fx: 0.0
@@ -20,9 +20,11 @@ force_torque_offset:
   Ty: 0.0
   Tz: 0.0
 
+adc_range: 5
+
 sensor_configuration:        
   app_mode:                             1
-  app_sub_mode:                         4
+  app_sub_mode:                         10
   calibration_matrix_active:            true
   temperature_compensation_active:      false
   imu_active:                           1   #0=no IMU, 1=internal, 2=external, 3=both
